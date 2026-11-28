@@ -11,7 +11,7 @@
         "description": "<p>Classical molecular dynamics (MD) is a powerful deterministic method of computational simulation that consists of the numerical integration of Newton's differential equations of motion of N particles that interact through a certain interaction potential. It allows determining the coordinates and velocities of all the particles at each discretized instant of time. From the coordinates and speeds, the quantities of interest are calculated such as temperature, pressure, radial distribution function, speed correlation functions, heat curves, specific heat, etc. This method is widely used in various disciplines such as physics, chemistry, materials science, biology, geology, among others. In addition, MD is useful to study large organic and inorganic systems, including other states in which the system under study is found, that is, it is possible to determine the energetic, structural, mechanical and thermal properties of a systems of particles in equilibrium and out of this.</p>"
       }
     },
-    "photo": "methods/molecular-dynamics.jpg"
+    "photo": "methods/molecular-dynamics.webp"
   },
   {
     "id": 2,
@@ -25,7 +25,7 @@
         "description": "<p>Density Functional Theory (DFT) is one of the most popular and successful theories in the Physics, Chemistry, and Materials Science community and is widely used today. This theory refers to the fact that any property of a system of particles that interact in an external potential can be described by a functional of the electron density of the ground state. P. Hohenberg and W. Kohn gave proof of the existence of such functionalities in 1964, but without any suggestion about the methodology to be followed for their implementation. Later, W. Kohn and L.-J. Sham produced an interesting framework in 1965, where the intractable problem of many bodies of electrons interacting at a static external potential boils down to a manageable problem of non-interacting electrons moving at an effective potential. Currently, the simplicity of the method has made it possible to study the electronic structure of various multi-particle quantum systems, becoming a powerful calculation methodology.</p>"
       }
     },
-    "photo": "methods/dft.jpg"
+    "photo": "methods/dft.webp"
   },
   {
     "id": 3,
@@ -39,7 +39,7 @@
         "description": "<p>The Monte Carlo (MC) method has had great relevance in recent times in magnetism physics, as it provides a natural way to simulate the effects of temperature without using dynamic methods because it quickly converges to equilibrium. The technique requires generating large amounts of random numbers and counting the fraction of them obeying certain conditions. The way of counting and the conditions imposed define the implementation of the numerical algorithm.</p>"
       }
     },
-    "photo": "methods/monte-carlo.jpeg"
+    "photo": "methods/monte-carlo.webp"
   },
   {
     "id": 4,
@@ -53,6 +53,6 @@
         "description": "<p>Spin dynamics (SD) is a computational method used to model the evolution in time of a magnetic system. Effects such as precession, ultra-fast processes, dynamic hysteresis loops are included in this method. In the simulation, the Landau-Lifshitz-Gilbert (LLG) equation of motion is used together with Langevin dynamics to perform simulations at finite temperature.</p>"
       }
     },
-    "photo": "methods/spin-dynamics.jpg"
+    "photo": "methods/spin-dynamics.webp"
   }
 ]

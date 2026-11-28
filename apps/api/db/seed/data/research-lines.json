@@ -11,7 +11,7 @@
         "description": "The different physical properties of nanoparticles and nanomaterials of both monocomponent and multicomponent systems are studied, paying special attention to structural, thermal, mechanical and surface properties, as well as phase transitions. Likewise, we evaluate the thermal stability of these nanosystems by varying factors such as size, composition and mixing pattern (chemical order). In addition, we carry out this type of study using the molecular dynamics simulation method. It is worth mentioning that the applications of these systems depend on the properties obtained."
       }
     },
-    "photo": "research-lines/structural-nanoparticles.jpg"
+    "photo": "research-lines/structural-nanoparticles.webp"
   },
   {
     "id": 2,
@@ -25,7 +25,7 @@
         "description": "In this research line, we study the mechanical and thermal properties of 2D graphene-type hexagonal nanosystems and 1D carbon-nanotube type (such as boron nitride, graphane, black phosphorene, etc.). We carry out these studies, for example, by varying the doping concentration or generating structural defects. On the one hand, these types of studies are carried out using molecular dynamics simulations. On the other hand, for the calculation of electronic properties and electronic transport of these 2D and 1D hexagonal nanosystems we performed DFT through self-consistent calculations. It is worth mentioning that the applications of these systems depend on the properties obtained."
       }
     },
-    "photo": "research-lines/hexagonal-nanosystems.jpg"
+    "photo": "research-lines/hexagonal-nanosystems.webp"
   },
   {
     "id": 3,
@@ -39,6 +39,6 @@
         "description": "In this line, we study the magnetic properties of magnetic nanostructures based mainly on Fe. Nanoparticle system, core-shell type, multilayers and alloys are studied based on controllable parameters such as temperature and applied magnetic field."
       }
     },
-    "photo": "research-lines/nanomagnetism.jpg"
+    "photo": "research-lines/nanomagnetism.webp"
   }
 ]

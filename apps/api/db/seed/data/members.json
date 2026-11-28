@@ -27,7 +27,7 @@
       "es": "Profesor Principal en la Facultad de Ciencias Físicas de la UNMSM, actual Coordinador del grupo GMCAN. Recibió su doctorado en Física del Estado Sólido de la Universidad Nacional de Járkov - Ucrania en 1985. Sus temas de interés incluyen: transiciones de fase en metales y aleaciones; orden-desorden en aleaciones; propiedades mecánicas, estructurales, térmicas de nanomateriales como nanohilos, grafeno. Los principales métodos de investigacion que usa son la Dinámica Molecular, Monte Carlo, DFT",
       "en": "Professor at the Faculty of Physical Sciences of the UNMSM, current leader of the GMCAN group. He received his Ph.D. in Solid State Physics from Kharkiv National University-Ukraine in 1985. His research interests include: phase transitions in metals and alloys; order-disorder in alloys; mechanical, structural, thermal properties of nanomaterials such as nanowires, graphene. The main research methods he uses are Molecular Dynamics, Monte Carlo, DFT among others."
     },
-    "photo": "members/justo-rojas.jpg"
+    "photo": "members/justo-rojas.webp"
   },
   {
     "email": "visitor@gmcan.dev",
@@ -57,7 +57,7 @@
       "es": "Miembro del equipo de investigación del GMCAN.",
       "en": "Member of the GMCAN research team."
     },
-    "photo": "members/chachi-rojas.png"
+    "photo": "members/chachi-rojas.webp"
   },
   {
     "email": "jose.manco@gmcan.dev",
@@ -357,7 +357,7 @@
       "es": "Estudiante de doctorado en la Universidad de Rochester. Físico y bachiller en ingeniería enfocado en la generación de estudios holísticos de fenómenos físicos. Durante my PhD me enfocaré en la generación de modelos y algoritmos de machine learning para la mejora de algoritmos de reconstrucción para colisiones de altas energías.",
       "en": "Incoming PhD student at the University of Rochester. I am a physicist and engineer focused on merging theory and computation to generate holistic studies of physical phenomena. During my PhD, I aim to expand my background with the generation of data-driven models to build machine learning algorithms that improve the reconstruction of high-energy collisions."
     },
-    "photo": "members/renzo-vizarreta.jpg"
+    "photo": "members/renzo-vizarreta.webp"
   },
   {
     "email": "mauricio.mere@gmcan.dev",
@@ -417,7 +417,7 @@
       "es": "Colabora con las líneas de investigación del GMCAN.",
       "en": "Collaborates on the research lines of GMCAN."
     },
-    "photo": "members/fabrizzio-villanueva.jpg"
+    "photo": "members/fabrizzio-villanueva.webp"
   },
   {
     "email": "carlos.galvez@gmcan.dev",

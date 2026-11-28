@@ -5,8 +5,26 @@ export interface RuntimeConfig {
   appUrl: string;
 }
 
+const EMBEDDED_ID = "runtime-config";
+
 export function currentRuntimeConfig(): RuntimeConfig {
   return { apiUrl: environment.apiUrl, appUrl: environment.appUrl };
+}
+
+/** Writes the config into the rendered page, so the browser starts without asking for /config.json. */
+export function embedRuntimeConfig(document: Document): void {
+  if (document.getElementById(EMBEDDED_ID)) return;
+  const script = document.createElement("script");
+  script.id = EMBEDDED_ID;
+  script.type = "application/json";
+  script.textContent = JSON.stringify(currentRuntimeConfig()).replaceAll("<", "\\u003c");
+  document.head.appendChild(script);
+}
+
+/** The config a server-rendered page carries, or null on a page the server did not render. */
+export function embeddedRuntimeConfig(document: Document): RuntimeConfig | null {
+  const text = document.getElementById(EMBEDDED_ID)?.textContent;
+  return text ? (JSON.parse(text) as RuntimeConfig) : null;
 }
 
 /** Overrides the build's environment with the given values. Throws when a URL is still empty. */
