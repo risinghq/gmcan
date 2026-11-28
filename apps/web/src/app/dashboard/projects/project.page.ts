@@ -195,7 +195,7 @@ function toProjectWrite(value: ProjectFormValue, statusCode: ProjectStatusCode):
       </form>
       @if (item()) {
         <div formAction class="mr-16">
-          <button type="button" class="link link-set" [disabled]="!valid() || saving()" (click)="toggleConcluded()">
+          <button type="button" class="text-link" [disabled]="!valid() || saving()" (click)="toggleConcluded()">
             {{ concluded() ? "Reactivar proyecto" : "Concluir proyecto" }}
           </button>
         </div>

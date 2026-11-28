@@ -6,9 +6,9 @@
           <app-icon name="x" />
         </button>
       </div>
-      <div class="link2">
+      <nav class="sidenav-nav">
         <a
-          class="link full-width"
+          class="text-link sidenav-item"
           routerLink="/"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: true }"
@@ -16,73 +16,75 @@
         >
           {{ language.home }}
         </a>
-      </div>
-      <div class="link4">
-        <span class="link mb-16"> {{ language.aboutUs }} </span>
-        <a
-          class="link fs-13 mb-8 ml-16"
-          routerLink="/about"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          (click)="sidenav.close()"
-        >
-          {{ language.who }}
-        </a>
-        <a
-          class="link fs-13 mb-8 ml-16"
-          routerLink="/about/research-lines"
-          routerLinkActive="active"
-          (click)="sidenav.close()"
-        >
-          {{ language.linesInvestigation }}
-        </a>
-        <a
-          class="link fs-13 mb-8 ml-16"
-          routerLink="/about/methods"
-          routerLinkActive="active"
-          (click)="sidenav.close()"
-        >
-          {{ language.methods }}
-        </a>
-        <a
-          class="link fs-13 mb-8 ml-16"
-          routerLink="/about/facilities"
-          routerLinkActive="active"
-          (click)="sidenav.close()"
-        >
-          {{ language.resources }}
-        </a>
-        <a class="link fs-13 ml-16" routerLink="/about/future-work" routerLinkActive="active" (click)="sidenav.close()">
-          {{ language.futureWorks }}
-        </a>
-      </div>
-      <div class="link2">
-        <a class="link" routerLink="./members" routerLinkActive="active" (click)="sidenav.close()">
+        <div class="sidenav-item sidenav-group">
+          <span>{{ language.aboutUs }}</span>
+          <a
+            class="text-link sidenav-subitem"
+            routerLink="/about"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="sidenav.close()"
+          >
+            {{ language.who }}
+          </a>
+          <a
+            class="text-link sidenav-subitem"
+            routerLink="/about/research-lines"
+            routerLinkActive="active"
+            (click)="sidenav.close()"
+          >
+            {{ language.linesInvestigation }}
+          </a>
+          <a
+            class="text-link sidenav-subitem"
+            routerLink="/about/methods"
+            routerLinkActive="active"
+            (click)="sidenav.close()"
+          >
+            {{ language.methods }}
+          </a>
+          <a
+            class="text-link sidenav-subitem"
+            routerLink="/about/facilities"
+            routerLinkActive="active"
+            (click)="sidenav.close()"
+          >
+            {{ language.resources }}
+          </a>
+          <a
+            class="text-link sidenav-subitem"
+            routerLink="/about/future-work"
+            routerLinkActive="active"
+            (click)="sidenav.close()"
+          >
+            {{ language.futureWorks }}
+          </a>
+        </div>
+        <a class="text-link sidenav-item" routerLink="./members" routerLinkActive="active" (click)="sidenav.close()">
           {{ language.members }}
         </a>
-      </div>
-      <div class="link2">
-        <a class="link" routerLink="./projects" routerLinkActive="active" (click)="sidenav.close()">
+        <a class="text-link sidenav-item" routerLink="./projects" routerLinkActive="active" (click)="sidenav.close()">
           {{ language.projects }}
         </a>
-      </div>
-      <div class="link2">
-        <a class="link" routerLink="./publications" routerLinkActive="active" (click)="sidenav.close()">
+        <a
+          class="text-link sidenav-item"
+          routerLink="./publications"
+          routerLinkActive="active"
+          (click)="sidenav.close()"
+        >
           {{ language.publications }}
         </a>
-      </div>
-      <div class="link2">
-        <a class="link" routerLink="./news" routerLinkActive="active" (click)="sidenav.close()">
+        <a class="text-link sidenav-item" routerLink="./news" routerLinkActive="active" (click)="sidenav.close()">
           {{ language.news }}
         </a>
-      </div>
-      <a class="login-div" routerLink="/login" (click)="sidenav.close()">
-        <span class="login">{{ language.login }}</span>
-        <img class="login-icon" src="/img/icons/login.svg" alt="" />
-      </a>
-      <a class="link-box" routerLink="/join-us" routerLinkActive="active" (click)="sidenav.close()">
-        {{ language.join }}
-      </a>
+        <a class="text-link sidenav-item login-link" routerLink="/login" (click)="sidenav.close()">
+          {{ language.login }}
+          <img class="login-icon" src="/img/icons/login.svg" alt="" />
+        </a>
+        <a class="button join-button" routerLink="/join-us" routerLinkActive="active" (click)="sidenav.close()">
+          {{ language.join }}
+        </a>
+      </nav>
     </div>
   </mat-sidenav>
   <mat-sidenav-content class="page-column">
@@ -177,98 +179,56 @@
               <img class="flag" src="/img/flags/spain.png" alt="" />
             </a>
           </div>
-          <a class="login-div" routerLink="/login">
-            <span class="login link">{{ language.login }}</span>
+          <a class="text-link login-link" routerLink="/login">
+            {{ language.login }}
             <img class="login-icon" src="/img/icons/login.svg" alt="" />
           </a>
         </div>
-        <div class="down-bar-div">
-          <div class="center">
-            <a class="link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-              {{ language.home }}
-            </a>
-          </div>
-          <div class="center">
-            <div
-              class="flex-news"
-              [matMenuTriggerFor]="menu"
-              #menuTrigger="matMenuTrigger"
-              (mouseover)="menuTrigger.openMenu()"
-            >
-              <span class="link-3"> {{ language.aboutUs }} </span>
-              <app-icon class="middle" name="caret-down" />
+        <nav class="down-bar-div">
+          <a class="text-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+            {{ language.home }}
+          </a>
+          <button
+            type="button"
+            class="text-link about-trigger"
+            [matMenuTriggerFor]="menu"
+            #menuTrigger="matMenuTrigger"
+            (mouseenter)="menuTrigger.openMenu()"
+          >
+            {{ language.aboutUs }}
+            <app-icon name="caret-down" />
+          </button>
+          <mat-menu #menu="matMenu" [overlapTrigger]="false">
+            <div (mouseleave)="menuTrigger.closeMenu()">
+              <a
+                mat-menu-item
+                class="about-menu-item"
+                routerLink="/about"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
+              >
+                {{ language.who }}
+              </a>
+              <a mat-menu-item class="about-menu-item" routerLink="/about/research-lines" routerLinkActive="active">
+                {{ language.linesInvestigation }}
+              </a>
+              <a mat-menu-item class="about-menu-item" routerLink="/about/methods" routerLinkActive="active">
+                {{ language.methods }}
+              </a>
+              <a mat-menu-item class="about-menu-item" routerLink="/about/facilities" routerLinkActive="active">
+                {{ language.resources }}
+              </a>
+              <a mat-menu-item class="about-menu-item" routerLink="/about/future-work" routerLinkActive="active">
+                {{ language.futureWorks }}
+              </a>
             </div>
-            <mat-menu #menu="matMenu" [overlapTrigger]="false">
-              <span (mouseleave)="menuTrigger.closeMenu()">
-                <div mat-menu-item [disableRipple]="true">
-                  <a
-                    class="link5"
-                    routerLink="/about"
-                    routerLinkActive="active"
-                    [routerLinkActiveOptions]="{ exact: true }"
-                  >
-                    {{ language.who }}
-                  </a>
-                </div>
-                <div mat-menu-item [disableRipple]="true">
-                  <a
-                    class="link5"
-                    routerLink="/about/research-lines"
-                    routerLinkActive="active"
-                    [routerLinkActiveOptions]="{ exact: true }"
-                  >
-                    {{ language.linesInvestigation }}
-                  </a>
-                </div>
-                <div mat-menu-item [disableRipple]="true">
-                  <a
-                    class="link5"
-                    routerLink="/about/methods"
-                    routerLinkActive="active"
-                    [routerLinkActiveOptions]="{ exact: true }"
-                  >
-                    {{ language.methods }}
-                  </a>
-                </div>
-                <div mat-menu-item [disableRipple]="true">
-                  <a
-                    class="link5"
-                    routerLink="/about/facilities"
-                    routerLinkActive="active"
-                    [routerLinkActiveOptions]="{ exact: true }"
-                  >
-                    {{ language.resources }}
-                  </a>
-                </div>
-                <div mat-menu-item [disableRipple]="true">
-                  <a
-                    class="link5"
-                    routerLink="/about/future-work"
-                    routerLinkActive="active"
-                    [routerLinkActiveOptions]="{ exact: true }"
-                  >
-                    {{ language.futureWorks }}
-                  </a>
-                </div>
-              </span>
-            </mat-menu>
-          </div>
-          <div class="center">
-            <a class="link" routerLink="./members" routerLinkActive="active"> {{ language.members }} </a>
-          </div>
-          <div class="center">
-            <a class="link" routerLink="./projects" routerLinkActive="active"> {{ language.projects }} </a>
-          </div>
-          <div class="center">
-            <a class="link" routerLink="./publications" routerLinkActive="active"> {{ language.publications }} </a>
-          </div>
-          <div class="center">
-            <a class="link" routerLink="./news" routerLinkActive="active"> {{ language.news }} </a>
-          </div>
-          <div class="center link-box">
-            <a class="link link-box-text" routerLink="./join-us" routerLinkActive="active"> {{ language.join }} </a>
-          </div>
-        </div>
+          </mat-menu>
+          <a class="text-link" routerLink="./members" routerLinkActive="active">{{ language.members }}</a>
+          <a class="text-link" routerLink="./projects" routerLinkActive="active">{{ language.projects }}</a>
+          <a class="text-link" routerLink="./publications" routerLinkActive="active">{{ language.publications }}</a>
+          <a class="text-link" routerLink="./news" routerLinkActive="active">{{ language.news }}</a>
+          <a class="button" routerLink="./join-us" routerLinkActive="active">{{ language.join }}</a>
+        </nav>
       </div>
       <button type="button" class="icon-btn tap-target right hide-desktop-nav" (click)="sidenav.open()">
         <span class="menu-text">{{ language.menu }}</span>
@@ -286,31 +246,24 @@
             <img class="img-logo-white" loading="lazy" src="/img/logoUNMSM.avif" alt="UNMSM" />
           </div>
         </div>
-        <div class="footer-down-bar">
-          <div class="center max-con flex-news">
-            <a class="link3" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-              {{ language.home }}
-            </a>
-          </div>
-          <div class="center max-con flex-news">
-            <a class="link3" routerLink="/about" routerLinkActive="active"> {{ language.aboutUs }} </a>
-          </div>
-          <div class="center max-con flex-news">
-            <a class="link3" routerLink="./members" routerLinkActive="active"> {{ language.members }} </a>
-          </div>
-          <div class="center max-con flex-news">
-            <a class="link3" routerLink="./projects" routerLinkActive="active"> {{ language.projects }} </a>
-          </div>
-          <div class="center max-con flex-news">
-            <a class="link3" routerLink="./publications" routerLinkActive="active"> {{ language.publications }} </a>
-          </div>
-          <div class="center max-con flex-news">
-            <a class="link3" routerLink="./news" routerLinkActive="active"> {{ language.news }} </a>
-          </div>
-          <div class="center link-box2">
-            <a class="link3 link-box-text" routerLink="./join-us" routerLinkActive="active"> {{ language.join }} </a>
-          </div>
-        </div>
+        <nav class="footer-down-bar">
+          <a
+            class="text-link footer-link"
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            {{ language.home }}
+          </a>
+          <a class="text-link footer-link" routerLink="/about" routerLinkActive="active">{{ language.aboutUs }}</a>
+          <a class="text-link footer-link" routerLink="./members" routerLinkActive="active">{{ language.members }}</a>
+          <a class="text-link footer-link" routerLink="./projects" routerLinkActive="active">{{ language.projects }}</a>
+          <a class="text-link footer-link" routerLink="./publications" routerLinkActive="active"
+            >{{ language.publications }}</a
+          >
+          <a class="text-link footer-link" routerLink="./news" routerLinkActive="active">{{ language.news }}</a>
+          <a class="button button-inverse" routerLink="./join-us" routerLinkActive="active">{{ language.join }}</a>
+        </nav>
       </div>
       <div class="contact-div">
         <div class="row">

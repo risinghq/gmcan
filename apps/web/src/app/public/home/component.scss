@@ -1,9 +1,5 @@
 @use "../../shared/components/news/news.component.scss";
 
-$thetransition:
-  transform 0.25s cubic-bezier(0.23, 1, 0.32, 1),
-  visibility 0.25s;
-
 .project {
   padding: 20px 0;
   border-bottom: 1px solid #d7d7e1;
@@ -63,7 +59,7 @@ $thetransition:
 }
 
 @media (max-width: 960px) {
-  .btn-black {
+  .more-button {
     margin-top: 16px;
   }
 }
@@ -117,18 +113,6 @@ $thetransition:
   line-height: 1.17;
   letter-spacing: 0.3px;
   color: #ffffff;
-}
-
-.white-btn {
-  display: inline-block;
-  border-radius: 4px;
-  border: solid 2px #ffffff;
-  color: #ffffff;
-  text-decoration: none;
-  background-color: unset;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.3px;
 }
 
 .know-more {
@@ -283,11 +267,12 @@ $thetransition:
   background-color: #ffffff;
 }
 
-.btn-black {
+.more-button {
   display: flex;
+  width: max-content;
 }
 
-.btn-black.align-center {
+.more-button.align-center {
   margin-left: auto;
   margin-right: auto;
 }
@@ -432,7 +417,7 @@ $thetransition:
   justify-content: center;
   gap: 16px;
 
-  > .btn-black {
+  > .more-button {
     margin-inline: 0;
   }
   margin-top: 12px;
@@ -472,7 +457,7 @@ $thetransition:
     font-size: 40px;
   }
   .counter-text,
-  .white-btn,
+  .hero-button,
   .linea-title {
     font-size: 20px;
   }
@@ -483,7 +468,7 @@ $thetransition:
     padding-left: 112px;
     padding-right: 112px;
   }
-  .white-btn {
+  .hero-button {
     padding: 12px 24px;
     margin-bottom: 32px;
   }
@@ -506,8 +491,7 @@ $thetransition:
   .linea-text,
   .linea-text-green,
   .news-meta,
-  .news-author,
-  .btn-black {
+  .news-author {
     font-size: 15px;
   }
   .other-news-title {
@@ -547,7 +531,7 @@ $thetransition:
   .services-icon {
     height: 84px;
   }
-  .btn-black {
+  .more-button {
     margin-left: 24px;
     margin-top: 12px;
   }
@@ -609,10 +593,8 @@ $thetransition:
   }
   .counter-text,
   .description-info,
-  .white-btn,
   .linea-text,
   .linea-text-green,
-  .btn-black,
   .mt-services {
     font-size: 15px;
   }
@@ -632,7 +614,7 @@ $thetransition:
     padding-top: 32px;
     padding-bottom: 16px;
   }
-  .white-btn {
+  .hero-button {
     padding: 9px;
     width: 100%;
     margin-bottom: 16px;
@@ -665,7 +647,7 @@ $thetransition:
   .services-icon {
     height: 24px;
   }
-  .btn-black {
+  .more-button {
     width: 100%;
     padding-inline: 8px;
     margin-bottom: 24px;
@@ -716,33 +698,5 @@ $thetransition:
   .nopd {
     padding-left: unset;
     padding-right: unset;
-  }
-}
-
-.btn-text2 {
-  line-height: 1.5;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.3px;
-  color: #000000;
-  font-weight: bold;
-  text-decoration: unset;
-  position: relative;
-  &:before {
-    content: "";
-    position: absolute;
-    width: 100%;
-    height: 1px;
-    bottom: 0;
-    left: 0;
-    background-color: #30393a;
-    visibility: hidden;
-    transform: scaleX(0);
-    transition: $thetransition;
-  }
-  &:hover:before,
-  &:focus-visible:before {
-    visibility: visible;
-    transform: scaleX(1);
   }
 }

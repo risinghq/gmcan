@@ -41,18 +41,9 @@
   margin-top: 8px;
 }
 
-.btn-black {
+.button {
   width: 100%;
   margin-top: 16px;
-}
-
-.link {
-  width: max-content;
-  margin-left: auto;
-  margin-right: auto;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1;
 }
 
 [aria-invalid="true"] {
@@ -85,15 +76,9 @@
 .forgot {
   display: block;
   margin-top: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
   font-size: 15px;
   font-weight: 500;
-  letter-spacing: 0.3px;
   color: #30393a;
-  cursor: pointer;
 }
 
 .login-subtitle {
@@ -134,7 +119,7 @@
   .mt-input-16 {
     margin-top: 16px;
   }
-  .btn-black {
+  .button {
     margin-top: 24px;
   }
   .recover-title {

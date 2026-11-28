@@ -8,14 +8,10 @@
     } @else if (linkProblem(); as problem) {
       <h1 class="login-title recover-title">El enlace no es válido</h1>
       <p class="login-subtitle">{{ problem }}</p>
-      <a class="btn-black" routerLink="/login" [queryParams]="{ recover: 1 }">
-        <span class="link">Solicitar un nuevo enlace</span>
-      </a>
+      <a class="button" routerLink="/login" [queryParams]="{ recover: 1 }"> Solicitar un nuevo enlace </a>
     } @else if (success()) {
       <h1 class="login-title succesful-title">¡Contraseña cambiada exitosamente!</h1>
-      <a class="btn-black" routerLink="/login">
-        <span class="link">Ir al inicio de sesión</span>
-      </a>
+      <a class="button" routerLink="/login"> Ir al inicio de sesión </a>
     } @else if (tokenValid()) {
       @let passwordError = fieldError("password");
       @let confirmError = fieldError("confirmPassword");
@@ -52,9 +48,7 @@
         @if (confirmError) {
           <p class="error-text" id="confirm-password-error">{{ confirmError }}</p>
         }
-        <button type="submit" class="btn-black" [disabled]="saving()">
-          <span class="link">Cambiar contraseña</span>
-        </button>
+        <button type="submit" class="button" [disabled]="saving()">Cambiar contraseña</button>
       </form>
     }
   </div>

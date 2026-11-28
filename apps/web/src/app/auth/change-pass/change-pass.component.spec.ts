@@ -20,7 +20,7 @@ describe("ChangePassComponent", () => {
   const page = () => fixture.nativeElement as HTMLElement;
   const verifying = () => page().querySelector('[role="status"]');
   const heading = () => page().querySelector("h1")?.textContent?.trim();
-  const newLinkHref = () => page().querySelector(".login-card a.btn-black")?.getAttribute("href");
+  const newLinkHref = () => page().querySelector(".login-card a.button")?.getAttribute("href");
   const alert = () => page().querySelector('[role="alert"]');
   const submit = () => page().querySelector<HTMLButtonElement>("button[type=submit]");
   const errorFor = (placeholder: string) => {

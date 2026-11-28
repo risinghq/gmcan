@@ -79,8 +79,8 @@
           </button>
           <mat-menu #menu="matMenu" [overlapTrigger]="false">
             <span (mouseleave)="menuTrigger.closeMenu()">
-              <a mat-menu-item class="link" [disableRipple]="true" routerLink="/dashboard/perfil">Mi información</a>
-              <button mat-menu-item type="button" class="link" [disableRipple]="true" (click)="openDialogLogOff()">
+              <a mat-menu-item [disableRipple]="true" routerLink="/dashboard/perfil">Mi información</a>
+              <button mat-menu-item type="button" [disableRipple]="true" (click)="openDialogLogOff()">
                 Cerrar Sesión
               </button>
             </span>
@@ -97,8 +97,6 @@
     Para brindarte una mejor experiencia, recomendamos acceder al administrador desde una computadora de escritorio o
     laptop
   </div>
-  <button type="button" class="auto btn-black-true mb-16" (click)="backToTop()">
-    <span class="btn-text">Volver a la página principal</span>
-  </button>
+  <button type="button" class="auto button mb-16" (click)="backToTop()">Volver a la página principal</button>
   <button type="button" class="anyway" (click)="enterAnyway()">Ingresar de todos modos</button>
 </div>

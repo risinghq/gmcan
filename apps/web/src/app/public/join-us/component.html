@@ -79,8 +79,8 @@
             </div>
           </div>
           <div class="full-width mb-16-8">
-            <button type="submit" class="btn-black email-btn" [disabled]="sending()">
-              <span class="link">{{ language.joinUsText[0].send }}</span>
+            <button type="submit" class="button email-btn" [disabled]="sending()">
+              {{ language.joinUsText[0].send }}
             </button>
           </div>
           @if (sendFailed()) {

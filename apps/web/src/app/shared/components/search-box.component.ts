@@ -21,7 +21,7 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
           (input)="query.set(field.value)"
         />
       </label>
-      <button type="submit" class="btn-black">{{ action() }}</button>
+      <button type="submit" class="button">{{ action() }}</button>
     </form>
   `,
   styles: `

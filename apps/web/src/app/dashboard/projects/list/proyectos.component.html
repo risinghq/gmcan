@@ -12,9 +12,7 @@
           />
           <app-icon class="icon-search-toolbar" name="search" />
         </div>
-        <button type="button" class="center btn-black" (click)="addProject()">
-          <span class="link">Agregar proyecto</span>
-        </button>
+        <button type="button" class="center button" (click)="addProject()">Agregar proyecto</button>
       </div>
       <table mat-table [dataSource]="table.dataSource" [hidden]="table.notFound()" matSort>
         <ng-container matColumnDef="titulo">
