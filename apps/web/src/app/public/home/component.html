@@ -33,7 +33,7 @@
         </div>
         <div class="linea-title">{{ linea.name }}</div>
         <div class="linea-text">{{ linea.description }}</div>
-        <a class="linea-text-green" routerLink="/about/research-lines"> {{ language.seeMore }} </a>
+        <a class="linea-text-green hit-area" routerLink="/about/research-lines"> {{ language.seeMore }} </a>
       </mat-card>
     </div>
     }
@@ -117,7 +117,7 @@
           <div class="method-title">{{ metodo.name }}</div>
         </div>
         <div class="linea-text method-text" [innerHTML]="metodo.description"></div>
-        <a class="linea-text-green method-green" routerLink="/about/methods"> {{ language.seeMore }} </a>
+        <a class="linea-text-green method-green hit-area" routerLink="/about/methods"> {{ language.seeMore }} </a>
       </mat-card>
     </div>
     }
