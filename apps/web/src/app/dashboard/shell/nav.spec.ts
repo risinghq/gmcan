@@ -1,17 +1,17 @@
-import type { Capability } from "@app/shared/models/capabilities";
+import type { Permission } from "@gmcan/contracts/admin";
 import { describe, expect, it } from "vitest";
 
 import { DASHBOARD_NAV, visibleNav } from "./nav";
 
 const granted =
-  (...capabilities: Capability[]) =>
-  (capability: Capability) =>
+  (...capabilities: Permission[]) =>
+  (capability: Permission) =>
     capabilities.includes(capability);
 
-const paths = (capabilities: Capability[]) =>
+const paths = (capabilities: Permission[]) =>
   visibleNav(DASHBOARD_NAV, granted(...capabilities)).flatMap((section) => section.links.map((link) => link.path));
 
-const titles = (capabilities: Capability[]) =>
+const titles = (capabilities: Permission[]) =>
   visibleNav(DASHBOARD_NAV, granted(...capabilities)).map((section) => section.title);
 
 describe("visibleNav", () => {

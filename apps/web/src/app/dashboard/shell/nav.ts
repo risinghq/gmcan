@@ -1,11 +1,11 @@
 import type { IconName } from "@app/shared/components/icon/icons";
-import type { Capability } from "@app/shared/models/capabilities";
+import type { Permission } from "@gmcan/contracts/admin";
 
 export interface NavLink {
   path: string;
   label: string;
   icon: IconName;
-  capability?: Capability;
+  capability?: Permission;
 }
 
 export interface NavSection {
@@ -75,7 +75,7 @@ export const DASHBOARD_NAV: NavSection[] = [
 ];
 
 /** A section left with no link the member may open is dropped. */
-export function visibleNav(nav: NavSection[], can: (capability: Capability) => boolean): NavSection[] {
+export function visibleNav(nav: NavSection[], can: (capability: Permission) => boolean): NavSection[] {
   return nav
     .map((section) => ({
       ...section,

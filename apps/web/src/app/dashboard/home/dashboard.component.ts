@@ -3,10 +3,10 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import type { IconName } from "@app/shared/components/icon/icons";
-import type { Capability } from "@app/shared/models/capabilities";
 import { AuthzService } from "@app/shared/services/authz.service";
 import { type DashboardCountItem, DashboardService } from "@app/shared/services/dashboard.service";
 import { GLOBAL } from "@app/shared/services/global";
+import type { Permission } from "@gmcan/contracts/admin";
 import { ArcElement, type ChartDataset, type ChartOptions, PieController, Tooltip } from "chart.js";
 import { BaseChartDirective, provideCharts } from "ng2-charts";
 import { EMPTY } from "rxjs";
@@ -25,7 +25,7 @@ interface Action {
   icon: IconName;
   title: string;
   text: string;
-  capability?: Capability;
+  capability?: Permission;
 }
 
 const ACTIONS: Action[] = [

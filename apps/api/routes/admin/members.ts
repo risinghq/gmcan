@@ -9,15 +9,12 @@ import { notFound } from "../../lib/errors/app-error.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
 import {
-  addMemberToGroup,
   createMember,
   deleteMember,
   getAdminMember,
   getMemberPublishability,
   listAdminMembers,
-  listMemberGroups,
   memberExists,
-  removeMemberFromGroup,
   searchAuthorPool,
   updateMember,
   verifyEmailExists,
@@ -102,35 +99,5 @@ router.delete("/:id", requirePermission("members.write"), validate("param", IdPa
   await deleteMember(id);
   return c.json(okStatus());
 });
-
-router.get("/:id/groups", requirePermission("members.read"), validate("param", IdParam), async (c) => {
-  const { id } = c.req.valid("param");
-  const rows = await listMemberGroups(id);
-  return c.json(rows);
-});
-
-router.post(
-  "/:id/groups",
-  requirePermission("members.write"),
-  validate("param", IdParam),
-  validate("json", z.object({ groupId: z.number().int() })),
-  async (c) => {
-    const { id } = c.req.valid("param");
-    const { groupId } = c.req.valid("json");
-    await addMemberToGroup(id, groupId);
-    return c.json(okStatus(), 201);
-  },
-);
-
-router.delete(
-  "/:id/groups/:groupId",
-  requirePermission("members.write"),
-  validate("param", IdParam.extend({ groupId: z.coerce.number().int().positive() })),
-  async (c) => {
-    const { id, groupId } = c.req.valid("param");
-    await removeMemberFromGroup(id, groupId);
-    return c.json(okStatus());
-  },
-);
 
 export default router;

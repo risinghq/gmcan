@@ -4,7 +4,7 @@ import { permissionsForRole, roleByCode } from "../authz/permissions.js";
 import { can } from "../authz/policy.js";
 import type { Actor, Permission } from "../authz/types.js";
 import { forbidden, unauthorized } from "../lib/errors/app-error.js";
-import { getMemberFull } from "../services/member.service.js";
+import { getAccountMember } from "../services/member.service.js";
 import { AUTH_EXEMPT_PATHS } from "./auth-exempt.js";
 
 declare module "hono" {
@@ -34,8 +34,7 @@ export const loadActor: MiddlewareHandler = async (c: Context, next: Next) => {
   const memberId = c.get("memberId");
   if (!memberId) throw unauthorized();
 
-  const locale = c.get("locale");
-  const member = await getMemberFull(memberId, locale);
+  const member = await getAccountMember(memberId);
   if (!member) throw unauthorized();
 
   const role = roleByCode[member.roleCode];

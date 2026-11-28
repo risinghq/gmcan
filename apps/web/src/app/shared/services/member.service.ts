@@ -2,17 +2,16 @@ import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import type {
   AdminMember,
+  AdminMemberListItem,
   AuthorCandidate,
   MemberCreate,
   MemberProfileWrite,
+  MemberPublishability,
   MemberWrite,
 } from "@gmcan/contracts/admin";
-import type { AdminMemberListItem } from "@gmcan/contracts/admin";
-import type { MemberPublishability } from "@gmcan/contracts/admin";
 import type { MemberTypeCode, PublicMember, PublicMemberProfile } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
-import type { MemberGroup } from "../models/member";
 import { GLOBAL } from "./global";
 
 @Injectable({ providedIn: "root" })
@@ -65,18 +64,6 @@ export class MemberService {
 
   searchAuthors(q: string): Observable<AuthorCandidate[]> {
     return this.http.get<AuthorCandidate[]>(GLOBAL.admin("members/authors/search"), { params: { q } });
-  }
-
-  getMemberGroups(id: number): Observable<MemberGroup[]> {
-    return this.http.get<MemberGroup[]>(GLOBAL.admin(`members/${id}/groups`));
-  }
-
-  addMemberToGroup(id: number, groupId: number): Observable<{ status: number }> {
-    return this.http.post<{ status: number }>(GLOBAL.admin(`members/${id}/groups`), { groupId });
-  }
-
-  removeMemberFromGroup(id: number, groupId: number): Observable<{ status: number }> {
-    return this.http.delete<{ status: number }>(GLOBAL.admin(`members/${id}/groups/${groupId}`));
   }
 
   verifyEmail(email: string): Observable<{ exists: boolean }> {
