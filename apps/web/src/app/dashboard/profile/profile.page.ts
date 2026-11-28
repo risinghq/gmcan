@@ -86,8 +86,8 @@ function passwordForm() {
           </app-member-fields>
         </form>
         <div class="flex-news mb-32">
-          <button type="button" class="right btn-black" [disabled]="!canSave()" (click)="save()">
-            <span class="link link-set">Actualizar información</span>
+          <button type="button" class="right button" [disabled]="!canSave()" (click)="save()">
+            Actualizar información
           </button>
         </div>
         <form [formGroup]="password">
@@ -121,8 +121,8 @@ function passwordForm() {
           </div>
         </form>
         <div class="flex-news">
-          <button type="button" class="right btn-black" [disabled]="!canChangePassword()" (click)="changePassword()">
-            <span class="link link-set">Actualizar contraseña</span>
+          <button type="button" class="right button" [disabled]="!canChangePassword()" (click)="changePassword()">
+            Actualizar contraseña
           </button>
         </div>
       </div>

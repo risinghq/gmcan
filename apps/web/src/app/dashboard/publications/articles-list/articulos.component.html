@@ -11,9 +11,7 @@
         />
         <app-icon class="icon-search-toolbar" name="search" />
       </div>
-      <button type="button" class="center btn-black" (click)="addArticle()">
-        <span class="link">Agregar artículo</span>
-      </button>
+      <button type="button" class="center button" (click)="addArticle()">Agregar artículo</button>
     </div>
     <table mat-table [dataSource]="articles.dataSource" [hidden]="articles.notFound()" matSort #articlesSort="matSort">
       <ng-container matColumnDef="titulo">
@@ -76,9 +74,7 @@
         />
         <app-icon class="icon-search-toolbar" name="search" />
       </div>
-      <button type="button" class="center btn-black" (click)="addRevista()">
-        <span class="link">Agregar revista</span>
-      </button>
+      <button type="button" class="center button" (click)="addRevista()">Agregar revista</button>
     </div>
     <table mat-table [dataSource]="journals.dataSource" [hidden]="journals.notFound()" matSort #journalsSort="matSort">
       <ng-container matColumnDef="nombre">

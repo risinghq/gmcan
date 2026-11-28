@@ -23,9 +23,7 @@
           <option [value]="newsType.code">{{ newsType.name }}</option>
         }
       </select>
-      <button type="button" class="center btn-black" (click)="addNews()">
-        <span class="link">Agregar noticia</span>
-      </button>
+      <button type="button" class="center button" (click)="addNews()">Agregar noticia</button>
     </div>
 
     @let rows = items();

@@ -4,7 +4,7 @@
 <div class="page primer-box">
   <div class="center">
     <h1 class="description-info">{{ info.summary }}</h1>
-    <a class="white-btn" routerLink="/about">{{ language.knowAboutUs }}</a>
+    <a class="button button-inverse hero-button" routerLink="/about">{{ language.knowAboutUs }}</a>
   </div>
   <div class="numbers-div">
     @for (counter of counters; track $index) {
@@ -42,9 +42,7 @@
   <div class="grey-title">{{ language.knowAbout }}</div>
   <div class="flex-news">
     <h2 class="black-title">{{ language.newsminus }}</h2>
-    <a class="btn-black hide-mobile" routerLink="/news">
-      <span class="btn-text2"> {{ language.seeNews }} </span>
-    </a>
+    <a class="button more-button hide-mobile" routerLink="/news"> {{ language.seeNews }} </a>
   </div>
   <div class="row mb-news">
     <div class="col-lg-8 grid">
@@ -83,9 +81,7 @@
       }
     </div>
   </div>
-  <a class="btn-black hide-desktop" routerLink="/news">
-    <span class="btn-text2"> {{ language.seeNews }} </span>
-  </a>
+  <a class="button more-button hide-desktop" routerLink="/news"> {{ language.seeNews }} </a>
   }
   <div class="services-card">
     <img class="services-icon" loading="lazy" src="/img/icons/bulb.svg" alt="" />
@@ -97,13 +93,9 @@
       </p>
       }
     </div>
-    <a class="btn-black align-center hide-mobile" routerLink="/about">
-      <span class="btn-text2"> {{ language.knowMore }} </span>
-    </a>
+    <a class="button more-button align-center hide-mobile" routerLink="/about"> {{ language.knowMore }} </a>
   </div>
-  <a class="btn-black hide-desktop" routerLink="/about">
-    <span class="btn-text2"> {{ language.knowMore }} </span>
-  </a>
+  <a class="button more-button hide-desktop" routerLink="/about"> {{ language.knowMore }} </a>
   <div class="future-work">
     <div class="interested-text">{{ language.interested }}</div>
     <div class="know-more-text">
@@ -111,12 +103,8 @@
       <a class="know-more-link" routerLink="/about/future-work">{{ language.knowWork2 }}</a>
     </div>
     <div class="flex-news btn-knowmore">
-      <a class="btn-black" routerLink="/about/future-work">
-        <span class="btn-text2"> {{ language.goTo }} </span>
-      </a>
-      <a class="btn-black" routerLink="/join-us">
-        <span class="btn-text2"> {{ language.join }} </span>
-      </a>
+      <a class="button more-button" routerLink="/about/future-work"> {{ language.goTo }} </a>
+      <a class="button more-button" routerLink="/join-us"> {{ language.join }} </a>
     </div>
   </div>
   <div class="grey-title mt-48">{{ language.knowAbout2 }}</div>
@@ -137,9 +125,7 @@
   <div class="grey-title mt-publications">{{ language.knowAbout }}</div>
   <div class="flex-news">
     <h2 class="black-title">{{ language.publicationsminus }}</h2>
-    <a class="btn-black hide-mobile" routerLink="/publications">
-      <span class="btn-text2"> {{ language.seePublications }} </span>
-    </a>
+    <a class="button more-button hide-mobile" routerLink="/publications"> {{ language.seePublications }} </a>
   </div>
   <div class="publication-list">
     @for (publicacion of publicaciones | slice: 0 : 5; track publicacion.id) {
@@ -181,15 +167,11 @@
     <app-publication-item class="hide-desktop" [publication]="publicacion" />
     }
   </div>
-  <a class="btn-black hide-desktop" routerLink="/publications">
-    <span class="btn-text2"> {{ language.seePublications }} </span>
-  </a>
+  <a class="button more-button hide-desktop" routerLink="/publications"> {{ language.seePublications }} </a>
   <div class="grey-title mt-publications">{{ language.knowAbout2 }}</div>
   <div class="flex-news">
     <h2 class="black-title">{{ language.projectsminus }}</h2>
-    <a class="btn-black hide-mobile" routerLink="/projects">
-      <span class="btn-text2"> {{ language.seeProjects }} </span>
-    </a>
+    <a class="button more-button hide-mobile" routerLink="/projects"> {{ language.seeProjects }} </a>
   </div>
   <div class="publication-list">
     @for (proyecto of proyectos | slice: 0 : 5; track proyecto.id) {
@@ -226,7 +208,5 @@
     <app-project-item class="hide-desktop" [project]="proyecto" />
     }
   </div>
-  <a class="btn-black hide-desktop" routerLink="/projects">
-    <span class="btn-text2"> {{ language.seeProjects }} </span>
-  </a>
+  <a class="button more-button hide-desktop" routerLink="/projects"> {{ language.seeProjects }} </a>
 </div>

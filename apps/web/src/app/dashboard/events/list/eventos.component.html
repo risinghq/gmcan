@@ -11,9 +11,7 @@
         />
         <app-icon class="icon-search-toolbar" name="search" />
       </div>
-      <button type="button" class="center btn-black" (click)="addResumen()">
-        <span class="link">Agregar resumen</span>
-      </button>
+      <button type="button" class="center button" (click)="addResumen()">Agregar resumen</button>
     </div>
     <table
       mat-table
@@ -76,9 +74,7 @@
         />
         <app-icon class="icon-search-toolbar" name="search" />
       </div>
-      <button type="button" class="center btn-black" (click)="addEvento()">
-        <span class="link">Agregar evento</span>
-      </button>
+      <button type="button" class="center button" (click)="addEvento()">Agregar evento</button>
     </div>
     <table mat-table [dataSource]="events.dataSource" [hidden]="events.notFound()" matSort #eventsSort="matSort">
       <ng-container matColumnDef="nombre">

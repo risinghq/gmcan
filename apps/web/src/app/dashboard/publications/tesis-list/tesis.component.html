@@ -11,9 +11,7 @@
         />
         <app-icon class="icon-search-toolbar" name="search" />
       </div>
-      <button type="button" class="center btn-black" (click)="addThesis()">
-        <span class="link">Agregar tesis</span>
-      </button>
+      <button type="button" class="center button" (click)="addThesis()">Agregar tesis</button>
     </div>
     <table mat-table [dataSource]="theses.dataSource" [hidden]="theses.notFound()" matSort #thesesSort="matSort">
       <ng-container matColumnDef="titulo">
@@ -79,9 +77,7 @@
         />
         <app-icon class="icon-search-toolbar" name="search" />
       </div>
-      <button type="button" class="center btn-black" (click)="addUniversidad()">
-        <span class="link">Agregar universidad</span>
-      </button>
+      <button type="button" class="center button" (click)="addUniversidad()">Agregar universidad</button>
     </div>
     <table
       mat-table

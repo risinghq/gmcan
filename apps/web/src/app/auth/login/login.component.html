@@ -37,10 +37,10 @@
         @if (passwordError) {
           <p class="error-text" id="login-password-error">{{ passwordError }}</p>
         }
-        <button type="submit" class="btn-black" [disabled]="loading()">
-          <span class="link">{{ language.loginText[0].login }}</span>
+        <button type="submit" class="button" [disabled]="loading()">
+          {{ language.loginText[0].login }}
         </button>
-        <button type="button" class="forgot link" (click)="change()">
+        <button type="button" class="forgot text-link" (click)="change()">
           {{ language.loginText[0].forgot }}
         </button>
       </form>
@@ -69,9 +69,7 @@
         @if (recoverError) {
           <p class="error-text" id="recover-email-error">{{ recoverError }}</p>
         }
-        <button type="submit" class="btn-black" [disabled]="loading()">
-          <span class="link">Recuperar contraseña</span>
-        </button>
+        <button type="submit" class="button" [disabled]="loading()">Recuperar contraseña</button>
       </form>
     }
   </div>

@@ -172,7 +172,7 @@ function toNewsWrite(value: NewsFormValue, statusCode: NewsStatusCode): NewsWrit
         </div>
       </form>
       <div formAction class="mr-16">
-        <button type="button" class="link link-set" [disabled]="!valid() || saving()" (click)="saveDraft()">
+        <button type="button" class="text-link" [disabled]="!valid() || saving()" (click)="saveDraft()">
           {{ published() ? "Dejar de publicar y guardar cambios" : "Guardar sin publicar" }}
         </button>
       </div>

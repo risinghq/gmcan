@@ -55,8 +55,8 @@ import { ContentTable } from "./table";
         />
         <app-icon class="icon-search-toolbar" name="search" />
       </div>
-      <a class="center btn-black" [routerLink]="list.addRoute">
-        <span class="link">{{ addLabel() }}</span>
+      <a class="center button" [routerLink]="list.addRoute">
+        {{ addLabel() }}
       </a>
     </div>
     <table mat-table [dataSource]="list.dataSource" [hidden]="list.notFound()" matSort>

@@ -19,7 +19,7 @@ import { requiredText } from "./text-fields";
         ></textarea>
         <button
           type="button"
-          class="link green-text ml-16"
+          class="text-link green-text ml-16"
           [attr.aria-label]="'Quitar ' + label().toLowerCase() + ' ' + (i + 1)"
           (click)="remove(i)"
         >
@@ -27,7 +27,7 @@ import { requiredText } from "./text-fields";
         </button>
       </div>
     }
-    <button type="button" class="link green-text mb-12" (click)="add()">+ Agregar</button>
+    <button type="button" class="text-link green-text mb-12" (click)="add()">+ Agregar</button>
   `,
 })
 export class TextListComponent {

@@ -44,18 +44,9 @@
   margin-top: 8px;
 }
 
-.btn-black {
+.button {
   width: 100%;
   margin-top: 16px;
-}
-
-.link {
-  width: max-content;
-  margin-left: auto;
-  margin-right: auto;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1;
 }
 
 [aria-invalid="true"] {
@@ -120,7 +111,7 @@
   .mt-input-16 {
     margin-top: 16px;
   }
-  .btn-black {
+  .button {
     margin-top: 24px;
   }
   .recover-title {

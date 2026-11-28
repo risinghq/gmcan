@@ -17,14 +17,14 @@ import { BackLinkComponent } from "@app/shared/components/back-link.component";
         <ng-content />
         <div class="flex-news">
           @if (deleteLabel(); as label) {
-            <button type="button" class="btn-black btn-red" [disabled]="busy()" (click)="remove.emit()">
-              <span class="link link-set link-red">{{ label }}</span>
+            <button type="button" class="button button-danger" [disabled]="busy()" (click)="remove.emit()">
+              {{ label }}
             </button>
           }
           <div class="right flex-news">
             <ng-content select="[formAction]" />
-            <button type="button" class="btn-black" [disabled]="!canSave()" (click)="save.emit()">
-              <span class="link link-set">{{ saveLabel() }}</span>
+            <button type="button" class="button" [disabled]="!canSave()" (click)="save.emit()">
+              {{ saveLabel() }}
             </button>
           </div>
         </div>

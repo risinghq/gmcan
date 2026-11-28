@@ -36,8 +36,8 @@ import { UiStateService } from "@app/shared/services/ui-state.service";
       <p class="sent-thanks">{{ text.thanks }}</p>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <a class="btn-black" routerLink="/" mat-dialog-close>
-        <span class="link link-set">{{ text.back }}</span>
+      <a class="button" routerLink="/" mat-dialog-close>
+        {{ text.back }}
       </a>
     </mat-dialog-actions>
   `,

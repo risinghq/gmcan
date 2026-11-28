@@ -26,9 +26,9 @@ export interface ConfirmDialogData {
     </div>
     <mat-dialog-content class="mat-text-dialog">{{ data.text }}</mat-dialog-content>
     <mat-dialog-actions class="mat-dialog-justify" align="end">
-      <button type="button" class="cancel-button link link-set" [mat-dialog-close]="true">{{ data.confirm }}</button>
-      <button type="button" class="btn-black" [mat-dialog-close]="false" cdkFocusInitial>
-        <span class="link link-set">{{ data.dismiss }}</span>
+      <button type="button" class="cancel-button text-link" [mat-dialog-close]="true">{{ data.confirm }}</button>
+      <button type="button" class="button" [mat-dialog-close]="false" cdkFocusInitial>
+        {{ data.dismiss }}
       </button>
     </mat-dialog-actions>
   `,
