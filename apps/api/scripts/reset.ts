@@ -111,18 +111,23 @@ function runRemoteSql(name: string, sql: string) {
  */
 function dropTables(tables: Array<{ name: string; sql: string }>): string {
   const virtual = tables.filter((table) => /^create virtual table/i.test(table.sql)).map((table) => table.name);
-  let remaining = tables
-    .filter((table) => !virtual.some((owner) => table.name === owner || table.name.startsWith(`${owner}_`)))
-    .map((table) => ({ name: table.name, parents: referencedTables(table) }));
+  const owned = tables.filter(
+    (table) => !virtual.some((owner) => table.name === owner || table.name.startsWith(`${owner}_`)),
+  );
+  return [...virtual, ...childrenFirst(owned)].map((name) => `DROP TABLE "${name}";`).join("\n");
+}
 
-  const order = [...virtual];
+/** Orders tables so that each comes before every table it references. */
+function childrenFirst(tables: Array<{ name: string; sql: string }>): string[] {
+  let remaining = tables.map((table) => ({ name: table.name, parents: referencedTables(table) }));
+  const order: string[] = [];
   while (remaining.length > 0) {
     const leaves = remaining.filter((table) => !remaining.some((other) => other.parents.has(table.name)));
     if (leaves.length === 0) throw new Error(`Foreign keys form a cycle among ${remaining.map((t) => t.name)}`);
     order.push(...leaves.map((table) => table.name));
     remaining = remaining.filter((table) => !leaves.includes(table));
   }
-  return order.map((name) => `DROP TABLE "${name}";`).join("\n");
+  return order;
 }
 
 function referencedTables(table: { name: string; sql: string }): Set<string> {
@@ -136,11 +141,13 @@ function dumpData(): string {
   const [file] = files;
   if (!file || files.length > 1) throw new Error(`Expected one local D1 database under ${dbDir}, found ${files}`);
   const sqlite = new Database(join(dbDir, file), { readonly: true });
-  const tables = sqlite
-    .query<{ name: string }, []>("select name from sqlite_master where type = 'table' order by rowid")
-    .all()
-    .map((row) => row.name)
-    .filter((name) => !DERIVED_TABLES.test(name));
+  // D1 refuses a seed file whose child rows precede their parents, even with deferred foreign keys.
+  const tables = childrenFirst(
+    sqlite
+      .query<{ name: string; sql: string }, []>("select name, sql from sqlite_master where type = 'table'")
+      .all()
+      .filter((table) => !DERIVED_TABLES.test(table.name)),
+  ).toReversed();
 
   const statements = ["PRAGMA defer_foreign_keys = on;"];
   for (const table of tables) {
