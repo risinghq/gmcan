@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 
-import { ErrorEnvelopeSchema } from "@gmcan/contracts/error";
+import { errorOf } from "@gmcan/contracts/error";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
@@ -79,10 +79,9 @@ async function expectError(res: Response, status: number, code: string) {
   const text = await res.text();
   expect(res.status).toBe(status);
   expect(res.headers.get("content-type")).toContain("application/json");
-  const parsed = ErrorEnvelopeSchema.safeParse(JSON.parse(text));
-  expect(parsed.success).toBe(true);
-  expect(parsed.data?.error).toMatchObject({ status, code });
-  expect(parsed.data?.error.traceId).toBeTruthy();
+  const error = errorOf(JSON.parse(text));
+  expect(error).toMatchObject({ status, code });
+  expect(error?.traceId).toBeTruthy();
 }
 
 beforeEach(async () => {

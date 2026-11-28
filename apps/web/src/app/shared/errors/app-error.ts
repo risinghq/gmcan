@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { ErrorEnvelopeSchema } from "@gmcan/contracts/error";
-import type { AppErrorCode } from "@gmcan/contracts/error";
+import { type AppErrorCode, errorOf } from "@gmcan/contracts/error";
 
 export type NavigationAppError = {
   code: AppErrorCode;
@@ -22,14 +21,9 @@ export function toNavigationAppError(error: unknown): NavigationAppError {
   }
 
   if (error instanceof HttpErrorResponse) {
-    const parsed = ErrorEnvelopeSchema.safeParse(error.error);
-    if (parsed.success) {
-      return {
-        code: parsed.data.error.code,
-        message: parsed.data.error.message,
-        details: parsed.data.error.details,
-        cause: error,
-      };
+    const envelope = errorOf(error.error);
+    if (envelope) {
+      return { code: envelope.code, message: envelope.message, details: envelope.details, cause: error };
     }
   }
 

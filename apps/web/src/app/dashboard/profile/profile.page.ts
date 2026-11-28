@@ -24,7 +24,7 @@ import { AuthService } from "@app/shared/services/auth.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { MemberService } from "@app/shared/services/member.service";
 import type { AdminMember } from "@gmcan/contracts/admin";
-import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/public";
+import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../content/forms/content-form-flow";

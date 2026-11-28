@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 
-import { ErrorEnvelopeSchema } from "@gmcan/contracts/error";
+import { errorOf } from "@gmcan/contracts/error";
 import { Hono } from "hono";
 
 import { app } from "../app.js";
@@ -297,7 +297,7 @@ describe("requesting a reset", () => {
     const responses = await Promise.all([EMAIL, "nobody@example.test"].map((email) => requestReset(email)));
     const bodies = await Promise.all(responses.map((res) => res.json()));
     expect(responses.map((res) => res.status)).toEqual([503, 503]);
-    for (const body of bodies) expect(ErrorEnvelopeSchema.safeParse(body).success).toBe(true);
+    for (const body of bodies) expect(errorOf(body)).toMatchObject({ code: "upstream_failure", status: 503 });
     expect(queued).toHaveLength(0);
     expect(sent).toHaveLength(0);
     expect(await db.selectFrom("password_reset").select("memberId").execute()).toEqual([]);

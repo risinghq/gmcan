@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { ErrorEnvelopeSchema } from "@gmcan/contracts/error";
+import { errorOf } from "@gmcan/contracts/error";
 import { Glob } from "bun";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -26,7 +26,7 @@ describe("respond", () => {
   test("a body that breaks its contract is a 500, not a malformed 200", async () => {
     const res = await pointApp({ x: "one" }).request("/");
     expect(res.status).toBe(500);
-    expect(ErrorEnvelopeSchema.parse(await res.json()).error.code).toBe("internal_error");
+    expect(errorOf(await res.json())?.code).toBe("internal_error");
   });
 
   test("no route writes a JSON body without its contract", async () => {

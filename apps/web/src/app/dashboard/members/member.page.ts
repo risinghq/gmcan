@@ -17,7 +17,8 @@ import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { MemberService } from "@app/shared/services/member.service";
 import type { AdminMember, MemberWrite } from "@gmcan/contracts/admin";
-import { type MemberTypeCode, PASSWORD_MIN_LENGTH, type RoleCode } from "@gmcan/contracts/public";
+import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
+import type { MemberTypeCode, RoleCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../content/forms/content-form-flow";

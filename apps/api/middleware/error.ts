@@ -1,11 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import {
-  type AppErrorCode,
-  type ErrorEnvelope,
-  type ErrorHttpStatus,
-  ErrorHttpStatusSchema,
-} from "@gmcan/contracts/error";
+import { type AppErrorCode, type ErrorEnvelope, type ErrorHttpStatus, isErrorHttpStatus } from "@gmcan/contracts/error";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 
@@ -19,8 +14,7 @@ function jsonError(c: Context, status: ErrorHttpStatus, code: AppErrorCode, mess
 
 /** Return the status only when the error contract declares it. */
 function declaredStatus(status: number): ErrorHttpStatus | undefined {
-  const parsed = ErrorHttpStatusSchema.safeParse(status);
-  return parsed.success ? parsed.data : undefined;
+  return isErrorHttpStatus(status) ? status : undefined;
 }
 
 /**
