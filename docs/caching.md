@@ -10,16 +10,16 @@ request, and every page request, through
 
 A repeat read skips the hop to the API Worker and every query behind it.
 
-| Aspect            | Rule                                                                                                                                                                         |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What is cached    | `GET` responses that are `200` and carry `Cache-Control: public` with a positive `max-age`. Other methods and `/api/email/*` skip the cache.                                 |
-| Who marks them    | [`middleware/public-cache.ts`](../apps/api/middleware/public-cache.ts) adds `public, max-age=60` to successful public reads that set no policy of their own.                 |
-| Not cached        | Admin responses and private files, which send no public policy or `private, no-store`.                                                                                       |
-| Key               | The request URL, query string included, plus the `Accept-Language` header, because the API picks the content language from it.                                               |
-| Expiry            | Fresh for 60 seconds, then stale for an hour, as the web Worker records on the stored copy. Asset copies are fresh for 60 seconds and never stale.                           |
-| Who populates it  | The web Worker, with `cache.put` on a miss and when the background refresh of a stale entry gets a shareable answer. Nothing else writes to it.                              |
-| What invalidates  | There is no purge. A refresh replaces an entry, or deletes it when the API's answer is not shareable, such as a 404. Otherwise an entry stays until its stale hour runs out. |
-| Visible to client | `X-Cache: HIT`, `STALE` or `MISS` on a response that was shareable or came from the cache. Other API responses carry no `X-Cache` header.                                    |
+| Aspect            | Rule                                                                                                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What is cached    | `GET` responses that are `200` and carry `Cache-Control: public` with a positive `max-age`. Other methods and `/api/email/*` skip the cache.                                        |
+| Who marks them    | [`middleware/public-cache.ts`](../apps/api/middleware/public-cache.ts) adds `public, max-age=60` to successful public reads that set no policy of their own.                        |
+| Not cached        | Admin responses and private files, which send no public policy or `private, no-store`.                                                                                              |
+| Key               | The request URL, query string included; the `Accept-Language` header, because the API picks the content language from it; and the [content version](#content-version).              |
+| Expiry            | Fresh for 60 seconds, then stale for an hour, as the web Worker records on the stored copy. Asset copies are fresh for 60 seconds and never stale.                                  |
+| Who populates it  | The web Worker, with `cache.put` on a miss and when the background refresh of a stale entry gets a shareable answer. Nothing else writes to it.                                     |
+| What invalidates  | A new [content version](#content-version), which moves every request to new keys. A refresh replaces an entry, or deletes it when the API's answer is not shareable, such as a 404. |
+| Visible to client | `X-Cache: HIT`, `STALE` or `MISS` on a response that was shareable or came from the cache. Other API responses carry no `X-Cache` header.                                           |
 
 Inline public files answer `public, max-age=31536000, immutable`
 ([`lib/upload.ts`](../apps/api/lib/upload.ts)). The edge still holds their copy
@@ -69,24 +69,37 @@ leave a key held in an isolate that stays alive. The entry then stays stale
 until its retention runs out, after which the request is a `MISS`, which does
 not use the set and writes a new entry.
 
+## Content version
+
+The API keeps one content version in the `site_state` table
+([`services/content-version.service.ts`](../apps/api/services/content-version.service.ts)).
+Every admin request that is not a read and answers below 400 replaces it with a
+new random value
+([`middleware/content-version.ts`](../apps/api/middleware/content-version.ts)).
+A reset also gives it a new value, because the migration that creates the row
+picks one. `GET /api/content-version` answers it with `no-store`.
+
+The web Worker reads it at most once every 10 seconds per isolate
+([`content-version.ts`](../apps/web/src/content-version.ts)) and puts it in
+every API and page key. When the API cannot answer, the isolate keeps the last
+version it read.
+
 ## What a visitor sees after an edit
 
-After an admin write, a public page can show the old content from the edge until
-the first request after 60 seconds has refreshed the copy, and up to another 60
-seconds if the visitor's browser holds its own copy of the response
-(`max-age=60`). The browser that made the edit is no exception: its next read
-goes through the same browser and edge copies.
+After an admin write, an isolate that read the content version before the write
+keeps serving the old keys for up to 10 seconds. Then its requests miss and
+fetch new copies. A visitor's browser can still hold its own copy of an API
+response for up to 60 seconds (`max-age=60`).
 
-A rendered page has its own entry, refreshed on the same schedule. Server-side
-rendering reaches the API through the service binding directly, not through the
-API cache, so a page and the API read behind it refresh independently.
+Server-side rendering reaches the API through the service binding directly, not
+through the API cache, so a new render always reads the current content.
 
 ## Pages
 
 | Aspect         | Rule                                                                                                                                                                                                                                            |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | What is cached | `GET` pages that answer `200` with `text/html` and set no cookie. For the dashboard, `/login` and `/reset-password`, which render in the browser ([`app.routes.server.ts`](../apps/web/src/app/app.routes.server.ts)), that is the empty shell. |
-| Key            | The page URL plus the deployed version (`CF_VERSION_METADATA`), so a deploy starts with an empty page cache.                                                                                                                                    |
+| Key            | The page URL, the deployed version (`CF_VERSION_METADATA`) and the [content version](#content-version), so a deploy or an admin write starts an empty page cache.                                                                               |
 | Expiry         | Fresh for 60 seconds, then stale for an hour, with the same `HIT`, `STALE` and `MISS` states as API reads.                                                                                                                                      |
 | Browser        | Pages answer `Cache-Control: no-cache`, so a browser revalidates every visit and the edge copy keeps it fast.                                                                                                                                   |
 

@@ -48,11 +48,11 @@ D1 allows 100 bound parameters per statement. Insert many rows with
 
 ## Sample data
 
-The migrations insert no rows, so the seed is what fills the `locale` table, the
-lookup tables (genders, prefixes, roles, member, publication and news kinds,
-currencies), the research group, its research lines, methods, equipment and
-software, members, news, journals, universities, events, a project and
-publications, then uploads sample files to R2 and binds them
+The migrations insert one row, the content version in `site_state`. The seed
+fills the `locale` table, the lookup tables (genders, prefixes, roles, member,
+publication and news kinds, currencies), the research group, its research lines,
+methods, equipment and software, members, news, journals, universities, events,
+a project and publications, then uploads sample files to R2 and binds them
 ([assets](assets.md)).
 
 ```sh
@@ -85,6 +85,7 @@ table, and the `Database` interface that Kysely uses to type queries. Groups:
 | Files        | `asset`, `asset_audit` and one `<owner>_asset` binding table per owner type                                                       |
 | Translations | `<table>_translation` for each table with localized text                                                                          |
 | Search       | `news_fts`, an FTS5 virtual table kept current by triggers. It is not in `schema.ts`; the first migration creates it.             |
+| Site         | `site_state`, one row whose `contentVersion` changes on every admin write ([caching](caching.md#content-version))                 |
 
 Dates are stored as text, either `YYYY-MM-DD` or an ISO 8601 timestamp. Flags
 such as `member.isActive` are integers, 0 or 1.

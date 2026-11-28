@@ -24,6 +24,7 @@ class MemoryCache {
 
 function setup(headers: Record<string, string> = { "Cache-Control": "public, max-age=60" }) {
   let body = "v1";
+  let content = "c1";
   let status = 200;
   let calls = 0;
   const api: ServiceBinding = {
@@ -40,17 +41,23 @@ function setup(headers: Record<string, string> = { "Cache-Control": "public, max
     publish(next: string) {
       body = next;
     },
+    /** An admin write: new content and a new content version. */
+    edit(next: string) {
+      body = next;
+      content = `c-${next}`;
+    },
     respondWith(next: number) {
       status = next;
     },
     async get(path: string, language = "es") {
       const request = new Request(`https://site.test${path}`, { headers: { "Accept-Language": language } });
-      const response = await cachedApiFetch(request, api, cache, ctx);
+      const response = await cachedApiFetch(request, async () => content, api, cache, ctx);
       await Promise.all(pending.splice(0));
       return { cache: response.headers.get("X-Cache"), text: await response.text(), headers: response.headers };
     },
-    async page(path: string, version = "v1") {
+    async page(path: string, deploy = "v1") {
       const request = new Request(`https://site.test${path}`);
+      const version = { deploy, content };
       const response = await cachedPageFetch(request, version, () => api.fetch(request), cache, ctx);
       await Promise.all(pending.splice(0));
       return { cache: response.headers.get("X-Cache"), text: await response.text(), headers: response.headers };
@@ -125,6 +132,14 @@ describe("cachedApiFetch", () => {
     expect(site.calls()).toBe(2);
   });
 
+  it("stops serving older copies as soon as the content version changes", async () => {
+    const site = setup();
+    await site.get("/api/news");
+    site.edit("v2");
+    expect(await site.get("/api/news")).toMatchObject({ cache: "MISS", text: "v2" });
+    expect(await site.get("/api/news")).toMatchObject({ cache: "HIT", text: "v2" });
+  });
+
   it("does not cache the email endpoints", async () => {
     const site = setup();
     await site.get("/api/email/contact");
@@ -160,6 +175,13 @@ describe("cachedPageFetch", () => {
     vi.advanceTimersByTime((FRESH_SECONDS + 1) * 1000);
     expect(await site.page("/")).toMatchObject({ cache: "STALE", text: "v1" });
     expect(await site.page("/")).toMatchObject({ cache: "HIT", text: "v2" });
+  });
+
+  it("renders a page again once the content version changes", async () => {
+    const site = setup(html);
+    await site.page("/news");
+    site.edit("v2");
+    expect(await site.page("/news")).toMatchObject({ cache: "MISS", text: "v2" });
   });
 
   it("does not share a missing page", async () => {
