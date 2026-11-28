@@ -1,40 +1,34 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { AdminResearchLine, ResearchLineTranslation, Translations } from "@gmcan/contracts/admin";
-import type { Created, OkStatus, PublicGroupTopic } from "@gmcan/contracts/public";
-import { Observable } from "rxjs";
+import type { ResearchLineWrite } from "@gmcan/contracts/admin";
+import { AdminResearchLinesApi, PublicResearchLinesApi } from "@gmcan/contracts/routes";
 
-import { GLOBAL } from "./global";
-
-export interface ResearchLineWrite {
-  translations: Translations<ResearchLineTranslation>;
-}
+import { ApiClient } from "./api-client";
 
 @Injectable({ providedIn: "root" })
 export class ResearchLinesService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
-  list(): Observable<PublicGroupTopic[]> {
-    return this.http.get<PublicGroupTopic[]>(GLOBAL.api("research-lines"));
+  list() {
+    return this.api.call(PublicResearchLinesApi.endpoints.list);
   }
 
-  listAdmin(): Observable<AdminResearchLine[]> {
-    return this.http.get<AdminResearchLine[]>(GLOBAL.admin("research-lines"));
+  listAdmin() {
+    return this.api.call(AdminResearchLinesApi.endpoints.list);
   }
 
-  get(id: number): Observable<AdminResearchLine> {
-    return this.http.get<AdminResearchLine>(GLOBAL.admin(`research-lines/${id}`));
+  get(id: number) {
+    return this.api.call(AdminResearchLinesApi.endpoints.get, { params: { id } });
   }
 
-  create(body: ResearchLineWrite & { groupId: number }): Observable<Created> {
-    return this.http.post<Created>(GLOBAL.admin("research-lines"), body);
+  create(body: ResearchLineWrite & { groupId: number }) {
+    return this.api.call(AdminResearchLinesApi.endpoints.create, { body });
   }
 
-  update(id: number, body: ResearchLineWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin(`research-lines/${id}`), body);
+  update(id: number, body: ResearchLineWrite) {
+    return this.api.call(AdminResearchLinesApi.endpoints.update, { params: { id }, body });
   }
 
-  delete(id: number): Observable<OkStatus> {
-    return this.http.delete<OkStatus>(GLOBAL.admin(`research-lines/${id}`));
+  delete(id: number) {
+    return this.api.call(AdminResearchLinesApi.endpoints.remove, { params: { id } });
   }
 }

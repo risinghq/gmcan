@@ -6,7 +6,10 @@
   "exports": {
     "./public": "./src/public/index.ts",
     "./admin": "./src/admin/index.ts",
-    "./error": "./src/common/error.ts"
+    "./error": "./src/common/error.ts",
+    "./endpoint": "./src/endpoint.ts",
+    "./api": "./src/api/index.ts",
+    "./routes": "./src/routes.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

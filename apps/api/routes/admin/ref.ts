@@ -1,17 +1,45 @@
-import { Hono } from "hono";
+import { AdminJournalsApi, AdminUniversitiesApi } from "@gmcan/contracts/api";
 
-import { requirePermission } from "../../middleware/authz.js";
-import BasicRefRoutes from "./ref-basic.js";
-import TranslatedRefRoutes from "./ref-translated.js";
+import { routes } from "../../lib/bind.js";
+import { found } from "../../lib/errors/app-error.js";
+import { OK } from "../../lib/respond.js";
+import {
+  createJournal,
+  createUniversity,
+  deleteJournal,
+  deleteUniversity,
+  getJournal,
+  getUniversityTranslations,
+  listJournals,
+  listUniversityTranslations,
+  updateJournal,
+  updateUniversity,
+} from "../../services/ref.service.js";
 
-const router = new Hono();
-
-router.use("*", async (c, next) => {
-  if (c.req.method === "GET") return requirePermission("refs.read")(c, next);
-  return requirePermission("refs.write")(c, next);
+export const AdminJournalsRoutes = routes(AdminJournalsApi, {
+  list: async () => listJournals(),
+  get: async (_c, { params }) => found(await getJournal(params.id)),
+  create: async (_c, { body }) => ({ id: await createJournal(body) }),
+  update: async (_c, { params, body }) => {
+    await updateJournal(params.id, body);
+    return OK;
+  },
+  remove: async (_c, { params }) => {
+    await deleteJournal(params.id);
+    return OK;
+  },
 });
 
-router.route("/", BasicRefRoutes);
-router.route("/", TranslatedRefRoutes);
-
-export default router;
+export const AdminUniversitiesRoutes = routes(AdminUniversitiesApi, {
+  list: async () => listUniversityTranslations(),
+  get: async (_c, { params }) => found(await getUniversityTranslations(params.id)),
+  create: async (_c, { body }) => ({ id: await createUniversity(body.translations) }),
+  update: async (_c, { params, body }) => {
+    await updateUniversity(params.id, body.translations);
+    return OK;
+  },
+  remove: async (_c, { params }) => {
+    await deleteUniversity(params.id);
+    return OK;
+  },
+});

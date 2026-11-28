@@ -30,3 +30,5 @@ export const PublicProjectSchema = z.object({
 
 export type PublicProjectMember = z.infer<typeof PublicProjectMemberSchema>;
 export type PublicProject = z.infer<typeof PublicProjectSchema>;
+
+export const PublicProjectsQuerySchema = z.object({ statusCode: ProjectStatusCodeSchema.optional() });

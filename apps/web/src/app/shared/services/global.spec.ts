@@ -19,15 +19,13 @@ describe.each(formats)("API_URL %s", (_label, apiUrl) => {
     environment.apiUrl = original;
   });
 
-  it("builds admin and public URLs with exactly one slash", () => {
+  it("tells public API URLs from admin ones", () => {
     environment.apiUrl = apiUrl;
-    expect(GLOBAL.admin("ref/journal")).toBe("https://api.example.test/admin/ref/journal");
-    expect(GLOBAL.api("news")).toBe("https://api.example.test/api/news");
-    expect(GLOBAL.isPublicApiRequest(GLOBAL.api("news"))).toBe(true);
-    expect(GLOBAL.isPublicApiRequest(GLOBAL.admin("ref/journal"))).toBe(false);
+    expect(GLOBAL.isPublicApiRequest("https://api.example.test/api/news")).toBe(true);
+    expect(GLOBAL.isPublicApiRequest("https://api.example.test/admin/ref/journal")).toBe(false);
   });
 
-  it("sends reference requests to the admin API", () => {
+  it("sends reference requests to the admin API with exactly one slash", () => {
     environment.apiUrl = apiUrl;
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     const http = TestBed.inject(HttpTestingController);

@@ -39,14 +39,17 @@ on `:3000` directly ([development](development.md)).
 ## `packages/contracts`
 
 `packages/contracts` contains the Zod schemas and inferred types that both sides
-import. Its three entry points are listed in
+import. Its entry points are listed in
 [`package.json`](../packages/contracts/package.json):
 
-| Import                    | Holds                                                          |
-| ------------------------- | -------------------------------------------------------------- |
-| `@gmcan/contracts/public` | Query and response shapes of the public API                    |
-| `@gmcan/contracts/admin`  | Shapes of the admin publication endpoints                      |
-| `@gmcan/contracts/error`  | The error envelope and its codes ([API errors](api.md#errors)) |
+| Import                      | Holds                                                               |
+| --------------------------- | ------------------------------------------------------------------- |
+| `@gmcan/contracts/public`   | Query and response shapes of the public API                         |
+| `@gmcan/contracts/admin`    | Shapes of the admin API, permissions and roles                      |
+| `@gmcan/contracts/error`    | The error envelope and its codes ([API errors](api.md#errors))      |
+| `@gmcan/contracts/endpoint` | `resource()`, the endpoint type, and the request and response types |
+| `@gmcan/contracts/api`      | The endpoint tables: one entry per method and path the API serves   |
+| `@gmcan/contracts/routes`   | The tables without schemas, for the web; `bun run routes` writes it |
 
 ## `apps/api`
 
@@ -58,7 +61,7 @@ to bottom:
 | Layer      | Directory                               | Owns                                                             |
 | ---------- | --------------------------------------- | ---------------------------------------------------------------- |
 | Middleware | [`middleware/`](../apps/api/middleware) | Locale, session, actor loading, permission guards, error mapping |
-| Routes     | [`routes/`](../apps/api/routes)         | URL, input validation (zod), status codes                        |
+| Routes     | [`routes/`](../apps/api/routes)         | One handler per endpoint of a contracts table                    |
 | Services   | [`services/`](../apps/api/services)     | Reads and writes: an aggregate's `queries.ts` and `commands.ts`  |
 | Database   | [`db/`](../apps/api/db)                 | Kysely client on D1, schema types, seed, shared column lists     |
 
@@ -74,19 +77,20 @@ as search calls `newsSearchFilter` from the news service.
 [`app.ts`](../apps/api/app.ts) applies CORS and the error handlers to every
 request, then mounts three trees:
 
-| Mount        | Directory                                                            | Middleware                            |
-| ------------ | -------------------------------------------------------------------- | ------------------------------------- |
-| `/api/email` | [`routes/public/operational`](../apps/api/routes/public/operational) | none                                  |
-| `/api/*`     | [`routes/public/content`](../apps/api/routes/public/content)         | `requireRequestLocale`, `publicCache` |
-| `/admin/*`   | [`routes/admin`](../apps/api/routes/admin)                           | locale, `requireSession`, `loadActor` |
+| Mount                                | Directory                                                            | Middleware                            |
+| ------------------------------------ | -------------------------------------------------------------------- | ------------------------------------- |
+| `/api/email`, `/api/content-version` | [`routes/public/operational`](../apps/api/routes/public/operational) | none                                  |
+| `/api/*`                             | [`routes/public/content`](../apps/api/routes/public/content)         | `requireRequestLocale`, `publicCache` |
+| `/admin/*`                           | [`routes/admin`](../apps/api/routes/admin)                           | locale, `requireSession`, `loadActor` |
 
-`/api/placeholders` is mounted after `/api`, from the same directory, and the
-`/api/*` middleware matches it. `/admin/auth/login` and `/admin/auth/logout`
-skip `requireSession`
+`/admin/auth/login` and `/admin/auth/logout` skip `requireSession`
 ([`middleware/auth-exempt.ts`](../apps/api/middleware/auth-exempt.ts)).
 
-Each route file default-exports one Hono router for its resource. Endpoints are
-listed in [API](api.md).
+A route file binds handlers to one resource of the endpoint tables with
+`routes(Resource, handlers)` from [`lib/bind.ts`](../apps/api/lib/bind.ts).
+`routes()` adds the permission guard and input validation each endpoint declares
+and writes the result through its response schema. `mount()` puts each resource
+at its base path. Endpoints are listed in [API](api.md).
 
 ### Authorization
 
@@ -94,8 +98,8 @@ Roles map to permission sets in
 [`authz/permissions.ts`](../apps/api/authz/permissions.ts). `can()` in
 [`authz/policy.ts`](../apps/api/authz/policy.ts) answers a check, and
 [`middleware/authz.ts`](../apps/api/middleware/authz.ts) turns it into route
-guards. Admin routers apply a guard in their own file. See
-[authorization](authorization.md).
+guards. Each admin endpoint names its permission in its table entry, and
+`routes()` applies the guard. See [authorization](authorization.md).
 
 ### Database
 
@@ -146,15 +150,15 @@ An Angular application with standalone components, zoneless change detection and
 lazy-loaded routes. Source is in [`apps/web/src/app`](../apps/web/src/app), with
 the `@app/*` path alias.
 
-| Directory                                                 | Owns                                                      |
-| --------------------------------------------------------- | --------------------------------------------------------- |
-| [`public/`](../apps/web/src/app/public)                   | Public pages, routed at the root (`/`, `/news`, …)        |
-| [`dashboard/`](../apps/web/src/app/dashboard)             | Dashboard pages, routed under `/dashboard`                |
-| [`auth/`](../apps/web/src/app/auth)                       | Login and password reset pages                            |
-| [`shared/services/`](../apps/web/src/app/shared/services) | One HTTP service per API resource, plus session and authz |
-| [`shared/models/`](../apps/web/src/app/shared/models)     | Client-side types for API payloads                        |
-| [`shared/guards/`](../apps/web/src/app/shared/guards)     | Dashboard route guards                                    |
-| [`shared/routing/`](../apps/web/src/app/shared/routing)   | Page title strategy and route-derived data                |
+| Directory                                                 | Owns                                                         |
+| --------------------------------------------------------- | ------------------------------------------------------------ |
+| [`public/`](../apps/web/src/app/public)                   | Public pages, routed at the root (`/`, `/news`, …)           |
+| [`dashboard/`](../apps/web/src/app/dashboard)             | Dashboard pages, routed under `/dashboard`                   |
+| [`auth/`](../apps/web/src/app/auth)                       | Login and password reset pages                               |
+| [`shared/services/`](../apps/web/src/app/shared/services) | `ApiClient`, one service per API resource, session and authz |
+| [`shared/models/`](../apps/web/src/app/shared/models)     | Client-side types for API payloads                           |
+| [`shared/guards/`](../apps/web/src/app/shared/guards)     | Dashboard route guards                                       |
+| [`shared/routing/`](../apps/web/src/app/shared/routing)   | Page title strategy and route-derived data                   |
 
 ### Rendering without zone.js
 
@@ -181,8 +185,10 @@ binding. Do not commit the setting.
 [`token.interceptor.ts`](../apps/web/src/app/token.interceptor.ts) sends every
 request with credentials, adds `Accept-Language` to public API calls, and clears
 the session state when an admin call returns 401, redirecting to `/login` if the
-user is on a dashboard page. API base URLs come from
-[`environments/`](../apps/web/src/environments), read through `GLOBAL` in
+user is on a dashboard page. Services call the API only through `ApiClient`,
+with an entry of the endpoint tables; the lint forbids `HttpClient` elsewhere.
+API base URLs come from [`environments/`](../apps/web/src/environments), read
+through `GLOBAL` in
 [`shared/services/global.ts`](../apps/web/src/app/shared/services/global.ts), as
 [configuration](configuration.md#web-app) describes.
 

@@ -1,18 +1,12 @@
-import { LookupDataSchema } from "@gmcan/contracts/public";
-import { Hono } from "hono";
+import { PublicLookupApi } from "@gmcan/contracts/api";
 
+import { routes } from "../../../lib/bind.js";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "../../../lib/locales.js";
-import { respond } from "../../../lib/respond.js";
 import { getLookupData } from "../../../services/ref.service.js";
 
-const router = new Hono();
-
-router.get("/", async (c) => {
-  const data = await getLookupData(c.get("locale"));
-  return respond(c, LookupDataSchema, {
-    ...data,
+export default routes(PublicLookupApi, {
+  get: async (c) => ({
+    ...(await getLookupData(c.get("locale"))),
     locales: { supported: [...SUPPORTED_LOCALES], default: DEFAULT_LOCALE },
-  });
+  }),
 });
-
-export default router;

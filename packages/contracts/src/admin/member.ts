@@ -9,7 +9,7 @@ import {
   PasswordSchema,
   TextSchema,
 } from "../public/common.js";
-import { type Translations, translationsOf } from "./content.js";
+import { translationsOf } from "./content.js";
 
 export const MemberTranslationSchema = z.object({ bio: TextSchema.max(500) });
 export type MemberTranslation = z.infer<typeof MemberTranslationSchema>;
@@ -25,9 +25,10 @@ export const MemberProfileFieldsSchema = z.object({
   genderCode: GenderCodeSchema.nullable(),
 });
 
-export interface MemberProfileWrite extends z.infer<typeof MemberProfileFieldsSchema> {
-  translations: Translations<MemberTranslation>;
-}
+const translations = translationsOf(MemberTranslationSchema);
+
+export const MemberProfileWriteSchema = MemberProfileFieldsSchema.extend({ translations });
+export type MemberProfileWrite = z.infer<typeof MemberProfileWriteSchema>;
 
 export const MemberAdminFieldsSchema = MemberProfileFieldsSchema.extend({
   isActive: z.union([z.literal(0), z.literal(1)]),
@@ -36,18 +37,28 @@ export const MemberAdminFieldsSchema = MemberProfileFieldsSchema.extend({
 });
 
 /** The DNI is fixed at creation. */
-export interface MemberWrite extends z.infer<typeof MemberAdminFieldsSchema> {
-  translations: Translations<MemberTranslation>;
-}
+export const MemberWriteSchema = MemberAdminFieldsSchema.extend({ translations });
+export type MemberWrite = z.infer<typeof MemberWriteSchema>;
 
 export const MemberCreateFieldsSchema = MemberAdminFieldsSchema.extend({
   dni: TextSchema,
   password: PasswordSchema,
 });
 
-export interface MemberCreate extends z.infer<typeof MemberCreateFieldsSchema> {
-  translations: Translations<MemberTranslation>;
-}
+export const MemberCreateSchema = MemberCreateFieldsSchema.extend({ translations });
+export type MemberCreate = z.infer<typeof MemberCreateSchema>;
+
+export const AdminMemberListQuerySchema = z.object({
+  q: z.string().optional(),
+  isActive: z.coerce
+    .number()
+    .pipe(z.union([z.literal(0), z.literal(1)]))
+    .optional(),
+  memberTypeCode: MemberTypeCodeSchema.optional(),
+});
+export const EmailQuerySchema = z.object({ email: z.string().min(1) });
+export const AuthorSearchQuerySchema = z.object({ q: z.string().default("") });
+export const PasswordWriteSchema = z.object({ password: PasswordSchema });
 
 export const AdminMemberSchema = MemberAdminFieldsSchema.extend({
   id: z.number(),

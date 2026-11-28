@@ -7,7 +7,7 @@ import {
   ProjectStatusCodeSchema,
   TextSchema,
 } from "../public/common.js";
-import { type Translations, translationsOf } from "./content.js";
+import { translationsOf } from "./content.js";
 
 export const ProjectTranslationSchema = z.object({
   title: TextSchema,
@@ -28,9 +28,15 @@ export const ProjectWriteFieldsSchema = z.object({
   memberIds: z.array(z.number().int()),
 });
 
-export interface ProjectWrite extends z.infer<typeof ProjectWriteFieldsSchema> {
-  translations: Translations<ProjectTranslation>;
-}
+export const ProjectWriteSchema = ProjectWriteFieldsSchema.extend({
+  translations: translationsOf(ProjectTranslationSchema),
+});
+export type ProjectWrite = z.infer<typeof ProjectWriteSchema>;
+
+export const AdminProjectListQuerySchema = z.object({
+  statusCode: ProjectStatusCodeSchema.optional(),
+  q: z.string().optional(),
+});
 
 export const AdminProjectSchema = ProjectWriteFieldsSchema.extend({
   id: z.number(),

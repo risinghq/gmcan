@@ -1,0 +1,300 @@
+import { z } from "zod";
+
+import { AccountSchema, LoginRequestSchema, LoginResponseSchema } from "../admin/account.js";
+import type { Permission } from "../admin/account.js";
+import { AssetTargetSchema } from "../admin/assets.js";
+import {
+  AdminEquipmentSchema,
+  AdminMethodSchema,
+  AdminResearchLineSchema,
+  AdminSoftwareSchema,
+  EquipmentFieldsSchema,
+  inGroup,
+  MethodWriteSchema,
+  ResearchLineWriteSchema,
+  SoftwareWriteSchema,
+} from "../admin/content.js";
+import { DashboardSummarySchema } from "../admin/dashboard.js";
+import { AboutWriteSchema, AdminAboutSchema, AdminGroupSchema, GroupWriteSchema } from "../admin/group.js";
+import {
+  AdminMemberListItemSchema,
+  AdminMemberListQuerySchema,
+  AdminMemberSchema,
+  AuthorSearchQuerySchema,
+  EmailExistsSchema,
+  EmailQuerySchema,
+  MemberCreateSchema,
+  MemberProfileWriteSchema,
+  MemberPublishabilitySchema,
+  MemberWriteSchema,
+  PasswordWriteSchema,
+} from "../admin/member.js";
+import {
+  AdminNewsListQuerySchema,
+  AdminNewsListResponseSchema,
+  AdminNewsSchema,
+  NewsWriteSchema,
+} from "../admin/news.js";
+import {
+  AdminProjectListItemSchema,
+  AdminProjectListQuerySchema,
+  AdminProjectSchema,
+  ProjectWriteSchema,
+} from "../admin/project.js";
+import {
+  AdminPublicationListItemSchema,
+  AdminPublicationListQuerySchema,
+  AdminPublicationSchema,
+  AuthorCandidateSchema,
+  PublicationWriteSchema,
+} from "../admin/publication.js";
+import {
+  AdminEventSchema,
+  AdminUniversitySchema,
+  EventWriteSchema,
+  JournalSchema,
+  JournalWriteSchema,
+  UniversityWriteSchema,
+} from "../admin/ref.js";
+import { type Endpoint, resource } from "../endpoint.js";
+import { CreatedSchema, GroupIdParamSchema, IdParamSchema, NoContentSchema, OkStatusSchema } from "../public/common.js";
+import { PublicEventSchema } from "../public/event.js";
+
+const params = IdParamSchema;
+const ok = OkStatusSchema;
+
+/**
+ * The five endpoints of a collection whose reads need `read` and whose writes need `write`. A
+ * create body may carry fields an update never changes, such as the owning group.
+ */
+function crud<
+  const L extends z.ZodType,
+  const G extends z.ZodType,
+  const W extends z.ZodType,
+  const C extends z.ZodType = W,
+  const Q extends z.ZodType | undefined = undefined,
+>(read: Permission, write: Permission, schemas: { list: L; item: G; write: W; create?: C; query?: Q }) {
+  return {
+    list: {
+      method: "GET",
+      path: "/",
+      permission: read,
+      query: schemas.query as Q,
+      response: schemas.list,
+    },
+    get: { method: "GET", path: "/:id", permission: read, params, response: schemas.item },
+    create: {
+      method: "POST",
+      path: "/",
+      permission: write,
+      body: (schemas.create ?? schemas.write) as C,
+      response: CreatedSchema,
+      status: 201,
+    },
+    update: { method: "PUT", path: "/:id", permission: write, params, body: schemas.write, response: ok },
+    remove: { method: "DELETE", path: "/:id", permission: write, params, response: ok },
+  } as const satisfies Record<string, Endpoint>;
+}
+
+export const AdminAuthApi = resource("/admin/auth", {
+  login: { method: "POST", path: "/login", body: LoginRequestSchema, response: LoginResponseSchema },
+  logout: { method: "POST", path: "/logout", response: NoContentSchema, status: 204 },
+});
+
+export const AdminAccountApi = resource("/admin/account", {
+  me: { method: "GET", path: "/me", permission: "account.self.read", response: AccountSchema },
+  profile: { method: "GET", path: "/profile", permission: "account.self.read", response: AdminMemberSchema },
+  publishability: {
+    method: "GET",
+    path: "/profile/publishability",
+    permission: "account.self.read",
+    response: MemberPublishabilitySchema,
+  },
+  updateProfile: {
+    method: "PUT",
+    path: "/profile",
+    permission: "account.self.write",
+    body: MemberProfileWriteSchema,
+    response: ok,
+  },
+  uploadPhoto: { method: "PUT", path: "/profile/photo", permission: "account.self.write", upload: true, response: ok },
+  changePassword: {
+    method: "PUT",
+    path: "/password",
+    permission: "account.self.write",
+    body: PasswordWriteSchema,
+    response: ok,
+  },
+});
+
+export const AdminAssetsApi = resource("/admin/assets", {
+  upload: {
+    method: "PUT",
+    path: "/",
+    permission: "content.write",
+    upload: true,
+    body: AssetTargetSchema,
+    response: ok,
+  },
+  remove: { method: "DELETE", path: "/", permission: "content.write", body: AssetTargetSchema, response: ok },
+});
+
+export const AdminDashboardApi = resource("/admin/dashboard", {
+  summary: { method: "GET", path: "/summary", permission: "analytics.read", response: DashboardSummarySchema },
+});
+
+export const AdminNewsApi = resource(
+  "/admin/news",
+  crud("news.read", "news.write", {
+    query: AdminNewsListQuerySchema,
+    list: AdminNewsListResponseSchema,
+    item: AdminNewsSchema,
+    write: NewsWriteSchema,
+  }),
+);
+
+export const AdminMembersApi = resource("/admin/members", {
+  ...crud("members.read", "members.write", {
+    query: AdminMemberListQuerySchema,
+    list: z.array(AdminMemberListItemSchema),
+    item: AdminMemberSchema,
+    write: MemberWriteSchema,
+    create: MemberCreateSchema,
+  }),
+  emailExists: {
+    method: "GET",
+    path: "/exists/email",
+    permission: "members.read",
+    query: EmailQuerySchema,
+    response: EmailExistsSchema,
+  },
+  searchAuthors: {
+    method: "GET",
+    path: "/authors/search",
+    permission: "members.read",
+    query: AuthorSearchQuerySchema,
+    response: z.array(AuthorCandidateSchema),
+  },
+  publishability: {
+    method: "GET",
+    path: "/:id/publishability",
+    permission: "members.read",
+    params,
+    response: MemberPublishabilitySchema,
+  },
+  setPassword: {
+    method: "PUT",
+    path: "/:id/password",
+    permission: "members.write",
+    params,
+    body: PasswordWriteSchema,
+    response: ok,
+  },
+});
+
+export const AdminPublicationsApi = resource(
+  "/admin/publications",
+  crud("publications.read", "publications.write", {
+    query: AdminPublicationListQuerySchema,
+    list: z.array(AdminPublicationListItemSchema),
+    item: AdminPublicationSchema,
+    write: PublicationWriteSchema,
+  }),
+);
+
+export const AdminProjectsApi = resource(
+  "/admin/projects",
+  crud("projects.read", "projects.write", {
+    query: AdminProjectListQuerySchema,
+    list: z.array(AdminProjectListItemSchema),
+    item: AdminProjectSchema,
+    write: ProjectWriteSchema,
+  }),
+);
+
+export const AdminEventsApi = resource(
+  "/admin/events",
+  crud("refs.read", "refs.write", {
+    list: z.array(PublicEventSchema),
+    item: AdminEventSchema,
+    write: EventWriteSchema,
+  }),
+);
+
+export const AdminJournalsApi = resource(
+  "/admin/ref/journal",
+  crud("refs.read", "refs.write", { list: z.array(JournalSchema), item: JournalSchema, write: JournalWriteSchema }),
+);
+
+export const AdminUniversitiesApi = resource(
+  "/admin/ref/university",
+  crud("refs.read", "refs.write", {
+    list: z.array(AdminUniversitySchema),
+    item: AdminUniversitySchema,
+    write: UniversityWriteSchema,
+  }),
+);
+
+export const AdminResearchLinesApi = resource(
+  "/admin/research-lines",
+  crud("content.read", "content.write", {
+    list: z.array(AdminResearchLineSchema),
+    item: AdminResearchLineSchema,
+    write: ResearchLineWriteSchema,
+    create: inGroup(ResearchLineWriteSchema),
+  }),
+);
+
+export const AdminMethodsApi = resource(
+  "/admin/methods",
+  crud("content.read", "content.write", {
+    list: z.array(AdminMethodSchema),
+    item: AdminMethodSchema,
+    write: MethodWriteSchema,
+    create: inGroup(MethodWriteSchema),
+  }),
+);
+
+export const AdminGroupApi = resource("/admin/group", {
+  list: { method: "GET", path: "/", permission: "content.read", response: z.array(AdminGroupSchema) },
+  update: { method: "PUT", path: "/:id", permission: "content.write", params, body: GroupWriteSchema, response: ok },
+  about: { method: "GET", path: "/:id/about", permission: "content.read", params, response: z.array(AdminAboutSchema) },
+  updateAbout: {
+    method: "PUT",
+    path: "/about/:id",
+    permission: "content.write",
+    params,
+    body: AboutWriteSchema,
+    response: ok,
+  },
+  software: {
+    method: "GET",
+    path: "/:groupId/software",
+    permission: "content.read",
+    params: GroupIdParamSchema,
+    response: z.array(AdminSoftwareSchema),
+  },
+  equipment: {
+    method: "GET",
+    path: "/:groupId/equipment",
+    permission: "content.read",
+    params: GroupIdParamSchema,
+    response: z.array(AdminEquipmentSchema),
+  },
+});
+
+const { list: _softwareList, ...softwareEndpoints } = crud("content.read", "content.write", {
+  list: z.array(AdminSoftwareSchema),
+  item: AdminSoftwareSchema,
+  write: SoftwareWriteSchema,
+  create: inGroup(SoftwareWriteSchema),
+});
+export const AdminSoftwareApi = resource("/admin/group/software", softwareEndpoints);
+
+const { list: _equipmentList, ...equipmentEndpoints } = crud("content.read", "content.write", {
+  list: z.array(AdminEquipmentSchema),
+  item: AdminEquipmentSchema,
+  write: EquipmentFieldsSchema,
+  create: inGroup(EquipmentFieldsSchema),
+});
+export const AdminEquipmentApi = resource("/admin/group/equipment", equipmentEndpoints);

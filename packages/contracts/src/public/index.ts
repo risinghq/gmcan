@@ -1,4 +1,5 @@
 export * from "./common.js";
+export * from "./email.js";
 export * from "./event.js";
 export * from "./group.js";
 export * from "./home.js";

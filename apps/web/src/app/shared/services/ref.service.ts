@@ -1,68 +1,61 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { AdminUniversity, Journal, Translations } from "@gmcan/contracts/admin";
-import type { Created, OkStatus } from "@gmcan/contracts/public";
-import { Observable, map } from "rxjs";
+import type { JournalWrite, UniversityWrite } from "@gmcan/contracts/admin";
+import { AdminJournalsApi, AdminUniversitiesApi } from "@gmcan/contracts/routes";
+import { map } from "rxjs";
 
 import { primaryName } from "../forms/locale-form";
-import { GLOBAL } from "./global";
+import { ApiClient } from "./api-client";
 
 export interface UniversityItem {
   id: number;
   name: string;
 }
 
-export interface UniversityWrite {
-  translations: Translations<{ name: string }>;
-}
-
-function ref(path: string): string {
-  return GLOBAL.admin(`ref/${path}`);
-}
-
 @Injectable({ providedIn: "root" })
 export class RefService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
-  listJournals(): Observable<Journal[]> {
-    return this.http.get<Journal[]>(ref("journal"));
+  listJournals() {
+    return this.api.call(AdminJournalsApi.endpoints.list);
   }
 
-  getJournal(id: number): Observable<Journal> {
-    return this.http.get<Journal>(ref(`journal/${id}`));
+  getJournal(id: number) {
+    return this.api.call(AdminJournalsApi.endpoints.get, { params: { id } });
   }
 
-  createJournal(body: { name: string }): Observable<Created> {
-    return this.http.post<Created>(ref("journal"), body);
+  createJournal(body: JournalWrite) {
+    return this.api.call(AdminJournalsApi.endpoints.create, { body });
   }
 
-  updateJournal(id: number, body: { name: string }): Observable<OkStatus> {
-    return this.http.put<OkStatus>(ref(`journal/${id}`), body);
+  updateJournal(id: number, body: JournalWrite) {
+    return this.api.call(AdminJournalsApi.endpoints.update, { params: { id }, body });
   }
 
-  deleteJournal(id: number): Observable<OkStatus> {
-    return this.http.delete<OkStatus>(ref(`journal/${id}`));
+  deleteJournal(id: number) {
+    return this.api.call(AdminJournalsApi.endpoints.remove, { params: { id } });
   }
 
-  listUniversities(): Observable<UniversityItem[]> {
-    return this.http
-      .get<AdminUniversity[]>(ref("university"))
-      .pipe(map((rows) => rows.map(({ id, translations }) => ({ id, name: primaryName(translations) }))));
+  listUniversities() {
+    return this.api
+      .call(AdminUniversitiesApi.endpoints.list)
+      .pipe(
+        map((rows): UniversityItem[] => rows.map(({ id, translations }) => ({ id, name: primaryName(translations) }))),
+      );
   }
 
-  getUniversity(id: number): Observable<AdminUniversity> {
-    return this.http.get<AdminUniversity>(ref(`university/${id}`));
+  getUniversity(id: number) {
+    return this.api.call(AdminUniversitiesApi.endpoints.get, { params: { id } });
   }
 
-  createUniversity(body: UniversityWrite): Observable<Created> {
-    return this.http.post<Created>(ref("university"), body);
+  createUniversity(body: UniversityWrite) {
+    return this.api.call(AdminUniversitiesApi.endpoints.create, { body });
   }
 
-  updateUniversity(id: number, body: UniversityWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(ref(`university/${id}`), body);
+  updateUniversity(id: number, body: UniversityWrite) {
+    return this.api.call(AdminUniversitiesApi.endpoints.update, { params: { id }, body });
   }
 
-  deleteUniversity(id: number): Observable<OkStatus> {
-    return this.http.delete<OkStatus>(ref(`university/${id}`));
+  deleteUniversity(id: number) {
+    return this.api.call(AdminUniversitiesApi.endpoints.remove, { params: { id } });
   }
 }

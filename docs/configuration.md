@@ -45,10 +45,12 @@ Under `bun run dev`, `ng serve` reads
 [`src/environments/environment.ts`](../apps/web/src/environments/environment.ts):
 the API at `http://localhost:3000` and the site at `http://localhost:4200`.
 `ng build` replaces it with
-[`environment.prod.ts`](../apps/web/src/environments/environment.prod.ts). Code
-builds API addresses only with `GLOBAL.api(path)` and `GLOBAL.admin(path)`, and
-site addresses with `GLOBAL.app(path)`
-([`global.ts`](../apps/web/src/app/shared/services/global.ts)). These join the
+[`environment.prod.ts`](../apps/web/src/environments/environment.prod.ts).
+`ApiClient`
+([`api-client.ts`](../apps/web/src/app/shared/services/api-client.ts)) builds
+API addresses from `GLOBAL.url` and the endpoint's path. Code builds site
+addresses with `GLOBAL.app(path)`
+([`global.ts`](../apps/web/src/app/shared/services/global.ts)), which joins the
 base and the path with exactly one slash.
 
 Server-side rendering accepts the hosts listed under `security.allowedHosts` in

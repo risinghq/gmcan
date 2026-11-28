@@ -35,7 +35,8 @@ Admin endpoints that create or update localized records take a `translations`
 object keyed by locale code. It must hold every supported locale and no other
 key, or the request fails validation with `Missing translations.<locale>` or
 `Unsupported locale key: <key>`
-([`lib/admin-translations.ts`](../apps/api/lib/admin-translations.ts)).
+([`lib/translation-locales.ts`](../apps/api/lib/translation-locales.ts), applied
+to every JSON body by [`lib/bind.ts`](../apps/api/lib/bind.ts)).
 
 ```json
 {

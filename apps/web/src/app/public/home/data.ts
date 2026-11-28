@@ -1,12 +1,12 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import { publicationDisplay } from "@app/shared/publication-display";
-import { GLOBAL } from "@app/shared/services/global";
+import { ApiClient } from "@app/shared/services/api-client";
 import { GroupService } from "@app/shared/services/group.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { SessionService } from "@app/shared/services/session.service";
 import { dateLabel, dateText } from "@app/shared/utils/date";
 import type { PublicHome, PublicNewsListItem, PublicProject } from "@gmcan/contracts/public";
+import { PublicHomeApi } from "@gmcan/contracts/routes";
 import { firstValueFrom } from "rxjs";
 
 import type { HomeCounter, HomeNewsItem, HomeProyecto, HomeViewModel } from "./types";
@@ -42,7 +42,7 @@ export function homeCounters(
 
 @Injectable({ providedIn: "root" })
 export class HomeDataService {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(ApiClient);
   private readonly groupService = inject(GroupService);
   private readonly lookup = inject(LookupService);
   private readonly session = inject(SessionService);
@@ -50,7 +50,7 @@ export class HomeDataService {
   async load(): Promise<HomeViewModel> {
     const [group, home] = await Promise.all([
       firstValueFrom(this.groupService.getGroup()),
-      firstValueFrom(this.http.get<PublicHome>(GLOBAL.api("home"))),
+      firstValueFrom(this.api.call(PublicHomeApi.endpoints.get)),
     ]);
     const newsItems = this.enrichNews(home.news);
 

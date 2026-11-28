@@ -3,9 +3,8 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
 import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
-import { type EventTranslation, EventService } from "@app/shared/services/event.service";
-import type { AdminEvent } from "@gmcan/contracts/admin";
-import type { Translations } from "@gmcan/contracts/admin";
+import { EventService } from "@app/shared/services/event.service";
+import type { AdminEvent, EventTranslation, Translations } from "@gmcan/contracts/admin";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../content/forms/content-form-flow";
@@ -15,9 +14,7 @@ import { requiredText } from "../content/forms/text-fields";
 
 const EVENT_LIST = "/dashboard/eventos";
 
-type EventFields = { name: string; city: string; country: string };
-
-function toTranslations(value: Translations<EventFields>): Translations<EventTranslation> {
+function toTranslations(value: Translations<EventTranslation>): Translations<EventTranslation> {
   return Object.fromEntries(
     Object.entries(value).map(([locale, { name, city, country }]) => [
       locale,

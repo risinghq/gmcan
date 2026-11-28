@@ -1,9 +1,7 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { OkStatus } from "@gmcan/contracts/public";
-import { Observable } from "rxjs";
+import { EmailApi } from "@gmcan/contracts/routes";
 
-import { GLOBAL } from "./global";
+import { ApiClient } from "./api-client";
 
 export interface MembershipApplication {
   name: string;
@@ -14,23 +12,23 @@ export interface MembershipApplication {
 
 @Injectable({ providedIn: "root" })
 export class EmailService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
-  sendMembershipApplication(application: MembershipApplication): Observable<OkStatus> {
-    return this.http.post<OkStatus>(GLOBAL.api("email/contact"), application);
+  sendMembershipApplication(body: MembershipApplication) {
+    return this.api.call(EmailApi.endpoints.contact, { body });
   }
 
   /** Every address gets the same answer. The link reaches the member by email only. */
-  requestPasswordReset(email: string): Observable<OkStatus> {
-    return this.http.post<OkStatus>(GLOBAL.api("email/password-reset/request"), { email });
+  requestPasswordReset(email: string) {
+    return this.api.call(EmailApi.endpoints.requestReset, { body: { email } });
   }
 
   /** Return 400 when the token is unknown or expired. */
-  verifyResetToken(token: string): Observable<OkStatus> {
-    return this.http.post<OkStatus>(GLOBAL.api("email/password-reset/verify"), { token });
+  verifyResetToken(token: string) {
+    return this.api.call(EmailApi.endpoints.verifyReset, { body: { token } });
   }
 
-  resetPassword(token: string, newPassword: string): Observable<OkStatus> {
-    return this.http.post<OkStatus>(GLOBAL.api("email/password-reset/confirm"), { token, newPassword });
+  resetPassword(token: string, newPassword: string) {
+    return this.api.call(EmailApi.endpoints.confirmReset, { body: { token, newPassword } });
   }
 }

@@ -75,25 +75,23 @@ The API enforces the permissions itself.
   It answers 401 if the member no longer exists and 403 if the member's role is
   unknown.
 - `requirePermission(permission)` answers a 403 `forbidden` error unless the
-  actor's role has the permission.
-- `requireSelfOrPermission({ resourceParam, selfPermission, elevatedPermission })`
-  lets through an actor who has the elevated permission, or whose own id is the
-  `:id` in the URL and who has the self permission. Member translations use it.
+  actor holds the permission.
 
-The news, publications, projects, events, research-line, method, group, asset
-and reference-data routers apply one guard to `GET` requests (`<area>.read`) and
-another to every other method (`<area>.write`). The members, account and
-dashboard routes guard each endpoint, and `/admin/email` requires
-`content.write` for every method.
+Each admin endpoint names its permission in the endpoint tables of
+[`packages/contracts/src/api/admin.ts`](../packages/contracts/src/api/admin.ts).
+`routes()` in [`lib/bind.ts`](../apps/api/lib/bind.ts) puts `requirePermission`
+in front of the handler of every endpoint that names one. Login and logout name
+none.
 
-The `account.self.*` permissions are checked by identity: `can()` in
-[`authz/policy.ts`](../apps/api/authz/policy.ts) lets an actor use them on their
-own record only.
+`can()` in [`authz/policy.ts`](../apps/api/authz/policy.ts) grants the
+`account.self.*` permissions to every signed-in member, whatever their role. The
+`/admin/account` endpoints act on the caller's own record, so they take no
+member id.
 
-When `requirePermission` or `requireSelfOrPermission` answers 403, it writes one
-JSON line with `console.warn`: `"type":"authz_denied"`, `actorId`, `role`,
-`path`, `method`, `permission` and `reason`. The 401 and 403 answers of
-`requireSession` and `loadActor` are not logged.
+When `requirePermission` answers 403, it writes one JSON line with
+`console.warn`: `"type":"authz_denied"`, `actorId`, `role`, `path`, `method`,
+`permission` and `reason`. The 401 and 403 answers of `requireSession` and
+`loadActor` are not logged.
 
 ## Password reset
 
@@ -112,15 +110,15 @@ response, so a registered and an unknown address are answered alike in time. The
 scheduled sweep deletes expired rows.
 
 Any password change, by the member or by an administrator
-(`PUT /admin/email/member-password`), ends all of the member's sessions and
-voids an outstanding reset link. The one exception is a member who changes their
-own password while signed in: the session that made the change stays. That
-covers an administrator who sets their own password through
-`PUT /admin/email/member-password`.
+(`PUT /admin/members/:id/password`), ends all of the member's sessions and voids
+an outstanding reset link. The one exception is a member who changes their own
+password while signed in: the session that made the change stays. That covers an
+administrator who sets their own password through
+`PUT /admin/members/:id/password`.
 
 Without email configured ([email](email.md)) the request endpoint answers `503`
 and stores no token.
 
 A signed-in member changes their own password with
-`PUT /admin/account/password`. An administrator sets any member's password with
-`PUT /admin/email/member-password`.
+`PUT /admin/account/password`. A member with `members.write` sets any member's
+password with `PUT /admin/members/:id/password`.

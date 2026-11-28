@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { TextSchema } from "../public/common.js";
+import { LinkSchema, TextSchema } from "../public/common.js";
 import { PublicEquipmentSchema } from "../public/group.js";
 
 /**
@@ -40,21 +40,22 @@ export const EquipmentFieldsSchema = z.object({
 });
 export type EquipmentFields = z.infer<typeof EquipmentFieldsSchema>;
 
-export interface ResearchLineWrite {
-  translations: Translations<ResearchLineTranslation>;
-}
-
-export interface MethodWrite {
-  translations: Translations<MethodTranslation>;
-}
-
-export interface SoftwareWrite {
-  translations: Translations<SoftwareTranslation>;
-  moreInfo: string | null;
-}
-
 /** A create names the group the new row belongs to. */
+export function inGroup<S extends z.ZodRawShape>(schema: z.ZodObject<S>) {
+  return z.object({ ...schema.shape, groupId: z.number().int() });
+}
 export type InGroup<T> = T & { groupId: number };
+
+export const ResearchLineWriteSchema = z.object({ translations: translationsOf(ResearchLineTranslationSchema) });
+export const MethodWriteSchema = z.object({ translations: translationsOf(MethodTranslationSchema) });
+export const SoftwareWriteSchema = z.object({
+  translations: translationsOf(SoftwareTranslationSchema),
+  moreInfo: LinkSchema.nullable(),
+});
+
+export type ResearchLineWrite = z.infer<typeof ResearchLineWriteSchema>;
+export type MethodWrite = z.infer<typeof MethodWriteSchema>;
+export type SoftwareWrite = z.infer<typeof SoftwareWriteSchema>;
 
 function adminContentView<T extends z.ZodType>(translation: T) {
   return z.object({

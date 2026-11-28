@@ -1,11 +1,6 @@
-import { SitemapSchema } from "@gmcan/contracts/public";
-import { Hono } from "hono";
+import { PublicSitemapApi } from "@gmcan/contracts/api";
 
-import { respond } from "../../../lib/respond.js";
+import { routes } from "../../../lib/bind.js";
 import { listSitemapEntries } from "../../../services/sitemap.service.js";
 
-const router = new Hono();
-
-router.get("/", async (c) => respond(c, SitemapSchema, await listSitemapEntries()));
-
-export default router;
+export default routes(PublicSitemapApi, { get: async () => listSitemapEntries() });

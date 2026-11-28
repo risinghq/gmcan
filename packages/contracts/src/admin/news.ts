@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { DateSchema, NewsKindCodeSchema, NewsStatusCodeSchema, TextSchema } from "../public/common.js";
-import { type Translations, translationsOf } from "./content.js";
+import { translationsOf } from "./content.js";
 
 export const NewsTranslationSchema = z.object({
   title: TextSchema,
@@ -18,9 +18,8 @@ export const NewsWriteFieldsSchema = z.object({
   newsKindCode: NewsKindCodeSchema,
 });
 
-export interface NewsWrite extends z.infer<typeof NewsWriteFieldsSchema> {
-  translations: Translations<NewsTranslation>;
-}
+export const NewsWriteSchema = NewsWriteFieldsSchema.extend({ translations: translationsOf(NewsTranslationSchema) });
+export type NewsWrite = z.infer<typeof NewsWriteSchema>;
 
 export const AdminNewsSchema = z.object({
   id: z.number(),

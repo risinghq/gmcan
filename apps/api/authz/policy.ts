@@ -1,22 +1,15 @@
 import { permissionsForRole } from "./permissions.js";
 import type { Actor, Permission } from "./types.js";
 
-export interface PolicyContext {
-  resourceMemberId?: number;
-}
+/** Every signed-in member may read and change their own account, whatever their role. */
+const SELF: ReadonlySet<Permission> = new Set(["account.self.read", "account.self.write"]);
 
-export function isSelf(actor: Actor | null | undefined, resourceMemberId: number | null | undefined): boolean {
-  if (!actor || resourceMemberId == null) return false;
-  return actor.id === resourceMemberId;
-}
-
-export function can(actor: Actor | null | undefined, permission: Permission, context?: PolicyContext): boolean {
+export function can(actor: Actor | null | undefined, permission: Permission): boolean {
   if (!actor) return false;
+  return SELF.has(permission) || permissionsForRole(actor.role).has(permission);
+}
 
-  if (permission === "account.self.read" || permission === "account.self.write") {
-    return isSelf(actor, context?.resourceMemberId ?? actor.id);
-  }
-
-  const permissions = permissionsForRole(actor.role);
-  return permissions.has(permission);
+/** Every permission `can()` grants the actor. */
+export function capabilitiesForActor(actor: Actor): Permission[] {
+  return [...new Set([...permissionsForRole(actor.role), ...SELF])];
 }

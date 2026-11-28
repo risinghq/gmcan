@@ -17,6 +17,7 @@
     "preview": "cd apps/web && bun run preview",
     "setup": "test -f .env || cp .env.example .env; bun run deps && cd apps/api && bun run setup",
     "reset": "cd apps/api && bun run reset",
+    "routes": "bun packages/contracts/scripts/routes.ts && bunx oxfmt --write packages/contracts/src/routes.ts",
     "reset:remote": "cd apps/api && bun run reset:remote",
     "fix": "bunx oxlint --fix . && bunx oxfmt --write .",
     "lint": "bun run lint:js && bun run lint:format && bun run secrets",

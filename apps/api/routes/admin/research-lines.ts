@@ -1,62 +1,21 @@
-import { AdminResearchLineSchema, ResearchLineTranslationSchema } from "@gmcan/contracts/admin";
-import { Hono } from "hono";
-import { z } from "zod";
+import { AdminResearchLinesApi } from "@gmcan/contracts/api";
 
-import { translationsSchema } from "../../lib/admin-translations.js";
-import { notFound } from "../../lib/errors/app-error.js";
-import { created, ok, respond } from "../../lib/respond.js";
-import { validate } from "../../lib/validate.js";
-import { requirePermission } from "../../middleware/authz.js";
+import { routes } from "../../lib/bind.js";
+import { found } from "../../lib/errors/app-error.js";
+import { OK } from "../../lib/respond.js";
 import { createResearchLine, deleteResearchLine, updateResearchLine } from "../../services/group/commands.js";
 import { getResearchLine, listResearchLines, toAdminResearchLineViews } from "../../services/group/queries.js";
 
-const router = new Hono();
-const IdParam = z.object({ id: z.coerce.number().int().positive() });
-
-const Body = z.object({
-  groupId: z.number().int(),
-  translations: translationsSchema(ResearchLineTranslationSchema.shape),
+export default routes(AdminResearchLinesApi, {
+  list: async () => toAdminResearchLineViews(await listResearchLines()),
+  get: async (_c, { params }) => found((await toAdminResearchLineViews([found(await getResearchLine(params.id))]))[0]),
+  create: async (_c, { body }) => ({ id: await createResearchLine(body) }),
+  update: async (_c, { params, body }) => {
+    await updateResearchLine(params.id, body);
+    return OK;
+  },
+  remove: async (_c, { params }) => {
+    await deleteResearchLine(params.id);
+    return OK;
+  },
 });
-
-const UpdateBody = z.object({
-  translations: translationsSchema(ResearchLineTranslationSchema.shape),
-});
-
-router.use("*", async (c, next) => {
-  if (c.req.method === "GET") return requirePermission("content.read")(c, next);
-  return requirePermission("content.write")(c, next);
-});
-
-router.get("/", async (c) => {
-  return respond(c, z.array(AdminResearchLineSchema), await toAdminResearchLineViews(await listResearchLines()));
-});
-
-router.get("/:id", validate("param", IdParam), async (c) => {
-  const { id } = c.req.valid("param");
-  const row = await getResearchLine(id);
-  if (!row) throw notFound();
-  const [view] = await toAdminResearchLineViews([row]);
-  if (!view) throw notFound();
-  return respond(c, AdminResearchLineSchema, view);
-});
-
-router.post("/", validate("json", Body), async (c) => {
-  const data = c.req.valid("json");
-  const id = await createResearchLine(data);
-  return created(c, id);
-});
-
-router.put("/:id", validate("param", IdParam), validate("json", UpdateBody), async (c) => {
-  const { id } = c.req.valid("param");
-  const data = c.req.valid("json");
-  await updateResearchLine(id, data);
-  return ok(c);
-});
-
-router.delete("/:id", validate("param", IdParam), async (c) => {
-  const { id } = c.req.valid("param");
-  await deleteResearchLine(id);
-  return ok(c);
-});
-
-export default router;

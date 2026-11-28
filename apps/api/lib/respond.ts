@@ -13,8 +13,10 @@ export function respond<S extends z.ZodType>(c: Context, schema: S, body: z.inpu
   return c.json(schema.parse(body) as JSONValue, status);
 }
 
+export const OK = { status: 1 } as const;
+
 export function ok(c: Context) {
-  return respond(c, OkStatusSchema, { status: 1 });
+  return respond(c, OkStatusSchema, OK);
 }
 
 export function created(c: Context, id: number) {

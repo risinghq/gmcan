@@ -1,12 +1,6 @@
-import { PublicEquipmentSchema } from "@gmcan/contracts/public";
-import { Hono } from "hono";
-import { z } from "zod";
+import { PublicEquipmentApi } from "@gmcan/contracts/api";
 
-import { respond } from "../../../lib/respond.js";
+import { routes } from "../../../lib/bind.js";
 import { listEquipment } from "../../../services/group/queries.js";
 
-const router = new Hono();
-
-router.get("/", async (c) => respond(c, z.array(PublicEquipmentSchema), await listEquipment()));
-
-export default router;
+export default routes(PublicEquipmentApi, { list: async () => listEquipment() });
