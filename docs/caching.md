@@ -14,7 +14,7 @@ A repeat read skips the hop to the API Worker and every query behind it.
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | What is cached    | `GET` responses that are `200` and carry `Cache-Control: public` with a positive `max-age`. Other methods and `/api/email/*` skip the cache.                                        |
 | Who marks them    | [`middleware/public-cache.ts`](../apps/api/middleware/public-cache.ts) adds `public, max-age=60` to successful public reads that set no policy of their own.                        |
-| Not cached        | Admin responses and private files, which send no public policy or `private, no-store`.                                                                                              |
+| Not cached        | Admin responses, which send no public policy.                                                                                                                                       |
 | Key               | The request URL, query string included; the `Accept-Language` header, because the API picks the content language from it; and the [content version](#content-version).              |
 | Expiry            | Fresh for 60 seconds, then stale for an hour, as the web Worker records on the stored copy. Asset copies are fresh for 60 seconds and never stale.                                  |
 | Who populates it  | The web Worker, with `cache.put` on a miss and when the background refresh of a stale entry gets a shareable answer. Nothing else writes to it.                                     |

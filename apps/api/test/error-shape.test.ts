@@ -6,7 +6,6 @@ import { HTTPException } from "hono/http-exception";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { putObject } from "../lib/upload.js";
 import { onError } from "../middleware/error.js";
 import { createNews } from "../services/news.service.js";
 import { storedPasswordHash } from "./fixtures.js";
@@ -256,19 +255,19 @@ describe("admin assets", () => {
     const binding = await db
       .selectFrom("news")
       .innerJoin("asset", "asset.id", "news.photoAssetId")
-      .select(["asset.id", "asset.lifecycleStatus", "asset.sizeBytes"])
+      .select(["asset.id", "asset.deletedAt", "asset.sizeBytes"])
       .where("news.id", "=", newsId)
       .executeTakeFirstOrThrow();
-    expect(binding).toMatchObject({ lifecycleStatus: "active", sizeBytes: 3 });
+    expect(binding).toMatchObject({ deletedAt: null, sizeBytes: 3 });
 
     const del = await send("DELETE", "/admin/assets", { ownerType: "news", ownerId: newsId, slot: "photo" }, cookie);
     expect(del.status).toBe(200);
     const after = await db
       .selectFrom("asset")
-      .select("lifecycleStatus")
+      .select("deletedAt")
       .where("id", "=", binding.id)
       .executeTakeFirstOrThrow();
-    expect(after.lifecycleStatus).toBe("soft_deleted");
+    expect(after.deletedAt).not.toBeNull();
   });
 
   test("a file whose extension the slot refuses is invalid_request", async () => {
@@ -282,47 +281,19 @@ describe("admin assets", () => {
     await expectError(res, 400, "invalid_request");
   });
 
-  test("an unknown owner or asset is not_found", async () => {
+  test("an unknown owner is not_found", async () => {
     const cookie = await cookieFor("administrator");
     await expectError(
       await send("DELETE", "/admin/assets", { ownerType: "news", ownerId: 999999, slot: "photo" }, cookie),
       404,
       "not_found",
     );
-    await expectError(await send("POST", "/admin/assets/restore", { assetId: 999999 }, cookie), 404, "not_found");
   });
 });
-
-async function insertPrivateAsset(key: string) {
-  await putObject(key, new Uint8Array([1]));
-  const row = await db
-    .insertInto("asset")
-    .values({
-      storageKey: key,
-      bucket: "r2",
-      mimeDetected: "image/png",
-      ext: "png",
-      sizeBytes: 1,
-      sha256: key,
-      visibility: "private",
-      lifecycleStatus: "active",
-      createdAt: "2026-01-01",
-      deletedAt: null,
-    })
-    .executeTakeFirstOrThrow();
-  return Number(row.insertId);
-}
 
 describe("asset serving", () => {
   test("an unknown asset is not_found", async () => {
     await expectError(await send("GET", "/api/assets/999999"), 404, "not_found");
-  });
-
-  test("a private asset without a valid token is unauthorized", async () => {
-    const id = await insertPrivateAsset("test/error-shape-private.png");
-    await expectError(await send("GET", `/api/assets/${id}`), 401, "unauthorized");
-    const expires = Math.floor(Date.now() / 1000) + 60;
-    await expectError(await send("GET", `/api/assets/${id}?expires=${expires}&token=bad`), 401, "unauthorized");
   });
 });
 

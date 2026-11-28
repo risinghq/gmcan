@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { db, queryInChunks } from "../db/client.js";
-import { resolveMemberPhotoViews } from "../services/member-photo.service.js";
 import { listAdminMembers, searchAuthorPool } from "../services/member.service.js";
 import { createNews } from "../services/news.service.js";
 import { countQueries } from "./query-counter.js";
@@ -12,13 +11,10 @@ async function insertAsset(owner: { table: "member" | "news"; id: number }) {
     .insertInto("asset")
     .values({
       storageKey: `uploads/test-${owner.table}-${owner.id}.png`,
-      bucket: "r2",
       mimeDetected: "image/png",
       ext: "png",
       sizeBytes: 1,
       sha256: `${owner.table}-${owner.id}`,
-      visibility: "public",
-      lifecycleStatus: "active",
       createdAt: "2026-01-01",
       deletedAt: null,
     })
@@ -148,12 +144,5 @@ describe("id lists stay under the D1 bound-parameter limit", () => {
     await expect(db.selectFrom("member").select("id").where("id", "in", ids).execute()).rejects.toThrow(
       /too many SQL variables/,
     );
-  });
-
-  test("a photo lookup for 250 members stays under the limit", async () => {
-    const members = Array.from({ length: 250 }, (_, i) => ({ memberId: 900000 + i, fullName: `Member ${i}` }));
-    const photos = await resolveMemberPhotoViews(members, "en");
-    expect(photos.size).toBe(250);
-    expect(photos.get(900000)?.photoUrl).toBeNull();
   });
 });

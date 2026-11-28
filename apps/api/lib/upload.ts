@@ -73,10 +73,7 @@ export async function saveUploadedFile(
   return key;
 }
 
-export async function serveAsset(
-  c: Context,
-  options: { assetKey: string; asAttachment?: boolean; private?: boolean },
-): Promise<Response> {
+export async function serveAsset(c: Context, options: { assetKey: string; asAttachment?: boolean }): Promise<Response> {
   const key = normalizeAssetKey(options.assetKey);
   if (!key) throw badRequest("Invalid asset key");
 
@@ -88,9 +85,7 @@ export async function serveAsset(
     "Content-Length": String(object.size),
   };
   if (options.asAttachment) headers["Content-Disposition"] = `attachment; filename="${key}"`;
-  // Private assets are reached through a short-lived signed URL, so no shared cache may keep them.
-  if (options.private) headers["Cache-Control"] = "private, no-store";
-  else if (!options.asAttachment) headers["Cache-Control"] = "public, max-age=31536000, immutable";
+  if (!options.asAttachment) headers["Cache-Control"] = "public, max-age=31536000, immutable";
   // Streamed so the first byte leaves when R2 starts answering, not after the whole file has arrived.
   return c.body(object.body, 200, headers);
 }

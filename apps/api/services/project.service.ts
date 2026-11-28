@@ -10,7 +10,7 @@ import { atomic, db, insertedId, lastInsertId, queryInChunks, readBatch } from "
 import type { ProjectStatusCode } from "../db/schema.js";
 import { monthYearEs } from "../lib/date-label.js";
 import { type Locale } from "../lib/public-locale.js";
-import { resolveMemberPhotoViews } from "./member-photo.service.js";
+import { memberFullName, memberPhotoView } from "./member-photo.service.js";
 
 function toProjectRow(data: ProjectWrite) {
   return {
@@ -168,18 +168,9 @@ export async function deleteProject(id: number) {
   await db.deleteFrom("project").where("id", "=", id).execute();
 }
 
-interface ProjectMemberRow {
-  projectId: number;
-  memberId: number;
-  memberSlug: string;
-  firstName: string;
-  lastName: string;
-  maternalName: string | null;
-}
-
-async function listProjectMemberRowsByProjectIds(projectIds: number[], orderByProject = false) {
-  return queryInChunks(projectIds, (chunk) => {
-    let query = db
+async function listMembersByProject(projectIds: number[], locale: Locale) {
+  const rows = await queryInChunks(projectIds, (chunk) =>
+    db
       .selectFrom("project_member")
       .innerJoin("member", "member.id", "project_member.memberId")
       .select([
@@ -189,46 +180,39 @@ async function listProjectMemberRowsByProjectIds(projectIds: number[], orderByPr
         "member.firstName as firstName",
         "member.lastName as lastName",
         "member.maternalName as maternalName",
+        "member.photoAssetId as photoAssetId",
       ])
-      .where("project_member.projectId", "in", chunk);
+      .where("project_member.projectId", "in", chunk)
+      .orderBy("project_member.projectId")
+      .orderBy("project_member.memberId")
+      .execute(),
+  );
 
-    if (orderByProject) query = query.orderBy("project_member.projectId", "asc");
-    return query.execute() as Promise<ProjectMemberRow[]>;
-  });
+  const membersByProject = new Map<number, ProjectMemberEntry[]>();
+  for (const row of rows) {
+    const name = memberFullName(row);
+    const members = membersByProject.get(row.projectId) ?? [];
+    members.push({
+      memberId: row.memberId,
+      memberSlug: row.memberSlug,
+      name,
+      ...memberPhotoView({ photoAssetId: row.photoAssetId, fullName: name, locale }),
+    });
+    membersByProject.set(row.projectId, members);
+  }
+  return membersByProject;
 }
 
-function memberDisplayName(row: { firstName: string; lastName: string; maternalName: string | null }): string {
-  return [row.firstName, row.lastName, row.maternalName].filter(Boolean).join(" ");
-}
+type ProjectMemberEntry = AdminProjectMemberListItem & { memberSlug: string };
 
 export async function listProjectsLocalized(locale: Locale, statusCode?: ProjectStatusCode, memberId?: number) {
   const projects = await listProjectsLocalizedRows(locale, statusCode, memberId);
   if (projects.length === 0) return [];
 
-  const projectIds = projects.map((p) => p.id);
-  const memberRows = await listProjectMemberRowsByProjectIds(projectIds);
-  const photoByMemberId = await resolveMemberPhotoViews(
-    memberRows.map((row) => ({ memberId: row.memberId, fullName: memberDisplayName(row) })),
+  const membersByProject = await listMembersByProject(
+    projects.map((project) => project.id),
     locale,
   );
-
-  const membersByProject = new Map<
-    number,
-    { memberId: number; memberSlug: string; name: string; photoUrl: string | null; photoAlt: string }[]
-  >();
-  for (const row of memberRows) {
-    const current = membersByProject.get(row.projectId) ?? [];
-    const photo = photoByMemberId.get(row.memberId);
-    current.push({
-      memberId: row.memberId,
-      memberSlug: row.memberSlug,
-      name: memberDisplayName(row),
-      photoUrl: photo?.photoUrl ?? null,
-      photoAlt: photo?.photoAlt ?? "",
-    });
-    membersByProject.set(row.projectId, current);
-  }
-
   return projects.map((project) => Object.assign(project, { members: membersByProject.get(project.id) ?? [] }));
 }
 
@@ -240,25 +224,10 @@ export async function listAdminProjects(
   const projects = await listAdminProjectRows(locale, statusCode, q);
   if (projects.length === 0) return [];
 
-  const projectIds = projects.map((project) => project.id);
-  const memberRows = await listProjectMemberRowsByProjectIds(projectIds, true);
-  const photoByMemberId = await resolveMemberPhotoViews(
-    memberRows.map((row) => ({ memberId: row.memberId, fullName: memberDisplayName(row) })),
+  const membersByProject = await listMembersByProject(
+    projects.map((project) => project.id),
     locale,
   );
-
-  const membersByProject = new Map<number, AdminProjectMemberListItem[]>();
-  for (const row of memberRows) {
-    const current = membersByProject.get(row.projectId) ?? [];
-    const photo = photoByMemberId.get(row.memberId);
-    current.push({
-      memberId: row.memberId,
-      name: memberDisplayName(row),
-      photoUrl: photo?.photoUrl ?? null,
-      photoAlt: photo?.photoAlt ?? "",
-    });
-    membersByProject.set(row.projectId, current);
-  }
 
   return projects.map((project) => ({
     id: project.id,

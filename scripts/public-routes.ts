@@ -10,7 +10,6 @@ import { join } from "node:path";
 const dir = mkdtempSync(join(tmpdir(), "gmcan-routes-"));
 process.env.GMCAN_STATE_DIR = dir;
 process.env.NODE_ENV = "test";
-process.env.ASSET_SIGNING_SECRET = "routes";
 await import("../apps/api/scripts/cloudflare-bun.js");
 const { app } = await import("../apps/api/app.js");
 

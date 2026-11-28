@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { createHmac } from "node:crypto";
 
 import { app } from "../app.js";
 import { atomic, db } from "../db/client.js";
@@ -124,13 +123,10 @@ describe("assets in R2", () => {
       .insertInto("asset")
       .values({
         storageKey: "test/pixel.png",
-        bucket: "r2",
         mimeDetected: "image/png",
         ext: "png",
         sizeBytes: 3,
         sha256: "0",
-        visibility: "public",
-        lifecycleStatus: "active",
         createdAt: "2026-01-01",
         deletedAt: null,
       })
@@ -144,43 +140,15 @@ describe("assets in R2", () => {
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
   });
 
-  test("a private asset is never cacheable by a shared cache", async () => {
-    await putObject("test/secret.png", new Uint8Array([9]));
-    const row = await db
-      .insertInto("asset")
-      .values({
-        storageKey: "test/secret.png",
-        bucket: "r2",
-        mimeDetected: "image/png",
-        ext: "png",
-        sizeBytes: 1,
-        sha256: "2",
-        visibility: "private",
-        lifecycleStatus: "active",
-        createdAt: "2026-01-01",
-        deletedAt: null,
-      })
-      .executeTakeFirstOrThrow();
-    const expires = Math.floor(Date.now() / 1000) + 60;
-    const token = createHmac("sha256", "test-secret").update(`${row.insertId}:${expires}`).digest("hex");
-
-    const res = await app.request(`/api/assets/${row.insertId}?expires=${expires}&token=${token}`);
-    expect(res.status).toBe(200);
-    expect(res.headers.get("cache-control")).toBe("private, no-store");
-  });
-
   test("an asset whose object is missing is not found", async () => {
     const row = await db
       .insertInto("asset")
       .values({
         storageKey: "test/missing.png",
-        bucket: "r2",
         mimeDetected: "image/png",
         ext: "png",
         sizeBytes: 1,
         sha256: "1",
-        visibility: "public",
-        lifecycleStatus: "active",
         createdAt: "2026-01-01",
         deletedAt: null,
       })

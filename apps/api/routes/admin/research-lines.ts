@@ -7,7 +7,6 @@ import { notFound } from "../../lib/errors/app-error.js";
 import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
-import { resolveAssetAccessUrl, resolveAssetAccessUrls } from "../../services/assets/service.js";
 import {
   createResearchLine,
   deleteResearchLine,
@@ -35,16 +34,7 @@ router.use("*", async (c, next) => {
 });
 
 router.get("/", async (c) => {
-  const rows = await listResearchLines();
-  const [views, assets] = await Promise.all([
-    toAdminResearchLineViews(rows),
-    resolveAssetAccessUrls({ ownerType: "research_line", ownerIds: rows.map((row) => row.id), slot: "photo" }),
-  ]);
-  return respond(
-    c,
-    z.array(AdminResearchLineSchema),
-    views.map((view) => Object.assign(view, { asset: assets.get(view.id) ?? null })),
-  );
+  return respond(c, z.array(AdminResearchLineSchema), await toAdminResearchLineViews(await listResearchLines()));
 });
 
 router.get("/:id", validate("param", IdParam), async (c) => {
@@ -53,10 +43,7 @@ router.get("/:id", validate("param", IdParam), async (c) => {
   if (!row) throw notFound();
   const [view] = await toAdminResearchLineViews([row]);
   if (!view) throw notFound();
-  return respond(c, AdminResearchLineSchema, {
-    ...view,
-    asset: await resolveAssetAccessUrl({ ownerType: "research_line", ownerId: view.id, slot: "photo" }),
-  });
+  return respond(c, AdminResearchLineSchema, view);
 });
 
 router.post("/", validate("json", Body), async (c) => {

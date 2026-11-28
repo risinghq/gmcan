@@ -13,7 +13,6 @@ const env = {
   DB: sqliteD1(sqlite),
   STORAGE: memoryBucket(),
   NODE_ENV: "test",
-  ASSET_SIGNING_SECRET: "test-secret",
   INSTITUTIONAL_EMAIL: "institutional@example.test",
   SUPPORTED_LOCALES: "es,en",
   DEFAULT_LOCALE: "es",

@@ -41,6 +41,7 @@ export function publicLocalizedMemberSelectQuery(locale: Locale) {
       "member.roleCode as roleCode",
       "member.memberTypeCode as memberTypeCode",
       "member.prefixCode as prefixCode",
+      "member.photoAssetId as photoAssetId",
     ])
     .where("member.isActive", "=", 1)
     .where("member.roleCode", "!=", "administrator");

@@ -7,7 +7,6 @@ import { notFound } from "../../lib/errors/app-error.js";
 import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
-import { resolveAssetAccessUrl, resolveAssetAccessUrls } from "../../services/assets/service.js";
 import {
   createMethod,
   deleteMethod,
@@ -35,16 +34,7 @@ router.use("*", async (c, next) => {
 });
 
 router.get("/", async (c) => {
-  const rows = await listMethods();
-  const [views, assets] = await Promise.all([
-    toAdminMethodViews(rows),
-    resolveAssetAccessUrls({ ownerType: "method", ownerIds: rows.map((row) => row.id), slot: "photo" }),
-  ]);
-  return respond(
-    c,
-    z.array(AdminMethodSchema),
-    views.map((view) => Object.assign(view, { asset: assets.get(view.id) ?? null })),
-  );
+  return respond(c, z.array(AdminMethodSchema), await toAdminMethodViews(await listMethods()));
 });
 
 router.get("/:id", validate("param", IdParam), async (c) => {
@@ -53,10 +43,7 @@ router.get("/:id", validate("param", IdParam), async (c) => {
   if (!row) throw notFound();
   const [view] = await toAdminMethodViews([row]);
   if (!view) throw notFound();
-  return respond(c, AdminMethodSchema, {
-    ...view,
-    asset: await resolveAssetAccessUrl({ ownerType: "method", ownerId: view.id, slot: "photo" }),
-  });
+  return respond(c, AdminMethodSchema, view);
 });
 
 router.post("/", validate("json", Body), async (c) => {

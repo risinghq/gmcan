@@ -73,7 +73,7 @@ Writes use JSON bodies, except file uploads.
 | `/research-lines` | `content.read` / `content.write`           | List, get, create, update, delete                                                                                                         |
 | `/methods`        | `content.read` / `content.write`           | List, get, create, update, delete                                                                                                         |
 | `/group`          | `content.read` / `content.write`           | Group page text, about section, software, equipment                                                                                       |
-| `/assets`         | `content.read` / `content.write`           | `PUT`, `DELETE`, `POST /restore` ([assets](assets.md))                                                                                    |
+| `/assets`         | `content.read` / `content.write`           | `PUT`, `DELETE` ([assets](assets.md))                                                                                                     |
 | `/email`          | `content.write`                            | `PUT /member-password`: set any member's password                                                                                         |
 | `/events`         | `refs.read` / `refs.write`                 | List, get, create, update, delete                                                                                                         |
 | `/ref/*`          | `refs.read` / `refs.write`                 | Reference data: genders, prefixes, roles, member, publication, thesis and news kinds, journals, universities, funding sources, currencies |

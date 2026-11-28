@@ -7,7 +7,7 @@ import type { MethodRow, ResearchLineRow } from "../db/schema.js";
 import type { LocalizedTranslations } from "../lib/admin-translations.js";
 import { AppError } from "../lib/errors/app-error.js";
 import { type Locale } from "../lib/public-locale.js";
-import { resolveAssetAccessUrl, resolveAssetAccessUrls } from "./assets/service.js";
+import { assetUrl } from "./assets/urls.js";
 
 /** Stored JSON that is absent or malformed is a data fault, not a client error. */
 function parseStoredJson<T>(raw: string, schema: z.ZodType<T>, field: string): T {
@@ -18,13 +18,14 @@ function parseStoredJson<T>(raw: string, schema: z.ZodType<T>, field: string): T
   }
 }
 
-export async function resolveGroupAssets(groupId: number): Promise<AdminGroup["assets"]> {
-  const [facilities, header, footer] = await Promise.all(
-    (["facilities", "header", "footer"] as const).map((slot) =>
-      resolveAssetAccessUrl({ ownerType: "research_group", ownerId: groupId, slot }),
-    ),
-  );
-  return { facilities, header, footer };
+type GroupAssetIds = { facilitiesAssetId: number | null; headerAssetId: number | null; footerAssetId: number | null };
+
+function groupAssets(row: GroupAssetIds): AdminGroup["assets"] {
+  return {
+    facilities: assetUrl(row.facilitiesAssetId),
+    header: assetUrl(row.headerAssetId),
+    footer: assetUrl(row.footerAssetId),
+  };
 }
 
 export async function listAdminGroups(): Promise<AdminGroup[]> {
@@ -33,30 +34,28 @@ export async function listAdminGroups(): Promise<AdminGroup[]> {
     rows.map((row) => row.id),
     (chunk) => db.selectFrom("research_group_translation").selectAll().where("groupId", "in", chunk).execute(),
   );
-  return Promise.all(
-    rows.map(async (row) => ({
-      id: row.id,
-      shortName: row.shortName,
-      fullName: row.fullName,
-      email: row.email,
-      phone: row.phone,
-      assets: await resolveGroupAssets(row.id),
-      translations: Object.fromEntries(
-        translations
-          .filter((tr) => tr.groupId === row.id)
-          .map((tr) => [
-            tr.locale,
-            {
-              summary: tr.summary,
-              facilities: tr.facilities,
-              futureWork: tr.futureWork,
-              publicationsSection: tr.publicationsSection,
-              projectsSection: tr.projectsSection,
-            },
-          ]),
-      ),
-    })),
-  );
+  return rows.map((row) => ({
+    id: row.id,
+    shortName: row.shortName,
+    fullName: row.fullName,
+    email: row.email,
+    phone: row.phone,
+    assets: groupAssets(row),
+    translations: Object.fromEntries(
+      translations
+        .filter((tr) => tr.groupId === row.id)
+        .map((tr) => [
+          tr.locale,
+          {
+            summary: tr.summary,
+            facilities: tr.facilities,
+            futureWork: tr.futureWork,
+            publicationsSection: tr.publicationsSection,
+            projectsSection: tr.projectsSection,
+          },
+        ]),
+    ),
+  }));
 }
 
 /** Replaces the group's fields and every translation together. Returns false when the group does not exist. */
@@ -85,7 +84,7 @@ export async function updateGroup(id: number, data: GroupWrite): Promise<boolean
 }
 
 export async function listGroupsLocalized(locale: Locale) {
-  return db
+  const rows = await db
     .selectFrom("research_group")
     .innerJoin("research_group_translation", "research_group_translation.groupId", "research_group.id")
     .select([
@@ -102,9 +101,13 @@ export async function listGroupsLocalized(locale: Locale) {
       "research_group_translation.futureWork as futureWork",
       "research_group_translation.publicationsSection as publicationsSection",
       "research_group_translation.projectsSection as projectsSection",
+      "research_group.facilitiesAssetId as facilitiesAssetId",
+      "research_group.headerAssetId as headerAssetId",
+      "research_group.footerAssetId as footerAssetId",
     ])
     .where("research_group_translation.locale", "=", locale)
     .execute();
+  return rows.map((row) => Object.assign(row, { assets: groupAssets(row) }));
 }
 
 interface StoredAboutTranslation {
@@ -130,6 +133,7 @@ export async function listAboutLocalized(groupId: number, locale: Locale) {
       "about.createdAt as createdAt",
       "about.updatedAt as updatedAt",
       "about.groupId as groupId",
+      "about.photoAssetId as photoAssetId",
       "about_translation.description as description",
       "about_translation.objectivesContent as objectivesContent",
       "about_translation.servicesContent as servicesContent",
@@ -139,7 +143,13 @@ export async function listAboutLocalized(groupId: number, locale: Locale) {
     .execute();
   return rows.map((row) =>
     Object.assign(
-      { id: row.id, groupId: row.groupId, createdAt: row.createdAt, updatedAt: row.updatedAt },
+      {
+        id: row.id,
+        groupId: row.groupId,
+        asset: assetUrl(row.photoAssetId),
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      },
       parseAboutTranslation(row, `about:${row.id}:${locale}`),
     ),
   );
@@ -151,11 +161,10 @@ export async function listAdminAbout(groupId: number): Promise<AdminAbout[]> {
   const translations = await queryInChunks(ids, (chunk) =>
     db.selectFrom("about_translation").selectAll().where("aboutId", "in", chunk).execute(),
   );
-  const assets = await resolveAssetAccessUrls({ ownerType: "about", ownerIds: ids, slot: "photo" });
   return rows.map((row) => ({
     id: row.id,
     groupId: row.groupId,
-    asset: assets.get(row.id) ?? null,
+    asset: assetUrl(row.photoAssetId),
     translations: Object.fromEntries(
       translations
         .filter((tr) => tr.aboutId === row.id)
@@ -199,6 +208,7 @@ export async function listResearchLinesLocalized(locale: Locale, groupId?: numbe
       "research_line.groupId as groupId",
       "research_line.createdAt as createdAt",
       "research_line.updatedAt as updatedAt",
+      "research_line.photoAssetId as photoAssetId",
       "research_line_translation.name as name",
       "research_line_translation.description as description",
     ])
@@ -207,27 +217,16 @@ export async function listResearchLinesLocalized(locale: Locale, groupId?: numbe
   return query.execute();
 }
 
-type TopicRow = Omit<PublicGroupTopic, "asset">;
-
-async function withPhotos(ownerType: "research_line" | "method", rows: TopicRow[]): Promise<PublicGroupTopic[]> {
-  const assets = await resolveAssetAccessUrls({ ownerType, ownerIds: rows.map((row) => row.id), slot: "photo" });
-  return rows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    description: row.description,
-    asset: assets.get(row.id) ?? null,
-    groupId: row.groupId,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-  }));
+function topic({ photoAssetId, ...row }: Omit<PublicGroupTopic, "asset"> & { photoAssetId: number | null }) {
+  return { ...row, asset: assetUrl(photoAssetId) } satisfies PublicGroupTopic;
 }
 
-export async function listPublicResearchLines(locale: Locale) {
-  return withPhotos("research_line", await listResearchLinesLocalized(locale));
+export async function listPublicResearchLines(locale: Locale): Promise<PublicGroupTopic[]> {
+  return (await listResearchLinesLocalized(locale)).map(topic);
 }
 
-export async function listPublicMethods(locale: Locale) {
-  return withPhotos("method", await listMethodsLocalized(locale));
+export async function listPublicMethods(locale: Locale): Promise<PublicGroupTopic[]> {
+  return (await listMethodsLocalized(locale)).map(topic);
 }
 
 export async function getResearchLine(id: number) {
@@ -235,7 +234,7 @@ export async function getResearchLine(id: number) {
 }
 
 export async function getResearchLineLocalized(id: number, locale: Locale) {
-  return db
+  const row = await db
     .selectFrom("research_line")
     .innerJoin("research_line_translation", "research_line_translation.researchLineId", "research_line.id")
     .select([
@@ -243,12 +242,14 @@ export async function getResearchLineLocalized(id: number, locale: Locale) {
       "research_line.groupId as groupId",
       "research_line.createdAt as createdAt",
       "research_line.updatedAt as updatedAt",
+      "research_line.photoAssetId as photoAssetId",
       "research_line_translation.name as name",
       "research_line_translation.description as description",
     ])
     .where("research_line.id", "=", id)
     .where("research_line_translation.locale", "=", locale)
     .executeTakeFirst();
+  return row && topic(row);
 }
 
 export async function toAdminResearchLineViews(rows: ResearchLineRow[]) {
@@ -264,6 +265,7 @@ export async function toAdminResearchLineViews(rows: ResearchLineRow[]) {
   return rows.map((row) => ({
     id: row.id,
     groupId: row.groupId,
+    asset: assetUrl(row.photoAssetId),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     translations: Object.fromEntries(
@@ -329,6 +331,7 @@ export async function listMethodsLocalized(locale: Locale, groupId?: number) {
       "method.groupId as groupId",
       "method.createdAt as createdAt",
       "method.updatedAt as updatedAt",
+      "method.photoAssetId as photoAssetId",
       "method_translation.name as name",
       "method_translation.description as description",
     ])
@@ -342,7 +345,7 @@ export async function getMethod(id: number) {
 }
 
 export async function getMethodLocalized(id: number, locale: Locale) {
-  return db
+  const row = await db
     .selectFrom("method")
     .innerJoin("method_translation", "method_translation.methodId", "method.id")
     .select([
@@ -350,12 +353,14 @@ export async function getMethodLocalized(id: number, locale: Locale) {
       "method.groupId as groupId",
       "method.createdAt as createdAt",
       "method.updatedAt as updatedAt",
+      "method.photoAssetId as photoAssetId",
       "method_translation.name as name",
       "method_translation.description as description",
     ])
     .where("method.id", "=", id)
     .where("method_translation.locale", "=", locale)
     .executeTakeFirst();
+  return row && topic(row);
 }
 
 export async function toAdminMethodViews(rows: MethodRow[]) {
@@ -371,6 +376,7 @@ export async function toAdminMethodViews(rows: MethodRow[]) {
   return rows.map((row) => ({
     id: row.id,
     groupId: row.groupId,
+    asset: assetUrl(row.photoAssetId),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     translations: Object.fromEntries(

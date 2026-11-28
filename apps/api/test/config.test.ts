@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { getBackendUrl, resolveFrontendUrl, withRequestOrigin } from "../config.js";
 import { parseEnv } from "../config/env.js";
 
-const validEnv = { ASSET_SIGNING_SECRET: "secret" };
+const validEnv = {};
 
 describe("environment", () => {
   test("a minimal environment is valid and email stays off", () => {
@@ -14,8 +14,6 @@ describe("environment", () => {
   });
 
   test.each([
-    ["a missing ASSET_SIGNING_SECRET", {}, "ASSET_SIGNING_SECRET"],
-    ["an empty ASSET_SIGNING_SECRET", { ASSET_SIGNING_SECRET: "" }, "ASSET_SIGNING_SECRET"],
     ["an empty RESEND_API_KEY", { ...validEnv, RESEND_API_KEY: "" }, "RESEND_API_KEY"],
     ["an EMAIL_FROM that is not an address", { ...validEnv, EMAIL_FROM: "not-an-address" }, "EMAIL_FROM"],
     [

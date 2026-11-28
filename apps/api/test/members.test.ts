@@ -207,10 +207,10 @@ describe("own profile", () => {
     const owner = await db
       .selectFrom("member")
       .innerJoin("asset", "asset.id", "member.photoAssetId")
-      .select("asset.lifecycleStatus")
+      .select("asset.deletedAt")
       .where("member.id", "=", researcherId)
       .executeTakeFirst();
-    expect(owner).toEqual({ lifecycleStatus: "active" });
+    expect(owner).toEqual({ deletedAt: null });
   });
 
   test("a researcher reads their own publishability but not another member's", async () => {
