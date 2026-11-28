@@ -1,6 +1,13 @@
+.public-shell {
+  overflow: visible;
+}
+
 mat-sidenav-content.page-column {
   display: flex;
   flex-direction: column;
+  min-height: 100dvh;
+  height: auto;
+  overflow: visible;
 
   > * {
     flex-shrink: 0;
