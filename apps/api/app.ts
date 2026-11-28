@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 
 import { getFrontendUrl, withRequestOrigin } from "./config.js";
 import { loadActor } from "./middleware/authz.js";
+import { bumpContentVersionOnWrite } from "./middleware/content-version.js";
 import { onError, onNotFound } from "./middleware/error.js";
 import { publicCache } from "./middleware/public-cache.js";
 import { requireRequestLocale } from "./middleware/public-locale.js";
@@ -36,6 +37,7 @@ import PublicResearchLinesRoutes from "./routes/public/content/research-lines.js
 import PublicSearchRoutes from "./routes/public/content/search.js";
 import PublicSitemapRoutes from "./routes/public/content/sitemap.js";
 import PublicSoftwareRoutes from "./routes/public/content/software.js";
+import ContentVersionRoutes from "./routes/public/operational/content-version.js";
 import { createEmailRouter } from "./routes/public/operational/email.js";
 
 export const app = new Hono({ strict: false });
@@ -78,6 +80,7 @@ publicContentApi.route("/assets", PublicAssetsRoutes);
 adminApi.use("*", requireRequestLocale);
 adminApi.use("*", requireSession);
 adminApi.use("*", loadActor);
+adminApi.use("*", bumpContentVersionOnWrite);
 adminApi.route("/auth", AdminAuthRoutes);
 adminApi.route("/account", AdminAccountRoutes);
 adminApi.route("/assets", AdminAssetsRoutes);
@@ -94,5 +97,6 @@ adminApi.route("/group", AdminGroupRoutes);
 adminApi.route("/ref", AdminRefRoutes);
 
 app.route("/api/email", createEmailRouter());
+app.route("/api/content-version", ContentVersionRoutes);
 app.route("/api", publicContentApi);
 app.route("/admin", adminApi);

@@ -8,8 +8,9 @@ import { join, resolve } from "node:path";
 
 import { unstable_readConfig } from "wrangler";
 
-// Tables whose rows are derived: wrangler's migration bookkeeping and the FTS index, which triggers fill.
-const DERIVED_TABLES = /^(d1_migrations|_cf_.*|sqlite_.*|news_fts(_.*)?)$/;
+// Tables whose rows are derived: wrangler's migration bookkeeping, the FTS index, which triggers fill,
+// and the content version, which the migration sets to a new value on every reset.
+const DERIVED_TABLES = /^(d1_migrations|_cf_.*|sqlite_.*|news_fts(_.*)?|site_state)$/;
 // D1 owns these. Every other table is the app's and a remote reset drops it.
 const SYSTEM_TABLES = /^(_cf_|sqlite_)/;
 

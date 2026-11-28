@@ -1,5 +1,6 @@
 import { AngularAppEngine, createRequestHandler } from "@angular/ssr";
 
+import { CONTENT_VERSION_PATH, contentVersionReader } from "./content-version";
 import { cachedApiFetch, cachedPageFetch, type ServiceBinding, type WorkerContext } from "./edge-cache";
 import { movedLocation } from "./moved-url";
 import { applyRuntimeConfig, currentRuntimeConfig } from "./runtime-config";
@@ -19,6 +20,13 @@ interface WebEnv {
 const engine = new AngularAppEngine({ trustProxyHeaders: ["x-forwarded-proto"] });
 const nativeFetch = globalThis.fetch.bind(globalThis);
 let routedOrigin: string | undefined;
+let readContentVersion: (() => Promise<string>) | undefined;
+
+/** One reader per isolate, so the version is asked at most once per window however many requests arrive. */
+function versionReader(api: ServiceBinding, origin: string): () => Promise<string> {
+  readContentVersion ??= contentVersionReader(() => api.fetch(new Request(`${origin}${CONTENT_VERSION_PATH}`)));
+  return readContentVersion;
+}
 
 function isApiPath(pathname: string): boolean {
   return pathname.startsWith("/api/") || pathname.startsWith("/admin/");
@@ -64,19 +72,20 @@ async function handle(request: Request, env: WebEnv = {}, ctx?: WorkerContext): 
   if (url.pathname === "/robots.txt") return robotsTxt(origin);
 
   const api = env.API;
+  const contentVersion = api ? versionReader(api, url.origin) : async () => "";
   if (api && url.pathname === "/sitemap.xml") {
     return sitemapResponse(origin, () =>
-      cachedApiFetch(new Request(`${url.origin}/api/sitemap`), api, edgeCache(), ctx),
+      cachedApiFetch(new Request(`${url.origin}/api/sitemap`), contentVersion, api, edgeCache(), ctx),
     );
   }
-  if (api && isApiPath(url.pathname)) return cachedApiFetch(request, api, edgeCache(), ctx);
+  if (api && isApiPath(url.pathname)) return cachedApiFetch(request, contentVersion, api, edgeCache(), ctx);
 
   const moved = movedLocation(url);
   if (moved) return Response.redirect(new URL(moved, url.origin), 301);
 
   routeApiCalls(env, origin);
   if (!api) return renderPage(request, env);
-  const version = env.CF_VERSION_METADATA?.id ?? "local";
+  const version = { deploy: env.CF_VERSION_METADATA?.id ?? "local", content: await contentVersion() };
   return cachedPageFetch(request, version, () => renderPage(request, env), edgeCache(), ctx);
 }
 

@@ -8,10 +8,7 @@ export interface WorkerContext {
 
 /** Freshness window before a colo asks the origin for a new copy. */
 export const FRESH_SECONDS = 60;
-/**
- * Retention window for stale entries while the colo refreshes them in the background.
- * The cache has no purge, so an edit becomes visible when a refresh completes.
- */
+/** Retention window for stale entries while the colo refreshes them in the background. */
 export const STALE_SECONDS = 3600;
 
 const CACHED_AT = "X-Cached-At";
@@ -81,9 +78,9 @@ async function serveCached(
   return miss;
 }
 
-function variantKey(url: string, name: string, value: string): Request {
+function variantKey(url: string, variants: Record<string, string>): Request {
   const keyUrl = new URL(url);
-  keyUrl.searchParams.set(name, value);
+  for (const [name, value] of Object.entries(variants)) keyUrl.searchParams.set(name, value);
   return new Request(keyUrl, { method: "GET" });
 }
 
@@ -102,9 +99,13 @@ function isShareablePage(response: Response): boolean {
   );
 }
 
-/** Serves public API reads from the colo's cache. The API picks the content language from Accept-Language. */
-export function cachedApiFetch(
+/**
+ * Serves public API reads from the colo's cache, one entry per URL, language and content version.
+ * The API picks the content language from Accept-Language.
+ */
+export async function cachedApiFetch(
   request: Request,
+  contentVersion: () => Promise<string>,
   api: ServiceBinding,
   cache: Cache,
   ctx?: WorkerContext,
@@ -116,7 +117,10 @@ export function cachedApiFetch(
     () => api.fetch(request),
     cache,
     {
-      key: variantKey(request.url, "__language", request.headers.get("Accept-Language") ?? ""),
+      key: variantKey(request.url, {
+        __language: request.headers.get("Accept-Language") ?? "",
+        __content: await contentVersion(),
+      }),
       retainSeconds: pathname.startsWith("/api/assets/") ? FRESH_SECONDS : FRESH_SECONDS + STALE_SECONDS,
       isShareable: isShareableApiResponse,
     },
@@ -125,12 +129,12 @@ export function cachedApiFetch(
 }
 
 /**
- * Serves server-rendered pages from the colo's cache, one entry per URL and deploy:
+ * Serves server-rendered pages from the colo's cache, one entry per URL, deploy and content version:
  * a page cached before a deploy names script chunks the new deploy no longer serves.
  */
 export function cachedPageFetch(
   request: Request,
-  version: string,
+  version: { deploy: string; content: string },
   render: () => Promise<Response>,
   cache: Cache,
   ctx?: WorkerContext,
@@ -141,7 +145,7 @@ export function cachedPageFetch(
     render,
     cache,
     {
-      key: variantKey(request.url, "__version", version),
+      key: variantKey(request.url, { __version: version.deploy, __content: version.content }),
       retainSeconds: FRESH_SECONDS + STALE_SECONDS,
       isShareable: isShareablePage,
     },

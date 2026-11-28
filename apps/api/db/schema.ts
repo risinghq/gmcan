@@ -17,6 +17,11 @@ export type ProjectStatusCode = "planned" | "active" | "completed" | "archived";
 export type AssetVisibility = "public" | "private";
 export type AssetLifecycleStatus = "active" | "soft_deleted";
 
+export interface SiteStateTable {
+  id: number;
+  contentVersion: string;
+}
+
 export interface LocaleTable {
   code: LocaleCode;
 }
@@ -436,6 +441,7 @@ export interface Database {
   publication_asset: PublicationAssetTable;
   research_group_asset: ResearchGroupAssetTable;
   about_asset: AboutAssetTable;
+  site_state: SiteStateTable;
 }
 
 export type NewsRow = Selectable<NewsTable>;
