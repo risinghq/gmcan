@@ -1,6 +1,7 @@
 import type {
   AdminPublication,
   AdminPublicationListItem,
+  AdminPublicationListQuery,
   AdminPublicationSubtype,
   PublicationAuthorWrite,
   PublicationSubtypeWrite,
@@ -26,14 +27,6 @@ export interface PublicPublicationFilter {
   q?: string;
   /** Keeps only the most recent publications. */
   limit?: number;
-}
-
-export interface AdminPublicationFilter {
-  kindCode?: PublicationKindCode;
-  eventId?: number;
-  journalId?: number;
-  universityId?: number;
-  q?: string;
 }
 
 function nameOf(first?: string | null, last?: string | null, maternal?: string | null): string {
@@ -295,7 +288,7 @@ export async function countPublicationsByKind(): Promise<PublicationCounts> {
 }
 
 export async function listAdminPublications(
-  filter: AdminPublicationFilter = {},
+  filter: AdminPublicationListQuery = {},
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<AdminPublicationListItem[]> {
   let query = db

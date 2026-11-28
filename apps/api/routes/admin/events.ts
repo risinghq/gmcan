@@ -1,5 +1,5 @@
-import { AdminEventSchema } from "@gmcan/contracts/admin";
-import { PublicEventSchema, TextSchema } from "@gmcan/contracts/public";
+import { AdminEventSchema, EventTranslationSchema } from "@gmcan/contracts/admin";
+import { PublicEventSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -19,14 +19,8 @@ import {
 const router = new Hono();
 const IdParam = z.object({ id: z.coerce.number().int().positive() });
 
-const EventTranslationPayload = z.object({
-  name: TextSchema,
-  city: TextSchema,
-  country: TextSchema,
-});
-
 const EventBody = z.object({
-  translations: translationsSchema(EventTranslationPayload.shape),
+  translations: translationsSchema(EventTranslationSchema.shape),
 });
 
 router.use("*", async (c, next) => {

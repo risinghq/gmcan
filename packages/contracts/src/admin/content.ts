@@ -40,6 +40,22 @@ export const EquipmentFieldsSchema = z.object({
 });
 export type EquipmentFields = z.infer<typeof EquipmentFieldsSchema>;
 
+export interface ResearchLineWrite {
+  translations: Translations<ResearchLineTranslation>;
+}
+
+export interface MethodWrite {
+  translations: Translations<MethodTranslation>;
+}
+
+export interface SoftwareWrite {
+  translations: Translations<SoftwareTranslation>;
+  moreInfo: string | null;
+}
+
+/** A create names the group the new row belongs to. */
+export type InGroup<T> = T & { groupId: number };
+
 function adminContentView<T extends z.ZodType>(translation: T) {
   return z.object({
     id: z.number(),

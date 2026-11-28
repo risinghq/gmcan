@@ -1,10 +1,20 @@
-import type { AboutTranslation, AboutWrite, AdminAbout, AdminGroup, GroupWrite } from "@gmcan/contracts/admin";
+import type {
+  AboutTranslation,
+  AboutWrite,
+  AdminAbout,
+  AdminGroup,
+  EquipmentFields,
+  GroupWrite,
+  InGroup,
+  MethodWrite,
+  ResearchLineWrite,
+  SoftwareWrite,
+} from "@gmcan/contracts/admin";
 import { AboutSectionSchema, type PublicGroupTopic } from "@gmcan/contracts/public";
 import type { z } from "zod";
 
 import { atomic, db, insertedId, lastInsertId, queryInChunks } from "../db/client.js";
 import type { MethodRow, ResearchLineRow } from "../db/schema.js";
-import type { LocalizedTranslations } from "../lib/admin-translations.js";
 import { AppError } from "../lib/errors/app-error.js";
 import { type Locale } from "../lib/public-locale.js";
 import { assetUrl } from "./assets/urls.js";
@@ -276,10 +286,7 @@ export async function toAdminResearchLineViews(rows: ResearchLineRow[]) {
   }));
 }
 
-export async function createResearchLine(data: {
-  groupId: number;
-  translations: LocalizedTranslations<{ name: string; description: string }>;
-}) {
+export async function createResearchLine(data: InGroup<ResearchLineWrite>) {
   const now = new Date().toISOString();
   const results = await atomic([
     db.insertInto("research_line").values({ groupId: data.groupId, createdAt: now, updatedAt: now }),
@@ -295,10 +302,7 @@ export async function createResearchLine(data: {
   return insertedId(results, 0);
 }
 
-export async function updateResearchLine(
-  id: number,
-  data: { translations: LocalizedTranslations<{ name: string; description: string }> },
-) {
+export async function updateResearchLine(id: number, data: ResearchLineWrite) {
   await atomic([
     db.deleteFrom("research_line_translation").where("researchLineId", "=", id),
     db.insertInto("research_line_translation").values(
@@ -387,10 +391,7 @@ export async function toAdminMethodViews(rows: MethodRow[]) {
   }));
 }
 
-export async function createMethod(data: {
-  groupId: number;
-  translations: LocalizedTranslations<{ name: string; description: string }>;
-}) {
+export async function createMethod(data: InGroup<MethodWrite>) {
   const now = new Date().toISOString();
   const results = await atomic([
     db.insertInto("method").values({ groupId: data.groupId, createdAt: now, updatedAt: now }),
@@ -406,10 +407,7 @@ export async function createMethod(data: {
   return insertedId(results, 0);
 }
 
-export async function updateMethod(
-  id: number,
-  data: { translations: LocalizedTranslations<{ name: string; description: string }> },
-) {
+export async function updateMethod(id: number, data: MethodWrite) {
   await atomic([
     db.deleteFrom("method_translation").where("methodId", "=", id),
     db.insertInto("method_translation").values(
@@ -451,11 +449,7 @@ export async function listSoftwareLocalized(locale: Locale, groupId?: number) {
   return query.execute();
 }
 
-export async function createSoftware(data: {
-  translations: LocalizedTranslations<{ name: string; description: string }>;
-  moreInfo: string | null;
-  groupId: number;
-}) {
+export async function createSoftware(data: InGroup<SoftwareWrite>) {
   const now = new Date().toISOString();
   const results = await atomic([
     db
@@ -473,10 +467,7 @@ export async function createSoftware(data: {
   return insertedId(results, 0);
 }
 
-export async function updateSoftware(
-  id: number,
-  data: { translations: LocalizedTranslations<{ name: string; description: string }>; moreInfo: string | null },
-) {
+export async function updateSoftware(id: number, data: SoftwareWrite) {
   await atomic([
     db
       .updateTable("software")
@@ -536,14 +527,7 @@ export async function listEquipment(groupId?: number) {
   return query.execute();
 }
 
-export async function createEquipment(data: {
-  name: string;
-  cpu: string;
-  gpu?: string;
-  ram: string;
-  storage: string;
-  groupId: number;
-}) {
+export async function createEquipment(data: InGroup<EquipmentFields>) {
   const now = new Date().toISOString();
   const result = await db
     .insertInto("equipment")
@@ -552,10 +536,7 @@ export async function createEquipment(data: {
   return Number(result.insertId);
 }
 
-export async function updateEquipment(
-  id: number,
-  data: { name: string; cpu: string; gpu?: string; ram: string; storage: string },
-) {
+export async function updateEquipment(id: number, data: EquipmentFields) {
   await db
     .updateTable("equipment")
     .set({ ...data, gpu: data.gpu ?? null, updatedAt: new Date().toISOString() })

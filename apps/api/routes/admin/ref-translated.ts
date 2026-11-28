@@ -1,4 +1,4 @@
-import { AdminUniversitySchema } from "@gmcan/contracts/admin";
+import { AdminUniversitySchema, UniversityTranslationSchema } from "@gmcan/contracts/admin";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -17,7 +17,7 @@ import {
 const router = new Hono();
 const IdParam = z.object({ id: z.coerce.number().int().positive() });
 const NamedTranslationBody = z.object({
-  translations: translationsSchema({ name: z.string().min(1) }),
+  translations: translationsSchema(UniversityTranslationSchema.shape),
 });
 
 router.get("/university", async (c) => respond(c, z.array(AdminUniversitySchema), await listUniversityTranslations()));

@@ -1,5 +1,6 @@
+import type { UniversityTranslations } from "@gmcan/contracts/admin";
+
 import { atomic, db, insertedId, lastInsertId, readBatch } from "../db/client.js";
-import type { LocalizedTranslations } from "../lib/admin-translations.js";
 import { type Locale } from "../lib/public-locale.js";
 
 export async function getLookupData(locale: Locale) {
@@ -148,7 +149,7 @@ export async function getUniversityTranslations(id: number) {
   return { id, translations: Object.fromEntries(translations.map((tr) => [tr.locale, { name: tr.name }])) };
 }
 
-export async function createUniversity(translations: LocalizedTranslations<{ name: string }>) {
+export async function createUniversity(translations: UniversityTranslations) {
   const results = await atomic([
     db.insertInto("university").defaultValues(),
     db.insertInto("university_translation").values(
@@ -162,7 +163,7 @@ export async function createUniversity(translations: LocalizedTranslations<{ nam
   return insertedId(results, 0);
 }
 
-export async function updateUniversity(id: number, translations: LocalizedTranslations<{ name: string }>) {
+export async function updateUniversity(id: number, translations: UniversityTranslations) {
   await db.selectFrom("university").select("id").where("id", "=", id).executeTakeFirstOrThrow();
   await atomic([
     db.deleteFrom("university_translation").where("universityId", "=", id),

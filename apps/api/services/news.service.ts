@@ -1,9 +1,9 @@
-import type { AdminNewsListItem, AdminNewsListQuery, AdminNewsListResponse } from "@gmcan/contracts/admin";
+import type { AdminNewsListItem, AdminNewsListQuery, AdminNewsListResponse, NewsWrite } from "@gmcan/contracts/admin";
+import type { PublicNewsListQuery } from "@gmcan/contracts/public";
 import { type RawBuilder, sql } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../db/client.js";
-import type { NewsRow, NewsStatusCode } from "../db/schema.js";
-import type { LocalizedTranslations } from "../lib/admin-translations.js";
+import type { NewsRow } from "../db/schema.js";
 import { ftsPrefixQuery } from "../lib/fts.js";
 import { defaultLocaleValue } from "../lib/locales.js";
 import { type Locale } from "../lib/public-locale.js";
@@ -19,26 +19,6 @@ export function newsSearchFilter(locale: Locale, q: string, columns?: readonly N
   return sql<boolean>`news.id in (select newsId from news_fts where news_fts match ${match} and locale = ${locale})`;
 }
 
-export interface NewsUpsertInput {
-  translations: LocalizedTranslations<{ title: string; summary: string; body: string }>;
-  statusCode: NewsStatusCode;
-  publishedAt?: string;
-  authorId: number;
-  newsKindCode: "general" | "research" | "event";
-  priority?: number;
-}
-
-export type PublicNewsSortBy = "publishedAt" | "title";
-
-export interface PublicNewsListQuery {
-  q?: string;
-  newsKindCode?: "general" | "research" | "event";
-  sortBy: PublicNewsSortBy;
-  sortOrder: "asc" | "desc";
-  page: number;
-  pageSize: number;
-}
-
 type NewsAuthorRow = {
   firstName: string | null;
   lastName: string | null;
@@ -51,7 +31,7 @@ function newsAuthor(row: NewsAuthorRow) {
   return { authorName, authorPhotoUrl: assetUrl(row.authorPhotoAssetId) };
 }
 
-function toNewsRow(data: NewsUpsertInput) {
+function toNewsRow(data: NewsWrite) {
   return {
     statusCode: data.statusCode,
     publishedAt: data.publishedAt,
@@ -61,7 +41,7 @@ function toNewsRow(data: NewsUpsertInput) {
   };
 }
 
-function insertNewsTranslations(newsId: number | RawBuilder<number>, translations: NewsUpsertInput["translations"]) {
+function insertNewsTranslations(newsId: number | RawBuilder<number>, translations: NewsWrite["translations"]) {
   return db.insertInto("news_translation").values(
     Object.entries(translations).map(([locale, tr]) => ({
       newsId,
@@ -288,7 +268,7 @@ export async function toAdminNewsView(row: NewsRow) {
   };
 }
 
-export async function createNews(data: NewsUpsertInput) {
+export async function createNews(data: NewsWrite) {
   const now = new Date().toISOString();
   const slug = await newSlug("news", defaultLocaleValue(data.translations)?.title ?? "");
   const results = await atomic([
@@ -304,7 +284,7 @@ export async function createNews(data: NewsUpsertInput) {
   return insertedId(results, 0);
 }
 
-export async function updateNews(id: number, data: NewsUpsertInput) {
+export async function updateNews(id: number, data: NewsWrite) {
   const now = new Date().toISOString();
   await atomic([
     db

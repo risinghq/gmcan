@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { SUPPORTED_LOCALES, type LocalizedMap } from "./locales.js";
+import { SUPPORTED_LOCALES } from "./locales.js";
 
 export function translationsSchema<TShape extends z.ZodRawShape>(shape: TShape) {
   const itemSchema = z.object(shape);
@@ -19,5 +19,3 @@ export function translationsSchema<TShape extends z.ZodRawShape>(shape: TShape) 
     }
   });
 }
-
-export type LocalizedTranslations<T> = LocalizedMap<T>;

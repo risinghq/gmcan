@@ -18,7 +18,6 @@ import {
   deleteNews,
   getNewsItem,
   listAdminNews,
-  type NewsUpsertInput,
   toAdminNewsView,
   updateNews,
 } from "../../services/news.service.js";
@@ -47,14 +46,14 @@ router.get("/:id", validate("param", IdParam), async (c) => {
 });
 
 router.post("/", validate("json", NewsBody), async (c) => {
-  const data: NewsUpsertInput = c.req.valid("json");
+  const data = c.req.valid("json");
   const id = await createNews(data);
   return created(c, id);
 });
 
 router.put("/:id", validate("param", IdParam), validate("json", NewsBody), async (c) => {
   const { id } = c.req.valid("param");
-  const data: NewsUpsertInput = c.req.valid("json");
+  const data = c.req.valid("json");
   await updateNews(id, data);
   return ok(c);
 });
