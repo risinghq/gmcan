@@ -9,7 +9,7 @@ import type {
   MemberPublishability,
   MemberWrite,
 } from "@gmcan/contracts/admin";
-import type { MemberTypeCode, PublicMember, PublicMemberProfile } from "@gmcan/contracts/public";
+import type { Created, MemberTypeCode, OkStatus, PublicMember, PublicMemberProfile } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
 import { GLOBAL } from "./global";
@@ -36,30 +36,30 @@ export class MemberService {
     return this.http.get<AdminMember>(GLOBAL.admin(`members/${id}`));
   }
 
-  createMember(body: MemberCreate): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(GLOBAL.admin("members"), body);
+  createMember(body: MemberCreate): Observable<Created> {
+    return this.http.post<Created>(GLOBAL.admin("members"), body);
   }
 
-  updateMember(id: number, body: MemberWrite): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin(`members/${id}`), body);
+  updateMember(id: number, body: MemberWrite): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin(`members/${id}`), body);
   }
 
   getOwnProfile(): Observable<AdminMember> {
     return this.http.get<AdminMember>(GLOBAL.admin("account/profile"));
   }
 
-  updateOwnProfile(body: MemberProfileWrite): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin("account/profile"), body);
+  updateOwnProfile(body: MemberProfileWrite): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin("account/profile"), body);
   }
 
-  uploadOwnPhoto(file: File): Observable<{ status: number }> {
+  uploadOwnPhoto(file: File): Observable<OkStatus> {
     const form = new FormData();
     form.set("file", file);
-    return this.http.put<{ status: number }>(GLOBAL.admin("account/profile/photo"), form);
+    return this.http.put<OkStatus>(GLOBAL.admin("account/profile/photo"), form);
   }
 
-  deleteMember(id: number): Observable<{ status: number }> {
-    return this.http.delete<{ status: number }>(GLOBAL.admin(`members/${id}`));
+  deleteMember(id: number): Observable<OkStatus> {
+    return this.http.delete<OkStatus>(GLOBAL.admin(`members/${id}`));
   }
 
   searchAuthors(q: string): Observable<AuthorCandidate[]> {

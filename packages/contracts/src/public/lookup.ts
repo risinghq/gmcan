@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { PublicEventSchema } from "./event.js";
+
 export const LookupDataSchema = z.object({
   memberTypes: z.array(z.object({ code: z.string(), name: z.string(), nameSingular: z.string() })),
   publicationKinds: z.array(z.object({ code: z.string(), name: z.string() })),
@@ -12,9 +14,7 @@ export const LookupDataSchema = z.object({
   prefixes: z.array(z.object({ code: z.string(), label: z.string() })),
   universities: z.array(z.object({ id: z.number(), name: z.string() })),
   journals: z.array(z.object({ id: z.number(), name: z.string() })),
-  events: z.array(
-    z.object({ id: z.number(), name: z.string(), city: z.string().nullable(), country: z.string().nullable() }),
-  ),
+  events: z.array(PublicEventSchema),
   locales: z.object({ supported: z.array(z.string()), default: z.string() }),
 });
 

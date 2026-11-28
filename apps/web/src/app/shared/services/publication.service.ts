@@ -6,7 +6,7 @@ import type {
   AdminPublicationListQuery,
   PublicationWrite,
 } from "@gmcan/contracts/admin";
-import type { PublicationKindCode, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
+import type { Created, OkStatus, PublicPublicationWithAuthors, PublicationKindCode } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
 import { GLOBAL } from "./global";
@@ -38,15 +38,15 @@ export class PublicationService {
     return this.http.get<AdminPublication>(GLOBAL.admin(`publications/${id}`));
   }
 
-  createPublication(body: PublicationWrite): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(GLOBAL.admin("publications"), body);
+  createPublication(body: PublicationWrite): Observable<Created> {
+    return this.http.post<Created>(GLOBAL.admin("publications"), body);
   }
 
-  updatePublication(id: number, body: PublicationWrite): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin(`publications/${id}`), body);
+  updatePublication(id: number, body: PublicationWrite): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin(`publications/${id}`), body);
   }
 
-  deletePublication(id: number): Observable<{ status: number }> {
-    return this.http.delete<{ status: number }>(GLOBAL.admin(`publications/${id}`));
+  deletePublication(id: number): Observable<OkStatus> {
+    return this.http.delete<OkStatus>(GLOBAL.admin(`publications/${id}`));
   }
 }

@@ -1,28 +1,17 @@
+import { ProjectStatusCodeSchema, PublicProjectSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { z } from "zod";
 
-import { notFound } from "../../../lib/errors/app-error.js";
+import { respond } from "../../../lib/respond.js";
 import { validate } from "../../../lib/validate.js";
-import { getProjectLocalized, listProjectsLocalized } from "../../../services/project.service.js";
+import { listProjectsLocalized } from "../../../services/project.service.js";
 
 const router = new Hono();
-const IdParam = z.object({ id: z.coerce.number().int().positive() });
-const StatusCode = z.enum(["planned", "active", "completed", "archived"]);
-const FilterQuery = z.object({ statusCode: StatusCode.optional() });
+const FilterQuery = z.object({ statusCode: ProjectStatusCodeSchema.optional() });
 
 router.get("/", validate("query", FilterQuery), async (c) => {
-  const locale = c.get("locale");
-  const { statusCode } = c.req.valid("query");
-  const projects = await listProjectsLocalized(locale, statusCode);
-  return c.json(projects);
-});
-
-router.get("/:id", validate("param", IdParam), async (c) => {
-  const locale = c.get("locale");
-  const { id } = c.req.valid("param");
-  const row = await getProjectLocalized(id, locale);
-  if (!row) throw notFound();
-  return c.json(row);
+  const projects = await listProjectsLocalized(c.get("locale"), c.req.valid("query").statusCode);
+  return respond(c, z.array(PublicProjectSchema), projects);
 });
 
 export default router;

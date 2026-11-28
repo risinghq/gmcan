@@ -1,7 +1,9 @@
-import { SlugParamSchema } from "@gmcan/contracts/public";
+import { PublicMemberProfileSchema, PublicMemberSchema, SlugParamSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
+import { z } from "zod";
 
 import { notFound } from "../../../lib/errors/app-error.js";
+import { respond } from "../../../lib/respond.js";
 import { validate } from "../../../lib/validate.js";
 import {
   memberFullName,
@@ -19,25 +21,24 @@ router.get("/", async (c) => {
     rows.map((row) => ({ memberId: row.id, fullName: memberFullName(row) })),
     locale,
   );
-  return c.json(rows.map((row) => Object.assign({}, row, photos.get(row.id))));
+  return respond(
+    c,
+    z.array(PublicMemberSchema),
+    rows.map((row) => Object.assign(row, photos.get(row.id)!)),
+  );
 });
 
 router.get("/:slug", validate("param", SlugParamSchema), async (c) => {
   const locale = c.get("locale");
-  const { slug } = c.req.valid("param");
-  const profile = await getMemberProfileLocalized(slug, locale);
+  const profile = await getMemberProfileLocalized(c.req.valid("param").slug, locale);
   if (!profile.member) throw notFound();
 
-  const member = {
-    ...profile.member,
-    ...(await resolveMemberPhotoView({
-      memberId: profile.member.id,
-      fullName: memberFullName(profile.member),
-      locale,
-    })),
-  };
-
-  return c.json({ ...profile, member });
+  const photo = await resolveMemberPhotoView({
+    memberId: profile.member.id,
+    fullName: memberFullName(profile.member),
+    locale,
+  });
+  return respond(c, PublicMemberProfileSchema, { ...profile, member: { ...profile.member, ...photo } });
 });
 
 export default router;

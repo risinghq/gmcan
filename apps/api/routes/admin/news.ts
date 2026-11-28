@@ -1,6 +1,7 @@
 import {
-  type AdminNews,
   AdminNewsListQuerySchema,
+  AdminNewsListResponseSchema,
+  AdminNewsSchema,
   NewsTranslationSchema,
   NewsWriteFieldsSchema,
 } from "@gmcan/contracts/admin";
@@ -8,8 +9,8 @@ import { Hono } from "hono";
 import { z } from "zod";
 
 import { translationsSchema } from "../../lib/admin-translations.js";
-import { okStatus } from "../../lib/contracts.js";
 import { notFound } from "../../lib/errors/app-error.js";
+import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
 import { resolveAssetAccessUrl } from "../../services/assets/service.js";
@@ -36,7 +37,7 @@ router.use("*", async (c, next) => {
 router.get("/", validate("query", AdminNewsListQuerySchema), async (c) => {
   const locale = c.get("locale");
   const query = c.req.valid("query");
-  return c.json(await listAdminNews(locale, query));
+  return respond(c, AdminNewsListResponseSchema, await listAdminNews(locale, query));
 });
 
 router.get("/:id", validate("param", IdParam), async (c) => {
@@ -44,29 +45,29 @@ router.get("/:id", validate("param", IdParam), async (c) => {
   const row = await getNewsItem(id);
   if (!row) throw notFound();
   const view = await toAdminNewsView(row);
-  return c.json({
+  return respond(c, AdminNewsSchema, {
     ...view,
     asset: await resolveAssetAccessUrl({ ownerType: "news", ownerId: view.id, slot: "photo" }),
-  } satisfies AdminNews);
+  });
 });
 
 router.post("/", validate("json", NewsBody), async (c) => {
   const data: NewsUpsertInput = c.req.valid("json");
   const id = await createNews(data);
-  return c.json({ id }, 201);
+  return created(c, id);
 });
 
 router.put("/:id", validate("param", IdParam), validate("json", NewsBody), async (c) => {
   const { id } = c.req.valid("param");
   const data: NewsUpsertInput = c.req.valid("json");
   await updateNews(id, data);
-  return c.json(okStatus());
+  return ok(c);
 });
 
 router.delete("/:id", validate("param", IdParam), async (c) => {
   const { id } = c.req.valid("param");
   await deleteNews(id);
-  return c.json(okStatus());
+  return ok(c);
 });
 
 export default router;

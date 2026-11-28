@@ -1,6 +1,7 @@
 import {
-  type AdminPublication,
+  AdminPublicationListItemSchema,
   AdminPublicationListQuerySchema,
+  AdminPublicationSchema,
   PublicationTranslationSchema,
   PublicationWriteFieldsSchema,
 } from "@gmcan/contracts/admin";
@@ -8,8 +9,8 @@ import { Hono } from "hono";
 import { z } from "zod";
 
 import { translationsSchema } from "../../lib/admin-translations.js";
-import { okStatus } from "../../lib/contracts.js";
 import { notFound } from "../../lib/errors/app-error.js";
+import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
 import {
@@ -35,31 +36,31 @@ router.use("*", async (c, next) => {
 router.get("/", validate("query", AdminPublicationListQuerySchema), async (c) => {
   const locale = c.get("locale");
   const filters = c.req.valid("query");
-  return c.json(await listAdminPublications(filters, locale));
+  return respond(c, z.array(AdminPublicationListItemSchema), await listAdminPublications(filters, locale));
 });
 
 router.get("/:id", validate("param", IdParam), async (c) => {
   const { id } = c.req.valid("param");
   const publication = await getAdminPublication(id);
   if (!publication) throw notFound();
-  return c.json(publication satisfies AdminPublication);
+  return respond(c, AdminPublicationSchema, publication);
 });
 
 router.post("/", validate("json", PublicationBody), async (c) => {
   const id = await createPublication(c.req.valid("json"));
-  return c.json({ id }, 201);
+  return created(c, id);
 });
 
 router.put("/:id", validate("param", IdParam), validate("json", PublicationBody), async (c) => {
   const { id } = c.req.valid("param");
   await updatePublication(id, c.req.valid("json"));
-  return c.json(okStatus());
+  return ok(c);
 });
 
 router.delete("/:id", validate("param", IdParam), async (c) => {
   const { id } = c.req.valid("param");
   await deletePublication(id);
-  return c.json(okStatus());
+  return ok(c);
 });
 
 export default router;

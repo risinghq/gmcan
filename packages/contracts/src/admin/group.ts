@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { AboutSectionSchema } from "../public/group.js";
-import type { Translations } from "./content.js";
+import { type Translations, translationsOf } from "./content.js";
 
 const line = z.string().trim().min(1);
 
@@ -38,17 +38,27 @@ export interface AboutWrite {
   translations: Translations<AboutTranslation>;
 }
 
-export interface AdminGroup extends GroupFields {
-  id: number;
-  shortName: string;
-  fullName: string;
-  assets: { facilities: string | null; header: string | null; footer: string | null };
-  translations: Translations<GroupTranslation>;
-}
+export const GroupAssetsSchema = z.object({
+  facilities: z.string().nullable(),
+  header: z.string().nullable(),
+  footer: z.string().nullable(),
+});
 
-export interface AdminAbout {
-  id: number;
-  groupId: number;
-  asset: string | null;
-  translations: Translations<AboutTranslation>;
-}
+export const AdminGroupSchema = GroupFieldsSchema.extend({
+  id: z.number(),
+  shortName: z.string(),
+  fullName: z.string(),
+  assets: GroupAssetsSchema,
+  translations: translationsOf(GroupTranslationSchema),
+});
+
+export const AdminAboutSchema = z.object({
+  id: z.number(),
+  groupId: z.number(),
+  asset: z.string().nullable(),
+  translations: translationsOf(AboutTranslationSchema),
+});
+
+export type GroupAssets = z.infer<typeof GroupAssetsSchema>;
+export type AdminGroup = z.infer<typeof AdminGroupSchema>;
+export type AdminAbout = z.infer<typeof AdminAboutSchema>;

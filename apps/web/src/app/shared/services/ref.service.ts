@@ -1,15 +1,11 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { Translations } from "@gmcan/contracts/admin";
+import type { AdminUniversity, Journal, Translations } from "@gmcan/contracts/admin";
+import type { Created, OkStatus } from "@gmcan/contracts/public";
 import { Observable, map } from "rxjs";
 
 import { primaryName } from "../forms/locale-form";
 import { GLOBAL } from "./global";
-
-export interface JournalItem {
-  id: number;
-  name: string;
-}
 
 export interface UniversityItem {
   id: number;
@@ -20,10 +16,6 @@ export interface UniversityWrite {
   translations: Translations<{ name: string }>;
 }
 
-export interface AdminUniversity extends UniversityWrite {
-  id: number;
-}
-
 function ref(path: string): string {
   return GLOBAL.admin(`ref/${path}`);
 }
@@ -32,24 +24,24 @@ function ref(path: string): string {
 export class RefService {
   private http = inject(HttpClient);
 
-  listJournals(): Observable<JournalItem[]> {
-    return this.http.get<JournalItem[]>(ref("journal"));
+  listJournals(): Observable<Journal[]> {
+    return this.http.get<Journal[]>(ref("journal"));
   }
 
-  getJournal(id: number): Observable<JournalItem> {
-    return this.http.get<JournalItem>(ref(`journal/${id}`));
+  getJournal(id: number): Observable<Journal> {
+    return this.http.get<Journal>(ref(`journal/${id}`));
   }
 
-  createJournal(body: { name: string }): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(ref("journal"), body);
+  createJournal(body: { name: string }): Observable<Created> {
+    return this.http.post<Created>(ref("journal"), body);
   }
 
-  updateJournal(id: number, body: { name: string }): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(ref(`journal/${id}`), body);
+  updateJournal(id: number, body: { name: string }): Observable<OkStatus> {
+    return this.http.put<OkStatus>(ref(`journal/${id}`), body);
   }
 
-  deleteJournal(id: number): Observable<{ status: number }> {
-    return this.http.delete<{ status: number }>(ref(`journal/${id}`));
+  deleteJournal(id: number): Observable<OkStatus> {
+    return this.http.delete<OkStatus>(ref(`journal/${id}`));
   }
 
   listUniversities(): Observable<UniversityItem[]> {
@@ -62,15 +54,15 @@ export class RefService {
     return this.http.get<AdminUniversity>(ref(`university/${id}`));
   }
 
-  createUniversity(body: UniversityWrite): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(ref("university"), body);
+  createUniversity(body: UniversityWrite): Observable<Created> {
+    return this.http.post<Created>(ref("university"), body);
   }
 
-  updateUniversity(id: number, body: UniversityWrite): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(ref(`university/${id}`), body);
+  updateUniversity(id: number, body: UniversityWrite): Observable<OkStatus> {
+    return this.http.put<OkStatus>(ref(`university/${id}`), body);
   }
 
-  deleteUniversity(id: number): Observable<{ status: number }> {
-    return this.http.delete<{ status: number }>(ref(`university/${id}`));
+  deleteUniversity(id: number): Observable<OkStatus> {
+    return this.http.delete<OkStatus>(ref(`university/${id}`));
   }
 }

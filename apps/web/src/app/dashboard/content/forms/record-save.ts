@@ -1,3 +1,4 @@
+import type { Created } from "@gmcan/contracts/public";
 import { type Observable, firstValueFrom } from "rxjs";
 
 /**
@@ -11,7 +12,7 @@ export class RecordSave {
     return this.id;
   }
 
-  async write(create: () => Observable<{ id: number }>, update: (id: number) => Observable<unknown>): Promise<number> {
+  async write(create: () => Observable<Created>, update: (id: number) => Observable<unknown>): Promise<number> {
     if (this.id === null) {
       this.id = (await firstValueFrom(create())).id;
     } else {

@@ -1,8 +1,10 @@
+import { LoginResponseSchema } from "@gmcan/contracts/admin";
 import { Hono } from "hono";
 import { z } from "zod";
 
 import { unauthorized } from "../../lib/errors/app-error.js";
 import { verifyPassword } from "../../lib/password.js";
+import { respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { createSession, destroySession } from "../../middleware/session.js";
 import { getAccountView } from "../../services/account.service.js";
@@ -19,7 +21,8 @@ router.post("/login", validate("json", z.object({ email: z.email(), password: z.
 
   await createSession(c, member.id);
   const user = await getAccountView(member.id, c.get("locale"));
-  return c.json({ user });
+  if (!user) throw unauthorized("Invalid credentials");
+  return respond(c, LoginResponseSchema, { user });
 });
 
 router.post("/logout", async (c) => {

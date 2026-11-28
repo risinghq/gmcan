@@ -121,31 +121,6 @@ async function listAdminProjectRows(locale: Locale, statusCode?: ProjectStatusCo
   return query.orderBy("project.startDate", "desc").execute();
 }
 
-export async function getProjectLocalized(id: number, locale: Locale) {
-  return db
-    .selectFrom("project")
-    .innerJoin("project_translation", (join) =>
-      join.onRef("project_translation.projectId", "=", "project.id").on("project_translation.locale", "=", locale),
-    )
-    .select([
-      "project.id as id",
-      "project_translation.title as title",
-      "project.code as code",
-      "project.fundedAmountMinor as fundedAmountMinor",
-      "project_translation.description as description",
-      "project.statusCode as statusCode",
-      "project.startDate as startDate",
-      "project.endDate as endDate",
-      "project.researchLineId as researchLineId",
-      "project.currencyCode as currencyCode",
-      "project.fundingSourceCode as fundingSourceCode",
-      "project.createdAt as createdAt",
-      "project.updatedAt as updatedAt",
-    ])
-    .where("project.id", "=", id)
-    .executeTakeFirst();
-}
-
 export async function getAdminProject(id: number): Promise<AdminProject | undefined> {
   const [projects, translations, members] = await readBatch([
     db.selectFrom("project").selectAll().where("id", "=", id),

@@ -27,6 +27,14 @@ export const MemberTypeCodeSchema = z.enum([
 export const PrefixCodeSchema = z.enum(["dr", "dra", "mg", "lic", "bach", "ing", "none"]);
 export const GenderCodeSchema = z.enum(["male", "female"]);
 
+/** The body of every write that returns nothing else. */
+export const OkStatusSchema = z.object({ status: z.literal(1) });
+export const CreatedSchema = z.object({ id: z.number().int().positive() });
+export const ContentVersionSchema = z.object({ version: z.string().min(1) });
+
+export type OkStatus = z.infer<typeof OkStatusSchema>;
+export type Created = z.infer<typeof CreatedSchema>;
+export type ContentVersion = z.infer<typeof ContentVersionSchema>;
 export type AssetLinks = z.infer<typeof AssetLinksSchema>;
 export type NewsKindCode = z.infer<typeof NewsKindCodeSchema>;
 export type NewsStatusCode = z.infer<typeof NewsStatusCodeSchema>;

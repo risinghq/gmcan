@@ -2,8 +2,8 @@ import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { z } from "zod";
 
-import { okStatus } from "../../lib/contracts.js";
 import { notFound } from "../../lib/errors/app-error.js";
+import { ok } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
 import { updatePassword, verifyEmailExists } from "../../services/member.service.js";
@@ -20,7 +20,7 @@ router.put(
     if (!target) throw notFound();
     // An administrator changing their own password keeps the session that did it.
     await updatePassword(target.id, password, target.id === c.get("memberId") ? getCookie(c, "sid") : undefined);
-    return c.json(okStatus());
+    return ok(c);
   },
 );
 

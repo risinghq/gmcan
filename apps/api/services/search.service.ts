@@ -9,7 +9,7 @@ async function searchNewsRows(locale: Locale, q: string) {
   if (!filter) return [];
   return db
     .selectFrom("news")
-    .leftJoin("news_translation", (join) =>
+    .innerJoin("news_translation", (join) =>
       join.onRef("news_translation.newsId", "=", "news.id").on("news_translation.locale", "=", locale),
     )
     .leftJoin("member", "member.id", "news.authorId")

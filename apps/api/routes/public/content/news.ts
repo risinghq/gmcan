@@ -1,32 +1,26 @@
-import { PublicNewsListQuerySchema, SlugParamSchema } from "@gmcan/contracts/public";
+import {
+  PublicNewsDetailSchema,
+  PublicNewsListQuerySchema,
+  PublicNewsListResponseSchema,
+  SlugParamSchema,
+} from "@gmcan/contracts/public";
 import { Hono } from "hono";
 
 import { notFound } from "../../../lib/errors/app-error.js";
+import { respond } from "../../../lib/respond.js";
 import { validate } from "../../../lib/validate.js";
 import { getPublicNewsDetail, listPublicNews } from "../../../services/news.service.js";
 
 const router = new Hono();
 
 router.get("/", validate("query", PublicNewsListQuerySchema), async (c) => {
-  const locale = c.get("locale");
-  const query = c.req.valid("query");
-  const response = await listPublicNews(locale, {
-    q: query.q,
-    newsKindCode: query.newsKindCode,
-    sortBy: query.sortBy,
-    sortOrder: query.sortOrder,
-    page: query.page,
-    pageSize: query.pageSize,
-  });
-  return c.json(response);
+  return respond(c, PublicNewsListResponseSchema, await listPublicNews(c.get("locale"), c.req.valid("query")));
 });
 
 router.get("/:slug", validate("param", SlugParamSchema), async (c) => {
-  const locale = c.get("locale");
-  const { slug } = c.req.valid("param");
-  const row = await getPublicNewsDetail(slug, locale);
+  const row = await getPublicNewsDetail(c.req.valid("param").slug, c.get("locale"));
   if (!row) throw notFound();
-  return c.json(row);
+  return respond(c, PublicNewsDetailSchema, row);
 });
 
 export default router;

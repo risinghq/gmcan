@@ -96,26 +96,6 @@ export async function getLookupData(locale: Locale) {
   };
 }
 
-export async function listGenders() {
-  return db.selectFrom("gender").select(["code", "name"]).execute();
-}
-
-export async function listPrefixes() {
-  return db.selectFrom("prefix").select(["code", "label"]).execute();
-}
-
-export async function listRoles() {
-  return db.selectFrom("role").select(["code", "name"]).execute();
-}
-
-export async function listFundingSources() {
-  return db.selectFrom("funding_source").select(["code", "name"]).execute();
-}
-
-export async function listCurrencies() {
-  return db.selectFrom("currency").select(["code", "symbol"]).execute();
-}
-
 export interface JournalInput {
   name: string;
 }
@@ -139,70 +119,6 @@ export async function updateJournal(id: number, data: JournalInput) {
 
 export async function deleteJournal(id: number) {
   await db.deleteFrom("journal").where("id", "=", id).execute();
-}
-
-/** Groups one row per (code, locale) into one entry per code, in first-seen order. */
-function groupTranslations<R extends { code: string; locale: string }, T>(rows: readonly R[], value: (row: R) => T) {
-  const byCode = new Map<string, Record<string, T>>();
-  for (const row of rows) {
-    const translations = byCode.get(row.code) ?? {};
-    translations[row.locale] = value(row);
-    byCode.set(row.code, translations);
-  }
-  return Array.from(byCode.entries()).map(([code, translations]) => ({ code, translations }));
-}
-
-export async function listMemberTypeTranslations() {
-  const rows = await db
-    .selectFrom("member_type")
-    .innerJoin("member_type_translation", "member_type_translation.memberTypeCode", "member_type.code")
-    .select([
-      "member_type.code as code",
-      "member_type_translation.locale as locale",
-      "member_type_translation.name as name",
-      "member_type_translation.nameSingular as nameSingular",
-    ])
-    .execute();
-  return groupTranslations(rows, (row) => ({ name: row.name, nameSingular: row.nameSingular }));
-}
-
-export async function listPublicationKindTranslations() {
-  const rows = await db
-    .selectFrom("publication_kind")
-    .innerJoin(
-      "publication_kind_translation",
-      "publication_kind_translation.publicationKindCode",
-      "publication_kind.code",
-    )
-    .select([
-      "publication_kind.code as code",
-      "publication_kind_translation.locale as locale",
-      "publication_kind_translation.name as name",
-    ])
-    .execute();
-  return groupTranslations(rows, (row) => ({ name: row.name }));
-}
-
-export async function listThesisKindTranslations() {
-  const rows = await db
-    .selectFrom("thesis_kind")
-    .innerJoin("thesis_kind_translation", "thesis_kind_translation.thesisKindCode", "thesis_kind.code")
-    .select([
-      "thesis_kind.code as code",
-      "thesis_kind_translation.locale as locale",
-      "thesis_kind_translation.name as name",
-    ])
-    .execute();
-  return groupTranslations(rows, (row) => ({ name: row.name }));
-}
-
-export async function listNewsKindTranslations() {
-  const rows = await db
-    .selectFrom("news_kind")
-    .innerJoin("news_kind_translation", "news_kind_translation.newsKindCode", "news_kind.code")
-    .select(["news_kind.code as code", "news_kind_translation.locale as locale", "news_kind_translation.name as name"])
-    .execute();
-  return groupTranslations(rows, (row) => ({ name: row.name }));
 }
 
 export async function listUniversityTranslations() {

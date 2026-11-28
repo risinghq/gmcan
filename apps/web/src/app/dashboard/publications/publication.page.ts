@@ -14,7 +14,6 @@ import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/loca
 import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { type ReturnTarget, resolveReturnTo } from "@app/shared/routing/return-to";
 import { AssetService } from "@app/shared/services/asset.service";
-import type { EventItem } from "@app/shared/services/event.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";
 import { parseLocalDate, toIsoDate } from "@app/shared/utils/date";
@@ -25,6 +24,7 @@ import type {
   PublicationSubtypeWrite,
   PublicationWrite,
 } from "@gmcan/contracts/admin";
+import type { PublicEvent } from "@gmcan/contracts/public";
 import type { PublicationKindCode, ThesisKindCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
@@ -364,7 +364,7 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
   readonly kind = input.required<PublicationKindCode>();
   readonly item = input<AdminPublication | null>(null);
   readonly authorCandidates = input.required<AuthorCandidate[]>();
-  readonly events = input<EventItem[]>([]);
+  readonly events = input<PublicEvent[]>([]);
 
   private readonly publications = inject(PublicationService);
   private readonly assets = inject(AssetService);

@@ -1,19 +1,9 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
+import type { DashboardSummary } from "@gmcan/contracts/admin";
 import { Observable } from "rxjs";
 
 import { GLOBAL } from "./global";
-
-export interface DashboardCountItem {
-  code: string;
-  label: string;
-  count: number;
-}
-
-export interface DashboardSummary {
-  membersByType: DashboardCountItem[];
-  publicationsByKind: DashboardCountItem[];
-}
 
 @Injectable({ providedIn: "root" })
 export class DashboardService {

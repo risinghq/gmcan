@@ -1,11 +1,17 @@
-import { MemberProfileFieldsSchema, MemberTranslationSchema } from "@gmcan/contracts/admin";
+import {
+  AccountSchema,
+  AdminMemberSchema,
+  MemberProfileFieldsSchema,
+  MemberPublishabilitySchema,
+  MemberTranslationSchema,
+} from "@gmcan/contracts/admin";
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { z } from "zod";
 
 import { translationsSchema } from "../../lib/admin-translations.js";
-import { okStatus } from "../../lib/contracts.js";
 import { badRequest, notFound } from "../../lib/errors/app-error.js";
+import { ok, respond } from "../../lib/respond.js";
 import { extractFirstFile } from "../../lib/upload.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
@@ -26,22 +32,22 @@ const ProfileBody = MemberProfileFieldsSchema.extend({
 router.get("/me", requirePermission("account.self.read"), async (c) => {
   const view = await getAccountView(c.get("memberId"), c.get("locale"));
   if (!view) throw notFound();
-  return c.json(view);
+  return respond(c, AccountSchema, view);
 });
 
 router.get("/profile", requirePermission("account.self.read"), async (c) => {
   const member = await getAdminMember(c.get("memberId"), c.get("locale"));
   if (!member) throw notFound();
-  return c.json(member);
+  return respond(c, AdminMemberSchema, member);
 });
 
 router.get("/profile/publishability", requirePermission("account.self.read"), async (c) => {
-  return c.json(await getMemberPublishability(c.get("memberId")));
+  return respond(c, MemberPublishabilitySchema, await getMemberPublishability(c.get("memberId")));
 });
 
 router.put("/profile", requirePermission("account.self.write"), validate("json", ProfileBody), async (c) => {
   await updateMemberProfile(c.get("memberId"), c.req.valid("json"));
-  return c.json(okStatus());
+  return ok(c);
 });
 
 router.put("/profile/photo", requirePermission("account.self.write"), async (c) => {
@@ -50,7 +56,7 @@ router.put("/profile/photo", requirePermission("account.self.write"), async (c) 
 
   const memberId = c.get("memberId");
   await putAsset({ ownerType: "member", ownerId: memberId, slot: "photo", file, actorId: memberId });
-  return c.json(okStatus());
+  return ok(c);
 });
 
 router.put(
@@ -60,7 +66,7 @@ router.put(
   async (c) => {
     const { password } = c.req.valid("json");
     await updatePassword(c.get("memberId"), password, getCookie(c, "sid"));
-    return c.json(okStatus());
+    return ok(c);
   },
 );
 

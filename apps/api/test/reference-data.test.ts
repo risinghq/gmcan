@@ -48,10 +48,6 @@ async function signIn(email: string) {
   return res.headers.get("set-cookie")!.split(";")[0]!;
 }
 
-async function listRef<T>(path: string) {
-  return (await (await send("GET", `/admin/ref/${path}`, undefined, admin)).json()) as T[];
-}
-
 beforeAll(async () => {
   await db.deleteFrom("member").where("email", "in", [ADMIN, RESEARCHER]).execute();
   await insertMember("40000001", ADMIN, "administrator");
@@ -141,22 +137,23 @@ describe("events", () => {
 });
 
 describe("reference data", () => {
-  test("the seeded lookups list in the admin", async () => {
-    const plain = await Promise.all(["gender", "role", "funding-source", "currency"].map((path) => listRef(path)));
-    for (const rows of plain) expect(rows.length).toBeGreaterThan(0);
-
-    const translated = await Promise.all(
-      ["member-type", "publication-kind", "thesis-kind", "news-kind"].map((path) =>
-        listRef<{ code: string; translations: Record<string, unknown> }>(path),
-      ),
-    );
-    for (const rows of translated) {
-      expect(rows.length).toBeGreaterThan(0);
-      for (const row of rows) expect(Object.keys(row.translations).toSorted()).toEqual(["en", "es"]);
+  test("the public lookup carries every seeded reference list", async () => {
+    const lookup = (await (await app.request("/api/lookup")).json()) as Record<string, unknown[]>;
+    for (const key of [
+      "memberTypes",
+      "publicationKinds",
+      "thesisKinds",
+      "newsKinds",
+      "fundingSources",
+      "currencies",
+      "roles",
+      "genders",
+      "prefixes",
+    ]) {
+      expect(lookup[key]!.length).toBeGreaterThan(0);
     }
-
-    const memberTypes = translated[0]!;
-    expect(memberTypes.find((row) => row.code === "researcher")!.translations.es).toEqual({
+    expect(lookup.memberTypes).toContainEqual({
+      code: "researcher",
       name: expect.any(String),
       nameSingular: expect.any(String),
     });
@@ -212,7 +209,7 @@ describe("reference data", () => {
   });
 
   test("a researcher cannot read or write reference data", async () => {
-    expect((await send("GET", "/admin/ref/gender", undefined, researcher)).status).toBe(403);
+    expect((await send("GET", "/admin/ref/journal", undefined, researcher)).status).toBe(403);
     expect((await send("POST", "/admin/ref/journal", { name: "X" }, researcher)).status).toBe(403);
   });
 });
