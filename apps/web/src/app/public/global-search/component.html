@@ -147,25 +147,9 @@
             </button>
           </h2>
           <div class="collapse" [class.show]="newsExpanded()" id="collapseNews">
-            <ul class="other-news-list">
+            <ul class="news-list">
               @for (noticia of noticias(); track noticia.id) {
-              <li class="other-news">
-                <div class="other-news-text">
-                  <app-news-meta
-                    class="news-meta"
-                    [type]="noticia.nombreTipoNoticia ?? ''"
-                    [date]="noticia.publishedAt"
-                    [label]="noticia.fechaFormateada"
-                  />
-                  <a class="news-link stretched-link" [routerLink]="['/news', noticia.slug]"> {{ noticia.title }} </a>
-                  <p class="news-author">{{ language().newsText[0].by }} {{ noticia.authorName }}</p>
-                </div>
-                @if (noticia.asset) {
-                <div class="other-news-img">
-                  <img loading="lazy" src="{{ noticia.asset }}" alt="" />
-                </div>
-                }
-              </li>
+              <li app-news-item [news]="noticia" [kind]="noticia.kind"></li>
               }
             </ul>
           </div>

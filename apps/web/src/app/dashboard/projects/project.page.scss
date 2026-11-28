@@ -1,8 +1,10 @@
-@use "../../shared/styles/add-news-base";
-
 .width-479 {
   min-width: 479px;
   width: 479px;
+}
+
+.width-479 + .width-479 {
+  margin-left: 26px;
 }
 
 .width-128 {

@@ -200,6 +200,11 @@ type ListedPublication = PublicationDisplay<ListablePublication & { authors?: Pu
         padding-top: 8px;
       }
     }
+
+    .abstract-title {
+      font-weight: 500;
+      color: #000000;
+    }
   `,
 })
 export class PublicationItemComponent {

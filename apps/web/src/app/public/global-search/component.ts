@@ -14,7 +14,7 @@ import { BackLinkComponent } from "@app/shared/components/back-link.component";
 import { BreadcrumbComponent } from "@app/shared/components/breadcrumb.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { MemberRowComponent } from "@app/shared/components/member-row.component";
-import { NewsMetaComponent } from "@app/shared/components/news-meta.component";
+import { NewsItemComponent } from "@app/shared/components/news-item.component";
 import { ProjectItemComponent } from "@app/shared/components/project-item.component";
 import { PublicationItemComponent } from "@app/shared/components/publication-item.component";
 import { SearchBoxComponent } from "@app/shared/components/search-box.component";
@@ -22,7 +22,6 @@ import { publicationDisplay } from "@app/shared/publication-display";
 import { BrowserService } from "@app/shared/services/browser.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { SessionService } from "@app/shared/services/session.service";
-import { dateText } from "@app/shared/utils/date";
 import {
   NgbPagination,
   NgbPaginationNext,
@@ -33,7 +32,7 @@ import { map } from "rxjs";
 
 import type { GlobalSearchViewModel } from "./types";
 
-type NewsDisplay = GlobalSearchViewModel["news"][number] & { nombreTipoNoticia?: string; fechaFormateada: string };
+type NewsDisplay = GlobalSearchViewModel["news"][number] & { kind: string };
 
 const EMPTY: GlobalSearchViewModel = { publications: [], members: [], news: [], projects: [] };
 
@@ -51,7 +50,7 @@ const EMPTY: GlobalSearchViewModel = { publications: [], members: [], news: [], 
     MemberRowComponent,
     RouterLink,
     IconComponent,
-    NewsMetaComponent,
+    NewsItemComponent,
     NgbPagination,
     NgbPaginationPrevious,
     NgbPaginationNumber,
@@ -112,8 +111,7 @@ export default class GlobalSearchComponent {
   private toNews(news: GlobalSearchViewModel["news"][number]): NewsDisplay {
     return {
       ...news,
-      nombreTipoNoticia: this.lookup.newsKinds().find((kind) => kind.code === news.newsKindCode)?.name,
-      fechaFormateada: dateText(news.publishedAt, "longDate", this.language().locale),
+      kind: this.lookup.newsKinds().find((kind) => kind.code === news.newsKindCode)?.name ?? "",
     };
   }
 }

@@ -82,7 +82,7 @@ function listPath(isActive: 0 | 1): string {
     MatOption,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "../content/forms/content-form.scss",
+  styleUrls: ["../content/forms/content-form.scss", "./member.page.scss"],
   template: `
     <app-content-form
       [backTo]="backTo()"
@@ -158,7 +158,7 @@ function listPath(isActive: 0 | 1): string {
           </legend>
           <div class="boxed">
             <input type="radio" id="coordNo" formControlName="roleCode" value="researcher" />
-            <label class="mr-16" for="coordNo">No</label>
+            <label for="coordNo">No</label>
             <input type="radio" id="coordYes" formControlName="roleCode" value="administrator" />
             <label for="coordYes">Sí</label>
           </div>
@@ -167,7 +167,7 @@ function listPath(isActive: 0 | 1): string {
           <legend class="text-category">¿Miembro antiguo? (Ex-miembro)</legend>
           <div class="boxed">
             <input type="radio" id="formerNo" formControlName="isActive" [value]="1" />
-            <label class="mr-16" for="formerNo">No</label>
+            <label for="formerNo">No</label>
             <input type="radio" id="formerYes" formControlName="isActive" [value]="0" />
             <label for="formerYes">Sí</label>
           </div>

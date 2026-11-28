@@ -47,26 +47,26 @@ describe("NewsComponent", () => {
   it("renders the newest item as featured and at most ten more", () => {
     const element = render(14);
 
-    expect(element.querySelector(".featured-news .news-link")?.textContent?.trim()).toBe("Noticia 1");
-    const rows = [...element.querySelectorAll(".other-news")];
+    expect(element.querySelector("[app-news-item].featured .link")?.textContent?.trim()).toBe("Noticia 1");
+    const rows = [...element.querySelectorAll("[app-news-item]:not(.featured)")];
     expect(rows).toHaveLength(10);
-    expect(rows[0].querySelector(".news-link")?.textContent?.trim()).toBe("Noticia 2");
+    expect(rows[0].querySelector(".link")?.textContent?.trim()).toBe("Noticia 2");
   });
 
   it("puts the type and date on one meta line with a machine-readable date", () => {
-    const meta = render(2).querySelector(".other-news .news-meta");
+    const meta = render(2).querySelector("[app-news-item]:not(.featured) .meta");
 
     expect(meta?.querySelector(".type")?.textContent).toBe("Investigación");
     expect(meta?.querySelector("time")?.getAttribute("datetime")).toBe("2024-06-28");
   });
 
   it("gives each row one link and an image box only when it has an image", () => {
-    const rows = [...render(4).querySelectorAll(".other-news")];
+    const rows = [...render(4).querySelectorAll("[app-news-item]:not(.featured)")];
 
     for (const row of rows) {
       expect(row.querySelectorAll("a")).toHaveLength(1);
     }
-    expect(rows.map((row) => row.querySelector(".other-news-img img")?.getAttribute("src") ?? null)).toEqual([
+    expect(rows.map((row) => row.querySelector(".image img")?.getAttribute("src") ?? null)).toEqual([
       "/assets/news-2.webp",
       null,
       "/assets/news-4.webp",

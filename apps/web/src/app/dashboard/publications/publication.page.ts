@@ -260,7 +260,7 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
         </div>
 
         <div class="full-width mt-16">
-          <div class="text-category mb-0">Autores <span class="red-text">*</span></div>
+          <div class="text-category authors-label">Autores <span class="red-text">*</span></div>
           <div class="text-subtitle">
             En el orden de la publicación. Elige un miembro del GMCAN o escribe el nombre del autor tal como aparece en
             la publicación.
@@ -286,7 +286,7 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
                       >
                         @if (candidate.kind === "registered") {
                           <app-avatar
-                            class="mr-12 img-user"
+                            class="img-user"
                             [src]="candidate.photoUrl"
                             [alt]="candidate.photoAlt"
                             [name]="candidate.name"
@@ -342,10 +342,9 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
               <app-icon class="pdf-icon" name="file-type-pdf" />
               <span class="pdf-name">{{ file()?.name ?? (item()?.asset ? "PDF actual" : "PDF") }}</span>
             </div>
-            <label class="green-text">
+            <label class="green-text file-pick">
               {{ file() || item()?.asset ? "Cambiar" : "Seleccionar PDF" }}
               <input
-                class="file_upload"
                 type="file"
                 accept="application/pdf"
                 aria-labelledby="publication-pdf-label"
