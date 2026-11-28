@@ -1,5 +1,8 @@
-@use "../../../shared/styles/noticias-base";
-@use "../../../shared/styles/status-chip";
+.title-cell {
+  width: 50%;
+  letter-spacing: 0.3px;
+  color: #000000;
+}
 
 .filter-select {
   min-height: 44px;

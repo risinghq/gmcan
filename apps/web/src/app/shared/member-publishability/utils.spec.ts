@@ -18,7 +18,7 @@ describe("publishabilityStatus", () => {
   it("hides administrators and former members whatever data they lack", () => {
     const status = publishabilityStatus({ publishable: false, missing: ["dni", "roleCode"] });
 
-    expect(status.tone).toBe("hidden");
+    expect(status.tone).toBe("muted");
     expect(status.label).toBe("Oculto");
     expect(status.reasons).toEqual(["Es una cuenta de administrador"]);
   });

@@ -1,18 +1,11 @@
-<mat-tab-group class="noticias-div" [(selectedIndex)]="selectedTab" (selectedIndexChange)="changedTab($event)">
+<mat-tab-group class="list-card" [(selectedIndex)]="selectedTab" (selectedIndexChange)="changedTab($event)">
   <mat-tab label="Listado de tesis">
-    <div class="flex-news mb-16">
-      <div class="search-news">
-        <input
-          type="search"
-          class="input-search-text"
-          aria-label="Buscar tesis por título, universidad o fecha de publicación"
-          (keyup)="theses.filterFrom($event)"
-          placeholder="Buscar tesis por título, universidad o fecha de publicación"
-        />
-        <app-icon class="icon-search-toolbar" name="search" />
-      </div>
+    <app-list-toolbar
+      label="Buscar tesis por título, universidad o fecha de publicación"
+      (search)="theses.filter($event)"
+    >
       <button type="button" class="center button" (click)="addThesis()">Agregar tesis</button>
-    </div>
+    </app-list-toolbar>
     <table mat-table [dataSource]="theses.dataSource" [hidden]="theses.notFound()" matSort #thesesSort="matSort">
       <ng-container matColumnDef="titulo">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>
@@ -66,19 +59,9 @@
     }
   </mat-tab>
   <mat-tab label="Universidad">
-    <div class="flex-news mb-16">
-      <div class="search-news">
-        <input
-          type="search"
-          class="input-search-text"
-          aria-label="Buscar universidad por nombre"
-          (keyup)="universities.filterFrom($event)"
-          placeholder="Buscar universidad por nombre"
-        />
-        <app-icon class="icon-search-toolbar" name="search" />
-      </div>
+    <app-list-toolbar label="Buscar universidad por nombre" (search)="universities.filter($event)">
       <button type="button" class="center button" (click)="addUniversidad()">Agregar universidad</button>
-    </div>
+    </app-list-toolbar>
     <table
       mat-table
       [dataSource]="universities.dataSource"

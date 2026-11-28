@@ -1,9 +1,8 @@
+import type { StatusTone } from "../components/status-chip.component";
 import type { MemberPublishability } from "../models/member";
 
-export type PublishabilityTone = "ready" | "draft" | "hidden";
-
 export interface PublishabilityStatus {
-  tone: PublishabilityTone;
+  tone: StatusTone;
   label: string;
   summary: string;
   reasons: string[];
@@ -30,7 +29,7 @@ export function publishabilityStatus(publishability: MemberPublishability): Publ
   const hiddenBy = publishability.missing.filter((field) => field in HIDDEN_BY);
   if (hiddenBy.length > 0) {
     return {
-      tone: "hidden",
+      tone: "muted",
       label: "Oculto",
       summary: "No se muestra en el sitio público:",
       reasons: hiddenBy.map((field) => HIDDEN_BY[field]),

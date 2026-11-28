@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from "@an
 import { rxResource } from "@angular/core/rxjs-interop";
 import { MatDialog } from "@angular/material/dialog";
 
+import { StatusChipComponent } from "../components/status-chip.component";
 import { MemberService } from "../services/member.service";
 import { PublishabilityDialogComponent } from "./dialog.component";
 import { publishabilityStatus } from "./utils";
@@ -9,19 +10,10 @@ import { publishabilityStatus } from "./utils";
 @Component({
   selector: "app-publishability-chip",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "../styles/_status-chip.scss",
+  imports: [StatusChipComponent],
   template: `
     @if (state(); as state) {
-      <button
-        type="button"
-        class="status-chip"
-        [class.status-ready]="state.tone === 'ready'"
-        [class.status-draft]="state.tone === 'draft'"
-        [class.status-archived]="state.tone === 'hidden'"
-        (click)="details()"
-      >
-        {{ state.label }}
-      </button>
+      <button type="button" appStatusChip [tone]="state.tone" (click)="details()">{{ state.label }}</button>
     }
   `,
 })
