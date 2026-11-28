@@ -3,7 +3,7 @@
     <div class="col-12 col-lg-8">
       <app-breadcrumb [trail]="[{ label: language.join }]" />
       <div class="email-div">
-        <a app-back-link [routerLink]="previouslink">{{ language.joinUsText[0].back }}</a>
+        <a app-back-link routerLink="/">{{ language.joinUsText[0].back }}</a>
         <h1 class="email-title">{{ language.joinUsText[0].title }}</h1>
         <h2 class="email-subtitle mb-16">{{ language.joinUsText[0].talkabout }}</h2>
         <form [formGroup]="user" (ngSubmit)="sendEmail()">

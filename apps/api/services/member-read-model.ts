@@ -36,6 +36,7 @@ export function publicLocalizedMemberSelectQuery(locale: Locale) {
     )
     .select([
       "member.id as id",
+      "member.slug as slug",
       "member.firstName as firstName",
       "member.lastName as lastName",
       "member.maternalName as maternalName",

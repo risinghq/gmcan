@@ -19,7 +19,6 @@ import { ProjectItemComponent } from "@app/shared/components/project-item.compon
 import { PublicationItemComponent } from "@app/shared/components/publication-item.component";
 import { SearchBoxComponent } from "@app/shared/components/search-box.component";
 import { publicationDisplay } from "@app/shared/publication-display";
-import { originRoute, parsePublicOrigin } from "@app/shared/routing/public-origin";
 import { BrowserService } from "@app/shared/services/browser.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { SessionService } from "@app/shared/services/session.service";
@@ -69,7 +68,6 @@ export default class GlobalSearchComponent {
   protected readonly language = inject(SessionService).language;
   protected readonly query = signal("");
   protected readonly pageSize = 5;
-  protected readonly previouslink = originRoute(parsePublicOrigin(this.route.snapshot.queryParamMap.get("from")));
 
   /** The route reuses this component for the next search, so results come from the resolver each time. */
   private readonly results = toSignal(this.route.data.pipe(map((data) => data["search"] as GlobalSearchViewModel)), {
@@ -95,13 +93,12 @@ export default class GlobalSearchComponent {
   protected readonly newsExpanded = signal(true);
 
   constructor() {
-    this.route.params.pipe(takeUntilDestroyed()).subscribe((params) => this.query.set(params["id"] as string));
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => this.query.set(params.get("q") ?? ""));
   }
 
   searchGlobal(value: string): void {
     if (!value.trim()) return;
-    const origin = parsePublicOrigin(this.route.snapshot.queryParamMap.get("from"));
-    this.router.navigate(["/search/" + value], { queryParams: { from: origin } });
+    this.router.navigate(["/search"], { queryParams: { q: value.trim() } });
   }
 
   scroll(): void {

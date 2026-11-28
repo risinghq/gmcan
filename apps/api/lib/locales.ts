@@ -41,3 +41,8 @@ export function normalizeLocale(locale: string | undefined | null): LocaleCode {
   if (isSupportedLocale(normalized)) return normalized;
   return DEFAULT_LOCALE;
 }
+
+/** The default locale's value, or the first one when the default is missing. */
+export function defaultLocaleValue<T>(byLocale: Partial<LocalizedMap<T>>): T | undefined {
+  return byLocale[DEFAULT_LOCALE] ?? Object.values(byLocale)[0];
+}

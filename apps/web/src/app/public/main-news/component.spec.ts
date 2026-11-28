@@ -2,9 +2,9 @@ import { provideHttpClient } from "@angular/common/http";
 import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
-import type { PublicNewsListItem } from "@app/shared/models/news";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { NewsService } from "@app/shared/services/news.service";
+import type { PublicNewsListItem } from "@gmcan/contracts/public";
 import { of } from "rxjs";
 import { describe, expect, it } from "vitest";
 
@@ -13,12 +13,14 @@ import MainNewsComponent from "./component";
 function newsItem(id: number, asset: string | null): PublicNewsListItem {
   return {
     id,
+    slug: `noticia-${id}`,
     title: `Noticia ${id}`,
     summary: "Resumen",
     publishedAt: "2024-06-11",
     asset,
     priority: null,
     authorId: 1,
+    authorSlug: "ana-torres",
     newsKindCode: "event",
     authorName: "Ana Torres",
     authorPhotoUrl: null,

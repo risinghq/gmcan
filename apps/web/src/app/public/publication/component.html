@@ -21,7 +21,7 @@
             <div>
               @for ( publicacion of publicaciones() | slice: (page() - 1) * pageSize : page() * pageSize; track
               publicacion.id ) {
-              <app-publication-item [publication]="publicacion" from="publications" />
+              <app-publication-item [publication]="publicacion" />
               } @if (publicaciones().length > pageSize) {
               <ngb-pagination
                 [(page)]="page"

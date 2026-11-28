@@ -23,8 +23,8 @@
               loading="eager"
             />
             <div class="author-text">
-              @if (newsItem.authorId) {
-              <a class="author-name" [routerLink]="['/detail-member', newsItem.authorId]">{{ newsItem.authorName }}</a>
+              @if (newsItem.authorSlug) {
+              <a class="author-name" [routerLink]="['/members', newsItem.authorSlug]">{{ newsItem.authorName }}</a>
               } @else {
               <div class="author-name">{{ newsItem.authorName }}</div>
               }
@@ -43,7 +43,7 @@
       </article>
     </div>
     <div class="col-lg-4 col-12">
-      <app-news />
+      <app-news [current]="item().slug" />
     </div>
   </div>
 </div>

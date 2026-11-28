@@ -100,11 +100,11 @@ describe("cachedApiFetch", () => {
 
   it("drops an entry whose refresh is no longer shareable", async () => {
     const site = setup();
-    await site.get("/api/news/7");
+    await site.get("/api/news/taller-dft");
     site.respondWith(404);
     vi.advanceTimersByTime((FRESH_SECONDS + 1) * 1000);
-    expect((await site.get("/api/news/7")).cache).toBe("STALE");
-    expect(await site.get("/api/news/7")).toMatchObject({ cache: null, text: "v1" });
+    expect((await site.get("/api/news/taller-dft")).cache).toBe("STALE");
+    expect(await site.get("/api/news/taller-dft")).toMatchObject({ cache: null, text: "v1" });
     expect(site.calls()).toBe(3);
   });
 
@@ -165,8 +165,8 @@ describe("cachedPageFetch", () => {
   it("does not share a missing page", async () => {
     const site = setup(html);
     site.respondWith(404);
-    await site.page("/detail-news/999");
-    expect((await site.page("/detail-news/999")).cache).toBeNull();
+    await site.page("/news/no-such-item");
+    expect((await site.page("/news/no-such-item")).cache).toBeNull();
     expect(site.calls()).toBe(2);
   });
 

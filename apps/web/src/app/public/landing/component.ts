@@ -80,6 +80,6 @@ export default class LandingComponent {
   }
 
   searchGlobal(value: string): void {
-    this.router.navigate(["/search/" + value], { queryParams: { from: "home" } });
+    if (value.trim()) this.router.navigate(["/search"], { queryParams: { q: value.trim() } });
   }
 }

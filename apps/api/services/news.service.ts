@@ -4,10 +4,12 @@ import { atomic, db, insertedId, lastInsertId } from "../db/client.js";
 import type { NewsRow, NewsStatusCode } from "../db/schema.js";
 import type { LocalizedTranslations } from "../lib/admin-translations.js";
 import { ftsPrefixQuery } from "../lib/fts.js";
+import { defaultLocaleValue } from "../lib/locales.js";
 import { type Locale } from "../lib/public-locale.js";
 import type { AdminNewsListItem, AdminNewsListQuery, AdminNewsListResponse } from "./admin-list.types.js";
 import { resolveAssetAccessUrl, resolveAssetAccessUrls } from "./assets/service.js";
 import { resolveMemberPhotoViews } from "./member-photo.service.js";
+import { newSlug } from "./slug.service.js";
 
 type NewsFtsColumn = "title" | "summary" | "authorName" | "kindName";
 
@@ -121,6 +123,8 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
   const rows = await base
     .select([
       "news.id as id",
+      "news.slug as slug",
+      "member.slug as authorSlug",
       "news_translation.title as title",
       "news_translation.summary as summary",
       "news.publishedAt as publishedAt",
@@ -149,12 +153,14 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
       const author = authors.get(row.authorId)!;
       return {
         id: row.id,
+        slug: row.slug,
         title: row.title,
         summary: row.summary,
         publishedAt: row.publishedAt,
         asset: assets.get(row.id) ?? null,
         priority: row.priority,
         authorId: row.authorId,
+        authorSlug: row.authorSlug ?? "",
         newsKindCode: row.newsKindCode,
         authorName: author.authorName,
         authorPhotoUrl: author.authorPhotoUrl,
@@ -168,7 +174,7 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
   };
 }
 
-export async function getPublicNewsDetail(id: number, locale: Locale) {
+export async function getPublicNewsDetail(slug: string, locale: Locale) {
   const row = await db
     .selectFrom("news")
     .innerJoin("news_translation", (join) =>
@@ -183,6 +189,8 @@ export async function getPublicNewsDetail(id: number, locale: Locale) {
     )
     .select([
       "news.id as id",
+      "news.slug as slug",
+      "member.slug as authorSlug",
       "news_translation.title as title",
       "news_translation.summary as summary",
       "news_translation.body as body",
@@ -198,7 +206,7 @@ export async function getPublicNewsDetail(id: number, locale: Locale) {
       "member.maternalName as maternalName",
       "news_kind_translation.name as newsKindName",
     ])
-    .where("news.id", "=", id)
+    .where("news.slug", "=", slug)
     .where("news.statusCode", "=", "published")
     .executeTakeFirst();
 
@@ -206,6 +214,7 @@ export async function getPublicNewsDetail(id: number, locale: Locale) {
 
   return {
     ...row,
+    authorSlug: row.authorSlug ?? "",
     asset: await resolveAssetAccessUrl({ ownerType: "news", ownerId: row.id, slot: "photo" }),
     ...(await resolveNewsAuthor(row, locale)),
     newsKindName: row.newsKindName ?? "",
@@ -307,10 +316,11 @@ export async function toAdminNewsView(row: NewsRow) {
 
 export async function createNews(data: NewsUpsertInput) {
   const now = new Date().toISOString();
+  const slug = await newSlug("news", defaultLocaleValue(data.translations)?.title ?? "");
   const results = await atomic([
     db
       .insertInto("news")
-      .values({ ...toNewsRow(data), publishedAt: data.publishedAt ?? now, createdAt: now, updatedAt: now }),
+      .values({ ...toNewsRow(data), slug, publishedAt: data.publishedAt ?? now, createdAt: now, updatedAt: now }),
     insertNewsTranslations(lastInsertId("news"), data.translations),
   ]);
   return insertedId(results, 0);

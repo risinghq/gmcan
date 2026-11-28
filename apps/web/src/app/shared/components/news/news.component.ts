@@ -1,14 +1,12 @@
 import { SlicePipe } from "@angular/common";
-import { Component, computed, inject, ChangeDetectionStrategy } from "@angular/core";
+import { Component, computed, inject, input, ChangeDetectionStrategy } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { Router, ActivatedRoute, NavigationEnd, RouterLink } from "@angular/router";
+import { RouterLink } from "@angular/router";
 import { NewsMetaComponent } from "@app/shared/components/news-meta.component";
-import type { PublicNewsListItem } from "@app/shared/models/news";
-import { parsePublicOrigin } from "@app/shared/routing/public-origin";
 import { NewsService } from "@app/shared/services/news.service";
 import { SessionService } from "@app/shared/services/session.service";
 import { dateText, parseLocalDate } from "@app/shared/utils/date";
-import { filter, map, startWith } from "rxjs";
+import type { PublicNewsListItem } from "@gmcan/contracts/public";
 
 type NewsDisplay = PublicNewsListItem & {
   newsTypeNameLabel: string;
@@ -25,23 +23,11 @@ type NewsDisplay = PublicNewsListItem & {
 })
 export default class NewsComponent {
   newsService = inject(NewsService);
-  route = inject(ActivatedRoute);
-  router = inject(Router);
   private session = inject(SessionService);
 
-  private readonly selectedNewsId = toSignal(this.route.paramMap.pipe(map((params) => Number(params.get("id")) || 0)), {
-    initialValue: Number(this.route.snapshot.params["id"]) || 0,
-  });
-  readonly origin = parsePublicOrigin(this.route.snapshot.queryParamMap.get("from"));
+  /** The news item the page shows, left out of the list. */
+  readonly current = input<string>();
   readonly language = this.session.language;
-  readonly isDetailNews = toSignal(
-    this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map((event) => event.urlAfterRedirects.includes("/detail-news")),
-      startWith(this.router.url.includes("/detail-news")),
-    ),
-    { initialValue: this.router.url.includes("/detail-news") },
-  );
   private readonly newsResponse = toSignal(
     this.newsService.listNews({
       sortBy: "publishedAt",
@@ -58,7 +44,7 @@ export default class NewsComponent {
     }
 
     const enriched = response.items
-      .filter((n) => n.id !== this.selectedNewsId())
+      .filter((n) => n.slug !== this.current())
       .toSorted((a, b) => {
         const left = parseLocalDate(a.publishedAt)?.getTime() ?? 0;
         const right = parseLocalDate(b.publishedAt)?.getTime() ?? 0;
@@ -77,5 +63,5 @@ export default class NewsComponent {
       newsItems: enriched.slice(1),
     };
   });
-  readonly title = computed(() => (this.isDetailNews() ? this.language().moreNews : this.language().news));
+  readonly title = computed(() => (this.current() ? this.language().moreNews : this.language().news));
 }

@@ -21,7 +21,7 @@
             <div>
               @for ( proyecto of currentProjects | slice: (page - 1) * pageSize : (page - 1) * pageSize + pageSize;
               track proyecto.id ) {
-              <app-project-item [project]="proyecto" from="projects" />
+              <app-project-item [project]="proyecto" />
               } @if (currentProjects.length > 5) {
               <ngb-pagination
                 [(page)]="page"

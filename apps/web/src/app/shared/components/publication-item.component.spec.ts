@@ -34,7 +34,6 @@ async function render(publication: PublicPublication) {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(PublicationItemComponent);
   fixture.componentRef.setInput("publication", publicationDisplay(lookup, "es")(publication));
-  fixture.componentRef.setInput("from", "search");
   await fixture.whenStable();
   return { fixture, element: fixture.nativeElement as HTMLElement };
 }

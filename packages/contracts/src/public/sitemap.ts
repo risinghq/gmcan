@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const SitemapEntrySchema = z.object({ id: z.number().int().positive(), updatedAt: z.string() });
+export const SitemapEntrySchema = z.object({ slug: z.string(), updatedAt: z.string() });
 
 /** The pages with their own URL beyond the fixed routes. */
 export const SitemapSchema = z.object({

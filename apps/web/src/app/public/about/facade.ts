@@ -30,18 +30,17 @@ export class AboutFacade {
   readonly categories = computed(() => {
     const language = this.language();
     return [
-      { path: "/about-us/about", label: language.who },
-      { path: "/about-us/lines-investigation", label: language.linesInvestigation },
-      { path: "/about-us/methods", label: language.methods },
-      { path: "/about-us/facilities-resources", label: language.resources },
-      { path: "/about-us/works", label: language.futureWorks },
+      { path: "/about", label: language.who },
+      { path: "/about/research-lines", label: language.linesInvestigation },
+      { path: "/about/methods", label: language.methods },
+      { path: "/about/facilities", label: language.resources },
+      { path: "/about/future-work", label: language.futureWorks },
     ];
   });
 
   readonly selectedCategory = computed(() => {
     const path = this.currentRoute().split(/[?#]/)[0];
-    const current = path === "/about-us" ? "/about-us/about" : path;
-    return this.categories().find((category) => category.path === current)?.label ?? "";
+    return this.categories().find((category) => category.path === path)?.label ?? "";
   });
 
   readonly methods = signal<Method[]>([]);

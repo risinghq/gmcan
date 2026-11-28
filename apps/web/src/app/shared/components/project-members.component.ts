@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
-import type { PublicOrigin } from "@app/shared/routing/public-origin";
 import { SessionService } from "@app/shared/services/session.service";
 import type { PublicProjectMember } from "@gmcan/contracts/public";
 
@@ -16,7 +15,7 @@ import type { PublicProjectMember } from "@gmcan/contracts/public";
       @for (member of members(); track member.memberId) {
         <li>
           <app-avatar [src]="member.photoUrl" [alt]="member.photoAlt" [name]="member.name" />
-          <a [routerLink]="['/detail-member', member.memberId]" [queryParams]="{ from: from() }">{{ member.name }}</a>
+          <a [routerLink]="['/members', member.memberSlug]">{{ member.name }}</a>
         </li>
       }
     </ul>
@@ -69,7 +68,6 @@ import type { PublicProjectMember } from "@gmcan/contracts/public";
 })
 export class ProjectMembersComponent {
   readonly members = input.required<PublicProjectMember[]>();
-  readonly from = input.required<PublicOrigin>();
 
   protected readonly language = inject(SessionService).language();
 }

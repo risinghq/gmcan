@@ -5,6 +5,10 @@ export const AssetLinksSchema = z.object({
   download: z.string(),
 });
 
+/** The URL key of a news item or member: lowercase ASCII words joined by single dashes. */
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const SlugParamSchema = z.object({ slug: z.string().regex(SLUG_PATTERN) });
+
 export const NewsKindCodeSchema = z.enum(["general", "research", "event"]);
 export const NewsStatusCodeSchema = z.enum(["draft", "published", "archived"]);
 export const PublicationKindCodeSchema = z.enum(["journal_article", "conference_paper", "thesis"]);

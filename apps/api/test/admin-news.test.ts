@@ -53,6 +53,7 @@ beforeAll(async () => {
     .insertInto("member")
     .values({
       dni: "40000501",
+      slug: "m-40000501",
       email: ADMIN,
       passwordHash: await storedPasswordHash(PASSWORD),
       firstName: "News",
@@ -127,10 +128,11 @@ describe("admin news", () => {
 
   test("a draft is hidden from the public site until it is published", async () => {
     const id = await create(write({ statusCode: "draft" }));
-    expect((await app.request(`/api/news/${id}`)).status).toBe(404);
+    const { slug } = await db.selectFrom("news").select("slug").where("id", "=", id).executeTakeFirstOrThrow();
+    expect((await app.request(`/api/news/${slug}`)).status).toBe(404);
 
     expect((await send("PUT", `/admin/news/${id}`, write())).status).toBe(200);
-    const pub = await app.request(`/api/news/${id}`, { headers: { "accept-language": "en" } });
+    const pub = await app.request(`/api/news/${slug}`, { headers: { "accept-language": "en" } });
     expect(pub.status).toBe(200);
     expect(await pub.json()).toMatchObject({ id, title: "News" });
   });

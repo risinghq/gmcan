@@ -21,15 +21,16 @@
         <span class="link mb-16"> {{ language.aboutUs }} </span>
         <a
           class="link fs-13 mb-8 ml-16"
-          routerLink="./about-us/about"
+          routerLink="/about"
           routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
           (click)="sidenav.close()"
         >
           {{ language.who }}
         </a>
         <a
           class="link fs-13 mb-8 ml-16"
-          routerLink="./about-us/lines-investigation"
+          routerLink="/about/research-lines"
           routerLinkActive="active"
           (click)="sidenav.close()"
         >
@@ -37,7 +38,7 @@
         </a>
         <a
           class="link fs-13 mb-8 ml-16"
-          routerLink="./about-us/methods"
+          routerLink="/about/methods"
           routerLinkActive="active"
           (click)="sidenav.close()"
         >
@@ -45,13 +46,13 @@
         </a>
         <a
           class="link fs-13 mb-8 ml-16"
-          routerLink="./about-us/facilities-resources"
+          routerLink="/about/facilities"
           routerLinkActive="active"
           (click)="sidenav.close()"
         >
           {{ language.resources }}
         </a>
-        <a class="link fs-13 ml-16" routerLink="./about-us/works" routerLinkActive="active" (click)="sidenav.close()">
+        <a class="link fs-13 ml-16" routerLink="/about/future-work" routerLinkActive="active" (click)="sidenav.close()">
           {{ language.futureWorks }}
         </a>
       </div>
@@ -202,7 +203,7 @@
                 <div mat-menu-item [disableRipple]="true">
                   <a
                     class="link5"
-                    routerLink="./about-us/about"
+                    routerLink="/about"
                     routerLinkActive="active"
                     [routerLinkActiveOptions]="{ exact: true }"
                   >
@@ -212,7 +213,7 @@
                 <div mat-menu-item [disableRipple]="true">
                   <a
                     class="link5"
-                    routerLink="./about-us/lines-investigation"
+                    routerLink="/about/research-lines"
                     routerLinkActive="active"
                     [routerLinkActiveOptions]="{ exact: true }"
                   >
@@ -222,7 +223,7 @@
                 <div mat-menu-item [disableRipple]="true">
                   <a
                     class="link5"
-                    routerLink="./about-us/methods"
+                    routerLink="/about/methods"
                     routerLinkActive="active"
                     [routerLinkActiveOptions]="{ exact: true }"
                   >
@@ -232,7 +233,7 @@
                 <div mat-menu-item [disableRipple]="true">
                   <a
                     class="link5"
-                    routerLink="./about-us/facilities-resources"
+                    routerLink="/about/facilities"
                     routerLinkActive="active"
                     [routerLinkActiveOptions]="{ exact: true }"
                   >
@@ -242,7 +243,7 @@
                 <div mat-menu-item [disableRipple]="true">
                   <a
                     class="link5"
-                    routerLink="./about-us/works"
+                    routerLink="/about/future-work"
                     routerLinkActive="active"
                     [routerLinkActiveOptions]="{ exact: true }"
                   >
@@ -292,7 +293,7 @@
             </a>
           </div>
           <div class="center max-con flex-news">
-            <a class="link3" routerLink="./about-us" routerLinkActive="active"> {{ language.aboutUs }} </a>
+            <a class="link3" routerLink="/about" routerLinkActive="active"> {{ language.aboutUs }} </a>
           </div>
           <div class="center max-con flex-news">
             <a class="link3" routerLink="./members" routerLinkActive="active"> {{ language.members }} </a>

@@ -57,6 +57,7 @@ beforeAll(async () => {
     .insertInto("member")
     .values({
       dni: "40000101",
+      slug: "m-40000101",
       email: ADMIN,
       passwordHash: await storedPasswordHash(PASSWORD),
       firstName: "Create",

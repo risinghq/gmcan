@@ -54,6 +54,7 @@ async function seed(rows: number) {
       .insertInto("member")
       .values({
         dni: `5000${String(i).padStart(4, "0")}`,
+        slug: `m-${i}`,
         email: `member${i}@example.test`,
         passwordHash: "x",
         firstName: "Ana",

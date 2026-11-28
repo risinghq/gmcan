@@ -11,11 +11,11 @@ export class DetailNewsDataService {
   private readonly newsService = inject(NewsService);
   private readonly session = inject(SessionService);
 
-  async load(id: number): Promise<DetailNewsViewModel> {
-    const newsItem = await firstValueFrom(this.newsService.getNews(id));
+  async load(slug: string): Promise<DetailNewsViewModel> {
+    const newsItem = await firstValueFrom(this.newsService.getNews(slug));
 
     if (!newsItem) {
-      throw new Error(`News with ID ${id} not found`);
+      throw new Error(`News ${slug} not found`);
     }
 
     const publishedAtLabel = dateText(newsItem.publishedAt, "longDate", this.session.language().locale);

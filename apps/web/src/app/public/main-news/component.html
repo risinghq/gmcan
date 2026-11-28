@@ -35,12 +35,7 @@
                 [date]="newsItem.publishedAt"
                 [label]="newsItem.publishedAtLabel"
               />
-              <a
-                class="news-text-2 stretched-link"
-                [routerLink]="['/detail-news', newsItem.id]"
-                [queryParams]="{ from: 'news' }"
-                >{{ newsItem.title }}</a
-              >
+              <a class="news-text-2 stretched-link" [routerLink]="['/news', newsItem.slug]">{{ newsItem.title }}</a>
               <p class="news-abstract">{{ newsItem.summary }}</p>
               <p class="news-author">{{ language.newsText[0].by }} {{ newsItem.authorNameLabel }}</p>
             </div>

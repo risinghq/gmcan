@@ -6,6 +6,7 @@ import { PublicPublicationWithAuthorsSchema } from "./publication.js";
 
 export const PublicMemberSchema = z.object({
   id: z.number(),
+  slug: z.string(),
   firstName: z.string(),
   lastName: z.string(),
   maternalName: z.string().nullable(),

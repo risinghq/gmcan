@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from "@an
 import { RouterLink } from "@angular/router";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
-import type { PublicOrigin } from "@app/shared/routing/public-origin";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { SessionService } from "@app/shared/services/session.service";
 import type { PublicMember } from "@gmcan/contracts/public";
@@ -13,7 +12,7 @@ import type { PublicMember } from "@gmcan/contracts/public";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AvatarComponent, IconComponent, RouterLink],
   template: `
-    <a [routerLink]="['/detail-member', member().id]" [queryParams]="{ from: from() }">
+    <a [routerLink]="['/members', member().slug]">
       <app-avatar [src]="member().photoUrl" [name]="name()" />
       <span class="text">
         <span class="name">{{ name() }}</span>
@@ -103,7 +102,6 @@ export class MemberRowComponent {
   protected readonly language = inject(SessionService).language;
 
   readonly member = input.required<PublicMember>();
-  readonly from = input.required<PublicOrigin>();
 
   protected readonly name = computed(() => this.lookup.memberName(this.member()));
 }

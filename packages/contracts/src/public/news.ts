@@ -13,12 +13,14 @@ export const PublicNewsListQuerySchema = z.object({
 
 export const PublicNewsListItemSchema = z.object({
   id: z.number(),
+  slug: z.string(),
   title: z.string(),
   summary: z.string(),
   publishedAt: z.string(),
   asset: z.string().nullable(),
   priority: z.number().nullable(),
   authorId: z.number(),
+  authorSlug: z.string(),
   newsKindCode: NewsKindCodeSchema,
   authorName: z.string(),
   authorPhotoUrl: z.string().nullable(),
@@ -41,6 +43,7 @@ export const PublicNewsDetailSchema = PublicNewsListItemSchema.extend({
 });
 
 export type PublicNewsListQuery = z.infer<typeof PublicNewsListQuerySchema>;
+export type PublicNewsListQueryInput = z.input<typeof PublicNewsListQuerySchema>;
 export type PublicNewsListItem = z.infer<typeof PublicNewsListItemSchema>;
 export type PublicNewsListResponse = z.infer<typeof PublicNewsListResponseSchema>;
 export type PublicNewsDetail = z.infer<typeof PublicNewsDetailSchema>;

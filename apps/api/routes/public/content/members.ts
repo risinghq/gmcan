@@ -1,5 +1,5 @@
+import { SlugParamSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
-import { z } from "zod";
 
 import { notFound } from "../../../lib/errors/app-error.js";
 import { validate } from "../../../lib/validate.js";
@@ -11,7 +11,6 @@ import {
 import { getMemberProfileLocalized, listMembersLocalized } from "../../../services/member.service.js";
 
 const router = new Hono();
-const IdParam = z.object({ id: z.coerce.number().int().positive() });
 
 router.get("/", async (c) => {
   const locale = c.get("locale");
@@ -23,10 +22,10 @@ router.get("/", async (c) => {
   return c.json(rows.map((row) => Object.assign({}, row, photos.get(row.id))));
 });
 
-router.get("/:id", validate("param", IdParam), async (c) => {
+router.get("/:slug", validate("param", SlugParamSchema), async (c) => {
   const locale = c.get("locale");
-  const { id } = c.req.valid("param");
-  const profile = await getMemberProfileLocalized(id, locale);
+  const { slug } = c.req.valid("param");
+  const profile = await getMemberProfileLocalized(slug, locale);
   if (!profile.member) throw notFound();
 
   const member = {

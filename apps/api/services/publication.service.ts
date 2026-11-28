@@ -56,6 +56,7 @@ async function authorsByPublicationIds(
         "publication_author.authorOrder",
         "publication_author.externalName",
         "publication_author.memberId",
+        "member.slug as memberSlug",
         "member.firstName as memberFirstName",
         "member.lastName as memberLastName",
         "member.maternalName as memberMaternalName",
@@ -87,6 +88,7 @@ async function authorsByPublicationIds(
             kind: "registered",
             authorOrder: row.authorOrder,
             memberId: row.memberId,
+            memberSlug: row.memberSlug ?? "",
             name: nameOf(row.memberFirstName, row.memberLastName, row.memberMaternalName),
             ...photos.get(row.memberId)!,
           } satisfies PublicationAuthor)

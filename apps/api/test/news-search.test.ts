@@ -17,6 +17,7 @@ async function insertMember(dni: string, firstName: string, lastName: string, ma
     .insertInto("member")
     .values({
       dni,
+      slug: `m-${dni}`,
       email: `${dni}@example.test`,
       passwordHash: "x",
       firstName,

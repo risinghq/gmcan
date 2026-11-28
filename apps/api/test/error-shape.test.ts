@@ -25,6 +25,7 @@ async function insertMember(roleCode: "administrator" | "researcher") {
     .insertInto("member")
     .values({
       dni: "20000001",
+      slug: "m-20000001",
       email: EMAIL,
       passwordHash: await storedPasswordHash(PASSWORD),
       firstName: "Ana",
@@ -92,8 +93,8 @@ beforeEach(async () => {
 describe("public content", () => {
   test("an unknown item is not_found", async () => {
     await expectError(await send("GET", "/api/methods/999999"), 404, "not_found");
-    await expectError(await send("GET", "/api/news/999999"), 404, "not_found");
-    await expectError(await send("GET", `/api/members/999999`), 404, "not_found");
+    await expectError(await send("GET", "/api/news/no-such-item"), 404, "not_found");
+    await expectError(await send("GET", "/api/members/no-such-member"), 404, "not_found");
   });
 
   test("a malformed parameter is invalid_request with the issues in details", async () => {

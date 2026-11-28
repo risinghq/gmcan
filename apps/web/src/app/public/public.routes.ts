@@ -16,7 +16,7 @@ import { publicationResolver } from "./publication/resolver";
 
 const newsTitle: Derive<string> = (data) => (data["news"] as DetailNewsViewModel).newsItem.title;
 const memberTitle: Derive<string> = (data) => personName((data["profile"] as PublicMemberProfile).member);
-const searchTitle: Derive<string> = (_data, route) => route.paramMap.get("id") ?? "";
+const searchTitle: Derive<string> = (_data, route) => route.queryParamMap.get("q") ?? "";
 
 export default [
   {
@@ -43,7 +43,7 @@ export default [
         title: pageTitle("projects"),
       },
       {
-        path: "about-us",
+        path: "about",
         loadComponent: () => import("./about/component"),
         children: [
           {
@@ -53,13 +53,7 @@ export default [
             title: pageTitle("who"),
           },
           {
-            path: "about",
-            loadComponent: () => import("./about/about-us/component"),
-            resolve: { aboutus: () => inject(AboutDataService).getAbout() },
-            title: pageTitle("who"),
-          },
-          {
-            path: "lines-investigation",
+            path: "research-lines",
             loadComponent: () => import("./about/lines-investigation/component"),
             resolve: { lineasProyecto: () => inject(AboutDataService).getLines() },
             title: pageTitle("linesInvestigation"),
@@ -70,30 +64,35 @@ export default [
             title: pageTitle("methods"),
           },
           {
-            path: "facilities-resources",
+            path: "facilities",
             loadComponent: () => import("./about/facilities/component"),
             resolve: { facilities: () => inject(AboutDataService).getFacilities() },
             title: pageTitle("resources"),
           },
-          { path: "works", loadComponent: () => import("./about/works/component"), title: pageTitle("futureWorks") },
+          {
+            path: "future-work",
+            loadComponent: () => import("./about/works/component"),
+            title: pageTitle("futureWorks"),
+          },
         ],
       },
       {
-        path: "detail-news/:id",
+        path: "news/:slug",
         loadComponent: () => import("./detail-news/component"),
         resolve: { news: detailNewsResolver },
         data: { pageTitle: newsTitle },
       },
       {
-        path: "detail-member/:id",
+        path: "members/:slug",
         loadComponent: () => import("./detail-member/component"),
         resolve: { profile: detailMemberResolver },
         data: { pageTitle: memberTitle },
       },
       {
-        path: "search/:id",
+        path: "search",
         loadComponent: () => import("./global-search/component"),
         resolve: { search: globalSearchResolver },
+        runGuardsAndResolvers: "paramsOrQueryParamsChange",
         data: { pageTitle: searchTitle },
       },
       { path: "join-us", loadComponent: () => import("./join-us/component"), title: pageTitle("join") },

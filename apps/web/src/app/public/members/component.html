@@ -19,7 +19,7 @@
             <h2 class="member-type-title">{{ tipoMiembro.name }}</h2>
             <div class="row">
               @for (miembro of tipoMiembro.members; track miembro.id) {
-              <app-member-row class="col-12 col-sm-6 member-mt" [member]="miembro" from="members" />
+              <app-member-row class="col-12 col-sm-6 member-mt" [member]="miembro" />
               }
             </div>
             }

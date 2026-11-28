@@ -20,10 +20,10 @@ These endpoints require no sign-in. All paths start with `/api`.
 | `GET /home`                                   | What the home page shows: recent items, counts, lines, methods, services          |
 | `GET /publications`                           | Publications. Filters: `kindCode`, `event`, `journal`, `university`               |
 | `GET /publications/:id`                       | One publication with its authors and file links                                   |
-| `GET /members`, `GET /members/:id`            | Members, and one profile with projects and publications                           |
+| `GET /members`, `GET /members/:slug`          | Members, and one profile with projects and publications                           |
 | `GET /projects`, `GET /projects/:id`          | Projects. Filter: `statusCode` (`planned`, `active`, `completed`, `archived`)     |
 | `GET /news`                                   | Paged news. See below                                                             |
-| `GET /news/:id`                               | One news item with its body                                                       |
+| `GET /news/:slug`                             | One news item with its body                                                       |
 | `GET /events`, `GET /events/:id`              | Conferences and workshops                                                         |
 | `GET /research-lines`, `GET /methods`         | Research lines and methods, each also at `/:id`                                   |
 | `GET /software`, `GET /equipment`             | Software and computing equipment                                                  |
@@ -35,6 +35,11 @@ These endpoints require no sign-in. All paths start with `/api`.
 | `GET /assets/:id`, `GET /assets/:id/download` | A file ([assets](assets.md))                                                      |
 | `POST /email/contact`                         | Emails a membership request. Body: `name`, `reason`, `email`, `phone`             |
 | `POST /email/password-reset/*`                | `request`, `verify`, `confirm` ([authorization](authorization.md#password-reset)) |
+
+A news item and a member are addressed by slug. The slug is made once, when the
+row is created: from the Spanish title of a news item, or a member's first and
+last name, with a `-2`, `-3` suffix when it is taken. An edit keeps it, so a
+shared link stays valid. A malformed slug is a `400`, an unknown one a `404`.
 
 `GET /news` takes `q`, `newsKindCode`, `sortBy` (`publishedAt` or `title`),
 `sortOrder` (`asc` or `desc`), `page` (default 1) and `pageSize` (default 10).

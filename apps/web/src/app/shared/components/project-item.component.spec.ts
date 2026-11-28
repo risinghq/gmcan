@@ -16,7 +16,7 @@ function project(overrides: Partial<ListedProject> = {}): ListedProject {
     currencyCode: "pen",
     startDate: "2024-03-15",
     endDate: null,
-    members: [{ memberId: 2, name: "Ana Torres", photoUrl: null, photoAlt: "Foto de Ana" }],
+    members: [{ memberId: 2, memberSlug: "ana-torres", name: "Ana Torres", photoUrl: null, photoAlt: "Foto de Ana" }],
     ...overrides,
   };
 }
@@ -26,7 +26,6 @@ async function render(item: ListedProject, showLine = true): Promise<ComponentFi
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(ProjectItemComponent);
   fixture.componentRef.setInput("project", item);
-  fixture.componentRef.setInput("from", "projects");
   fixture.componentRef.setInput("showLine", showLine);
   await fixture.whenStable();
   return fixture;

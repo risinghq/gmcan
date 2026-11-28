@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { PublicationAuthorsComponent } from "@app/shared/components/publication-authors.component";
 import type { ListablePublication, PublicationDisplay } from "@app/shared/publication-display";
-import type { PublicOrigin } from "@app/shared/routing/public-origin";
 import { SessionService } from "@app/shared/services/session.service";
 import type { PublicationAuthor } from "@gmcan/contracts/public";
 
@@ -31,7 +30,7 @@ type ListedPublication = PublicationDisplay<ListablePublication & { authors?: Pu
       </div>
     }
     @if (pub.authors?.length) {
-      <app-publication-authors [authors]="pub.authors ?? []" [from]="from()" />
+      <app-publication-authors [authors]="pub.authors ?? []" />
     }
     <div class="actions">
       @if (pub.kindCode !== "conference_paper" && pub.asset) {
@@ -207,7 +206,6 @@ export class PublicationItemComponent {
   private readonly session = inject(SessionService);
 
   readonly publication = input.required<ListedPublication>();
-  readonly from = input.required<PublicOrigin>();
 
   protected readonly expanded = signal(false);
   protected readonly text = computed(() => this.session.language().publicationsText[0]);
