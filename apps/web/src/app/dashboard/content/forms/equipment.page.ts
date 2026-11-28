@@ -66,10 +66,10 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
 
   readonly form = new FormGroup({
     name: requiredText(),
-    cpu: optionalText(),
-    ram: optionalText(),
+    cpu: requiredText(),
+    ram: requiredText(),
     gpu: optionalText(),
-    storage: optionalText(),
+    storage: requiredText(),
   });
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,
@@ -83,10 +83,10 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
     if (item) {
       this.form.patchValue({
         name: item.name,
-        cpu: item.cpu ?? "",
-        ram: item.ram ?? "",
+        cpu: item.cpu,
+        ram: item.ram,
         gpu: item.gpu ?? "",
-        storage: item.storage ?? "",
+        storage: item.storage,
       });
     }
     this.form.updateValueAndValidity();
@@ -101,7 +101,8 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
     return this.flow.run(
       this.saving,
       async () => {
-        const fields = this.form.getRawValue();
+        const { gpu, ...specs } = this.form.getRawValue();
+        const fields = { ...specs, gpu: gpu.trim() || undefined };
         await this.record.write(
           () => this.group.createEquipment({ ...fields, groupId: this.groupId() }),
           (id) => this.group.updateEquipment(id, fields),

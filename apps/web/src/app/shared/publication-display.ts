@@ -26,8 +26,8 @@ export function publicationDisplay(lookup: LookupService, locale: string) {
 
     if (subtype.kindCode === "journal_article") {
       const { journalId, issue } = subtype.journalArticle;
-      const journal = journalId == null ? undefined : journals.get(journalId);
-      const venue = journal ? [journal, issue == null ? "" : `Vol. ${issue}`].filter(Boolean).join(" ") : null;
+      const journal = journals.get(journalId);
+      const venue = journal ? `${journal} Vol. ${issue}` : null;
       return { ...pub, ...base, kindLabel, venue };
     }
 
@@ -39,7 +39,7 @@ export function publicationDisplay(lookup: LookupService, locale: string) {
     }
 
     const event = subtype.conferencePaper.eventId == null ? undefined : events.get(subtype.conferencePaper.eventId);
-    const place = [event?.city, event?.country].filter(Boolean).join(", ") || null;
+    const place = event ? `${event.city}, ${event.country}` : null;
     return { ...pub, ...base, kindLabel, venue: event?.name ?? null, place };
   };
 }

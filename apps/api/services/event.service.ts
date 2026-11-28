@@ -3,7 +3,7 @@ import type { EventTranslationTable } from "../db/schema.js";
 import type { LocalizedTranslations } from "../lib/admin-translations.js";
 import { type Locale } from "../lib/public-locale.js";
 
-export type EventTranslationInput = { name: string; city: string | null; country: string | null };
+export type EventTranslationInput = { name: string; city: string; country: string };
 
 function localizedEventQuery(locale: Locale) {
   return db
@@ -45,10 +45,7 @@ export async function getEventTranslations(id: number) {
   return {
     id,
     translations: Object.fromEntries(
-      translations.map((tr) => [
-        tr.locale,
-        { name: tr.name, city: tr.city ?? undefined, country: tr.country ?? undefined },
-      ]),
+      translations.map((tr) => [tr.locale, { name: tr.name, city: tr.city, country: tr.country }]),
     ),
   };
 }

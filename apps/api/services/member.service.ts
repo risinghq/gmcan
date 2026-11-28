@@ -40,7 +40,7 @@ export async function listAdminMembers(
         .onRef("member_type_translation.memberTypeCode", "=", "member_type.code")
         .on("member_type_translation.locale", "=", locale),
     )
-    .leftJoin("member_translation", (join) =>
+    .innerJoin("member_translation", (join) =>
       join.onRef("member_translation.memberId", "=", "member.id").on("member_translation.locale", "=", locale),
     )
     .leftJoin("prefix", "prefix.code", "member.prefixCode")
@@ -173,11 +173,10 @@ export async function verifyEmailExists(email: string) {
   return db.selectFrom("member").select("id").where("email", "=", email).executeTakeFirst();
 }
 
-/** Every locale's bio, keyed by locale. An empty bio is stored as null. */
 function memberTranslationRows(memberId: number | RawBuilder<number>, translations: MemberWrite["translations"]) {
   return db
     .insertInto("member_translation")
-    .values(Object.entries(translations).map(([locale, tr]) => ({ memberId, locale, bio: tr.bio || null })));
+    .values(Object.entries(translations).map(([locale, tr]) => ({ memberId, locale, bio: tr.bio })));
 }
 
 function profileRow(data: MemberProfileWrite) {
@@ -220,7 +219,7 @@ export async function getAdminMember(id: number, locale: Locale): Promise<AdminM
   const member = members[0];
   if (!member) return undefined;
 
-  const bios = new Map(translations.map((tr) => [tr.locale, tr.bio ?? ""]));
+  const bios = new Map(translations.map((tr) => [tr.locale, tr.bio]));
   const photo = await resolveMemberPhotoView({ memberId: id, fullName: memberFullName(member), locale });
   return {
     ...member,

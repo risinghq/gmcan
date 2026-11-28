@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { TextSchema } from "../public/common.js";
 import { PublicEquipmentSchema } from "../public/group.js";
 
 /**
@@ -13,29 +14,29 @@ export function translationsOf<T extends z.ZodType>(schema: T) {
 }
 
 export const ResearchLineTranslationSchema = z.object({
-  name: z.string().trim().min(1),
-  description: z.string().optional(),
+  name: TextSchema,
+  description: TextSchema,
 });
 export type ResearchLineTranslation = z.infer<typeof ResearchLineTranslationSchema>;
 
 export const MethodTranslationSchema = z.object({
-  name: z.string().trim().min(1),
-  description: z.string().trim().min(1),
+  name: TextSchema,
+  description: TextSchema,
 });
 export type MethodTranslation = z.infer<typeof MethodTranslationSchema>;
 
 export const SoftwareTranslationSchema = z.object({
-  name: z.string().trim().min(1),
-  description: z.string().optional(),
+  name: TextSchema,
+  description: TextSchema,
 });
 export type SoftwareTranslation = z.infer<typeof SoftwareTranslationSchema>;
 
 export const EquipmentFieldsSchema = z.object({
-  name: z.string().trim().min(1),
-  cpu: z.string().optional(),
-  gpu: z.string().optional(),
-  ram: z.string().optional(),
-  storage: z.string().optional(),
+  name: TextSchema,
+  cpu: TextSchema,
+  gpu: TextSchema.optional(),
+  ram: TextSchema,
+  storage: TextSchema,
 });
 export type EquipmentFields = z.infer<typeof EquipmentFieldsSchema>;
 

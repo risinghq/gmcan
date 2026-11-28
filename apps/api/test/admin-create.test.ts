@@ -43,13 +43,19 @@ function publicationBody(title: string): PublicationWrite {
   return {
     publishedAt: "2026-05-01",
     subtype: { kindCode: "conference_paper", conferencePaper: { eventId } },
-    translations: { es: { title }, en: { title } },
+    translations: { es: { title, abstract: "Resumen" }, en: { title, abstract: "Abstract" } },
     authors: [{ kind: "external", externalName: "Ana Torres", authorOrder: 1 }],
   };
 }
 
 function researchLineBody(lineGroupId: number) {
-  return { groupId: lineGroupId, translations: { es: { name: "Visión" }, en: { name: "Vision" } } };
+  return {
+    groupId: lineGroupId,
+    translations: {
+      es: { name: "Visión", description: "Percepción" },
+      en: { name: "Vision", description: "Perception" },
+    },
+  };
 }
 
 beforeAll(async () => {
@@ -79,6 +85,9 @@ beforeAll(async () => {
       slug: "create-test",
       shortName: "CT",
       fullName: "Create Test",
+      address: "Av. Universitaria 1801",
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
       createdAt: SEEDED_AT,
       updatedAt: SEEDED_AT,
     })
@@ -132,7 +141,10 @@ describe("admin create", () => {
     const id = await created(
       await send("POST", "/admin/group/software", {
         groupId,
-        translations: { es: { name: "Analizador" }, en: { name: "Analyzer" } },
+        translations: {
+          es: { name: "Analizador", description: "Analiza" },
+          en: { name: "Analyzer", description: "Analyzes" },
+        },
         moreInfo: "https://example.test/analyzer",
       }),
     );
@@ -192,12 +204,14 @@ describe("admin delete", () => {
   });
 });
 
+const SPECS = { cpu: "16 cores", ram: "64 GB", storage: "2 TB" };
+
 describe("admin update", () => {
   test("stores equipment edits and moves updatedAt", async () => {
-    const id = await created(await send("POST", "/admin/group/equipment", { groupId, name: "Workstation" }));
+    const id = await created(await send("POST", "/admin/group/equipment", { groupId, ...SPECS, name: "Workstation" }));
     await db.updateTable("equipment").set({ updatedAt: SEEDED_AT }).where("id", "=", id).execute();
 
-    const res = await send("PUT", `/admin/group/equipment/${id}`, { name: "Workstation 2", gpu: "RTX" });
+    const res = await send("PUT", `/admin/group/equipment/${id}`, { ...SPECS, name: "Workstation 2", gpu: "RTX" });
     expect(res.status).toBe(200);
 
     const equipment = await read<Stamped & { name: string; gpu: string }>(`/admin/group/equipment/${id}`);

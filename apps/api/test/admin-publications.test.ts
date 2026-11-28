@@ -14,6 +14,7 @@ let admin = "";
 let adminId = 0;
 let eventId = 0;
 let universityId = 0;
+let journalId = 0;
 
 function send(method: string, path: string, body?: unknown) {
   return app.request(path, {
@@ -76,6 +77,9 @@ beforeAll(async () => {
   adminId = Number(member.insertId);
   eventId = Number((await db.insertInto("event").defaultValues().executeTakeFirstOrThrow()).insertId);
   universityId = Number((await db.insertInto("university").defaultValues().executeTakeFirstOrThrow()).insertId);
+  journalId = Number(
+    (await db.insertInto("journal").values({ name: "Revista Andina" }).executeTakeFirstOrThrow()).insertId,
+  );
 
   const login = await app.request("/admin/auth/login", {
     method: "POST",
@@ -115,8 +119,8 @@ describe("admin publications", () => {
   test("an update replaces the translations, subtype and byline", async () => {
     const id = await create(paper());
     const next = paper({
-      subtype: { kindCode: "journal_article", journalArticle: { issue: 4 } },
-      translations: { es: { title: "Artículo" }, en: { title: "Article" } },
+      subtype: { kindCode: "journal_article", journalArticle: { journalId, issue: 4 } },
+      translations: { es: { title: "Artículo", abstract: "Resumen" }, en: { title: "Article", abstract: "Abstract" } },
       authors: [{ kind: "external", externalName: "Luis Rojas", authorOrder: 1 }],
     });
 

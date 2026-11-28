@@ -119,7 +119,7 @@ async function subtypeByPublicationIds(publicationIds: number[]) {
   for (const row of journalRows) {
     subtypes.set(row.publicationId, {
       kindCode: "journal_article",
-      journalArticle: { journalId: row.journalId ?? undefined, issue: row.issue ?? undefined },
+      journalArticle: { journalId: row.journalId, issue: row.issue },
     });
   }
   for (const row of conferenceRows) {
@@ -143,7 +143,7 @@ async function adminSubtypeByPublicationIds(
     queryInChunks(publicationIds, (chunk) =>
       db
         .selectFrom("journal_article")
-        .leftJoin("journal", "journal.id", "journal_article.journalId")
+        .innerJoin("journal", "journal.id", "journal_article.journalId")
         .select([
           "journal_article.publicationId as publicationId",
           "journal_article.journalId as journalId",
@@ -200,7 +200,7 @@ async function adminSubtypeByPublicationIds(
       kindCode: "journal_article",
       journalArticle: {
         journalId: row.journalId,
-        journalName: row.journalName ?? "",
+        journalName: row.journalName,
         issue: row.issue,
       },
     });
@@ -475,9 +475,7 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
     updatedAt: publication.updatedAt,
     subtype,
     authors: authors.map(toAuthorWrite),
-    translations: Object.fromEntries(
-      translations.map((tr) => [tr.locale, { title: tr.title, abstract: tr.abstract ?? undefined }]),
-    ),
+    translations: Object.fromEntries(translations.map((tr) => [tr.locale, { title: tr.title, abstract: tr.abstract }])),
     asset,
   };
 }
@@ -508,7 +506,7 @@ function translationsInsert(publicationId: PublicationRef, translations: Publica
       publicationId,
       locale,
       title: tr.title,
-      abstract: tr.abstract || null,
+      abstract: tr.abstract,
     })),
   );
 }
@@ -517,8 +515,8 @@ function subtypeInsert(publicationId: PublicationRef, subtype: PublicationSubtyp
   if (subtype.kindCode === "journal_article") {
     return db.insertInto("journal_article").values({
       publicationId,
-      journalId: subtype.journalArticle.journalId ?? null,
-      issue: subtype.journalArticle.issue ?? null,
+      journalId: subtype.journalArticle.journalId,
+      issue: subtype.journalArticle.issue,
     });
   }
   if (subtype.kindCode === "conference_paper") {

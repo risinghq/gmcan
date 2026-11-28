@@ -15,7 +15,7 @@ const lookup = {
   events: () => [],
 } as unknown as LookupService;
 
-function article(issue: number | null, abstract: string | null): PublicPublication {
+function article(issue = 12, abstract = "About nanotubes."): PublicPublication {
   return {
     id: 1,
     title: "Nanotubes",
@@ -40,24 +40,13 @@ async function render(publication: PublicPublication) {
 
 describe("publicationDisplay", () => {
   it("names the journal with its volume", () => {
-    expect(publicationDisplay(lookup, "es")(article(12, null)).venue).toBe("Nano Letters Vol. 12");
-  });
-
-  it("names the journal alone when the issue is unknown", () => {
-    expect(publicationDisplay(lookup, "es")(article(null, null)).venue).toBe("Nano Letters");
+    expect(publicationDisplay(lookup, "es")(article(12)).venue).toBe("Nano Letters Vol. 12");
   });
 });
 
 describe("PublicationItemComponent", () => {
-  it("offers no toggle when the publication has no abstract", async () => {
-    const { element } = await render(article(12, null));
-
-    expect(element.querySelector(".expand-toggle")).toBeNull();
-    expect(element.querySelector(".abstract")).toBeNull();
-  });
-
   it("reveals the abstract when the toggle is pressed", async () => {
-    const { fixture, element } = await render(article(12, "About nanotubes."));
+    const { fixture, element } = await render(article());
     const toggle = element.querySelector<HTMLButtonElement>(".expand-toggle");
     const abstract = element.querySelector<HTMLElement>(".abstract");
 
@@ -73,7 +62,7 @@ describe("PublicationItemComponent", () => {
   });
 
   it("links the DOI through doi.org", async () => {
-    const { element } = await render(article(12, null));
+    const { element } = await render(article());
 
     expect(element.querySelector(".doi a")?.getAttribute("href")).toBe("https://doi.org/10.1000/xyz");
   });

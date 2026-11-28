@@ -18,7 +18,7 @@ export function profileForm() {
     email: new FormControl("", { nonNullable: true, validators: [Validators.required, Validators.email] }),
     genderCode: new FormControl<GenderCode | null>(null),
     prefixCode: new FormControl<PrefixCode | null>(null),
-    translations: localeForm(() => ({ bio: optionalText() })),
+    translations: localeForm(() => ({ bio: requiredText() })),
   });
 }
 

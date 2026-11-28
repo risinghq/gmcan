@@ -16,7 +16,7 @@ function member(prefixCode: PublicMember["prefixCode"]): PublicMember {
     firstName: "Ana",
     lastName: "Torres",
     maternalName: "Ruiz",
-    bio: null,
+    bio: "Investigadora.",
     photoUrl: null,
     photoAlt: "Foto de Ana",
     roleCode: "researcher",
@@ -48,7 +48,6 @@ describe("MemberRowComponent", () => {
         prefixes: [
           { code: "dra", label: "Dra." },
           { code: "bach", label: "Bach." },
-          { code: "none", label: "-" },
         ],
       } as Partial<LookupData>);
     await loaded;
@@ -67,9 +66,8 @@ describe("MemberRowComponent", () => {
     expect(row.querySelector(".name")?.textContent).toBe("Dra. Ana Torres Ruiz");
   });
 
-  it("prints no title for the bachelor and empty prefixes", async () => {
+  it("prints no title for the bachelor prefix or none", async () => {
     expect((await render("bach")).querySelector(".name")?.textContent).toBe("Ana Torres Ruiz");
-    expect((await render("none")).querySelector(".name")?.textContent).toBe("Ana Torres Ruiz");
     expect((await render(null)).querySelector(".name")?.textContent).toBe("Ana Torres Ruiz");
   });
 });

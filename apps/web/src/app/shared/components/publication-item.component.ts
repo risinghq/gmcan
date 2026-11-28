@@ -37,25 +37,21 @@ type ListedPublication = PublicationDisplay<ListablePublication & { authors?: Pu
         <a class="action" [href]="pub.asset.inline" target="_blank" rel="noopener">{{ text().preview }}</a>
         <a class="action" [href]="pub.asset.download">{{ text().download }}</a>
       }
-      @if (pub.abstract) {
-        <button
-          type="button"
-          class="expand-toggle action"
-          [attr.aria-expanded]="expanded()"
-          [attr.aria-controls]="abstractId()"
-          (click)="expanded.set(!expanded())"
-        >
-          {{ expanded() ? text().seeLess : text().seeMore }}
-          <app-icon name="chevron-down" />
-        </button>
-      }
+      <button
+        type="button"
+        class="expand-toggle action"
+        [attr.aria-expanded]="expanded()"
+        [attr.aria-controls]="abstractId()"
+        (click)="expanded.set(!expanded())"
+      >
+        {{ expanded() ? text().seeLess : text().seeMore }}
+        <app-icon name="chevron-down" />
+      </button>
     </div>
-    @if (pub.abstract) {
-      <div class="abstract" [id]="abstractId()" [hidden]="!expanded()">
-        <div class="abstract-title">{{ text().abstract }}:</div>
-        <p>{{ pub.abstract }}</p>
-      </div>
-    }
+    <div class="abstract" [id]="abstractId()" [hidden]="!expanded()">
+      <div class="abstract-title">{{ text().abstract }}:</div>
+      <p>{{ pub.abstract }}</p>
+    </div>
   `,
   styles: `
     :host {

@@ -24,6 +24,15 @@ function render(data: Partial<FacilitiesData>) {
   };
 }
 
+const MACHINE = {
+  groupId: 1,
+  cpu: "Xeon E5-2698",
+  ram: "64 GB",
+  storage: "2 TB",
+  createdAt: "2026-01-01",
+  updatedAt: "2026-01-01",
+};
+
 describe("FacilitiesComponent", () => {
   it("titles the page and the software section when the group lists software but no equipment", () => {
     const view = render({ software: [{ name: "NEST", description: "Simulator" }] as FacilitiesData["software"] });
@@ -32,15 +41,24 @@ describe("FacilitiesComponent", () => {
     expect(view.sections).toHaveLength(1);
   });
 
-  it("lists each machine's known specs and leaves out the ones the group did not fill in", () => {
+  it("lists each machine's specs and leaves out an absent gpu", () => {
     const view = render({
       equipment: [
-        { id: 1, name: "P500", cpu: "Xeon E5-2698", ram: null, gpu: "Quadro K6000", storage: "" },
-      ] as FacilitiesData["equipment"],
+        { ...MACHINE, id: 1, name: "P500", gpu: "Quadro K6000" },
+        { ...MACHINE, id: 2, name: "T7", gpu: null },
+      ],
     });
 
-    expect(view.items).toEqual(["P500"]);
-    expect(view.specs).toEqual(["CPU: Xeon E5-2698", "GPU: Quadro K6000"]);
+    expect(view.items).toEqual(["P500", "T7"]);
+    expect(view.specs).toEqual([
+      "CPU: Xeon E5-2698",
+      "RAM: 64 GB",
+      "GPU: Quadro K6000",
+      "HD: 2 TB",
+      "CPU: Xeon E5-2698",
+      "RAM: 64 GB",
+      "HD: 2 TB",
+    ]);
   });
 
   it("shows no section headings when the group lists nothing", () => {

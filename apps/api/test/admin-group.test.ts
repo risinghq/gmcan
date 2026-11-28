@@ -91,7 +91,16 @@ beforeAll(async () => {
     .execute();
   const group = await db
     .insertInto("research_group")
-    .values({ slug: "group-test", shortName: "GT", fullName: "Group Test", createdAt: SEEDED_AT, updatedAt: SEEDED_AT })
+    .values({
+      slug: "group-test",
+      shortName: "GT",
+      fullName: "Group Test",
+      address: "Av. Universitaria 1801",
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
+      createdAt: SEEDED_AT,
+      updatedAt: SEEDED_AT,
+    })
     .executeTakeFirstOrThrow();
   groupId = Number(group.insertId);
   const about = await db
@@ -128,7 +137,11 @@ describe("admin group", () => {
   });
 
   test("saving one section no longer erases the others", async () => {
-    const first = { email: "", phone: "", translations: { es: groupText("Uno"), en: groupText("One") } };
+    const first = {
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
+      translations: { es: groupText("Uno"), en: groupText("One") },
+    };
     expect((await send("PUT", `/admin/group/${groupId}`, first)).status).toBe(200);
     const second = { ...first, translations: { ...first.translations, en: { ...groupText("One"), summary: "Two" } } };
     expect((await send("PUT", `/admin/group/${groupId}`, second)).status).toBe(200);
@@ -136,34 +149,33 @@ describe("admin group", () => {
     expect((await adminGroup()).translations).toEqual(second.translations);
   });
 
-  test("an optional section saved empty is hidden from the public site", async () => {
+  test("refuses a blank section, a blank phone or a malformed email", async () => {
     const body = {
-      email: "",
-      phone: "",
-      translations: { es: { ...groupText("Grupo"), futureWork: "  " }, en: groupText("Group") },
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
+      translations: { es: groupText("Grupo"), en: groupText("Group") },
     };
-    expect((await send("PUT", `/admin/group/${groupId}`, body)).status).toBe(200);
+    const blankSection = {
+      ...body,
+      translations: { ...body.translations, es: { ...groupText("Grupo"), futureWork: "  " } },
+    };
 
-    const row = await db
-      .selectFrom("research_group_translation")
-      .select("futureWork")
-      .where("groupId", "=", groupId)
-      .where("locale", "=", "es")
-      .executeTakeFirstOrThrow();
-    expect(row.futureWork).toBeNull();
+    const bad = [blankSection, { ...body, phone: " " }, { ...body, email: "lab" }];
+    const statuses = await Promise.all(bad.map(async (b) => (await send("PUT", `/admin/group/${groupId}`, b)).status));
+    expect(statuses).toEqual([400, 400, 400]);
   });
 
   test("refuses a group without every locale or with an empty summary", async () => {
     const missing = await send("PUT", `/admin/group/${groupId}`, {
-      email: "",
-      phone: "",
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
       translations: { es: groupText("Grupo") },
     });
     expect(missing.status).toBe(400);
 
     const blank = await send("PUT", `/admin/group/${groupId}`, {
-      email: "",
-      phone: "",
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
       translations: { es: groupText("Grupo"), en: groupText(" ") },
     });
     expect(blank.status).toBe(400);
@@ -171,8 +183,8 @@ describe("admin group", () => {
 
   test("an unknown group is not found", async () => {
     const res = await send("PUT", "/admin/group/999999", {
-      email: "",
-      phone: "",
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
       translations: { es: groupText("Grupo"), en: groupText("Group") },
     });
     expect(res.status).toBe(404);
@@ -188,7 +200,7 @@ describe("public group", () => {
     await db
       .insertInto("software_translation")
       .values([
-        { softwareId: Number(software.insertId), locale: "es", name: "Modelo", description: null },
+        { softwareId: Number(software.insertId), locale: "es", name: "Modelo", description: "Un modelo" },
         { softwareId: Number(software.insertId), locale: "en", name: "Model", description: "A model" },
       ])
       .execute();
@@ -199,18 +211,22 @@ describe("public group", () => {
         name: "Node",
         cpu: "64 cores",
         gpu: null,
-        ram: null,
-        storage: null,
+        ram: "256 GB",
+        storage: "4 TB",
         createdAt: SEEDED_AT,
         updatedAt: SEEDED_AT,
       })
       .execute();
-    const body = { email: "", phone: "", translations: { es: groupText("Grupo"), en: groupText("Group") } };
+    const body = {
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
+      translations: { es: groupText("Grupo"), en: groupText("Group") },
+    };
     expect((await send("PUT", `/admin/group/${groupId}`, body)).status).toBe(200);
 
     PublicGroupSchema.parse(await readPublic("/api/group"));
     expect(z.array(PublicSoftwareSchema).parse(await readPublic(`/api/group/${groupId}/software`))).toMatchObject([
-      { name: "Modelo", description: null },
+      { name: "Modelo", description: "Un modelo" },
     ]);
     expect(z.array(PublicEquipmentSchema).parse(await readPublic(`/api/group/${groupId}/equipment`))).toMatchObject([
       { name: "Node", gpu: null },

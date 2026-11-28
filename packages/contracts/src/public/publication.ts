@@ -22,7 +22,7 @@ export const PublicationAuthorSchema = z.discriminatedUnion("kind", [
 export const PublicationSubtypeSchema = z.discriminatedUnion("kindCode", [
   z.object({
     kindCode: z.literal("journal_article"),
-    journalArticle: z.object({ journalId: z.number().nullable().optional(), issue: z.number().nullable().optional() }),
+    journalArticle: z.object({ journalId: z.number(), issue: z.number() }),
   }),
   z.object({
     kindCode: z.literal("conference_paper"),
@@ -38,7 +38,7 @@ export const PublicPublicationSchema = z.object({
   id: z.number(),
   title: z.string(),
   asset: AssetLinksSchema.nullable(),
-  abstract: z.string().nullable(),
+  abstract: z.string(),
   doi: z.string().nullable(),
   publishedAt: z.string(),
   kindCode: PublicationKindCodeSchema,

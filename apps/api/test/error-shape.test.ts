@@ -193,9 +193,9 @@ describe("admin group content", () => {
         slug: "gmcan-error-shape",
         shortName: "GMCAN",
         fullName: "Group",
-        address: null,
-        email: null,
-        phone: null,
+        address: "Av. Universitaria 1801",
+        email: "gmcan@example.test",
+        phone: "+51 1 626 2000",
         createdAt: "2026-01-01",
         updatedAt: "2026-01-01",
       })

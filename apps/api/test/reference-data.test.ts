@@ -68,7 +68,7 @@ async function citeJournal(journalId: number) {
     })
     .returning("id")
     .executeTakeFirstOrThrow();
-  await db.insertInto("journal_article").values({ publicationId: id, journalId, issue: null }).execute();
+  await db.insertInto("journal_article").values({ publicationId: id, journalId, issue: 1 }).execute();
   cited.push(id);
 }
 
@@ -87,7 +87,7 @@ afterAll(clearReferenceData);
 describe("events", () => {
   const translations = {
     es: { name: "Congreso Andino", city: "Lima", country: "Perú" },
-    en: { name: "Andean Congress", city: null, country: "Peru" },
+    en: { name: "Andean Congress", city: "Lima", country: "Peru" },
   };
 
   test("an event created in the admin reads back in each locale and publicly", async () => {
@@ -100,7 +100,7 @@ describe("events", () => {
       id,
       translations: {
         es: { name: "Congreso Andino", city: "Lima", country: "Perú" },
-        en: { name: "Andean Congress", country: "Peru" },
+        en: { name: "Andean Congress", city: "Lima", country: "Peru" },
       },
     });
 

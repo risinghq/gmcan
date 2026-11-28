@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-import { PublicationKindCodeSchema, ThesisKindCodeSchema } from "../public/common.js";
+import { PublicationKindCodeSchema, TextSchema, ThesisKindCodeSchema } from "../public/common.js";
 import { type Translations, translationsOf } from "./content.js";
 
 export const PublicationTranslationSchema = z.object({
-  title: z.string().trim().min(1),
-  abstract: z.string().trim().optional(),
+  title: TextSchema,
+  abstract: TextSchema,
 });
 export type PublicationTranslation = z.infer<typeof PublicationTranslationSchema>;
 
@@ -14,7 +14,7 @@ export const PublicationAuthorWriteSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("registered"), memberId: z.number().int(), authorOrder: z.number().int().min(1) }),
   z.object({
     kind: z.literal("external"),
-    externalName: z.string().trim().min(1),
+    externalName: TextSchema,
     authorOrder: z.number().int().min(1),
   }),
 ]);
@@ -40,8 +40,8 @@ export const PublicationSubtypeWriteSchema = z.discriminatedUnion("kindCode", [
   z.object({
     kindCode: z.literal("journal_article"),
     journalArticle: z.object({
-      journalId: z.number().int().positive().optional(),
-      issue: z.number().int().positive().optional(),
+      journalId: z.number().int().positive(),
+      issue: z.number().int().positive(),
     }),
   }),
   z.object({
@@ -73,7 +73,7 @@ export const AdminPublicationSchema = PublicationWriteFieldsSchema.extend({
   id: z.number(),
   createdAt: z.string(),
   updatedAt: z.string(),
-  translations: translationsOf(z.object({ title: z.string(), abstract: z.string().optional() })),
+  translations: translationsOf(z.object({ title: z.string(), abstract: z.string() })),
   asset: z.string().nullable(),
 });
 export type AdminPublication = z.infer<typeof AdminPublicationSchema>;
@@ -82,9 +82,9 @@ export const AdminPublicationSubtypeSchema = z.discriminatedUnion("kindCode", [
   z.object({
     kindCode: z.literal("journal_article"),
     journalArticle: z.object({
-      journalId: z.number().nullable(),
+      journalId: z.number(),
       journalName: z.string(),
-      issue: z.number().nullable(),
+      issue: z.number(),
     }),
   }),
   z.object({

@@ -53,7 +53,7 @@ async function insertMemberTranslations(ids: Map<string, number>) {
     seedData.members.flatMap((member) => {
       const memberId = ids.get(member.email);
       if (memberId === undefined) return [];
-      return localeRows(member.bio, (locale, bio) => ({ memberId, locale, bio: bio || null }));
+      return localeRows(member.bio, (locale, bio) => ({ memberId, locale, bio }));
     }),
     (chunk) =>
       db

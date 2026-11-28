@@ -1,28 +1,26 @@
 import { z } from "zod";
 
+import { TextSchema } from "../public/common.js";
 import { AboutSectionSchema } from "../public/group.js";
 import { type Translations, translationsOf } from "./content.js";
 
-const line = z.string().trim().min(1);
-
-/** An empty optional section is stored as absent, so the public site hides it. */
 export const GroupTranslationSchema = z.object({
-  summary: line,
-  facilities: z.string(),
-  futureWork: z.string(),
-  publicationsSection: z.string(),
-  projectsSection: z.string(),
+  summary: TextSchema,
+  facilities: TextSchema,
+  futureWork: TextSchema,
+  publicationsSection: TextSchema,
+  projectsSection: TextSchema,
 });
 export type GroupTranslation = z.infer<typeof GroupTranslationSchema>;
 
 export const GroupFieldsSchema = z.object({
-  email: z.string().trim(),
-  phone: z.string().trim(),
+  email: z.email(),
+  phone: TextSchema,
 });
 export type GroupFields = z.infer<typeof GroupFieldsSchema>;
 
 export const AboutTranslationSchema = z.object({
-  description: line,
+  description: TextSchema,
   objectivesContent: AboutSectionSchema,
   servicesContent: AboutSectionSchema,
 });

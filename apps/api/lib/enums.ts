@@ -10,7 +10,6 @@ export const Prefix = {
   LIC: "lic",
   BACH: "bach",
   ING: "ing",
-  NONE: "none",
 } as const;
 
 export const Role = {

@@ -24,8 +24,11 @@ export const MemberTypeCodeSchema = z.enum([
   "undergraduate_student",
   "collaborator",
 ]);
-export const PrefixCodeSchema = z.enum(["dr", "dra", "mg", "lic", "bach", "ing", "none"]);
+export const PrefixCodeSchema = z.enum(["dr", "dra", "mg", "lic", "bach", "ing"]);
 export const GenderCodeSchema = z.enum(["male", "female"]);
+
+/** Displayed text: trimmed and never blank. The database rejects blank text with a CHECK too. */
+export const TextSchema = z.string().trim().min(1);
 
 /** The body of every write that returns nothing else. */
 export const OkStatusSchema = z.object({ status: z.literal(1) });

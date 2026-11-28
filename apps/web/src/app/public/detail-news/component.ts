@@ -38,13 +38,13 @@ export default class DetailNewsComponent {
   }
 
   private describe(item: PublicNewsDetail, url: string): void {
-    this.seo.setDescription(item.summary ?? "");
+    this.seo.setDescription(item.summary);
     this.seo.setImage(item.asset);
     this.seo.setStructuredData({
       "@context": "https://schema.org",
       "@type": "NewsArticle",
       headline: item.title,
-      description: item.summary || undefined,
+      description: item.summary,
       image: item.asset ? [item.asset] : undefined,
       datePublished: item.publishedAt,
       dateModified: item.updatedAt ?? item.publishedAt,

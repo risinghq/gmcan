@@ -7,7 +7,7 @@ import { PublicationCountsSchema, PublicPublicationWithAuthorsSchema } from "./p
 export const PublicGroupTopicSchema = z.object({
   id: z.number(),
   name: z.string(),
-  description: z.string().nullable(),
+  description: z.string(),
   asset: z.string().nullable(),
   groupId: z.number(),
   createdAt: z.string(),

@@ -17,7 +17,6 @@ import { firstValueFrom } from "rxjs";
 export type FacilitiesData = { group: PublicGroup; equipment: PublicEquipment[]; software: PublicSoftware[] };
 
 export interface ResearchLineDisplay extends PublicGroupTopic {
-  description: string;
   proyectos: PublicProject[];
 }
 
@@ -26,7 +25,7 @@ function failInvariant(message: string, details?: unknown): never {
 }
 
 function toResearchLineDisplay(line: PublicGroupTopic, proyectos: PublicProject[]): ResearchLineDisplay {
-  return { ...line, description: line.description ?? "", proyectos };
+  return { ...line, proyectos };
 }
 
 @Injectable({ providedIn: "root" })
