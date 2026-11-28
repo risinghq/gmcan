@@ -50,7 +50,6 @@ beforeEach(async () => {
       sha256: "0",
       visibility: "public",
       lifecycleStatus: "active",
-      createdBy: null,
       createdAt: "2026-01-01",
       deletedAt: null,
     })

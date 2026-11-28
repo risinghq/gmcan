@@ -99,7 +99,6 @@ export async function seedAssets() {
         sha256,
         visibility: "public",
         lifecycleStatus: "active",
-        createdBy: null,
         createdAt: now,
         deletedAt: null,
       })

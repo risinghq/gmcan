@@ -320,7 +320,6 @@ export interface AssetTable {
   sha256: string;
   visibility: AssetVisibility;
   lifecycleStatus: AssetLifecycleStatus;
-  createdBy: number | null;
   createdAt: DateString;
   deletedAt: DateString | null;
 }

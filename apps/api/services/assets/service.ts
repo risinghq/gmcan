@@ -43,7 +43,6 @@ export async function putAsset(input: AssetWriteRequest): Promise<void> {
       sha256: sha256Buffer(buffer),
       visibility: "public",
       lifecycleStatus: "active",
-      createdBy: input.actorId,
       createdAt: nowIso(),
       deletedAt: null,
     }),
