@@ -1,15 +1,9 @@
 import { z } from "zod";
 
+import { AboutSectionSchema } from "../public/group.js";
 import type { Translations } from "./content.js";
 
 const line = z.string().trim().min(1);
-
-/** A titled block on the about page: lead paragraphs, then a bullet list. */
-export const AboutSectionSchema = z.object({
-  introParagraphs: z.array(line),
-  items: z.array(line),
-});
-export type AboutSection = z.infer<typeof AboutSectionSchema>;
 
 /** An empty optional section is stored as absent, so the public site hides it. */
 export const GroupTranslationSchema = z.object({

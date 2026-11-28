@@ -1,3 +1,4 @@
+import type { PublicGroupTopic } from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -16,7 +17,7 @@ router.get("/:id", validate("param", IdParam), async (c) => {
   const { id } = c.req.valid("param");
   const row = await getResearchLineLocalized(id, locale);
   if (!row) throw notFound();
-  return c.json({
+  const line: PublicGroupTopic = {
     id: row.id,
     name: row.name,
     description: row.description,
@@ -24,7 +25,8 @@ router.get("/:id", validate("param", IdParam), async (c) => {
     groupId: row.groupId,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
-  });
+  };
+  return c.json(line);
 });
 
 export default router;

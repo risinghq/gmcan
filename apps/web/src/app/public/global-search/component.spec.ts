@@ -2,9 +2,8 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/router";
-import type { LookupData } from "@app/shared/models/lookup";
 import { LookupService } from "@app/shared/services/lookup.service";
-import type { GlobalSearchResults } from "@gmcan/contracts/public";
+import type { GlobalSearchResults, LookupData } from "@gmcan/contracts/public";
 import { BehaviorSubject } from "rxjs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 

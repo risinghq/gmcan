@@ -1,9 +1,9 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import type { AdminResearchLine, ResearchLineTranslation, Translations } from "@gmcan/contracts/admin";
+import type { PublicGroupTopic } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
-import type { ResearchLine } from "../models/research-line";
 import { GLOBAL } from "./global";
 
 export interface ResearchLineWrite {
@@ -14,8 +14,8 @@ export interface ResearchLineWrite {
 export class ResearchLinesService {
   private http = inject(HttpClient);
 
-  list(): Observable<ResearchLine[]> {
-    return this.http.get<ResearchLine[]>(GLOBAL.api("research-lines"));
+  list(): Observable<PublicGroupTopic[]> {
+    return this.http.get<PublicGroupTopic[]>(GLOBAL.api("research-lines"));
   }
 
   listAdmin(): Observable<AdminResearchLine[]> {

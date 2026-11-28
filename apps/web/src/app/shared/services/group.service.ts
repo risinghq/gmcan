@@ -12,12 +12,9 @@ import type {
   SoftwareTranslation,
   Translations,
 } from "@gmcan/contracts/admin";
+import type { PublicAbout, PublicEquipment, PublicGroup, PublicSoftware } from "@gmcan/contracts/public";
 import { Observable, MonoTypeOperatorFunction, shareReplay, tap } from "rxjs";
 
-import type { About } from "../models/about";
-import type { Equipment } from "../models/equipment";
-import type { Group } from "../models/group";
-import type { Software } from "../models/software";
 import { AssetService } from "./asset.service";
 import { GLOBAL } from "./global";
 
@@ -30,11 +27,13 @@ export interface SoftwareWrite {
 export class GroupService {
   private http = inject(HttpClient);
   private assets = inject(AssetService);
-  private group?: Observable<Group>;
+  private group?: Observable<PublicGroup>;
 
   /** Every component asks for the group, so one request serves them all until an admin edit. */
-  getGroup(): Observable<Group> {
-    this.group ??= this.http.get<Group>(GLOBAL.api("group")).pipe(shareReplay({ bufferSize: 1, refCount: false }));
+  getGroup(): Observable<PublicGroup> {
+    this.group ??= this.http
+      .get<PublicGroup>(GLOBAL.api("group"))
+      .pipe(shareReplay({ bufferSize: 1, refCount: false }));
     return this.group;
   }
 
@@ -42,16 +41,16 @@ export class GroupService {
     return tap(() => (this.group = undefined));
   }
 
-  listPublicAbout(groupId: number): Observable<About[]> {
-    return this.http.get<About[]>(GLOBAL.api(`group/${groupId}/about`));
+  listPublicAbout(groupId: number): Observable<PublicAbout[]> {
+    return this.http.get<PublicAbout[]>(GLOBAL.api(`group/${groupId}/about`));
   }
 
-  listPublicSoftware(groupId: number): Observable<Software[]> {
-    return this.http.get<Software[]>(GLOBAL.api(`group/${groupId}/software`));
+  listPublicSoftware(groupId: number): Observable<PublicSoftware[]> {
+    return this.http.get<PublicSoftware[]>(GLOBAL.api(`group/${groupId}/software`));
   }
 
-  listPublicEquipment(groupId: number): Observable<Equipment[]> {
-    return this.http.get<Equipment[]>(GLOBAL.api(`group/${groupId}/equipment`));
+  listPublicEquipment(groupId: number): Observable<PublicEquipment[]> {
+    return this.http.get<PublicEquipment[]>(GLOBAL.api(`group/${groupId}/equipment`));
   }
 
   listGroups(): Observable<AdminGroup[]> {

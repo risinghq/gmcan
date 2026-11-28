@@ -1,6 +1,6 @@
-import type { Group } from "@app/shared/models/group";
 import type { PublicationDisplay } from "@app/shared/publication-display";
 import type {
+  PublicGroup,
   PublicGroupTopic,
   PublicNewsListItem,
   PublicProject,
@@ -21,7 +21,7 @@ export type HomeNewsItem = PublicNewsListItem & {
 };
 
 export type HomeViewModel = {
-  info: Group;
+  info: PublicGroup;
   publicaciones: HomePublicacion[];
   proyectos: HomeProyecto[];
   newsItems: HomeNewsItem[];

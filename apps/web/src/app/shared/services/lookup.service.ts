@@ -1,9 +1,8 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject, signal } from "@angular/core";
-import type { PublicMember } from "@gmcan/contracts/public";
+import type { LookupData, PublicMember } from "@gmcan/contracts/public";
 import { catchError, defer, firstValueFrom, of } from "rxjs";
 
-import type { LookupData } from "../models/lookup";
 import { personName } from "../utils/person-name";
 import { GLOBAL } from "./global";
 

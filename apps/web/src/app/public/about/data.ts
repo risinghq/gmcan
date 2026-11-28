@@ -1,21 +1,22 @@
 import { Injectable, inject } from "@angular/core";
 import { RouteDataError } from "@app/shared/errors/app-error";
-import type { About } from "@app/shared/models/about";
-import type { Equipment } from "@app/shared/models/equipment";
-import type { Group } from "@app/shared/models/group";
-import type { Method } from "@app/shared/models/method";
-import type { ResearchLine } from "@app/shared/models/research-line";
-import type { Software } from "@app/shared/models/software";
 import { GroupService } from "@app/shared/services/group.service";
 import { MethodsService } from "@app/shared/services/methods.service";
 import { ProjectService } from "@app/shared/services/project.service";
 import { ResearchLinesService } from "@app/shared/services/research-lines.service";
-import type { PublicProject } from "@gmcan/contracts/public";
+import type {
+  PublicAbout,
+  PublicEquipment,
+  PublicGroup,
+  PublicGroupTopic,
+  PublicProject,
+  PublicSoftware,
+} from "@gmcan/contracts/public";
 import { firstValueFrom } from "rxjs";
 
-export type FacilitiesData = { group: Group; equipment: Equipment[]; software: Software[] };
+export type FacilitiesData = { group: PublicGroup; equipment: PublicEquipment[]; software: PublicSoftware[] };
 
-export interface ResearchLineDisplay extends ResearchLine {
+export interface ResearchLineDisplay extends PublicGroupTopic {
   description: string;
   proyectos: PublicProject[];
 }
@@ -24,7 +25,7 @@ function failInvariant(message: string, details?: unknown): never {
   throw new RouteDataError({ code: "invariant_violation", message, details });
 }
 
-function toResearchLineDisplay(line: ResearchLine, proyectos: PublicProject[]): ResearchLineDisplay {
+function toResearchLineDisplay(line: PublicGroupTopic, proyectos: PublicProject[]): ResearchLineDisplay {
   return { ...line, description: line.description ?? "", proyectos };
 }
 
@@ -35,11 +36,11 @@ export class AboutDataService {
   private readonly researchLinesService = inject(ResearchLinesService);
   private readonly projectService = inject(ProjectService);
 
-  async getGroup(): Promise<Group> {
+  async getGroup(): Promise<PublicGroup> {
     return firstValueFrom(this.groupService.getGroup());
   }
 
-  async getAbout(): Promise<About> {
+  async getAbout(): Promise<PublicAbout> {
     const group = await this.getGroup();
     const items = await firstValueFrom(this.groupService.listPublicAbout(group.id));
     const about = items[0];
@@ -58,7 +59,7 @@ export class AboutDataService {
     return { group, equipment, software };
   }
 
-  async getMethods(): Promise<Method[]> {
+  async getMethods(): Promise<PublicGroupTopic[]> {
     return firstValueFrom(this.methodsService.list());
   }
 

@@ -1,6 +1,13 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 import type { AdminAbout, AdminGroup, AboutTranslation, GroupTranslation } from "@gmcan/contracts/admin";
+import {
+  PublicAboutSchema,
+  PublicEquipmentSchema,
+  PublicGroupSchema,
+  PublicSoftwareSchema,
+} from "@gmcan/contracts/public";
+import { z } from "zod";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
@@ -35,6 +42,12 @@ async function adminAbout(): Promise<AdminAbout> {
   expect(res.status).toBe(200);
   const [about] = (await res.json()) as AdminAbout[];
   return about!;
+}
+
+async function readPublic(path: string): Promise<unknown> {
+  const res = await app.request(path, { headers: { "accept-language": "es" } });
+  expect(res.status).toBe(200);
+  return res.json();
 }
 
 function groupText(summary: string): GroupTranslation {
@@ -166,6 +179,45 @@ describe("admin group", () => {
   });
 });
 
+describe("public group", () => {
+  test("the group, software and equipment match their contracts", async () => {
+    const software = await db
+      .insertInto("software")
+      .values({ groupId, moreInfo: null, createdAt: SEEDED_AT, updatedAt: SEEDED_AT })
+      .executeTakeFirstOrThrow();
+    await db
+      .insertInto("software_translation")
+      .values([
+        { softwareId: Number(software.insertId), locale: "es", name: "Modelo", description: null },
+        { softwareId: Number(software.insertId), locale: "en", name: "Model", description: "A model" },
+      ])
+      .execute();
+    await db
+      .insertInto("equipment")
+      .values({
+        groupId,
+        name: "Node",
+        cpu: "64 cores",
+        gpu: null,
+        ram: null,
+        storage: null,
+        createdAt: SEEDED_AT,
+        updatedAt: SEEDED_AT,
+      })
+      .execute();
+    const body = { email: "", phone: "", translations: { es: groupText("Grupo"), en: groupText("Group") } };
+    expect((await send("PUT", `/admin/group/${groupId}`, body)).status).toBe(200);
+
+    PublicGroupSchema.parse(await readPublic("/api/group"));
+    expect(z.array(PublicSoftwareSchema).parse(await readPublic(`/api/group/${groupId}/software`))).toMatchObject([
+      { name: "Modelo", description: null },
+    ]);
+    expect(z.array(PublicEquipmentSchema).parse(await readPublic(`/api/group/${groupId}/equipment`))).toMatchObject([
+      { name: "Node", gpu: null },
+    ]);
+  });
+});
+
 describe("admin about", () => {
   test("a saved about page reads back in every locale and on the public site", async () => {
     const translations = { es: aboutText("Nosotros"), en: aboutText("About us") };
@@ -174,7 +226,7 @@ describe("admin about", () => {
     expect((await adminAbout()).translations).toEqual(translations);
     const pub = await app.request(`/api/group/${groupId}/about`, { headers: { "accept-language": "en" } });
     expect(pub.status).toBe(200);
-    const [page] = (await pub.json()) as AboutTranslation[];
+    const [page] = z.array(PublicAboutSchema).parse(await pub.json());
     expect(page).toMatchObject(translations.en);
   });
 

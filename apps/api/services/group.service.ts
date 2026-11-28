@@ -1,12 +1,5 @@
-import {
-  AboutSectionSchema,
-  type AboutTranslation,
-  type AboutWrite,
-  type AdminAbout,
-  type AdminGroup,
-  type GroupWrite,
-} from "@gmcan/contracts/admin";
-import type { PublicGroupTopic } from "@gmcan/contracts/public";
+import type { AboutTranslation, AboutWrite, AdminAbout, AdminGroup, GroupWrite } from "@gmcan/contracts/admin";
+import { AboutSectionSchema, type PublicGroupTopic } from "@gmcan/contracts/public";
 import type { z } from "zod";
 
 import { atomic, db, insertedId, lastInsertId, queryInChunks } from "../db/client.js";

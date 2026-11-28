@@ -1,7 +1,7 @@
 import { Component, inject, input, ChangeDetectionStrategy } from "@angular/core";
-import type { About } from "@app/shared/models/about";
 import { SessionService } from "@app/shared/services/session.service";
 import { EmphasisPipe } from "@app/shared/utils/emphasis";
+import type { PublicAbout } from "@gmcan/contracts/public";
 
 @Component({
   selector: "app-about-us",
@@ -14,5 +14,5 @@ export default class AboutUsComponent {
   private session = inject(SessionService);
 
   readonly language = this.session.language;
-  readonly aboutus = input.required<About>();
+  readonly aboutus = input.required<PublicAbout>();
 }

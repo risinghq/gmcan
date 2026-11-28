@@ -9,11 +9,11 @@ import { ProjectItemComponent } from "@app/shared/components/project-item.compon
 import { ProjectMembersComponent } from "@app/shared/components/project-members.component";
 import { PublicationAuthorsComponent } from "@app/shared/components/publication-authors.component";
 import { PublicationItemComponent } from "@app/shared/components/publication-item.component";
-import { createGroup } from "@app/shared/models/factories";
-import type { Group } from "@app/shared/models/group";
+import { createGroup } from "@app/shared/models/group";
 import { SessionService } from "@app/shared/services/session.service";
 import { EmphasisPipe } from "@app/shared/utils/emphasis";
 import { MoneyPipe } from "@app/shared/utils/money";
+import type { PublicGroup } from "@gmcan/contracts/public";
 
 import type { HomeCounter, HomeNewsItem, HomeProyecto, HomePublicacion, HomeViewModel } from "./types";
 
@@ -44,7 +44,7 @@ export default class HomeComponent implements OnInit {
   language: any = {};
 
   progress = 100;
-  info: Group = createGroup();
+  info: PublicGroup = createGroup();
   counters: HomeCounter[] = [];
   linesPreview: HomeViewModel["linesPreview"] = [];
   newsItems: HomeNewsItem[] = [];
