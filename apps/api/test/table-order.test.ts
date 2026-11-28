@@ -1,10 +1,12 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
+import { join } from "node:path";
 
 import { sql } from "kysely";
 
 import { db } from "../db/client.js";
 import { childrenFirst, dropAll, type TableDef } from "../scripts/table-order.js";
+import { applyMigrations } from "./platform.js";
 
 describe("table order", () => {
   test("the migrated schema has no foreign key cycle, so a remote reset can drop and reload it", async () => {
@@ -43,5 +45,22 @@ describe("table order", () => {
     sqlite.transaction(() => sqlite.exec(dropAll(tables)))();
 
     expect(sqlite.query("select name from sqlite_master").all()).toEqual([]);
+  });
+
+  test("the drop removes the migrated schema while translations still reference their locales", () => {
+    const sqlite = new Database(":memory:");
+    sqlite.exec("PRAGMA foreign_keys = on");
+    applyMigrations(sqlite, join(import.meta.dir, "../migrations"));
+    sqlite.exec(`
+      insert into locale values ('es');
+      insert into member_type values ('researcher');
+      insert into member_type_translation values ('researcher', 'es', 'Investigadores', 'Investigador');`);
+    const tables = sqlite
+      .query<TableDef, []>("select name, sql from sqlite_master where type = 'table' and name <> 'sqlite_sequence'")
+      .all();
+
+    sqlite.transaction(() => sqlite.exec(dropAll(tables)))();
+
+    expect(sqlite.query("select name from sqlite_master where name <> 'sqlite_sequence'").all()).toEqual([]);
   });
 });
