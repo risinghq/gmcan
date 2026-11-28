@@ -8,10 +8,8 @@ import { env } from "../../config/env.js";
 import { atomic, db, lastInsertId } from "../../db/client.js";
 import { badRequest, notFound, unauthorized } from "../../lib/errors/app-error.js";
 import { normalizeAssetKey, saveUploadedFile, serveAsset, sha256Buffer } from "../../lib/upload.js";
-import { OWNER_CONFIG } from "./policy.js";
-import { type ActiveAsset, ensureOwnerExists, getActiveAssets, getCurrentAssetId, getNextVersion } from "./repo.js";
+import { type ActiveAsset, getActiveAssets, getSlotAssetId, requireSlot, setSlotAsset } from "./repo.js";
 import type { AssetDeleteRequest, AssetLinks, AssetWriteRequest, OwnerType } from "./types.js";
-import { assertSlotForOwner } from "./validators.js";
 
 const SIGN_SECRET = env.ASSET_SIGNING_SECRET;
 
@@ -25,21 +23,15 @@ function extensionFromName(fileName: string): string {
 }
 
 export async function putAsset(input: AssetWriteRequest): Promise<void> {
-  assertSlotForOwner(input.ownerType, input.slot);
-  await ensureOwnerExists(input.ownerType, input.ownerId);
+  const { kind } = requireSlot(input.ownerType, input.slot);
+  const previousAssetId = await getSlotAssetId(input.ownerType, input.ownerId, input.slot);
 
-  const cfg = OWNER_CONFIG[input.ownerType];
   const buffer = new Uint8Array(await input.file.arrayBuffer());
-  const storageKey = await saveUploadedFile(input.file, {
-    kind: cfg.kindBySlot[input.slot],
-    bytes: buffer,
-  });
+  const storageKey = await saveUploadedFile(input.file, { kind, bytes: buffer });
   if (!storageKey) throw badRequest("Invalid file type");
 
   const ext = extensionFromName(input.file.name);
   const mimeDetected = input.file.type || "application/octet-stream";
-  const previousAssetId = await getCurrentAssetId(input.ownerType, input.ownerId, input.slot);
-  const version = await getNextVersion(input.ownerType, input.ownerId, input.slot);
 
   const queries: Compilable[] = [
     db.insertInto("asset").values({
@@ -55,15 +47,7 @@ export async function putAsset(input: AssetWriteRequest): Promise<void> {
       createdAt: nowIso(),
       deletedAt: null,
     }),
-    db.insertInto(cfg.table).values({
-      [cfg.ownerColumn]: input.ownerId,
-      slot: input.slot,
-      version,
-      assetId: lastInsertId("asset"),
-      actorId: input.actorId,
-      reason: "upload",
-      createdAt: nowIso(),
-    } as never),
+    setSlotAsset(input.ownerType, input.ownerId, input.slot, lastInsertId("asset")),
   ];
 
   if (previousAssetId) {
@@ -96,9 +80,8 @@ export async function putAsset(input: AssetWriteRequest): Promise<void> {
 }
 
 export async function deleteCurrentAsset(input: AssetDeleteRequest): Promise<void> {
-  assertSlotForOwner(input.ownerType, input.slot);
-  const assetId = await getCurrentAssetId(input.ownerType, input.ownerId, input.slot);
-  if (!assetId) throw notFound("Current asset binding not found");
+  const assetId = await getSlotAssetId(input.ownerType, input.ownerId, input.slot);
+  if (!assetId) throw notFound("The slot holds no file");
 
   await atomic([
     db.updateTable("asset").set({ lifecycleStatus: "soft_deleted", deletedAt: nowIso() }).where("id", "=", assetId),
@@ -157,7 +140,6 @@ export async function resolveAssetAccessUrl(input: {
   ownerId: number;
   slot: string;
 }): Promise<string | null> {
-  assertSlotForOwner(input.ownerType, input.slot);
   return accessUrl((await getActiveAssets(input.ownerType, [input.ownerId], input.slot)).get(input.ownerId));
 }
 
@@ -167,7 +149,6 @@ export async function resolveAssetAccessUrls(input: {
   ownerIds: number[];
   slot: string;
 }): Promise<Map<number, string | null>> {
-  assertSlotForOwner(input.ownerType, input.slot);
   const assets = await getActiveAssets(input.ownerType, input.ownerIds, input.slot);
   return new Map(input.ownerIds.map((id) => [id, accessUrl(assets.get(id))]));
 }
@@ -178,7 +159,6 @@ export async function resolveAssetAccessLinkMap(input: {
   ownerIds: number[];
   slot: string;
 }): Promise<Map<number, AssetLinks | null>> {
-  assertSlotForOwner(input.ownerType, input.slot);
   const assets = await getActiveAssets(input.ownerType, input.ownerIds, input.slot);
   return new Map(input.ownerIds.map((id) => [id, accessLinks(assets.get(id))]));
 }

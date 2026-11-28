@@ -14,7 +14,7 @@
 8. [API](api.md): public and admin endpoints, error format.
 9. [Authorization](authorization.md): sessions, roles, permissions, password
    reset.
-10. [Assets](assets.md): uploads, versions, serving files, private URLs.
+10. [Assets](assets.md): uploads, slots, serving files, private URLs.
 11. [Localization](localization.md): locale selection, translations, adding a
     locale.
 12. [State](state.md): states that concurrent requests can change, and who moves

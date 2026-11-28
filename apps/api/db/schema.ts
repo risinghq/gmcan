@@ -1,4 +1,4 @@
-import type { Generated, Selectable } from "kysely";
+import type { ColumnType, Generated, Selectable } from "kysely";
 
 export type DateString = string;
 export type LocaleCode = string;
@@ -16,6 +16,9 @@ export type NewsStatusCode = "draft" | "published" | "archived";
 export type ProjectStatusCode = "planned" | "active" | "completed" | "archived";
 export type AssetVisibility = "public" | "private";
 export type AssetLifecycleStatus = "active" | "soft_deleted";
+
+/** The asset a slot shows. An insert leaves it out; an upload sets it. */
+type AssetRef = ColumnType<number | null, number | null | undefined, number | null>;
 
 export interface SiteStateTable {
   id: number;
@@ -102,6 +105,9 @@ export interface ResearchGroupTable {
   address: string;
   email: string;
   phone: string;
+  facilitiesAssetId: AssetRef;
+  headerAssetId: AssetRef;
+  footerAssetId: AssetRef;
   createdAt: DateString;
   updatedAt: DateString;
 }
@@ -130,6 +136,7 @@ export interface MemberTable {
   memberTypeCode: MemberTypeCode;
   prefixCode: PrefixCode | null;
   genderCode: GenderCode | null;
+  photoAssetId: AssetRef;
   createdAt: DateString;
   updatedAt: DateString;
 }
@@ -153,6 +160,7 @@ export interface PasswordResetTable {
 export interface ResearchLineTable {
   id: Generated<number>;
   groupId: number;
+  photoAssetId: AssetRef;
   createdAt: DateString;
   updatedAt: DateString;
 }
@@ -165,6 +173,7 @@ export interface ResearchLineTranslationTable {
 export interface MethodTable {
   id: Generated<number>;
   groupId: number;
+  photoAssetId: AssetRef;
   createdAt: DateString;
   updatedAt: DateString;
 }
@@ -201,6 +210,7 @@ export interface SoftwareTranslationTable {
 export interface AboutTable {
   id: Generated<number>;
   groupId: number;
+  photoAssetId: AssetRef;
   createdAt: DateString;
   updatedAt: DateString;
 }
@@ -220,6 +230,7 @@ export interface NewsTable {
   priority: number | null;
   authorId: number;
   newsKindCode: NewsKindCode;
+  photoAssetId: AssetRef;
   createdAt: DateString;
   updatedAt: DateString;
 }
@@ -236,6 +247,7 @@ export interface PublicationTable {
   kindCode: PublicationKindCode;
   doi: string | null;
   publishedAt: DateString;
+  fileAssetId: AssetRef;
   createdAt: DateString;
   updatedAt: DateString;
 }
@@ -321,70 +333,6 @@ export interface AssetAuditTable {
   createdAt: DateString;
 }
 
-export interface MemberAssetTable {
-  memberId: number;
-  slot: "photo";
-  version: number;
-  assetId: number;
-  actorId: number | null;
-  reason: string | null;
-  createdAt: DateString;
-}
-export interface NewsAssetTable {
-  newsId: number;
-  slot: "photo";
-  version: number;
-  assetId: number;
-  actorId: number | null;
-  reason: string | null;
-  createdAt: DateString;
-}
-export interface MethodAssetTable {
-  methodId: number;
-  slot: "photo";
-  version: number;
-  assetId: number;
-  actorId: number | null;
-  reason: string | null;
-  createdAt: DateString;
-}
-export interface ResearchLineAssetTable {
-  researchLineId: number;
-  slot: "photo";
-  version: number;
-  assetId: number;
-  actorId: number | null;
-  reason: string | null;
-  createdAt: DateString;
-}
-export interface PublicationAssetTable {
-  publicationId: number;
-  slot: "file";
-  version: number;
-  assetId: number;
-  actorId: number | null;
-  reason: string | null;
-  createdAt: DateString;
-}
-export interface ResearchGroupAssetTable {
-  groupId: number;
-  slot: "facilities" | "header" | "footer";
-  version: number;
-  assetId: number;
-  actorId: number | null;
-  reason: string | null;
-  createdAt: DateString;
-}
-export interface AboutAssetTable {
-  aboutId: number;
-  slot: "photo";
-  version: number;
-  assetId: number;
-  actorId: number | null;
-  reason: string | null;
-  createdAt: DateString;
-}
-
 export interface Database {
   locale: LocaleTable;
   gender: GenderTable;
@@ -434,13 +382,6 @@ export interface Database {
   member_group: MemberGroupTable;
   asset: AssetTable;
   asset_audit: AssetAuditTable;
-  member_asset: MemberAssetTable;
-  news_asset: NewsAssetTable;
-  method_asset: MethodAssetTable;
-  research_line_asset: ResearchLineAssetTable;
-  publication_asset: PublicationAssetTable;
-  research_group_asset: ResearchGroupAssetTable;
-  about_asset: AboutAssetTable;
   site_state: SiteStateTable;
 }
 

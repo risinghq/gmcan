@@ -120,11 +120,10 @@ may move them is in [state](state.md#sessions-and-reset-tokens).
 
 ### Assets
 
-Files are stored in an R2 bucket. The database holds one `asset` row per file
-and a per-owner binding table (`member_asset`, `news_asset`, and so on) that
-says which file fills which slot of which record.
-[`services/assets/`](../apps/api/services/assets) owns the rules, and
-[`lib/upload.ts`](../apps/api/lib/upload.ts) owns the bucket. See
+Files are stored in an R2 bucket. The database holds one `asset` row per file,
+and each record that shows a file has a `<slot>AssetId` column that points at
+its current row. [`services/assets/`](../apps/api/services/assets) owns the
+rules, and [`lib/upload.ts`](../apps/api/lib/upload.ts) owns the bucket. See
 [assets](assets.md).
 
 ### Locale

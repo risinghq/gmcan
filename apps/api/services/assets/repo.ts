@@ -1,69 +1,50 @@
-import { sql } from "kysely";
+import { type Compilable, sql } from "kysely";
 
 import { db, queryInChunks } from "../../db/client.js";
-import { notFound } from "../../lib/errors/app-error.js";
-import { OWNER_CONFIG } from "./policy.js";
+import { badRequest, notFound } from "../../lib/errors/app-error.js";
+import { slotPolicy } from "./policy.js";
 import type { OwnerType } from "./types.js";
 
-export async function ensureOwnerExists(ownerType: OwnerType, ownerId: number): Promise<void> {
-  const row = await db.selectFrom(ownerType).select("id").where("id", "=", ownerId).executeTakeFirst();
-  if (!row) throw notFound("Owner not found");
+export function requireSlot(ownerType: OwnerType, slot: string) {
+  const policy = slotPolicy(ownerType, slot);
+  if (!policy) throw badRequest(`Unsupported slot '${slot}' for ownerType '${ownerType}'`);
+  return policy;
 }
 
-export async function getCurrentAssetId(ownerType: OwnerType, ownerId: number, slot: string): Promise<number | null> {
-  const cfg = OWNER_CONFIG[ownerType];
-  const row = await db
-    .selectFrom(cfg.table)
-    .select("assetId")
-    .where(cfg.ownerColumn, "=", ownerId as never)
-    .where("slot", "=", slot as never)
-    .orderBy("version", "desc")
-    .limit(1)
-    .executeTakeFirst();
-  return row?.assetId ?? null;
+/** The asset id the slot points at, or null when it is empty. Throws 404 when the owner does not exist. */
+export async function getSlotAssetId(ownerType: OwnerType, ownerId: number, slot: string): Promise<number | null> {
+  const { column } = requireSlot(ownerType, slot);
+  const { rows } = await sql<{ assetId: number | null }>`
+    select ${sql.ref(column)} as assetId from ${sql.table(ownerType)} where id = ${ownerId}`.execute(db);
+  if (rows.length === 0) throw notFound("Owner not found");
+  return rows[0]!.assetId;
+}
+
+/** A statement that points the slot at `assetId`, for an `atomic()` batch. */
+export function setSlotAsset(ownerType: OwnerType, ownerId: number, slot: string, assetId: unknown): Compilable {
+  const { column } = requireSlot(ownerType, slot);
+  const query = sql`update ${sql.table(ownerType)} set ${sql.ref(column)} = ${assetId} where id = ${ownerId}`;
+  return { compile: () => query.compile(db) };
 }
 
 export type ActiveAsset = { id: number; visibility: string };
 
-/**
- * The newest binding of each owner for the slot, with its asset, in one query per 90 owners. Owners
- * without a binding, or whose newest asset is not active, are absent from the map.
- */
+/** The active asset each owner's slot points at, in one query per 90 owners. Empty slots are absent. */
 export async function getActiveAssets(
   ownerType: OwnerType,
   ownerIds: number[],
   slot: string,
 ): Promise<Map<number, ActiveAsset>> {
-  const cfg = OWNER_CONFIG[ownerType];
-  const owner = sql.ref(`binding.${cfg.ownerColumn}`);
+  const { column } = requireSlot(ownerType, slot);
 
   const rows = await queryInChunks(ownerIds, async (chunk) => {
-    const result = await sql<{ ownerId: number; id: number; visibility: string; lifecycleStatus: string }>`
-      select ${owner} as ownerId, asset.id as id, asset.visibility as visibility,
-             asset.lifecycleStatus as lifecycleStatus
-      from ${sql.table(cfg.table)} as binding
-      join asset on asset.id = binding.assetId
-      where ${owner} in (${sql.join(chunk)}) and binding.slot = ${slot}
-        and binding.version = (
-          select max(newest.version) from ${sql.table(cfg.table)} as newest
-          where newest.${sql.ref(cfg.ownerColumn)} = ${owner} and newest.slot = binding.slot)`.execute(db);
+    const result = await sql<{ ownerId: number; id: number; visibility: string }>`
+      select owner.id as ownerId, asset.id as id, asset.visibility as visibility
+      from ${sql.table(ownerType)} as owner
+      join asset on asset.id = owner.${sql.ref(column)} and asset.lifecycleStatus = 'active'
+      where owner.id in (${sql.join(chunk)})`.execute(db);
     return result.rows;
   });
 
-  const assets = new Map<number, ActiveAsset>();
-  for (const row of rows) {
-    if (row.lifecycleStatus === "active") assets.set(row.ownerId, { id: row.id, visibility: row.visibility });
-  }
-  return assets;
-}
-
-export async function getNextVersion(ownerType: OwnerType, ownerId: number, slot: string): Promise<number> {
-  const cfg = OWNER_CONFIG[ownerType];
-  const row = await db
-    .selectFrom(cfg.table)
-    .select(({ fn }) => fn.max<number>("version").as("maxVersion"))
-    .where(cfg.ownerColumn, "=", ownerId as never)
-    .where("slot", "=", slot as never)
-    .executeTakeFirst();
-  return (row?.maxVersion ?? 0) + 1;
+  return new Map(rows.map((row) => [row.ownerId, { id: row.id, visibility: row.visibility }]));
 }

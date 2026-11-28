@@ -56,10 +56,7 @@ beforeEach(async () => {
     })
     .executeTakeFirstOrThrow();
   assetId = Number(asset.insertId);
-  await db
-    .insertInto("news_asset")
-    .values({ newsId, slot: "photo", version: 1, assetId, actorId: null, reason: "upload", createdAt: "2026-01-01" })
-    .execute();
+  await db.updateTable("news").set({ photoAssetId: assetId }).where("id", "=", newsId).execute();
 });
 
 async function assetRow() {

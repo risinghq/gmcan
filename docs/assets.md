@@ -3,13 +3,15 @@
 Assets are the uploaded photos and PDFs. They live in an R2 bucket, the
 `STORAGE` binding in [`wrangler.jsonc`](../apps/api/wrangler.jsonc)
 (`gmcan-assets` in production, emulated under `apps/api/.wrangler/state` by
-`wrangler dev`). The database records each file in the `asset` table and binds
-it to the record that shows it.
+`wrangler dev`). The database records each file in the `asset` table, and the
+record that shows a file points at its row.
 
 ## Owners and slots
 
-A binding names an owner type, an owner id and a slot. Each owner type has its
-own binding table and a fixed set of slots, defined in
+A slot is a named place on an owner record that shows one file. Each slot is a
+nullable `<slot>AssetId` column on the owner's table, such as
+`news.photoAssetId`, that references `asset`. The owner types, their slots and
+the file kind each accepts are in
 [`services/assets/policy.ts`](../apps/api/services/assets/policy.ts).
 
 | Owner type       | Slots                            | File kind                                                        |
@@ -52,10 +54,14 @@ curl -b cookies.txt -X POST http://localhost:3000/admin/assets/restore \
 ```
 
 An upload stores the file as `<uuid>.<ext>` in the bucket, inserts an `asset`
-row, and inserts a binding with the next `version` number for that owner and
-slot. The binding with the highest version is the current file. The previous
-file's asset is marked `soft_deleted` and gets a `deletedAt` time. The row and
-the file stay in place ([state](state.md#assets)).
+row and points the slot's column at it, in one batch. The previous file's asset
+is marked `soft_deleted` and gets a `deletedAt` time. The row and the file stay
+in place ([state](state.md#assets)).
+
+A delete soft-deletes the slot's asset and keeps the column, so the slot shows
+nothing until a restore of that asset or a new upload. Restoring an asset that
+an upload replaced makes it servable again but does not put it back in the slot.
+Deleting an owner record leaves its asset rows in place.
 
 Every upload, replace, delete and restore adds a row to `asset_audit`.
 

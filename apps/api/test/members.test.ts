@@ -204,13 +204,13 @@ describe("own profile", () => {
       photoUrl: string;
     };
     expect(after.photoUrl).toContain("/api/assets/");
-    const binding = await db
-      .selectFrom("member_asset")
-      .select("memberId")
-      .where("memberId", "=", researcherId)
-      .where("slot", "=", "photo")
+    const owner = await db
+      .selectFrom("member")
+      .innerJoin("asset", "asset.id", "member.photoAssetId")
+      .select("asset.lifecycleStatus")
+      .where("member.id", "=", researcherId)
       .executeTakeFirst();
-    expect(binding).toEqual({ memberId: researcherId });
+    expect(owner).toEqual({ lifecycleStatus: "active" });
   });
 
   test("a researcher reads their own publishability but not another member's", async () => {
