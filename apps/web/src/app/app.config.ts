@@ -12,7 +12,13 @@ import {
   withHttpTransferCacheOptions,
   withNoIncrementalHydration,
 } from "@angular/platform-browser";
-import { provideRouter, TitleStrategy, withComponentInputBinding, withNavigationErrorHandler } from "@angular/router";
+import {
+  provideRouter,
+  TitleStrategy,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+  withNavigationErrorHandler,
+} from "@angular/router";
 import { toNavigationAppError } from "@app/shared/errors/app-error";
 import { AppErrorHandlingService } from "@app/shared/errors/app-error-handling.service";
 import { AppTitleStrategy } from "@app/shared/routing/app-title.strategy";
@@ -29,6 +35,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
+      withInMemoryScrolling({ anchorScrolling: "enabled" }),
       withNavigationErrorHandler((error) =>
         inject(AppErrorHandlingService).redirect(toNavigationAppError(error.error ?? error), error.url),
       ),

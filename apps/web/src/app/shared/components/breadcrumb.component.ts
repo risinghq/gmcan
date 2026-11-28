@@ -68,7 +68,7 @@ export interface Crumb {
 
     span {
       font-weight: 500;
-      color: var(--muted-accent);
+      color: var(--text-3);
     }
 
     app-icon {

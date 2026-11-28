@@ -1,0 +1,35 @@
+<div class="columns">
+  <div class="identity">
+    <app-logo-mark />
+    <p class="full-name">{{ group().fullName }}</p>
+    <img
+      src="/img/logoUNMSM.avif"
+      alt="Universidad Nacional Mayor de San Marcos"
+      width="134"
+      height="42"
+      loading="lazy"
+    />
+  </div>
+
+  <section>
+    <h2>{{ text().address }}</h2>
+    <address>{{ group().address }}</address>
+  </section>
+
+  <section>
+    <h2>{{ text().contactUs }}</h2>
+    <ul>
+      <li>
+        <a [href]="'mailto:' + group().email">{{ group().email }}</a>
+      </li>
+      <li>
+        <a [href]="phoneHref()">{{ group().phone }}</a>
+      </li>
+      <li>
+        <a [href]="directionsUrl" target="_blank" rel="noopener">{{ text().directions }} ↗</a>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<p class="legal">© {{ year }} GMCAN · Universidad Nacional Mayor de San Marcos</p>

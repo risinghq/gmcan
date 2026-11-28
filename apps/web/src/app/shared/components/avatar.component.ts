@@ -39,7 +39,7 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
       display: grid;
       place-items: center;
       background-color: #e3e9e1;
-      color: var(--deep-green, #1f4d36);
+      color: var(--green-dark, #1f4d36);
       font-size: max(40cqmin, 10px);
       font-weight: 600;
       line-height: 1;

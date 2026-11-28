@@ -1,0 +1,39 @@
+mat-sidenav-container {
+  overflow: visible;
+  background-color: #ffffff;
+}
+
+mat-sidenav {
+  width: min(360px, 88vw);
+}
+
+mat-sidenav-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+main {
+  flex: 1 0 auto;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background-color: var(--ink);
+  color: #ffffff;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}

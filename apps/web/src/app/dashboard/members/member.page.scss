@@ -24,11 +24,11 @@
   }
 
   input[type="radio"]:checked + label {
-    border-color: var(--deep-green);
+    border-color: var(--green-dark);
   }
 
   input[type="radio"]:focus-visible + label {
-    outline: 2px solid var(--deep-green);
+    outline: 2px solid var(--green-dark);
     outline-offset: 2px;
   }
 }

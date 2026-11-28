@@ -24,7 +24,7 @@
   border-radius: 4px;
   border: solid 1px #e8e8e8;
   background-color: #f4f5f4;
-  color: var(--muted-accent);
+  color: var(--text-3);
   transition: border-color 150ms ease-out;
 
   app-icon {
@@ -39,7 +39,7 @@
 }
 
 .picker:hover .tile.empty {
-  border-color: var(--muted-accent);
+  border-color: var(--text-3);
 }
 
 .picker:has(.file_upload:focus-visible) .tile {
@@ -51,7 +51,7 @@
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.3px;
-  color: var(--true-green);
+  color: var(--green);
 }
 
 .picker:hover .action {

@@ -21,7 +21,7 @@ import { UiStateService } from "@app/shared/services/ui-state.service";
     .sent-thanks {
       margin: 0;
       font-weight: 600;
-      color: var(--deep-green);
+      color: var(--green-dark);
     }
 
     p {

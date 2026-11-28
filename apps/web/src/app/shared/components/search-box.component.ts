@@ -54,7 +54,7 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
     app-icon {
       flex: none;
       font-size: 20px;
-      color: var(--deep-green);
+      color: var(--green-dark);
     }
 
     input {
@@ -70,7 +70,7 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
     }
 
     input::placeholder {
-      color: var(--muted-accent);
+      color: var(--text-3);
     }
 
     button {

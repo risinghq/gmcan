@@ -82,7 +82,7 @@ type ListedPublication = PublicationDisplay<ListablePublication & { authors?: Pu
     .date,
     .meta,
     .doi {
-      color: var(--muted-text);
+      color: var(--text-3);
     }
 
     .meta,
@@ -132,7 +132,7 @@ type ListedPublication = PublicationDisplay<ListablePublication & { authors?: Pu
       border: 0;
       background: none;
       font: inherit;
-      color: var(--deep-green);
+      color: var(--green-dark);
       text-decoration: none;
       cursor: pointer;
 

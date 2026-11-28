@@ -1,0 +1,57 @@
+<div class="head">
+  <app-language-switch />
+  <button type="button" class="close" [attr.aria-label]="text().close" (click)="closed.emit()">
+    <app-icon name="x" />
+  </button>
+</div>
+
+<app-search-box [placeholder]="text().searchMobile" [action]="text().searchMobile" (search)="search($event)" />
+
+<nav [attr.aria-label]="text().mainNav">
+  <a
+    class="item"
+    routerLink="/"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+    [routerLinkActiveOptions]="{ exact: true }"
+    (click)="closed.emit()"
+  >
+    {{ text().home }}
+  </a>
+  @for (item of nav; track item.label) {
+    @if (isSection(item)) {
+      <h2 class="section">{{ text()[item.label] }}</h2>
+      @for (link of item.links; track link.label) {
+        <a
+          class="item sub-item"
+          [routerLink]="link.path"
+          [fragment]="link.fragment"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: !!link.exact || !!link.fragment }"
+          (click)="closed.emit()"
+        >
+          {{ text()[link.label] }}
+        </a>
+      }
+    } @else {
+      <a
+        class="item"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="closed.emit()"
+      >
+        {{ text()[item.label] }}
+      </a>
+    }
+  }
+</nav>
+
+<div class="actions">
+  <a class="button button-primary" [routerLink]="join.path" (click)="closed.emit()">{{ text().join }}</a>
+  <a class="button" [routerLink]="login.path" (click)="closed.emit()">
+    <app-icon name="user" />
+    {{ text().login }}
+  </a>
+</div>

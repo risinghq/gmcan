@@ -10,7 +10,7 @@
 
 .author-order {
   min-width: 24px;
-  color: var(--muted-text);
+  color: var(--text-3);
   text-align: right;
 }
 
@@ -29,7 +29,7 @@
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.3px;
-  color: var(--true-green);
+  color: var(--green);
   cursor: pointer;
 
   app-icon {
@@ -46,7 +46,7 @@
   padding: 10px;
   border: none;
   background: none;
-  color: var(--deep-green);
+  color: var(--green-dark);
   cursor: pointer;
 
   &:disabled {
@@ -68,13 +68,13 @@
 
 .pdf-icon {
   font-size: 28px;
-  color: var(--muted-accent);
+  color: var(--text-3);
 }
 
 .pdf-name {
   font-size: 14px;
   letter-spacing: 0.3px;
-  color: var(--muted-text);
+  color: var(--text-3);
 }
 
 .img-user {
@@ -103,7 +103,7 @@
   cursor: pointer;
 
   &:focus-within {
-    outline: 2px solid var(--deep-green);
+    outline: 2px solid var(--green-dark);
     outline-offset: 2px;
   }
 

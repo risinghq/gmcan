@@ -21,7 +21,7 @@
   font-weight: 600;
   line-height: 20px;
   letter-spacing: 0.3px;
-  color: var(--muted-text);
+  color: var(--text-3);
 }
 
 .dashboard-nav .active {
@@ -33,7 +33,7 @@
 .dashboard-nav .active.mdc-list-item--activated {
   .mdc-list-item__primary-text,
   .mdc-list-item__start {
-    color: var(--deep-green);
+    color: var(--green-dark);
   }
 }
 
@@ -102,7 +102,7 @@
   font-size: 13px;
   line-height: 1;
   letter-spacing: 0.3px;
-  color: var(--muted-text);
+  color: var(--text-3);
 }
 
 .ml-24 {
@@ -116,12 +116,12 @@
   margin-top: auto;
   margin-bottom: auto;
   border-radius: 4px;
-  border: solid 2px var(--true-green);
+  border: solid 2px var(--green);
   background-color: #ffffff;
   line-height: 1;
   font-size: 15px;
   font-weight: 500;
-  color: var(--deep-green);
+  color: var(--green-dark);
   padding: 8px 8px 6px 8px;
   margin-left: 16px;
 }

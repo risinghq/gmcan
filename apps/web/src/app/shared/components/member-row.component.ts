@@ -65,7 +65,7 @@ import type { PublicMember } from "@gmcan/contracts/public";
       font-size: 15px;
       line-height: 1.3;
       letter-spacing: 0.3px;
-      color: var(--deep-green);
+      color: var(--green-dark);
     }
 
     app-icon {
@@ -77,7 +77,7 @@ import type { PublicMember } from "@gmcan/contracts/public";
     }
 
     a:hover .cue {
-      color: var(--dark-forest-green);
+      color: var(--green-dark);
     }
 
     @media (min-width: 961px) {

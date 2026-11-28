@@ -72,7 +72,7 @@ export type ListedNews = Pick<PublicNewsListItem, "slug" | "title" | "asset" | "
     .author {
       margin: 6px 0 0;
       font-size: 13px;
-      color: var(--muted-text);
+      color: var(--text-3);
     }
 
     .image {

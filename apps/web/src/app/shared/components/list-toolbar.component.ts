@@ -47,11 +47,11 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
       font-size: 16px;
       line-height: 1;
       letter-spacing: 0.3px;
-      color: var(--muted-text);
+      color: var(--text-3);
     }
 
     app-icon {
-      color: var(--deep-green);
+      color: var(--green-dark);
     }
   `,
 })

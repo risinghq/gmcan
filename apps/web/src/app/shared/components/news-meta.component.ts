@@ -18,7 +18,7 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
     }
 
     .type {
-      color: var(--deep-green);
+      color: var(--green-dark);
     }
   `,
 })

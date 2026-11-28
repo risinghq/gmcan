@@ -92,7 +92,7 @@ export type ListedProject = Pick<
       font-size: 13px;
       font-variant-numeric: tabular-nums;
       line-height: 1.2;
-      color: var(--muted-text);
+      color: var(--text-3);
       background-color: #e8e8e8;
     }
 
@@ -106,7 +106,7 @@ export type ListedProject = Pick<
 
     .line {
       margin-top: 4px;
-      color: var(--muted-text);
+      color: var(--text-3);
     }
 
     .label,

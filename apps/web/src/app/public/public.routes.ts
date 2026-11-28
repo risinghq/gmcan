@@ -21,7 +21,7 @@ const searchTitle: Derive<string> = (_data, route) => route.queryParamMap.get("q
 export default [
   {
     path: "",
-    loadComponent: () => import("./landing/component"),
+    loadComponent: () => import("./shell/shell.component"),
     children: [
       {
         path: "",

@@ -21,7 +21,7 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
       font-weight: 500;
       line-height: 1.2;
       letter-spacing: 0.3px;
-      color: var(--muted-accent);
+      color: var(--text-3);
       text-decoration: none;
       cursor: pointer;
     }
