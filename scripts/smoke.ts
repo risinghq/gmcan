@@ -14,26 +14,26 @@ const STATIC_PAGES = [
   "/news",
   "/members",
   "/join-us",
-  "/about-us/about",
-  "/about-us/lines-investigation",
-  "/about-us/methods",
-  "/about-us/facilities-resources",
-  "/about-us/works",
+  "/about",
+  "/about/research-lines",
+  "/about/methods",
+  "/about/facilities",
+  "/about/future-work",
 ];
 
 async function detailPage(list: string, page: string): Promise<string[]> {
   const response = await fetch(`${origin}${list}`);
   if (!response.ok) throw new Error(`${list} answered ${response.status}`);
 
-  const body = (await response.json()) as { id: number }[] | { items: { id: number }[] };
+  const body = (await response.json()) as { slug: string }[] | { items: { slug: string }[] };
   const [first] = Array.isArray(body) ? body : body.items;
-  return first ? [`${page}/${first.id}`] : [];
+  return first ? [`${page}/${first.slug}`] : [];
 }
 
 async function pages(): Promise<string[]> {
   const details = await Promise.all([
-    detailPage("/api/news?pageSize=1", "/detail-news"),
-    detailPage("/api/members?pageSize=1", "/detail-member"),
+    detailPage("/api/news?pageSize=1", "/news"),
+    detailPage("/api/members?pageSize=1", "/members"),
   ]);
   return [...STATIC_PAGES, ...details.flat()];
 }
