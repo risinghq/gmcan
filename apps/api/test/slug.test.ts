@@ -12,9 +12,14 @@ describe("slugs", () => {
     expect(slugify("¡¿—?!")).toBe("item");
   });
 
-  test("a long slug is cut at 80 characters without a trailing dash", () => {
-    const slug = slugify(`${"a".repeat(79)} b`);
-    expect(slug).toBe("a".repeat(79));
+  test("a long slug keeps the whole words that fit in 80 characters", () => {
+    const title = "Introducción a los métodos de modelado computacional en ciencia de los materiales";
+    expect(slugify(title)).toBe("introduccion-a-los-metodos-de-modelado-computacional-en-ciencia-de-los");
+    expect(slugify(`${"a".repeat(79)} b`)).toBe("a".repeat(79));
+  });
+
+  test("a first word longer than 80 characters is cut mid-word", () => {
+    expect(slugify(`${"a".repeat(90)} b`)).toBe("a".repeat(80));
   });
 
   test("a taken slug takes the first free numeric suffix", () => {
