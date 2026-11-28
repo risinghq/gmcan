@@ -10,7 +10,6 @@ export const PublicationAuthorSchema = z.discriminatedUnion("kind", [
     memberSlug: z.string(),
     name: z.string(),
     photoUrl: z.string().nullable(),
-    photoAlt: z.string(),
   }),
   z.object({
     kind: z.literal("external"),

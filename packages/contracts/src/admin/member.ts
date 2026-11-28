@@ -53,7 +53,6 @@ export const AdminMemberSchema = MemberAdminFieldsSchema.extend({
   id: z.number(),
   dni: z.string(),
   photoUrl: z.string().nullable(),
-  photoAlt: z.string(),
   translations: translationsOf(z.object({ bio: z.string() })),
 });
 
@@ -84,7 +83,6 @@ export const AdminMemberListItemSchema = z.object({
   prefixCode: PrefixCodeSchema.nullable(),
   prefixName: z.string().nullable(),
   photoUrl: z.string().nullable(),
-  photoAlt: z.string(),
   publishability: MemberPublishabilitySchema,
 });
 

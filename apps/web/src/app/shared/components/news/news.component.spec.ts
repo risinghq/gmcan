@@ -23,7 +23,6 @@ function newsItem(id: number): PublicNewsListItem {
     newsKindCode: "research",
     authorName: "Ana Torres",
     authorPhotoUrl: null,
-    authorPhotoAlt: "",
     newsKindName: "Investigación",
   };
 }

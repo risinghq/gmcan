@@ -18,7 +18,6 @@ function member(prefixCode: PublicMember["prefixCode"]): PublicMember {
     maternalName: "Ruiz",
     bio: "Investigadora.",
     photoUrl: null,
-    photoAlt: "Foto de Ana",
     roleCode: "researcher",
     memberTypeCode: "researcher",
     prefixCode,

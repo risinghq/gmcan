@@ -7,7 +7,6 @@ export const PublicProjectMemberSchema = z.object({
   memberSlug: z.string(),
   name: z.string(),
   photoUrl: z.string().nullable(),
-  photoAlt: z.string(),
 });
 
 export const PublicProjectSchema = z.object({

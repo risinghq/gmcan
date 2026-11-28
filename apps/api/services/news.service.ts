@@ -8,7 +8,6 @@ import { ftsPrefixQuery } from "../lib/fts.js";
 import { defaultLocaleValue } from "../lib/locales.js";
 import { type Locale } from "../lib/public-locale.js";
 import { assetUrl } from "./assets/urls.js";
-import { memberPhotoView } from "./member-photo.service.js";
 import { newSlug } from "./slug.service.js";
 
 type NewsFtsColumn = "title" | "summary" | "authorName" | "kindName";
@@ -40,12 +39,6 @@ export interface PublicNewsListQuery {
   pageSize: number;
 }
 
-function statusLabel(statusCode: NewsStatusCode): string {
-  if (statusCode === "published") return "Publicado";
-  if (statusCode === "draft") return "Borrador";
-  return "Archivado";
-}
-
 type NewsAuthorRow = {
   firstName: string | null;
   lastName: string | null;
@@ -53,10 +46,9 @@ type NewsAuthorRow = {
   authorPhotoAssetId: number | null;
 };
 
-function newsAuthor(row: NewsAuthorRow, locale: Locale) {
+function newsAuthor(row: NewsAuthorRow) {
   const authorName = [row.firstName, row.lastName, row.maternalName].filter(Boolean).join(" ");
-  const photo = memberPhotoView({ photoAssetId: row.authorPhotoAssetId, fullName: authorName, locale });
-  return { authorName, authorPhotoUrl: photo.photoUrl, authorPhotoAlt: photo.photoAlt };
+  return { authorName, authorPhotoUrl: assetUrl(row.authorPhotoAssetId) };
 }
 
 function toNewsRow(data: NewsUpsertInput) {
@@ -132,7 +124,7 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
 
   return {
     items: rows.map((row) => {
-      const author = newsAuthor(row, locale);
+      const author = newsAuthor(row);
       return {
         id: row.id,
         slug: row.slug,
@@ -146,7 +138,6 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
         newsKindCode: row.newsKindCode,
         authorName: author.authorName,
         authorPhotoUrl: author.authorPhotoUrl,
-        authorPhotoAlt: author.authorPhotoAlt,
         newsKindName: row.newsKindName ?? "",
       };
     }),
@@ -200,7 +191,7 @@ export async function getPublicNewsDetail(slug: string, locale: Locale) {
     ...row,
     authorSlug: row.authorSlug ?? "",
     asset: assetUrl(row.photoAssetId),
-    ...newsAuthor(row, locale),
+    ...newsAuthor(row),
     newsKindName: row.newsKindName ?? "",
   };
 }
@@ -253,7 +244,7 @@ export async function listAdminNews(locale: Locale, query: AdminNewsListQuery): 
     .execute();
 
   const items: AdminNewsListItem[] = rows.map((row) => {
-    const author = newsAuthor(row, locale);
+    const author = newsAuthor(row);
     return {
       id: row.id,
       title: row.title,
@@ -261,11 +252,9 @@ export async function listAdminNews(locale: Locale, query: AdminNewsListQuery): 
       statusCode: row.statusCode,
       authorId: row.authorId,
       newsKindCode: row.newsKindCode,
-      statusLabel: statusLabel(row.statusCode),
       categoryName: row.categoryName,
       authorName: author.authorName,
       authorPhotoUrl: author.authorPhotoUrl,
-      authorPhotoAlt: author.authorPhotoAlt,
     };
   });
 

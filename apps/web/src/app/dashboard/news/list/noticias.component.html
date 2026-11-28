@@ -39,7 +39,7 @@
         <ng-container matColumnDef="authorName">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Autor</th>
           <td mat-cell *matCellDef="let row">
-            <app-person [name]="row.authorName" [src]="row.authorPhotoUrl" [alt]="row.authorPhotoAlt" />
+            <app-person [name]="row.authorName" [src]="row.authorPhotoUrl" />
           </td>
         </ng-container>
 

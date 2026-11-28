@@ -22,6 +22,7 @@ import { EventService } from "@app/shared/services/event.service";
 import { PublicationService } from "@app/shared/services/publication.service";
 import { TabStateService } from "@app/shared/services/tab-state.service";
 import { ListTable, byName } from "@app/shared/tables/list-table";
+import { dateLabel } from "@app/shared/utils/date";
 import type { AdminPublicationListItem } from "@gmcan/contracts/admin";
 import type { PublicEvent } from "@gmcan/contracts/public";
 
@@ -59,7 +60,7 @@ export default class EventosComponent implements AfterViewInit {
   readonly displayedColumns = ["titulo", "primerAutor", "presentacion", "evento"];
   readonly displayedColumns2 = ["nombre", "pais", "ciudad"];
   readonly abstracts = new ListTable<AdminPublicationListItem>({
-    search: (row) => [row.title, row.firstAuthorName, row.publishedAtLabel, row.eventName],
+    search: (row) => [row.title, row.firstAuthorName, dateLabel(row.publishedAt, "MMMM y", "es"), row.eventName],
     sort: {
       titulo: (row) => row.title,
       primerAutor: (row) => row.firstAuthorName,
@@ -71,6 +72,7 @@ export default class EventosComponent implements AfterViewInit {
     sort: { ...byName, pais: (row) => row.country, ciudad: (row) => row.city },
   });
   selectedTab = this.tabState.resumenTab();
+  protected readonly monthYear = (value: string | null) => dateLabel(value, "MMMM y", "es");
 
   private readonly abstractsSort = viewChild.required("abstractsSort", { read: MatSort });
   private readonly abstractsPaginator = viewChild.required("abstractsPaginator", { read: MatPaginator });

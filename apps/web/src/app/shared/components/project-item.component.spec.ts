@@ -16,7 +16,7 @@ function project(overrides: Partial<ListedProject> = {}): ListedProject {
     currencyCode: "pen",
     startDate: "2024-03-15",
     endDate: null,
-    members: [{ memberId: 2, memberSlug: "ana-torres", name: "Ana Torres", photoUrl: null, photoAlt: "Foto de Ana" }],
+    members: [{ memberId: 2, memberSlug: "ana-torres", name: "Ana Torres", photoUrl: null }],
     ...overrides,
   };
 }

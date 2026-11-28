@@ -32,6 +32,12 @@ const STATUS_TONES: Record<AdminNewsListItem["statusCode"], StatusTone> = {
   archived: "muted",
 };
 
+const STATUS_LABELS: Record<AdminNewsListItem["statusCode"], string> = {
+  published: "Publicado",
+  draft: "Borrador",
+  archived: "Archivado",
+};
+
 interface NewsListItem {
   id: number;
   title: string;
@@ -39,7 +45,6 @@ interface NewsListItem {
   categoryName: string | null;
   authorName: string;
   authorPhotoUrl: string | null;
-  authorPhotoAlt: string;
   statusTone: StatusTone;
   statusLabel: string;
 }
@@ -129,9 +134,8 @@ export default class NewsListComponent implements OnInit {
       categoryName: news.categoryName,
       authorName: news.authorName,
       authorPhotoUrl: news.authorPhotoUrl,
-      authorPhotoAlt: news.authorPhotoAlt,
       statusTone: STATUS_TONES[news.statusCode],
-      statusLabel: news.statusLabel,
+      statusLabel: STATUS_LABELS[news.statusCode],
     };
   }
 

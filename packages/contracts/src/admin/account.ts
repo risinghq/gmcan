@@ -29,7 +29,6 @@ export const AccountSchema = z.object({
   maternalName: z.string().nullable(),
   prefixCode: PrefixCodeSchema.nullable(),
   photoUrl: z.string().nullable(),
-  photoAlt: z.string(),
   capabilities: z.array(PermissionSchema),
 });
 

@@ -24,7 +24,6 @@ export const PublicNewsListItemSchema = z.object({
   newsKindCode: NewsKindCodeSchema,
   authorName: z.string(),
   authorPhotoUrl: z.string().nullable(),
-  authorPhotoAlt: z.string(),
   newsKindName: z.string(),
 });
 

@@ -12,7 +12,6 @@ export const PublicMemberSchema = z.object({
   maternalName: z.string().nullable(),
   bio: z.string(),
   photoUrl: z.string().nullable(),
-  photoAlt: z.string(),
   roleCode: RoleCodeSchema,
   memberTypeCode: MemberTypeCodeSchema,
   prefixCode: PrefixCodeSchema.nullable(),

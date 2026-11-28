@@ -2,15 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
 
 /**
  * A round member photo. The host takes its size from the class the consumer puts on it; without a photo, or when
- * the photo fails to load, it shows the person's initials. The initials are decorative: a name always sits next to
- * the avatar.
+ * the photo fails to load, it shows the person's initials. The photo and initials are decorative: a name always sits
+ * next to the avatar.
  */
 @Component({
   selector: "app-avatar",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (src() && !failed()) {
-      <img [src]="src()" [alt]="alt()" [attr.loading]="loading()" (error)="failed.set(true)" />
+      <img [src]="src()" alt="" [attr.loading]="loading()" (error)="failed.set(true)" />
     } @else {
       <span class="initials" aria-hidden="true">{{ initials() }}</span>
     }
@@ -50,7 +50,6 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
 })
 export class AvatarComponent {
   readonly src = input<string | null | undefined>(null);
-  readonly alt = input("");
   readonly name = input("");
   readonly loading = input<"lazy" | "eager">("lazy");
 

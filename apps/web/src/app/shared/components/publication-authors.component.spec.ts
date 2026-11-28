@@ -13,7 +13,6 @@ const AUTHORS: PublicationAuthor[] = [
     memberSlug: "justo-rojas",
     name: "Justo Rojas Tapia",
     photoUrl: null,
-    photoAlt: "",
   },
   { kind: "external", authorOrder: 2, name: "Ana Torres" },
 ];

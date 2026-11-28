@@ -44,14 +44,12 @@ export const AdminProjectMemberListItemSchema = z.object({
   memberId: z.number(),
   name: z.string(),
   photoUrl: z.string().nullable(),
-  photoAlt: z.string(),
 });
 
 export const AdminProjectListItemSchema = ProjectWriteFieldsSchema.omit({ memberIds: true }).extend({
   id: z.number(),
   title: z.string(),
   description: z.string(),
-  startDateLabel: z.string(),
   members: z.array(AdminProjectMemberListItemSchema),
 });
 

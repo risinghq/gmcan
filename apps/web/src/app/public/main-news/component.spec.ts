@@ -24,7 +24,6 @@ function newsItem(id: number, asset: string | null): PublicNewsListItem {
     newsKindCode: "event",
     authorName: "Ana Torres",
     authorPhotoUrl: null,
-    authorPhotoAlt: "",
     newsKindName: "Evento",
   };
 }
