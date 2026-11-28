@@ -252,8 +252,7 @@ mat-sidenav-content.page-column {
 }
 
 .login-icon {
-  height: 24px;
-  width: auto;
+  font-size: 22px;
 }
 .contact-div {
   background-color: rgba(0, 0, 0, 0.2);
@@ -343,6 +342,11 @@ mat-sidenav {
   background-color: #d7d7e1;
 }
 
+.footer-icon {
+  display: block;
+  color: #30393a;
+}
+
 .link-logo-div {
   display: flex;
 }
@@ -380,8 +384,7 @@ mat-sidenav {
     padding: 8px;
   }
   .footer-icon {
-    vertical-align: unset;
-    height: 24px;
+    font-size: 24px;
   }
 }
 @media (max-width: 1024.98px) {
@@ -399,8 +402,7 @@ mat-sidenav {
     padding: 4px;
   }
   .footer-icon {
-    vertical-align: super;
-    height: 12px;
+    font-size: 12px;
   }
 }
 

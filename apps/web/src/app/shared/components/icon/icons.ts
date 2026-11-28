@@ -1,6 +1,10 @@
 import caretDown from "@tabler/icons/filled/caret-down.svg";
 import caretRight from "@tabler/icons/filled/caret-right.svg";
+import mailFilled from "@tabler/icons/filled/mail.svg";
+import mapPinFilled from "@tabler/icons/filled/map-pin.svg";
+import phoneFilled from "@tabler/icons/filled/phone.svg";
 import arrowLeft from "@tabler/icons/outline/arrow-left.svg";
+import arrowRight from "@tabler/icons/outline/arrow-right.svg";
 import arrowUp from "@tabler/icons/outline/arrow-up.svg";
 import article from "@tabler/icons/outline/article.svg";
 import book from "@tabler/icons/outline/book.svg";
@@ -9,6 +13,7 @@ import brandLinkedin from "@tabler/icons/outline/brand-linkedin.svg";
 import brandWhatsapp from "@tabler/icons/outline/brand-whatsapp.svg";
 import brandX from "@tabler/icons/outline/brand-x.svg";
 import briefcase from "@tabler/icons/outline/briefcase.svg";
+import bulb from "@tabler/icons/outline/bulb.svg";
 import calendarEvent from "@tabler/icons/outline/calendar-event.svg";
 import chartBar from "@tabler/icons/outline/chart-bar.svg";
 import chevronDown from "@tabler/icons/outline/chevron-down.svg";
@@ -33,6 +38,7 @@ import x from "@tabler/icons/outline/x.svg";
 
 export const ICONS = {
   "arrow-left": arrowLeft,
+  "arrow-right": arrowRight,
   "arrow-up": arrowUp,
   article,
   book,
@@ -41,10 +47,11 @@ export const ICONS = {
   "brand-whatsapp": brandWhatsapp,
   "brand-x": brandX,
   briefcase,
+  bulb,
   "calendar-event": calendarEvent,
-  "chart-bar": chartBar,
   "caret-down": caretDown,
   "caret-right": caretRight,
+  "chart-bar": chartBar,
   "chevron-down": chevronDown,
   "chevron-left": chevronLeft,
   "chevron-right": chevronRight,
@@ -55,8 +62,11 @@ export const ICONS = {
   "file-type-pdf": fileTypePdf,
   history,
   "layout-dashboard": layoutDashboard,
+  mail: mailFilled,
+  "map-pin": mapPinFilled,
   menu,
   news,
+  phone: phoneFilled,
   "photo-up": photoUp,
   plus,
   school,

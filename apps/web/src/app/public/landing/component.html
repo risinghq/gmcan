@@ -79,7 +79,7 @@
         </a>
         <a class="text-link sidenav-item login-link" routerLink="/login" (click)="sidenav.close()">
           {{ language.login }}
-          <img class="login-icon" src="/img/icons/login.svg" alt="" />
+          <app-icon class="login-icon" name="arrow-right" />
         </a>
         <a class="button join-button" routerLink="/join-us" routerLinkActive="active" (click)="sidenav.close()">
           {{ language.join }}
@@ -181,7 +181,7 @@
           </div>
           <a class="text-link login-link" routerLink="/login">
             {{ language.login }}
-            <img class="login-icon" src="/img/icons/login.svg" alt="" />
+            <app-icon class="login-icon" name="arrow-right" />
           </a>
         </div>
         <nav class="down-bar-div">
@@ -271,7 +271,7 @@
             <div class="footer-title">{{ language.contactUs }}</div>
             <div class="footer-info">
               <div class="footer-icon-div">
-                <img class="footer-icon" src="/img/icons/location.svg" alt="" />
+                <app-icon class="footer-icon" name="map-pin" />
               </div>
               <div class="footer-text">
                 <div class="footer-text-title">
@@ -283,14 +283,14 @@
             <div class="footer-info-2 footer-contacts">
               <a class="footer-contact" [href]="'mailto:' + groupInfo().email">
                 <span class="footer-icon-div">
-                  <img class="footer-icon" src="/img/icons/mail.svg" alt="" />
+                  <app-icon class="footer-icon" name="mail" />
                 </span>
                 <span class="footer-text footer-direction">{{ groupInfo().email }}</span>
               </a>
               @if (groupInfo().phone) {
               <a class="footer-contact" [href]="phoneHref()">
                 <span class="footer-icon-div">
-                  <img class="footer-icon" src="/img/icons/phone.svg" alt="" />
+                  <app-icon class="footer-icon" name="phone" />
                 </span>
                 <span class="footer-text footer-direction">{{ groupInfo().phone }}</span>
               </a>
