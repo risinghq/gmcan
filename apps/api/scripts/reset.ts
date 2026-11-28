@@ -104,14 +104,29 @@ function runRemoteSql(name: string, sql: string) {
   wrangler("d1", "execute", "gmcan", "--remote", "--yes", "--file", file);
 }
 
-/** An FTS table's shadow tables share its name as a prefix and go when it does. */
+/**
+ * D1 checks foreign keys on every DROP TABLE, so a table goes only once no remaining table references it.
+ * An FTS table's shadow tables share its name as a prefix and go when it does.
+ */
 function dropTables(tables: Array<{ name: string; sql: string }>): string {
   const virtual = tables.filter((table) => /^create virtual table/i.test(table.sql)).map((table) => table.name);
-  const plain = tables
-    .map((table) => table.name)
-    .filter((name) => !virtual.some((owner) => name === owner || name.startsWith(`${owner}_`)));
-  const drops = [...virtual, ...plain].map((name) => `DROP TABLE "${name}";`);
-  return ["PRAGMA defer_foreign_keys = on;", ...drops].join("\n");
+  let remaining = tables
+    .filter((table) => !virtual.some((owner) => table.name === owner || table.name.startsWith(`${owner}_`)))
+    .map((table) => ({ name: table.name, parents: referencedTables(table) }));
+
+  const order = [...virtual];
+  while (remaining.length > 0) {
+    const leaves = remaining.filter((table) => !remaining.some((other) => other.parents.has(table.name)));
+    if (leaves.length === 0) throw new Error(`Foreign keys form a cycle among ${remaining.map((t) => t.name)}`);
+    order.push(...leaves.map((table) => table.name));
+    remaining = remaining.filter((table) => !leaves.includes(table));
+  }
+  return order.map((name) => `DROP TABLE "${name}";`).join("\n");
+}
+
+function referencedTables(table: { name: string; sql: string }): Set<string> {
+  const parents = [...table.sql.matchAll(/references\s+["`]?(\w+)/gi)].map((match) => match[1] ?? "");
+  return new Set(parents.filter((parent) => parent !== table.name));
 }
 
 function dumpData(): string {
