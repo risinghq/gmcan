@@ -7,8 +7,8 @@ import {
   MatDialogContent,
   MatDialogTitle,
 } from "@angular/material/dialog";
+import type { MemberPublishability } from "@gmcan/contracts/admin";
 
-import type { MemberPublishability } from "../models/member";
 import { publishabilityStatus } from "./utils";
 
 interface PublishabilityDialogData {

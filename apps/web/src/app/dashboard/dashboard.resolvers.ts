@@ -1,7 +1,6 @@
 import { inject } from "@angular/core";
 import { ResolveFn } from "@angular/router";
 import { primaryName } from "@app/shared/forms/locale-form";
-import type { AdminMemberListItem } from "@app/shared/models/admin-list";
 import type { Derive } from "@app/shared/routing/derived-data";
 import { type AdminEvent, EventService, type EventItem } from "@app/shared/services/event.service";
 import { MemberService } from "@app/shared/services/member.service";
@@ -11,6 +10,7 @@ import { PublicationService } from "@app/shared/services/publication.service";
 import { type AdminUniversity, type JournalItem, RefService } from "@app/shared/services/ref.service";
 import { ResearchLinesService } from "@app/shared/services/research-lines.service";
 import { personName } from "@app/shared/utils/person-name";
+import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 import type { AdminMember, AdminNews, AdminProject, AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
 import { map } from "rxjs";
 

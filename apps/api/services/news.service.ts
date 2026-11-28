@@ -1,3 +1,4 @@
+import type { AdminNewsListItem, AdminNewsListQuery, AdminNewsListResponse } from "@gmcan/contracts/admin";
 import { type RawBuilder, sql } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../db/client.js";
@@ -6,7 +7,6 @@ import type { LocalizedTranslations } from "../lib/admin-translations.js";
 import { ftsPrefixQuery } from "../lib/fts.js";
 import { defaultLocaleValue } from "../lib/locales.js";
 import { type Locale } from "../lib/public-locale.js";
-import type { AdminNewsListItem, AdminNewsListQuery, AdminNewsListResponse } from "./admin-list.types.js";
 import { resolveAssetAccessUrl, resolveAssetAccessUrls } from "./assets/service.js";
 import { resolveMemberPhotoViews } from "./member-photo.service.js";
 import { newSlug } from "./slug.service.js";

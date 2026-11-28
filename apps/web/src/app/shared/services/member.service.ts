@@ -7,11 +7,12 @@ import type {
   MemberProfileWrite,
   MemberWrite,
 } from "@gmcan/contracts/admin";
+import type { AdminMemberListItem } from "@gmcan/contracts/admin";
+import type { MemberPublishability } from "@gmcan/contracts/admin";
 import type { MemberTypeCode, PublicMember, PublicMemberProfile } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
-import type { AdminMemberListItem } from "../models/admin-list";
-import type { MemberGroup, MemberPublishability } from "../models/member";
+import type { MemberGroup } from "../models/member";
 import { GLOBAL } from "./global";
 
 @Injectable({ providedIn: "root" })

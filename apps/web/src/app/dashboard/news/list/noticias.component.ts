@@ -19,12 +19,12 @@ import { EmptyListComponent } from "@app/shared/components/empty-list.component"
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
 import { StatusChipComponent, type StatusTone } from "@app/shared/components/status-chip.component";
-import type { AdminNewsListItem, AdminNewsSortBy } from "@app/shared/models/admin-list";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { NewsService } from "@app/shared/services/news.service";
 import { TabStateService } from "@app/shared/services/tab-state.service";
 import { PAGE_SIZE } from "@app/shared/tables/list-table";
 import { dateText } from "@app/shared/utils/date";
+import type { AdminNewsListItem, AdminNewsSortBy } from "@gmcan/contracts/admin";
 
 const STATUS_TONES: Record<AdminNewsListItem["statusCode"], StatusTone> = {
   published: "ready",
@@ -36,7 +36,7 @@ interface NewsListItem {
   id: number;
   title: string;
   publishedAtLabel: string;
-  categoryName: string;
+  categoryName: string | null;
   authorName: string;
   authorPhotoUrl: string | null;
   authorPhotoAlt: string;

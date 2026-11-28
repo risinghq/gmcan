@@ -48,3 +48,32 @@ export interface AdminMember extends MemberWrite {
   photoUrl: string | null;
   photoAlt: string;
 }
+
+export const MemberPublishabilitySchema = z.object({
+  publishable: z.boolean(),
+  /** The names of the fields that keep the member off the public site. */
+  missing: z.array(z.string()),
+});
+
+export const AdminMemberListItemSchema = z.object({
+  id: z.number(),
+  dni: z.string(),
+  email: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+  maternalName: z.string().nullable(),
+  birthDate: z.string().nullable(),
+  bio: z.string().nullable(),
+  isActive: z.number(),
+  roleCode: RoleCodeSchema,
+  memberTypeCode: MemberTypeCodeSchema,
+  memberTypeName: z.string(),
+  prefixCode: PrefixCodeSchema.nullable(),
+  prefixName: z.string().nullable(),
+  photoUrl: z.string().nullable(),
+  photoAlt: z.string(),
+  publishability: MemberPublishabilitySchema,
+});
+
+export type MemberPublishability = z.infer<typeof MemberPublishabilitySchema>;
+export type AdminMemberListItem = z.infer<typeof AdminMemberListItemSchema>;
