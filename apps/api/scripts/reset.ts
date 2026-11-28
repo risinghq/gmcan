@@ -131,8 +131,9 @@ function referencedTables(table: { name: string; sql: string }): Set<string> {
 
 function dumpData(): string {
   const dbDir = join(stateDir, "v3/d1/miniflare-D1DatabaseObject");
-  const file = readdirSync(dbDir).find((name) => name.endsWith(".sqlite"));
-  if (!file) throw new Error(`No local D1 database under ${dbDir}`);
+  const files = readdirSync(dbDir).filter((name) => name.endsWith(".sqlite") && name !== "metadata.sqlite");
+  const [file] = files;
+  if (!file || files.length > 1) throw new Error(`Expected one local D1 database under ${dbDir}, found ${files}`);
   const sqlite = new Database(join(dbDir, file), { readonly: true });
   const tables = sqlite
     .query<{ name: string }, []>("select name from sqlite_master where type = 'table' order by rowid")
