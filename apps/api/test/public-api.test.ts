@@ -220,6 +220,7 @@ describe("public home", () => {
     expect(home.publications).toHaveLength(HOME_PUBLICATIONS);
     expect(home.publications[0]!.authors).toMatchObject([{ kind: "registered", memberId }]);
     expect(home.news.map((item) => item.id)).toEqual([newsIds.published]);
+    expect(home.newsCount).toBe(1);
     const projectIds = home.ongoingProjects.map((project) => project.id);
     expect(projectIds).toContain(ongoing);
     expect(projectIds).not.toContain(ended);

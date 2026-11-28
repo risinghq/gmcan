@@ -1,40 +1,31 @@
-import type { PublicationDisplay } from "@app/shared/publication-display";
-import type {
-  PublicGroup,
-  PublicGroupTopic,
-  PublicNewsListItem,
-  PublicProject,
-  PublicPublicationWithAuthors,
-  PublicationKindCode,
-} from "@gmcan/contracts/public";
-
-export type HomePublicacion = PublicationDisplay<PublicPublicationWithAuthors>;
-
-export type HomeProyecto = PublicProject & {
-  fechaI: string;
-};
-
-export type HomeNewsItem = PublicNewsListItem & {
-  newsTypeNameLabel: string;
-  authorNameLabel: string;
-  publishedAtLabel: string;
-};
-
-export type HomeViewModel = {
-  info: PublicGroup;
-  publicaciones: HomePublicacion[];
-  proyectos: HomeProyecto[];
-  newsItems: HomeNewsItem[];
-  featuredNews: HomeNewsItem | null;
-  linesPreview: PublicGroupTopic[];
-  metodos: PublicGroupTopic[];
-  counters: HomeCounter[];
-  aboutUs: string[];
-};
+import type { WorkCard } from "@app/shared/components/work-card.component";
+import type { PublicGroupTopic, PublicationKindCode } from "@gmcan/contracts/public";
 
 export type HomeCounter = {
   value: number;
   label: string;
   link: string;
   queryParams?: { type: PublicationKindCode };
+};
+
+export type HomeNewsItem = {
+  slug: string;
+  title: string;
+  kind: string;
+  publishedAt: string;
+  dateLabel: string;
+  author: string;
+};
+
+export type HomeViewModel = {
+  summary: string;
+  counters: HomeCounter[];
+  researchLines: PublicGroupTopic[];
+  methods: PublicGroupTopic[];
+  recentWork: WorkCard[];
+  publicationTotal: number;
+  groupPhoto: string | null;
+  groupEmail: string;
+  news: HomeNewsItem[];
+  newsTotal: number;
 };

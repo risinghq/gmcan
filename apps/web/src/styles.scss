@@ -331,6 +331,12 @@ circle {
   }
 }
 
+.action-link {
+  @extend %underline-on-hover;
+  font-weight: 600;
+  color: var(--green-dark);
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -431,6 +437,30 @@ circle {
       outline-offset: 2px;
     }
   }
+}
+
+.surface-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: #ffffff;
+  transition: border-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  &:hover {
+    border-color: var(--green);
+  }
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .clickable-row {
