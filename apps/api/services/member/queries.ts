@@ -1,25 +1,14 @@
-import type {
-  AdminMember,
-  AdminMemberListItem,
-  AuthorCandidate,
-  MemberCreate,
-  MemberProfileWrite,
-  MemberPublishability,
-  MemberWrite,
-} from "@gmcan/contracts/admin";
-import type { Compilable, Expression, RawBuilder, SqlBool } from "kysely";
+import type { AdminMember, AdminMemberListItem, AuthorCandidate, MemberPublishability } from "@gmcan/contracts/admin";
 
-import { atomic, db, insertedId, lastInsertId, readBatch } from "../db/client.js";
-import type { MemberTypeCode } from "../db/schema.js";
-import { SUPPORTED_LOCALES } from "../lib/locales.js";
-import { hashPassword } from "../lib/password.js";
-import { type Locale } from "../lib/public-locale.js";
-import { assetUrl } from "./assets/urls.js";
-import { memberFullName, withMemberPhoto } from "./member-photo.service.js";
-import { memberPublishability, publicLocalizedMemberSelectQuery } from "./member-read-model.js";
-import { listProjectsLocalized } from "./project.service.js";
-import { listPublications } from "./publication.service.js";
-import { newSlug } from "./slug.service.js";
+import { db, readBatch } from "../../db/client.js";
+import type { MemberTypeCode } from "../../db/schema.js";
+import { SUPPORTED_LOCALES } from "../../lib/locales.js";
+import type { Locale } from "../../lib/public-locale.js";
+import { assetUrl } from "../assets/urls.js";
+import { memberFullName, withMemberPhoto } from "../member-photo.service.js";
+import { memberPublishability, publicLocalizedMemberSelectQuery } from "../member-read-model.js";
+import { listProjectsLocalized } from "../project/queries.js";
+import { listPublications } from "../publication/queries.js";
 
 export async function listMembersLocalized(locale: Locale) {
   const rows = await publicLocalizedMemberSelectQuery(locale).execute();
@@ -188,28 +177,6 @@ export async function verifyEmailExists(email: string) {
   return db.selectFrom("member").select("id").where("email", "=", email).executeTakeFirst();
 }
 
-function memberTranslationRows(memberId: number | RawBuilder<number>, translations: MemberWrite["translations"]) {
-  return db
-    .insertInto("member_translation")
-    .values(Object.entries(translations).map(([locale, tr]) => ({ memberId, locale, bio: tr.bio })));
-}
-
-function profileRow(data: MemberProfileWrite) {
-  return {
-    email: data.email,
-    firstName: data.firstName,
-    lastName: data.lastName,
-    maternalName: data.maternalName,
-    birthDate: data.birthDate || null,
-    prefixCode: data.prefixCode,
-    genderCode: data.genderCode,
-  };
-}
-
-function adminRow(data: MemberWrite) {
-  return { ...profileRow(data), isActive: data.isActive, roleCode: data.roleCode, memberTypeCode: data.memberTypeCode };
-}
-
 export async function getAdminMember(id: number): Promise<AdminMember | undefined> {
   const [members, translations] = await readBatch([
     db
@@ -243,46 +210,6 @@ export async function getAdminMember(id: number): Promise<AdminMember | undefine
   };
 }
 
-export async function createMember(data: MemberCreate) {
-  const now = new Date().toISOString();
-  const memberId = lastInsertId("member");
-  const results = await atomic([
-    db.insertInto("member").values({
-      ...adminRow(data),
-      slug: await newSlug("member", `${data.firstName} ${data.lastName}`),
-      dni: data.dni,
-      passwordHash: await hashPassword(data.password),
-      createdAt: now,
-      updatedAt: now,
-    }),
-    memberTranslationRows(memberId, data.translations),
-  ]);
-  return insertedId(results, 0);
-}
-
-export async function updateMember(id: number, data: MemberWrite) {
-  await atomic([
-    db
-      .updateTable("member")
-      .set({ ...adminRow(data), updatedAt: new Date().toISOString() })
-      .where("id", "=", id),
-    db.deleteFrom("member_translation").where("memberId", "=", id),
-    memberTranslationRows(id, data.translations),
-  ]);
-}
-
-/** A member's own write: it cannot reach the role, the active flag, the type or the DNI. */
-export async function updateMemberProfile(id: number, data: MemberProfileWrite) {
-  await atomic([
-    db
-      .updateTable("member")
-      .set({ ...profileRow(data), updatedAt: new Date().toISOString() })
-      .where("id", "=", id),
-    db.deleteFrom("member_translation").where("memberId", "=", id),
-    memberTranslationRows(id, data.translations),
-  ]);
-}
-
 export async function getMemberPublishability(id: number): Promise<MemberPublishability> {
   const member = await db
     .selectFrom("member")
@@ -292,43 +219,4 @@ export async function getMemberPublishability(id: number): Promise<MemberPublish
 
   if (!member) return { publishable: false, missing: ["member"] };
   return memberPublishability(member);
-}
-
-export async function deleteMember(id: number) {
-  await db.deleteFrom("member").where("id", "=", id).execute();
-}
-
-/**
- * The queries that change a password, end the member's sessions and spend their reset token, so
- * neither a stolen session nor an emailed link outlives the password. `keepSessionId` spares the
- * session that made the change. `guard` makes every query apply only while it holds, so a batch
- * that lost a race changes nothing. The password update comes first: its affected-row count says
- * whether the guard held. The reset row goes last because the guard may read it.
- */
-export async function passwordChangeQueries(
-  memberId: number,
-  newPassword: string,
-  options: { keepSessionId?: string; guard?: Expression<SqlBool> } = {},
-): Promise<Compilable[]> {
-  const { keepSessionId, guard } = options;
-  return [
-    db
-      .updateTable("member")
-      .set({ passwordHash: await hashPassword(newPassword), updatedAt: new Date().toISOString() })
-      .where("id", "=", memberId)
-      .$if(guard !== undefined, (qb) => qb.where(guard as Expression<SqlBool>)),
-    db
-      .deleteFrom("session")
-      .where("memberId", "=", memberId)
-      .$if(keepSessionId !== undefined, (qb) => qb.where("id", "!=", keepSessionId as string))
-      .$if(guard !== undefined, (qb) => qb.where(guard as Expression<SqlBool>)),
-    db
-      .deleteFrom("password_reset")
-      .where("memberId", "=", memberId)
-      .$if(guard !== undefined, (qb) => qb.where(guard as Expression<SqlBool>)),
-  ];
-}
-
-export async function updatePassword(memberId: number, newPassword: string, keepSessionId?: string) {
-  await atomic(await passwordChangeQueries(memberId, newPassword, { keepSessionId }));
 }

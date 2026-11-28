@@ -1,8 +1,18 @@
 import { z } from "zod";
 
-import { translationsOf } from "./content.js";
+import { TextSchema } from "../public/common.js";
+import { type Translations, translationsOf } from "./content.js";
 
 export const JournalSchema = z.object({ id: z.number(), name: z.string() });
+
+export const UniversityTranslationSchema = z.object({ name: TextSchema });
+export type UniversityTranslation = z.infer<typeof UniversityTranslationSchema>;
+
+export const EventTranslationSchema = z.object({ name: TextSchema, city: TextSchema, country: TextSchema });
+export type EventTranslation = z.infer<typeof EventTranslationSchema>;
+
+export type UniversityTranslations = Translations<UniversityTranslation>;
+export type EventTranslations = Translations<EventTranslation>;
 
 export const AdminUniversitySchema = z.object({
   id: z.number(),

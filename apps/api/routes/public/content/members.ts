@@ -5,7 +5,7 @@ import { z } from "zod";
 import { notFound } from "../../../lib/errors/app-error.js";
 import { respond } from "../../../lib/respond.js";
 import { validate } from "../../../lib/validate.js";
-import { getMemberProfileLocalized, listMembersLocalized } from "../../../services/member.service.js";
+import { getMemberProfileLocalized, listMembersLocalized } from "../../../services/member/queries.js";
 
 const router = new Hono();
 

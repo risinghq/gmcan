@@ -4,7 +4,7 @@ import { app } from "../app.js";
 import { atomic, db } from "../db/client.js";
 import { hashPassword, verifyPassword } from "../lib/password.js";
 import { putObject } from "../lib/upload.js";
-import { createNews } from "../services/news.service.js";
+import { createNews } from "../services/news/commands.js";
 
 async function newsCount() {
   const row = await db

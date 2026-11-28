@@ -4,7 +4,7 @@ import { permissionsForRole, roleByCode } from "../authz/permissions.js";
 import { can } from "../authz/policy.js";
 import type { Actor, Permission } from "../authz/types.js";
 import { forbidden, unauthorized } from "../lib/errors/app-error.js";
-import { getAccountMember } from "../services/member.service.js";
+import { getAccountMember } from "../services/member/queries.js";
 import { AUTH_EXEMPT_PATHS } from "./auth-exempt.js";
 
 declare module "hono" {

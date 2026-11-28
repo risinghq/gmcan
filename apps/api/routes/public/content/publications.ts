@@ -5,7 +5,7 @@ import { z } from "zod";
 import { notFound } from "../../../lib/errors/app-error.js";
 import { respond } from "../../../lib/respond.js";
 import { validate } from "../../../lib/validate.js";
-import { getPublication, listPublications } from "../../../services/publication.service.js";
+import { getPublication, listPublications } from "../../../services/publication/queries.js";
 
 const router = new Hono();
 const IdParam = z.object({ id: z.coerce.number().int().positive() });

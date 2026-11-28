@@ -55,12 +55,12 @@ Hono app built in [`app.ts`](../apps/api/app.ts), and `scheduled` sweeps expired
 sessions and password reset tokens. A request passes through these layers, top
 to bottom:
 
-| Layer      | Directory                               | Owns                                                                 |
-| ---------- | --------------------------------------- | -------------------------------------------------------------------- |
-| Middleware | [`middleware/`](../apps/api/middleware) | Locale, session, actor loading, permission guards, error mapping     |
-| Routes     | [`routes/`](../apps/api/routes)         | URL, input validation (zod), status codes                            |
-| Services   | [`services/`](../apps/api/services)     | Queries, business rules and response shaping, one file per aggregate |
-| Database   | [`db/`](../apps/api/db)                 | Kysely client on D1, schema types, seed, shared column lists         |
+| Layer      | Directory                               | Owns                                                             |
+| ---------- | --------------------------------------- | ---------------------------------------------------------------- |
+| Middleware | [`middleware/`](../apps/api/middleware) | Locale, session, actor loading, permission guards, error mapping |
+| Routes     | [`routes/`](../apps/api/routes)         | URL, input validation (zod), status codes                        |
+| Services   | [`services/`](../apps/api/services)     | Reads and writes: an aggregate's `queries.ts` and `commands.ts`  |
+| Database   | [`db/`](../apps/api/db)                 | Kysely client on D1, schema types, seed, shared column lists     |
 
 The layers are strict: a route calls services, and a service calls `db/`. A
 route never imports `db/`. The `no-restricted-imports` override for
@@ -110,7 +110,7 @@ so multi-statement writes run as one `atomic()` batch
 the `member` table that keeps `passwordHash` out of responses (`MEMBER_NAME`).
 
 News search is an FTS5 table with triggers, created by the first migration and
-queried from [`services/news.service.ts`](../apps/api/services/news.service.ts).
+queried from [`services/news/queries.ts`](../apps/api/services/news/queries.ts).
 Migrations and seeding are in [database](database.md).
 
 ### Sessions and reset tokens

@@ -13,15 +13,8 @@ import { notFound } from "../../lib/errors/app-error.js";
 import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
-import {
-  createNews,
-  deleteNews,
-  getNewsItem,
-  listAdminNews,
-  type NewsUpsertInput,
-  toAdminNewsView,
-  updateNews,
-} from "../../services/news.service.js";
+import { createNews, deleteNews, updateNews } from "../../services/news/commands.js";
+import { getNewsItem, listAdminNews, toAdminNewsView } from "../../services/news/queries.js";
 
 const router = new Hono();
 const IdParam = z.object({ id: z.coerce.number().int().positive() });
@@ -47,14 +40,14 @@ router.get("/:id", validate("param", IdParam), async (c) => {
 });
 
 router.post("/", validate("json", NewsBody), async (c) => {
-  const data: NewsUpsertInput = c.req.valid("json");
+  const data = c.req.valid("json");
   const id = await createNews(data);
   return created(c, id);
 });
 
 router.put("/:id", validate("param", IdParam), validate("json", NewsBody), async (c) => {
   const { id } = c.req.valid("param");
-  const data: NewsUpsertInput = c.req.valid("json");
+  const data = c.req.valid("json");
   await updateNews(id, data);
   return ok(c);
 });

@@ -23,6 +23,12 @@ import {
   createSoftware,
   deleteEquipment,
   deleteSoftware,
+  updateAbout,
+  updateEquipment,
+  updateGroup,
+  updateSoftware,
+} from "../../services/group/commands.js";
+import {
   getEquipment,
   getSoftware,
   listAdminAbout,
@@ -30,11 +36,7 @@ import {
   listEquipment,
   listSoftware,
   toAdminSoftwareViews,
-  updateAbout,
-  updateEquipment,
-  updateGroup,
-  updateSoftware,
-} from "../../services/group.service.js";
+} from "../../services/group/queries.js";
 
 const router = new Hono();
 const IdParam = z.object({ id: z.coerce.number().int().positive() });

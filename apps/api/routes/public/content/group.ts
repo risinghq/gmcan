@@ -15,7 +15,7 @@ import {
   listEquipment,
   listGroupsLocalized,
   listSoftwareLocalized,
-} from "../../../services/group.service.js";
+} from "../../../services/group/queries.js";
 
 const router = new Hono();
 const IdParam = z.object({ id: z.coerce.number().int().positive() });

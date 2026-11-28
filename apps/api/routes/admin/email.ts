@@ -7,7 +7,8 @@ import { notFound } from "../../lib/errors/app-error.js";
 import { ok } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
-import { updatePassword, verifyEmailExists } from "../../services/member.service.js";
+import { updatePassword } from "../../services/member/commands.js";
+import { verifyEmailExists } from "../../services/member/queries.js";
 
 const router = new Hono();
 router.use("*", requirePermission("content.write"));

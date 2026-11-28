@@ -4,7 +4,8 @@ import { sql } from "kysely";
 
 import { db } from "../db/client.js";
 import { sweepExpiredSessions } from "../middleware/session.js";
-import { createNews, deleteNews, listAdminNews, listPublicNews, updateNews } from "../services/news.service.js";
+import { createNews, deleteNews, updateNews } from "../services/news/commands.js";
+import { listAdminNews, listPublicNews } from "../services/news/queries.js";
 import { globalSearch } from "../services/search.service.js";
 
 type NewsInput = Parameters<typeof createNews>[0];

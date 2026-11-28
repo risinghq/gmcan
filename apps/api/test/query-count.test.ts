@@ -2,8 +2,8 @@ import { beforeAll, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { db, queryInChunks } from "../db/client.js";
-import { listAdminMembers, searchAuthorPool } from "../services/member.service.js";
-import { createNews } from "../services/news.service.js";
+import { listAdminMembers, searchAuthorPool } from "../services/member/queries.js";
+import { createNews } from "../services/news/commands.js";
 import { countQueries } from "./query-counter.js";
 
 async function insertAsset(owner: { table: "member" | "news"; id: number }) {

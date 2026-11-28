@@ -6,11 +6,11 @@ import {
   listGroupsLocalized,
   listPublicMethods,
   listPublicResearchLines,
-} from "./group.service.js";
-import { listMembersLocalized } from "./member.service.js";
-import { listPublicNews } from "./news.service.js";
-import { listProjectsLocalized } from "./project.service.js";
-import { countPublicationsByKind, listPublications } from "./publication.service.js";
+} from "./group/queries.js";
+import { listMembersLocalized } from "./member/queries.js";
+import { listPublicNews } from "./news/queries.js";
+import { listProjectsLocalized } from "./project/queries.js";
+import { countPublicationsByKind, listPublications } from "./publication/queries.js";
 
 async function services(locale: Locale): Promise<string[]> {
   const [group] = await listGroupsLocalized(locale);

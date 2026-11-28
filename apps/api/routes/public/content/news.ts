@@ -9,7 +9,7 @@ import { Hono } from "hono";
 import { notFound } from "../../../lib/errors/app-error.js";
 import { respond } from "../../../lib/respond.js";
 import { validate } from "../../../lib/validate.js";
-import { getPublicNewsDetail, listPublicNews } from "../../../services/news.service.js";
+import { getPublicNewsDetail, listPublicNews } from "../../../services/news/queries.js";
 
 const router = new Hono();
 

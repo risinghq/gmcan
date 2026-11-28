@@ -8,7 +8,7 @@ import { respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { createSession, destroySession } from "../../middleware/session.js";
 import { getAccountView } from "../../services/account.service.js";
-import { getMemberByEmail } from "../../services/member.service.js";
+import { getMemberByEmail } from "../../services/member/queries.js";
 
 const router = new Hono();
 

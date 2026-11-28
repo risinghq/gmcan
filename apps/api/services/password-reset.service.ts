@@ -6,7 +6,8 @@ import { getFrontendUrl } from "../config.js";
 import { atomic, db } from "../db/client.js";
 import { escapeHtml } from "../lib/html.js";
 import type { Mail } from "../lib/mail.js";
-import { getMemberByEmail, passwordChangeQueries } from "./member.service.js";
+import { passwordChangeQueries } from "./member/commands.js";
+import { getMemberByEmail } from "./member/queries.js";
 
 const RESET_LIFETIME_MS = 24 * 60 * 60 * 1000;
 
