@@ -7,10 +7,11 @@ bun run dev
 ```
 
 `mise install` installs the Bun, Node and gitleaks versions pinned in
-[`mise.toml`](../mise.toml). `bun run setup` installs the dependencies, copies
+[`mise.toml`](../mise.toml). `bun run setup` copies
+[`.env.example`](../.env.example) to `.env` and
 [`apps/api/.dev.vars.example`](../apps/api/.dev.vars.example) to
-`apps/api/.dev.vars` if it is missing, creates the tables and fills them with
-sample content and files. `bun run dev` starts the API under `wrangler dev` on
+`apps/api/.dev.vars` where they are missing, installs the dependencies, then
+runs `bun run reset`. `bun run dev` starts the API under `wrangler dev` on
 <http://localhost:3000> and the web app under `ng serve` on
 <http://localhost:4200>.
 
@@ -19,15 +20,19 @@ No Cloudflare account is needed. Wrangler emulates D1 and R2 under
 
 ## Sign in
 
-The seed prints the password it gave every sample member:
-
-```text
-[seed] Seeded members sign in with the generated password: ...
+```console
+$ bun run reset
+...
+Sign in at http://localhost:4200/login with the password password123:
+  administrator   admin@gmcan.dev
+  researcher      researcher@gmcan.dev
+  visitor         visitor@gmcan.dev
+29 more sample members share it. db/seed/data/members.json lists them.
 ```
 
-Sign in at <http://localhost:4200/login> as `admin@gmcan.dev`. Set
-`SEED_PASSWORD` to choose the password instead
-([database](database.md#sample-data)).
+`bun run reset` deletes the local database and bucket and fills them again with
+the sample data ([database](database.md#sample-data)). Run it whenever local
+data gets in the way. The password is `SEED_PASSWORD` in `.env`.
 
 ## Preview the production build
 
@@ -46,7 +51,9 @@ Run from the repository root.
 
 | Command                  | What it does                                                       |
 | ------------------------ | ------------------------------------------------------------------ |
-| `bun run setup`          | Install dependencies, write `.dev.vars`, migrate and seed          |
+| `bun run setup`          | Write `.env` and `.dev.vars`, install dependencies, reset the data |
+| `bun run reset`          | Replace the local database and bucket with the sample data         |
+| `bun run reset:remote`   | Replace the deployed database and bucket with the sample data      |
 | `bun run dev`            | API on port 3000 and `ng serve` on port 4200                       |
 | `bun run preview`        | Production build of both Workers on port 4200                      |
 | `bun run check`          | Lint, typecheck, test, build and `styles:classes`, as CI runs them |

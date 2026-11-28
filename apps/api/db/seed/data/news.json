@@ -3,7 +3,7 @@
     "id": 55,
     "statusCode": "published",
     "publishedAt": "2020-12-29",
-    "authorEmail": "jrojast@unmsm.edu.pe",
+    "authorEmail": "researcher@gmcan.dev",
     "newsKindCode": "research",
     "translations": {
       "es": {
@@ -23,7 +23,7 @@
     "id": 56,
     "statusCode": "published",
     "publishedAt": "2022-11-10",
-    "authorEmail": "jrojast@unmsm.edu.pe",
+    "authorEmail": "researcher@gmcan.dev",
     "newsKindCode": "research",
     "translations": {
       "es": {
@@ -43,7 +43,7 @@
     "id": 57,
     "statusCode": "published",
     "publishedAt": "2022-10-17",
-    "authorEmail": "jrojast@unmsm.edu.pe",
+    "authorEmail": "researcher@gmcan.dev",
     "newsKindCode": "general",
     "translations": {
       "es": {
@@ -63,7 +63,7 @@
     "id": 58,
     "statusCode": "published",
     "publishedAt": "2022-10-24",
-    "authorEmail": "jrojast@unmsm.edu.pe",
+    "authorEmail": "researcher@gmcan.dev",
     "newsKindCode": "event",
     "translations": {
       "es": {
@@ -83,7 +83,7 @@
     "id": 59,
     "statusCode": "published",
     "publishedAt": "2024-06-03",
-    "authorEmail": "rguzmana@unmsm.edu.pe",
+    "authorEmail": "robert.guzman@gmcan.dev",
     "newsKindCode": "research",
     "translations": {
       "es": {
@@ -103,7 +103,7 @@
     "id": 60,
     "statusCode": "published",
     "publishedAt": "2024-06-11",
-    "authorEmail": "crojasa@unmsm.edu.pe",
+    "authorEmail": "chachi.rojas@gmcan.dev",
     "newsKindCode": "event",
     "translations": {
       "es": {

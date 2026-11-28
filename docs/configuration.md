@@ -32,7 +32,6 @@ Values in `.dev.vars` override `vars` locally.
 | `INSTITUTIONAL_EMAIL`  | none                    | Address that receives membership requests. Must be a valid email when set.                     |
 | `SUPPORTED_LOCALES`    | `es,en`                 | Comma-separated locale codes ([localization](localization.md)).                                |
 | `DEFAULT_LOCALE`       | first supported locale  | Locale used when a request names none that is supported.                                       |
-| `SEED_PASSWORD`        | generated               | Password the seed gives every sample member, at least 8 characters. Read only by the seed.     |
 
 File URLs in API responses take the origin of the request
 ([assets](assets.md#serving-files)), so the API has no setting for its own URL.

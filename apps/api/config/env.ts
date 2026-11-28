@@ -12,7 +12,6 @@ const EnvSchema = z
     EMAIL_FROM: z.email("EMAIL_FROM must be an email address").optional(),
     RESEND_API_KEY: z.string().min(1, "RESEND_API_KEY must not be empty").optional(),
     INSTITUTIONAL_EMAIL: z.email("INSTITUTIONAL_EMAIL must be an email address").optional(),
-    SEED_PASSWORD: z.string().min(8).optional(),
     SUPPORTED_LOCALES: z.string().optional(),
     DEFAULT_LOCALE: z.string().optional(),
   })

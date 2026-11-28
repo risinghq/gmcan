@@ -1,0 +1,39 @@
+name: reset
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: production-data
+
+permissions:
+  contents: read
+
+jobs:
+  reset:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    environment:
+      name: production
+      url: ${{ env.SITE }}
+    env:
+      SITE: https://gmcan-web.empirical.workers.dev
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - run: bun install --frozen-lockfile
+      - run:
+          cp .env.example .env && cp apps/api/.dev.vars.example
+          apps/api/.dev.vars
+      - run: bun run reset:remote
+      - name: The sample administrator signs in
+        run: |
+          set -a && . ./.env && set +a
+          status=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$SITE/admin/auth/login" \
+            -H 'Content-Type: application/json' -H "Origin: $SITE" \
+            -d "{\"email\":\"admin@gmcan.dev\",\"password\":\"$SEED_PASSWORD\"}")
+          echo "login returned $status"
+          test "$status" = 200

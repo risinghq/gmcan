@@ -1,6 +1,3 @@
-import { randomBytes } from "node:crypto";
-
-import { env } from "../../config/env.js";
 import { hashPassword } from "../../lib/password.js";
 import { db } from "../client.js";
 import { insertInChunks } from "./chunks.js";
@@ -13,27 +10,19 @@ export async function memberIdsByEmail(): Promise<Map<string, number>> {
   return new Map(rows.map((row) => [row.email, row.id]));
 }
 
-export async function seedMembers() {
-  await insertMembers();
+export async function seedMembers(password: string) {
+  await insertMembers(password);
   const ids = await memberIdsByEmail();
   await insertMemberTranslations(ids);
   await insertMemberGroups(ids);
 }
 
-async function insertMembers() {
-  const existing = new Set((await db.selectFrom("member").select("email").execute()).map((member) => member.email));
-  const newMembers = seedData.members.filter((member) => !existing.has(member.email));
-  if (newMembers.length === 0) return;
-
-  const password = env.SEED_PASSWORD ?? randomBytes(12).toString("base64url");
-  if (env.SEED_PASSWORD === undefined) {
-    console.log(`[seed] Seeded members sign in with the generated password: ${password}`);
-  }
+async function insertMembers(password: string) {
   const passwordHash = await hashPassword(password);
 
   await insertInChunks(
-    newMembers.map((member) => ({
-      dni: `seed-${seedData.members.indexOf(member) + 1}`,
+    seedData.members.map((member, index) => ({
+      dni: `seed-${index + 1}`,
       email: member.email,
       passwordHash,
       firstName: member.firstName,

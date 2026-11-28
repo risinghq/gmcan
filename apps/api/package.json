@@ -20,14 +20,14 @@
   "type": "module",
   "main": "worker.ts",
   "scripts": {
-    "setup": "test -f .dev.vars || cp .dev.vars.example .dev.vars; bun run migrate && bun run seed",
+    "setup": "test -f .dev.vars || cp .dev.vars.example .dev.vars; bun run reset",
     "start": "wrangler dev --port 3000",
     "deploy": "wrangler deploy",
     "typegen": "wrangler types --strict-vars=false",
     "migrate": "wrangler d1 migrations apply gmcan --local",
     "migrate:remote": "wrangler d1 migrations apply gmcan --remote",
-    "seed": "bun scripts/seed.ts",
-    "seed:remote": "bun scripts/seed.ts --remote"
+    "reset": "bun --env-file=../../.env scripts/reset.ts",
+    "reset:remote": "bun --env-file=../../.env scripts/reset.ts --remote"
   },
   "dependencies": {
     "@gmcan/contracts": "workspace:*",

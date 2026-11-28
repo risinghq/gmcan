@@ -56,15 +56,20 @@ publications, then uploads sample files to R2 and binds them
 ([assets](assets.md)).
 
 ```sh
-SEED_PASSWORD=password123 bun run --filter api seed          # local
-SEED_PASSWORD=<password> bun run --filter api seed:remote    # the deployed database and bucket
+bun run reset          # the local database and bucket
+bun run reset:remote   # the deployed database and bucket
 ```
 
-Every seeded member gets the password in `SEED_PASSWORD`, or a generated one the
-seed prints. `admin@gmcan.dev` is the administrator; seeded researchers and a
-visitor sign in the same way. Run the seed on a migrated, empty database. For
-`seed:remote` the data and files are built locally, then pushed with
-`wrangler d1 execute --remote` and `wrangler r2 object put --remote`.
+Both read `SEED_PASSWORD` from the root `.env` and give it to every sample
+member. The sample data is in [`db/seed/data`](../apps/api/db/seed/data); every
+member email is on `gmcan.dev`.
+
+`reset` deletes `apps/api/.wrangler/state`, applies the migrations and seeds.
+`reset:remote` seeds a scratch copy the same way, then drops every table of the
+deployed database, applies the migrations, and loads the copy's rows with
+`wrangler d1 execute --remote`. It uploads the files with
+`wrangler r2 object put --remote` and deletes the old objects the new rows no
+longer name. Both print the accounts to sign in with.
 
 ## Tables
 

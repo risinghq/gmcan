@@ -78,17 +78,18 @@ Run from `apps/api` unless noted. The Workers free plan is enough.
    bun run deploy
    ```
 
-6. Seed the database ([database](database.md#sample-data)). The migrations
-   insert no rows; the seed creates the locales, roles, lookup values and the
-   administrator. The remote database and bucket must be empty.
+6. Fill the database ([database](database.md#sample-data)). The migrations
+   insert no rows; the reset creates the locales, roles, lookup values, the
+   administrator and the sample content. It replaces whatever the deployed
+   database and bucket hold.
 
    ```sh
-   SEED_PASSWORD=<at least 8 characters> bun run seed:remote
+   bun run reset:remote
    ```
 
-   The seed also creates 20 sample accounts that share the password: one
-   administrator, four researchers and fifteen visitors. Delete or change them
-   from the dashboard before you publish the site.
+   It gives the 32 sample accounts the `SEED_PASSWORD` from `.env`. Change that
+   password before you run it against a site you publish, and delete or change
+   the sample accounts from the dashboard.
 
 7. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the `production`
    environment of the GitHub repository.
@@ -104,7 +105,7 @@ curl -s 'https://<site>/api/news?pageSize=1'
 curl -s -o /dev/null -w '%{http_code}\n' https://<site>/
 curl -si -X POST https://<site>/admin/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"admin@gmcan.dev","password":"<seed password>"}'
+  -d '{"email":"admin@gmcan.dev","password":"<SEED_PASSWORD>"}'
 ```
 
 `bunx wrangler tail gmcan-web` and `bunx wrangler tail gmcan-api` stream logs.
@@ -118,6 +119,19 @@ minute ([caching](caching.md)).
 ([`sweepExpiredSessions`](../apps/api/middleware/session.ts)) and expired
 password reset tokens
 ([`sweepExpiredResets`](../apps/api/services/password-reset.service.ts)).
+
+## Reset the sample data
+
+```sh
+gh workflow run reset.yml
+```
+
+[`.github/workflows/reset.yml`](../.github/workflows/reset.yml) runs
+`bun run reset:remote` with the `production` secrets and the password in
+[`.env.example`](../.env.example), then fails unless `admin@gmcan.dev` signs in.
+It replaces every row and file of the deployment
+([database](database.md#sample-data)). With a token in `.env`,
+`bun run reset:remote` does the same from a checkout.
 
 ## Start over
 
