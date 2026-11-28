@@ -2,6 +2,7 @@ name: ci
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [master]
 
@@ -23,13 +24,16 @@ jobs:
           fetch-depth: 2
       - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
       # Production applies each migration once by name, so an edit to an applied file never reaches it.
+      # The schema-reset label marks a rewrite that reaches production only through the reset workflow.
       # A pull request checks out its merge commit, whose first parent is the base branch.
       - name: Applied migrations are unchanged
-        if: github.event_name == 'pull_request'
+        if:
+          github.event_name == 'pull_request' &&
+          !contains(github.event.pull_request.labels.*.name, 'schema-reset')
         run: |
           changed=$(git diff --name-only --diff-filter=MDR HEAD^1 HEAD -- apps/api/migrations)
           if [ -n "$changed" ]; then
-            echo "::error::Add a new migration instead of editing an applied one: $changed"
+            echo "::error::Add a new migration instead of editing an applied one, or label the PR schema-reset: $changed"
             exit 1
           fi
       - run: bun install --frozen-lockfile

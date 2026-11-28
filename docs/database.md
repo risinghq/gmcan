@@ -19,9 +19,15 @@ bun run --filter api migrate:remote   # the deployed database
 
 To change the schema, add the next numbered file (`<number>_<name>.sql`, after
 the highest in the directory) and update the matching interface in
-[`db/schema.ts`](../apps/api/db/schema.ts), which only types the queries. Edit
-no applied migration. While the data is disposable, you can instead delete
-`apps/api/.wrangler/state` and migrate again.
+[`db/schema.ts`](../apps/api/db/schema.ts), which only types the queries. CI
+fails a pull request that edits, renames or deletes an applied migration,
+because production would never run the edit.
+
+While the data is disposable, a pull request may rewrite the migrations instead,
+for example to squash them into one. Label it `schema-reset`, which skips that
+check. After it deploys, run the reset workflow ([sample data](#sample-data)):
+the remote reset drops every table, including the migration record, and applies
+the files from the start.
 
 ## Transactions
 
