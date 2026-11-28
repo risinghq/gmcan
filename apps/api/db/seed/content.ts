@@ -23,7 +23,6 @@ export async function seedNews() {
       slug: slugs[index] ?? "",
       statusCode: item.statusCode,
       publishedAt: item.publishedAt,
-      priority: null,
       authorId: memberId(members, item.authorEmail),
       newsKindCode: item.newsKindCode,
       createdAt: item.publishedAt,

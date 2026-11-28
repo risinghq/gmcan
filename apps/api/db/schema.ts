@@ -225,7 +225,6 @@ export interface NewsTable {
   slug: string;
   statusCode: NewsStatusCode;
   publishedAt: DateString;
-  priority: number | null;
   authorId: number;
   newsKindCode: NewsKindCode;
   photoAssetId: AssetRef;

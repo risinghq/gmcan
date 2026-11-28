@@ -18,7 +18,6 @@ function newsItem(id: number, asset: string | null): PublicNewsListItem {
     summary: "Resumen",
     publishedAt: "2024-06-11",
     asset,
-    priority: null,
     authorId: 1,
     authorSlug: "ana-torres",
     newsKindCode: "event",

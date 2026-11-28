@@ -18,7 +18,6 @@ export const PublicNewsListItemSchema = z.object({
   summary: z.string(),
   publishedAt: z.string(),
   asset: z.string().nullable(),
-  priority: z.number().nullable(),
   authorId: z.number(),
   authorSlug: z.string(),
   newsKindCode: NewsKindCodeSchema,

@@ -11,7 +11,6 @@ function toNewsRow(data: NewsWrite) {
     publishedAt: data.publishedAt,
     authorId: data.authorId,
     newsKindCode: data.newsKindCode,
-    priority: data.priority,
   };
 }
 

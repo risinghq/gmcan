@@ -16,7 +16,6 @@ export const NewsWriteFieldsSchema = z.object({
   publishedAt: DateSchema.optional(),
   authorId: z.number().int(),
   newsKindCode: NewsKindCodeSchema,
-  priority: z.number().int().optional(),
 });
 
 export interface NewsWrite extends z.infer<typeof NewsWriteFieldsSchema> {
@@ -27,7 +26,6 @@ export const AdminNewsSchema = z.object({
   id: z.number(),
   statusCode: NewsStatusCodeSchema,
   publishedAt: z.string(),
-  priority: z.number().nullable(),
   authorId: z.number(),
   newsKindCode: NewsKindCodeSchema,
   createdAt: z.string(),
