@@ -27,8 +27,19 @@ export const MemberTypeCodeSchema = z.enum([
 export const PrefixCodeSchema = z.enum(["dr", "dra", "mg", "lic", "bach", "ing"]);
 export const GenderCodeSchema = z.enum(["male", "female"]);
 
-/** Displayed text: trimmed and never blank. The database rejects blank text with a CHECK too. */
+/** Stored text: trimmed and never blank. An absent optional value is null, never "". */
 export const TextSchema = z.string().trim().min(1);
+/** A `YYYY-MM-DD` calendar date. */
+export const DateSchema = z.iso.date();
+/** A bare DOI such as `10.1016/j.jmmm.2018.08.072`, without the resolver prefix. */
+export const DoiSchema = z
+  .string()
+  .trim()
+  .regex(/^10\.\d{4,9}\/\S+$/);
+export const LinkSchema = z.httpUrl();
+export const PASSWORD_MIN_LENGTH = 8;
+/** A password being set. The upper bound caps the scrypt input. */
+export const PasswordSchema = z.string().min(PASSWORD_MIN_LENGTH).max(256);
 
 /** The body of every write that returns nothing else. */
 export const OkStatusSchema = z.object({ status: z.literal(1) });

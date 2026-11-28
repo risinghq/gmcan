@@ -29,6 +29,27 @@
           }
         ]
       }
+    },
+    {
+      "files": ["apps/web/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@angular/platform-browser",
+                "importNames": ["DomSanitizer"],
+                "message": "Bind untrusted HTML through [innerHTML], which Angular sanitizes. Only the icon component trusts its own compiled SVG."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/app/shared/components/icon/icon.component.ts"],
+      "rules": { "no-restricted-imports": "off" }
     }
   ]
 }

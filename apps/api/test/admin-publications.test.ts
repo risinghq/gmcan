@@ -109,11 +109,11 @@ describe("admin publications", () => {
 
   test("a thesis keeps its university and kind", async () => {
     const subtype = { kindCode: "thesis", thesis: { universityId, thesisKindCode: "masters" } } as const;
-    const id = await create(paper({ subtype, doi: undefined }));
+    const id = await create(paper({ subtype, doi: null }));
 
     const publication = await read(id);
     expect(publication.subtype).toEqual(subtype);
-    expect(publication.doi).toBeUndefined();
+    expect(publication.doi).toBeNull();
   });
 
   test("an update replaces the translations, subtype and byline", async () => {

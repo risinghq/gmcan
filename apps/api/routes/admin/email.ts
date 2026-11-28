@@ -1,3 +1,4 @@
+import { PasswordSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { z } from "zod";
@@ -13,7 +14,7 @@ router.use("*", requirePermission("content.write"));
 
 router.put(
   "/member-password",
-  validate("json", z.object({ email: z.email(), password: z.string().min(1) })),
+  validate("json", z.object({ email: z.email(), password: PasswordSchema })),
   async (c) => {
     const { email, password } = c.req.valid("json");
     const target = await verifyEmailExists(email);

@@ -27,7 +27,7 @@ import { GLOBAL } from "./global";
 
 export interface SoftwareWrite {
   translations: Translations<SoftwareTranslation>;
-  moreInfo?: string;
+  moreInfo: string | null;
 }
 
 @Injectable({ providedIn: "root" })

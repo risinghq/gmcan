@@ -144,7 +144,7 @@ describe("public news", () => {
 
 describe("sitemap", () => {
   test("lists published news and public members only", async () => {
-    await insertMember({ dni: "20000002", email: "", isActive: 1 });
+    await insertMember({ dni: "20000002", email: "rosa@example.test", isActive: 1 });
     await insertMember({ dni: "20000003", email: "luis@example.test", isActive: 0 });
 
     const { status, body } = await getJson("/api/sitemap");
@@ -152,7 +152,10 @@ describe("sitemap", () => {
     expect(status).toBe(200);
     expect(SitemapSchema.parse(body)).toEqual({
       news: [{ slug: "noticia-publica", updatedAt: expect.any(String) }],
-      members: [{ slug: `ana-torres-1`, updatedAt: "2026-01-01" }],
+      members: [
+        { slug: "ana-torres-1", updatedAt: "2026-01-01" },
+        { slug: "ana-torres-2", updatedAt: "2026-01-01" },
+      ],
     });
   });
 });

@@ -42,6 +42,7 @@ interface Stamped {
 function publicationBody(title: string): PublicationWrite {
   return {
     publishedAt: "2026-05-01",
+    doi: null,
     subtype: { kindCode: "conference_paper", conferencePaper: { eventId } },
     translations: { es: { title, abstract: "Resumen" }, en: { title, abstract: "Abstract" } },
     authors: [{ kind: "external", externalName: "Ana Torres", authorOrder: 1 }],
@@ -161,6 +162,43 @@ describe("admin create", () => {
   test("an unknown software or equipment item is not_found", async () => {
     expect((await send("GET", "/admin/group/software/999999")).status).toBe(404);
     expect((await send("GET", "/admin/group/equipment/999999")).status).toBe(404);
+  });
+
+  test("clears a software link with null", async () => {
+    const translations = {
+      es: { name: "Visor", description: "Muestra" },
+      en: { name: "Viewer", description: "Shows" },
+    };
+    const id = await created(
+      await send("POST", "/admin/group/software", { groupId, translations, moreInfo: "https://example.test/viewer" }),
+    );
+
+    expect((await send("PUT", `/admin/group/software/${id}`, { translations, moreInfo: null })).status).toBe(200);
+    expect((await read<{ moreInfo: string | null }>(`/admin/group/software/${id}`)).moreInfo).toBeNull();
+  });
+
+  test("rejects a software link that is not http or https", async () => {
+    const translations = {
+      es: { name: "Visor", description: "Muestra" },
+      en: { name: "Viewer", description: "Shows" },
+    };
+    const bad = ["www.example.test", "javascript:alert(1)", ""];
+    const responses = await Promise.all(
+      bad.map((moreInfo) => send("POST", "/admin/group/software", { groupId, translations, moreInfo })),
+    );
+    expect(responses.map((res) => res.status)).toEqual([400, 400, 400]);
+  });
+
+  test("rejects a DOI with a resolver prefix and a date that is not YYYY-MM-DD", async () => {
+    const withResolver = { ...publicationBody("Con resolver"), doi: "https://doi.org/10.1016/j.jmmm.2018.08.072" };
+    expect((await send("POST", "/admin/publications", withResolver)).status).toBe(400);
+    const bad = ["2026-5-1", "2026-05-01T00:00:00.000Z", "2026-02-30"];
+    const responses = await Promise.all(
+      bad.map((publishedAt) => send("POST", "/admin/publications", { ...publicationBody("Fecha"), publishedAt })),
+    );
+    expect(responses.map((res) => res.status)).toEqual([400, 400, 400]);
+    const bare = { ...publicationBody("Con DOI"), doi: "10.1016/j.jmmm.2018.08.072" };
+    expect((await send("POST", "/admin/publications", bare)).status).toBe(201);
   });
 
   test("rejects software without a name, which the database requires", async () => {

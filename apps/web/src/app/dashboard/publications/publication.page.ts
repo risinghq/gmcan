@@ -25,7 +25,7 @@ import type {
   PublicationWrite,
 } from "@gmcan/contracts/admin";
 import type { PublicEvent } from "@gmcan/contracts/public";
-import type { PublicationKindCode, ThesisKindCode } from "@gmcan/contracts/public";
+import { DoiSchema, type PublicationKindCode, type ThesisKindCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../content/forms/content-form-flow";
@@ -60,7 +60,7 @@ type AuthorRow = ReturnType<typeof authorRow>;
 function publicationForm() {
   return new FormGroup({
     publishedAt: new FormControl<Date | null>(null, Validators.required),
-    doi: optionalText(),
+    doi: optionalText(DoiSchema),
     journalId: new FormControl<number | null>(null),
     issue: new FormControl<number | null>(null, Validators.min(1)),
     eventId: new FormControl<number | null>(null),
@@ -135,7 +135,7 @@ function toPublicationWrite(
   if (!value.publishedAt) throw new Error("The publication has no date");
   return {
     publishedAt: toIsoDate(value.publishedAt),
-    doi: value.doi.trim() || undefined,
+    doi: value.doi.trim() || null,
     subtype: toSubtypeWrite(value, kind),
     authors: value.authors.map((row, index) => toAuthorWrite(row, index, candidates)),
     translations: value.translations,
@@ -255,7 +255,13 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
           @if (kind() !== "thesis") {
             <div class="full-width">
               <label class="text-category" for="publication-doi">DOI</label>
-              <input id="publication-doi" class="input-category" formControlName="doi" />
+              <input
+                id="publication-doi"
+                class="input-category"
+                formControlName="doi"
+                placeholder="10.1016/j.jmmm.2018.08.072"
+                [class.invalid-error]="form.controls.doi.invalid"
+              />
             </div>
           }
         </div>

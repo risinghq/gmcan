@@ -1,6 +1,12 @@
 import { z } from "zod";
 
-import { PublicationKindCodeSchema, TextSchema, ThesisKindCodeSchema } from "../public/common.js";
+import {
+  DateSchema,
+  DoiSchema,
+  PublicationKindCodeSchema,
+  TextSchema,
+  ThesisKindCodeSchema,
+} from "../public/common.js";
 import { type Translations, translationsOf } from "./content.js";
 
 export const PublicationTranslationSchema = z.object({
@@ -56,9 +62,8 @@ export const PublicationSubtypeWriteSchema = z.discriminatedUnion("kindCode", [
 export type PublicationSubtypeWrite = z.infer<typeof PublicationSubtypeWriteSchema>;
 
 export const PublicationWriteFieldsSchema = z.object({
-  doi: z.string().trim().optional(),
-  /** A `YYYY-MM-DD` date. */
-  publishedAt: z.string(),
+  doi: DoiSchema.nullable(),
+  publishedAt: DateSchema,
   subtype: PublicationSubtypeWriteSchema,
   /** The whole byline. A write replaces the stored authors. */
   authors: z.array(PublicationAuthorWriteSchema).min(1),

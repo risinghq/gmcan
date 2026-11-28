@@ -9,6 +9,7 @@ import {
   GroupTranslationSchema,
   SoftwareTranslationSchema,
 } from "@gmcan/contracts/admin";
+import { LinkSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -64,7 +65,7 @@ router.put("/about/:id", validate("param", IdParam), validate("json", AboutBody)
 const GroupIdParam = z.object({ groupId: z.coerce.number().int().positive() });
 const SoftwareBody = z.object({
   translations: translationsSchema(SoftwareTranslationSchema.shape),
-  moreInfo: z.string().optional(),
+  moreInfo: LinkSchema.nullable(),
 });
 
 router.get("/:groupId/software", validate("param", GroupIdParam), async (c) => {

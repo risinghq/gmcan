@@ -117,7 +117,7 @@ describe("an administrator changing another member's password", () => {
     const res = await send(
       "PUT",
       "/admin/email/member-password",
-      { email: "nobody@example.test", password: "x" },
+      { email: "nobody@example.test", password: NEW_PASSWORD },
       admin,
     );
     expect(res.status).toBe(404);
@@ -163,5 +163,22 @@ describe("a password change while a reset link is outstanding", () => {
       (await post("/api/email/password-reset/confirm", { token, newPassword: "an attacker password" })).status,
     ).toBe(400);
     expect((await send("POST", "/admin/auth/login", { email: ANA, password: NEW_PASSWORD })).status).toBe(200);
+  });
+});
+
+describe("a password being set", () => {
+  test("is refused under 8 characters on every route that sets one, and nothing changes", async () => {
+    const admin = await signIn(ADMIN);
+    const ana = await signIn(ANA);
+    const token = await issueResetToken(await idOf(ANA));
+
+    expect((await send("PUT", "/admin/account/password", { password: "short" }, ana)).status).toBe(400);
+    const adminSet = await send("PUT", "/admin/email/member-password", { email: ANA, password: "short" }, admin);
+    expect(adminSet.status).toBe(400);
+    expect((await post("/api/email/password-reset/confirm", { token, newPassword: "short" })).status).toBe(400);
+
+    expect(await isSignedIn(ana)).toBe(true);
+    expect((await post("/api/email/password-reset/verify", { token })).status).toBe(200);
+    expect((await send("POST", "/admin/auth/login", { email: ANA, password: PASSWORD })).status).toBe(200);
   });
 });

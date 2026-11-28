@@ -17,7 +17,7 @@ import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { MemberService } from "@app/shared/services/member.service";
 import type { AdminMember, MemberWrite } from "@gmcan/contracts/admin";
-import type { MemberTypeCode, RoleCode } from "@gmcan/contracts/public";
+import { type MemberTypeCode, PASSWORD_MIN_LENGTH, type RoleCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../content/forms/content-form-flow";
@@ -26,8 +26,6 @@ import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
 import { MemberFieldsComponent } from "./member-fields.component";
 import { profileForm, profileValue, toProfileWrite } from "./member-form";
-
-const MIN_PASSWORD = 8;
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const { password, confirmPassword } = group.value as { password?: string; confirmPassword?: string };
@@ -45,7 +43,7 @@ function memberForm() {
       {
         password: new FormControl("", {
           nonNullable: true,
-          validators: [Validators.required, Validators.minLength(MIN_PASSWORD)],
+          validators: [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)],
         }),
         confirmPassword: new FormControl("", { nonNullable: true }),
       },
@@ -185,7 +183,7 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
   private readonly flow = inject(ContentFormFlow);
   readonly lookup = inject(LookupService);
 
-  readonly minPassword = MIN_PASSWORD;
+  readonly minPassword = PASSWORD_MIN_LENGTH;
   readonly form = memberForm();
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,

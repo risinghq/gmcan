@@ -1,3 +1,4 @@
+import { PasswordSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -66,7 +67,7 @@ export function createEmailRouter(mailer: Mailer = resendMailer) {
 
   router.post(
     "/password-reset/confirm",
-    validate("json", z.object({ token: z.string().min(1), newPassword: z.string().min(8) })),
+    validate("json", z.object({ token: z.string().min(1), newPassword: PasswordSchema })),
     async (c) => {
       const { token, newPassword } = c.req.valid("json");
       if (!(await resetPasswordWithToken(token, newPassword))) throw badRequest("Invalid or expired token");

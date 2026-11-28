@@ -184,7 +184,7 @@ function profileRow(data: MemberProfileWrite) {
     email: data.email,
     firstName: data.firstName,
     lastName: data.lastName,
-    maternalName: data.maternalName || null,
+    maternalName: data.maternalName,
     birthDate: data.birthDate || null,
     prefixCode: data.prefixCode,
     genderCode: data.genderCode,

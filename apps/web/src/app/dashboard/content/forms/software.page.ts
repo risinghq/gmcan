@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { GroupService } from "@app/shared/services/group.service";
 import type { AdminSoftware } from "@gmcan/contracts/admin";
+import { LinkSchema } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
 import { RecordSave } from "./record-save";
-import { requiredText } from "./text-fields";
+import { optionalText, requiredText } from "./text-fields";
 
 @Component({
   selector: "app-software-page",
@@ -28,7 +29,7 @@ import { requiredText } from "./text-fields";
     >
       <form [formGroup]="form" class="mt-24 mb-32">
         @for (locale of locales; track locale) {
-          <fieldset class="locale-section full-width" [formGroupName]="locale">
+          <fieldset class="locale-section full-width" [formGroup]="form.controls.translations.controls[locale]!">
             <legend class="locale-title">{{ label(locale) }}</legend>
             <label class="text-category" [for]="locale + '-name'">
               Nombre del software <span class="red-text">*</span>
@@ -38,11 +39,18 @@ import { requiredText } from "./text-fields";
             <textarea class="input-category" [id]="locale + '-description'" formControlName="description"></textarea>
           </fieldset>
         }
+        <div class="full-width">
+          <label class="text-category" for="software-link">Enlace</label>
+          <input
+            id="software-link"
+            class="input-category"
+            type="url"
+            formControlName="moreInfo"
+            placeholder="https://"
+            [class.invalid-error]="form.controls.moreInfo.invalid"
+          />
+        </div>
       </form>
-      <div class="full-width mb-32">
-        <label class="text-category" for="software-link">Enlace</label>
-        <input id="software-link" class="input-category" type="url" [formControl]="moreInfo" />
-      </div>
     </app-content-form>
   `,
 })
@@ -55,8 +63,10 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
 
   readonly locales = CONTENT_LOCALES;
   readonly label = localeLabel;
-  readonly form = localeForm(() => ({ name: requiredText(), description: requiredText() }));
-  readonly moreInfo = new FormControl("", { nonNullable: true });
+  readonly form = new FormGroup({
+    translations: localeForm(() => ({ name: requiredText(), description: requiredText() })),
+    moreInfo: optionalText(LinkSchema),
+  });
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,
   });
@@ -67,14 +77,13 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
     const item = this.item();
     this.record = new RecordSave(item?.id ?? null);
     if (item) {
-      this.form.patchValue(item.translations);
-      this.moreInfo.setValue(item.moreInfo ?? "");
+      this.form.patchValue({ translations: item.translations, moreInfo: item.moreInfo ?? "" });
     }
     this.form.updateValueAndValidity();
   }
 
   isDirty(): boolean {
-    return this.form.dirty || this.moreInfo.dirty;
+    return this.form.dirty;
   }
 
   save(): Promise<void> {
@@ -82,7 +91,8 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
     return this.flow.run(
       this.saving,
       async () => {
-        const body = { translations: this.form.getRawValue(), moreInfo: this.moreInfo.value.trim() };
+        const { translations, moreInfo } = this.form.getRawValue();
+        const body = { translations, moreInfo: moreInfo.trim() || null };
         await this.record.write(
           () => this.group.createSoftware({ ...body, groupId: this.groupId() }),
           (id) => this.group.updateSoftware(id, body),
@@ -112,6 +122,5 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
 
   private settle(): void {
     this.form.markAsPristine();
-    this.moreInfo.markAsPristine();
   }
 }

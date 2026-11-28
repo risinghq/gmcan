@@ -43,9 +43,5 @@ export function publicLocalizedMemberSelectQuery(locale: Locale) {
       "member.prefixCode as prefixCode",
     ])
     .where("member.isActive", "=", 1)
-    .where("member.roleCode", "!=", "administrator")
-    .where("member.dni", "!=", "")
-    .where("member.email", "!=", "")
-    .where("member.firstName", "!=", "")
-    .where("member.lastName", "!=", "");
+    .where("member.roleCode", "!=", "administrator");
 }

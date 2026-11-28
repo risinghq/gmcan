@@ -87,8 +87,9 @@ table, and the `Database` interface that Kysely uses to type queries. Groups:
 | Search       | `news_fts`, an FTS5 virtual table kept current by triggers. It is not in `schema.ts`; the first migration creates it.             |
 | Site         | `site_state`, one row whose `contentVersion` changes on every admin write ([caching](caching.md#content-version))                 |
 
-Dates are stored as text, either `YYYY-MM-DD` or an ISO 8601 timestamp. Flags
-such as `member.isActive` are integers, 0 or 1.
+Dates are stored as `YYYY-MM-DD` text, and `createdAt` and `updatedAt` as ISO
+8601 timestamps. Flags such as `member.isActive` are integers, 0 or 1. The
+checks on each column are in [Data contracts](contracts.md).
 
 ## News search
 
