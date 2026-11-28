@@ -120,6 +120,19 @@ minute ([caching](caching.md)).
 password reset tokens
 ([`sweepExpiredResets`](../apps/api/services/password-reset.service.ts)).
 
+## Reset the sample data
+
+```sh
+gh workflow run reset.yml
+```
+
+[`.github/workflows/reset.yml`](../.github/workflows/reset.yml) runs
+`bun run reset:remote` with the `production` secrets and the password in
+[`.env.example`](../.env.example), then fails unless `admin@gmcan.dev` signs in.
+It replaces every row and file of the deployment
+([database](database.md#sample-data)). With a token in `.env`,
+`bun run reset:remote` does the same from a checkout.
+
 ## Start over
 
 Delete the database, then empty and delete the bucket. R2 refuses to delete a
