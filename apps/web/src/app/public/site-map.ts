@@ -64,3 +64,7 @@ export function linkMatches(link: SiteLink, path: string): boolean {
 export function sectionMatches(section: SiteSection, path: string): boolean {
   return section.links.some((link) => linkMatches(link, path));
 }
+
+export function sectionOf(path: string): SiteSection | undefined {
+  return MAIN_NAV.filter(isSection).find((section) => sectionMatches(section, path));
+}

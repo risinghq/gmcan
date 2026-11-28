@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { SessionService } from "@app/shared/services/session.service";
 
 export interface Crumb {
@@ -8,11 +7,10 @@ export interface Crumb {
   link?: string;
 }
 
-/** The trail from Home to the current page. Home comes first on its own; the last crumb of `trail` is the current page. */
 @Component({
   selector: "app-breadcrumb",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink],
   template: `
     <nav [attr.aria-label]="language.breadcrumb">
       <ol>
@@ -23,70 +21,42 @@ export interface Crumb {
             } @else {
               <span [attr.aria-current]="last ? 'page' : null">{{ crumb.label }}</span>
             }
-            @if (!last) {
-              <app-icon name="caret-right" />
-            }
           </li>
         }
       </ol>
     </nav>
   `,
   styles: `
-    :host {
-      display: block;
-      padding-bottom: 8px;
-    }
-
     ol {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      gap: 4px 0;
       margin: 0;
       padding: 0;
       list-style: none;
-      font-size: 15px;
-      line-height: 1.54;
-      letter-spacing: 0.3px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-3);
     }
 
-    li {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-right: 4px;
+    li + li::before {
+      content: "/" / "";
+      margin: 0 8px;
+      color: var(--text-3);
     }
 
     a {
-      font-weight: bold;
-      color: #000000;
+      color: var(--green);
       text-decoration: none;
     }
 
     a:hover {
       text-decoration: underline;
+      text-underline-offset: 0.2em;
     }
 
-    span {
-      font-weight: 500;
-      color: var(--text-3);
-    }
-
-    app-icon {
-      font-size: 16px;
-    }
-
-    @media (max-width: 960px) {
-      :host {
-        padding-bottom: 16px;
-      }
-
-      ol {
-        font-size: 13px;
-      }
-
-      app-icon {
-        font-size: 14px;
-      }
+    [aria-current] {
+      color: var(--ink);
     }
   `,
 })

@@ -1,21 +1,14 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
-import { AboutFacade } from "@app/public/about/facade";
+import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { SessionService } from "@app/shared/services/session.service";
+import type { PublicGroup } from "@gmcan/contracts/public";
 
 @Component({
   selector: "app-works",
   templateUrl: "./component.html",
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./component.scss",
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class WorksComponent {
-  private readonly session = inject(SessionService);
-  private readonly facade = inject(AboutFacade);
-
-  readonly language = this.session.language;
-  readonly group = this.facade.group;
-
-  constructor() {
-    void this.facade.loadGroup();
-  }
+  readonly language = inject(SessionService).language;
+  readonly group = input.required<PublicGroup>();
 }

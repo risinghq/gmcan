@@ -1,15 +1,4 @@
-.project-div {
-  background-color: #f8f8f8;
-}
-
-.page-card {
-  padding-bottom: 20px;
-}
-
 @media (min-width: 961px) {
-  .page-card {
-    padding-bottom: 32px;
-  }
   ::ng-deep .pagination {
     justify-content: flex-end;
   }

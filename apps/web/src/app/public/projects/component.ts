@@ -2,9 +2,7 @@ import { SlicePipe } from "@angular/common";
 import { Component, OnInit, inject, ChangeDetectionStrategy } from "@angular/core";
 import { MatTabGroup, MatTab } from "@angular/material/tabs";
 import { ActivatedRoute } from "@angular/router";
-import { BreadcrumbComponent } from "@app/shared/components/breadcrumb.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
-import NewsComponent from "@app/shared/components/news/news.component";
 import { ProjectItemComponent } from "@app/shared/components/project-item.component";
 import { SearchBoxComponent } from "@app/shared/components/search-box.component";
 import { Languages } from "@app/shared/models/languages";
@@ -29,7 +27,6 @@ import type { ProjectsViewModel } from "./types";
   imports: [
     SearchBoxComponent,
     ProjectItemComponent,
-    BreadcrumbComponent,
     IconComponent,
     MatTabGroup,
     MatTab,
@@ -37,7 +34,6 @@ import type { ProjectsViewModel } from "./types";
     NgbPaginationPrevious,
     NgbPaginationNumber,
     NgbPaginationNext,
-    NewsComponent,
     SlicePipe,
   ],
 })
