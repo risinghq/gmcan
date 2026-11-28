@@ -1,5 +1,7 @@
 import { db, queryInChunks } from "../db/client.js";
 import { type Locale } from "../lib/public-locale.js";
+import { assetUrl } from "./assets/urls.js";
+import { memberPhotoView, withMemberPhoto } from "./member-photo.service.js";
 import { publicLocalizedMemberSelectQuery } from "./member-read-model.js";
 import { newsSearchFilter } from "./news.service.js";
 import { listPublications } from "./publication.service.js";
@@ -21,6 +23,7 @@ async function searchNewsRows(locale: Locale, q: string) {
       "news.authorId",
       "news.newsKindCode",
       "news.statusCode",
+      "news.photoAssetId",
       "member.firstName as authorFirstName",
       "member.lastName as authorLastName",
     ])
@@ -75,6 +78,7 @@ interface ProjectSearchMemberRow {
   slug: string;
   firstName: string;
   lastName: string;
+  photoAssetId: number | null;
 }
 
 async function listProjectSearchMemberRowsByProjectIds(projectIds: number[]) {
@@ -84,19 +88,35 @@ async function listProjectSearchMemberRowsByProjectIds(projectIds: number[]) {
       db
         .selectFrom("project_member")
         .innerJoin("member", "member.id", "project_member.memberId")
-        .select(["project_member.projectId", "member.id", "member.slug", "member.firstName", "member.lastName"])
+        .select([
+          "project_member.projectId",
+          "member.id",
+          "member.slug",
+          "member.firstName",
+          "member.lastName",
+          "member.photoAssetId",
+        ])
         .where("project_member.projectId", "in", chunk)
         .execute() as Promise<ProjectSearchMemberRow[]>,
   );
 }
 
-type ProjectMemberEntry = { memberId: number; memberSlug: string; name: string };
+type ProjectMemberEntry = {
+  memberId: number;
+  memberSlug: string;
+  name: string;
+  photoUrl: string | null;
+  photoAlt: string;
+};
 
 function toShortMemberName(firstName: string, lastName: string): string {
   return firstName.length > 0 ? `${firstName[0]}. ${lastName}` : lastName;
 }
 
+const NO_RESULTS = { publications: [], members: [], news: [], projects: [] };
+
 export async function globalSearch(q: string, types: Set<string>, locale: Locale) {
+  if (q.length < 2) return NO_RESULTS;
   const like = `%${q}%`;
 
   const [publications, members, newsRows, projectRows] = await Promise.all([
@@ -118,10 +138,12 @@ export async function globalSearch(q: string, types: Set<string>, locale: Locale
   const membersByProject = new Map<number, ProjectMemberEntry[]>();
   for (const row of projectMembers) {
     const current = membersByProject.get(row.projectId) ?? [];
+    const name = toShortMemberName(row.firstName, row.lastName);
     current.push({
       memberId: row.id,
       memberSlug: row.slug,
-      name: toShortMemberName(row.firstName, row.lastName),
+      name,
+      ...memberPhotoView({ photoAssetId: row.photoAssetId, fullName: name, locale }),
     });
     membersByProject.set(row.projectId, current);
   }
@@ -130,9 +152,10 @@ export async function globalSearch(q: string, types: Set<string>, locale: Locale
 
   return {
     publications,
-    members,
+    members: members.map((row) => withMemberPhoto(row, locale)),
     news: newsRows.map((row) =>
-      Object.assign({}, row, {
+      Object.assign(row, {
+        asset: assetUrl(row.photoAssetId),
         authorName: [row.authorFirstName, row.authorLastName].filter(Boolean).join(" "),
       }),
     ),

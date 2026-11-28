@@ -28,9 +28,8 @@ if (password.length < 8) {
 const stateDir = remote ? mkdtempSync(join(tmpdir(), "gmcan-seed-")) : join(apiDir, ".wrangler/state");
 if (!remote) rmSync(stateDir, { recursive: true, force: true });
 process.env.GMCAN_STATE_DIR = stateDir;
-// wrangler.jsonc declares production. The seed runs against local emulation and never signs anything.
+// wrangler.jsonc declares production. The seed runs against local emulation.
 process.env.NODE_ENV = "development";
-process.env.ASSET_SIGNING_SECRET ??= "seed-only";
 
 function run(args: string[], stdout: "inherit" | "pipe"): string {
   const result = Bun.spawnSync(["bunx", "wrangler", ...args], { cwd: apiDir, stdout, stderr: "inherit" });

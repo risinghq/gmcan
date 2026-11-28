@@ -92,13 +92,10 @@ export async function seedAssets() {
       .insertInto("asset")
       .values({
         storageKey,
-        bucket: "r2",
         mimeDetected,
         ext,
         sizeBytes: buffer.byteLength,
         sha256,
-        visibility: "public",
-        lifecycleStatus: "active",
         createdAt: now,
         deletedAt: null,
       })
@@ -108,7 +105,6 @@ export async function seedAssets() {
           ext,
           sizeBytes: buffer.byteLength,
           sha256,
-          lifecycleStatus: "active",
           deletedAt: null,
         }),
       )

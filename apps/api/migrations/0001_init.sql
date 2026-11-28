@@ -72,7 +72,7 @@ CREATE TABLE "project" ("id" integer not null primary key autoincrement, "code" 
 
 CREATE TABLE "member_group" ("memberId" integer not null references "member" ("id") on delete cascade, "groupId" integer not null references "research_group" ("id") on delete cascade, "createdAt" text not null, "updatedAt" text not null, constraint "member_group_pk" primary key ("memberId", "groupId"));
 
-CREATE TABLE "asset" ("id" integer not null primary key autoincrement, "storageKey" text not null unique, "bucket" text not null, "mimeDetected" text not null, "ext" text not null, "sizeBytes" integer not null, "sha256" text not null, "visibility" text not null, "lifecycleStatus" text not null, "createdAt" text not null, "deletedAt" text, constraint "asset_size_bytes_check" check (sizeBytes >= 0), constraint "asset_visibility_check" check (visibility in ('public','private')), constraint "asset_lifecycle_status_check" check (lifecycleStatus in ('active','soft_deleted')));
+CREATE TABLE "asset" ("id" integer not null primary key autoincrement, "storageKey" text not null unique, "mimeDetected" text not null, "ext" text not null, "sizeBytes" integer not null, "sha256" text not null, "createdAt" text not null, "deletedAt" text, constraint "asset_size_bytes_check" check (sizeBytes >= 0));
 
 CREATE TABLE "about_translation" ("aboutId" integer not null references "about" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "description" text not null check (trim("description") <> ''), "objectivesContent" text not null, "servicesContent" text not null, constraint "about_translation_objectives_json_valid" check (json_valid(objectivesContent)), constraint "about_translation_services_json_valid" check (json_valid(servicesContent)), constraint "about_translation_pk" primary key ("aboutId", "locale"));
 
@@ -94,7 +94,7 @@ CREATE TABLE "project_translation" ("projectId" integer not null references "pro
 
 CREATE TABLE "project_member" ("projectId" integer not null references "project" ("id") on delete cascade, "memberId" integer not null references "member" ("id") on delete cascade, "createdAt" text not null, "updatedAt" text not null, constraint "project_member_pk" primary key ("projectId", "memberId"));
 
-CREATE TABLE "asset_audit" ("id" integer not null primary key autoincrement, "assetId" integer references "asset" ("id") on delete set null, "action" text not null check ("action" in ('upload','replace','soft_delete','restore')), "actorId" integer references "member" ("id") on delete set null, "reason" text check (trim("reason") <> ''), "createdAt" text not null);
+CREATE TABLE "asset_audit" ("id" integer not null primary key autoincrement, "assetId" integer references "asset" ("id") on delete set null, "action" text not null check ("action" in ('upload','replace','soft_delete')), "actorId" integer references "member" ("id") on delete set null, "reason" text check (trim("reason") <> ''), "createdAt" text not null);
 
 CREATE INDEX "idx_member_active_type" on "member" ("isActive", "memberTypeCode");
 

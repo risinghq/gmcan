@@ -1,17 +1,11 @@
-import { createHmac } from "node:crypto";
-
 import type { Context } from "hono";
 import type { Compilable } from "kysely";
 
-import { getBackendUrl } from "../../config.js";
-import { env } from "../../config/env.js";
 import { atomic, db, lastInsertId } from "../../db/client.js";
-import { badRequest, notFound, unauthorized } from "../../lib/errors/app-error.js";
+import { badRequest, notFound } from "../../lib/errors/app-error.js";
 import { normalizeAssetKey, saveUploadedFile, serveAsset, sha256Buffer } from "../../lib/upload.js";
-import { type ActiveAsset, getActiveAssets, getSlotAssetId, requireSlot, setSlotAsset } from "./repo.js";
-import type { AssetDeleteRequest, AssetLinks, AssetWriteRequest, OwnerType } from "./types.js";
-
-const SIGN_SECRET = env.ASSET_SIGNING_SECRET;
+import { getSlotAssetId, requireSlot, setSlotAsset } from "./repo.js";
+import type { AssetDeleteRequest, AssetWriteRequest } from "./types.js";
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -22,6 +16,13 @@ function extensionFromName(fileName: string): string {
   return idx === -1 ? "" : fileName.slice(idx + 1).toLowerCase();
 }
 
+function retire(assetId: number, action: "replace" | "soft_delete", actorId: number | null): Compilable[] {
+  return [
+    db.updateTable("asset").set({ deletedAt: nowIso() }).where("id", "=", assetId),
+    db.insertInto("asset_audit").values({ action, assetId, actorId, reason: null, createdAt: nowIso() }),
+  ];
+}
+
 export async function putAsset(input: AssetWriteRequest): Promise<void> {
   const { kind } = requireSlot(input.ownerType, input.slot);
   const previousAssetId = await getSlotAssetId(input.ownerType, input.ownerId, input.slot);
@@ -30,40 +31,19 @@ export async function putAsset(input: AssetWriteRequest): Promise<void> {
   const storageKey = await saveUploadedFile(input.file, { kind, bytes: buffer });
   if (!storageKey) throw badRequest("Invalid file type");
 
-  const ext = extensionFromName(input.file.name);
-  const mimeDetected = input.file.type || "application/octet-stream";
-
   const queries: Compilable[] = [
     db.insertInto("asset").values({
       storageKey,
-      bucket: "r2",
-      mimeDetected,
-      ext,
+      mimeDetected: input.file.type || "application/octet-stream",
+      ext: extensionFromName(input.file.name),
       sizeBytes: buffer.byteLength,
       sha256: sha256Buffer(buffer),
-      visibility: "public",
-      lifecycleStatus: "active",
       createdAt: nowIso(),
       deletedAt: null,
     }),
     setSlotAsset(input.ownerType, input.ownerId, input.slot, lastInsertId("asset")),
   ];
-
-  if (previousAssetId) {
-    queries.push(
-      db
-        .updateTable("asset")
-        .set({ lifecycleStatus: "soft_deleted", deletedAt: nowIso() })
-        .where("id", "=", previousAssetId),
-      db.insertInto("asset_audit").values({
-        action: "replace",
-        assetId: previousAssetId,
-        actorId: input.actorId,
-        reason: null,
-        createdAt: nowIso(),
-      }),
-    );
-  }
+  if (previousAssetId) queries.push(...retire(previousAssetId, "replace", input.actorId));
 
   // The new asset stays the newest asset row, so lastInsertId still names it after the earlier statements.
   queries.push(
@@ -83,105 +63,25 @@ export async function deleteCurrentAsset(input: AssetDeleteRequest): Promise<voi
   if (!assetId) throw notFound("The slot holds no file");
 
   await atomic([
-    db.updateTable("asset").set({ lifecycleStatus: "soft_deleted", deletedAt: nowIso() }).where("id", "=", assetId),
-    db
-      .insertInto("asset_audit")
-      .values({ action: "soft_delete", assetId, actorId: input.actorId, reason: null, createdAt: nowIso() }),
+    setSlotAsset(input.ownerType, input.ownerId, input.slot, null),
+    ...retire(assetId, "soft_delete", input.actorId),
   ]);
-}
-
-export async function restoreAsset(assetId: number, actorId: number | null): Promise<void> {
-  const row = await db.selectFrom("asset").select("id").where("id", "=", assetId).executeTakeFirst();
-  if (!row) throw notFound("Asset not found");
-
-  await atomic([
-    db.updateTable("asset").set({ lifecycleStatus: "active", deletedAt: null }).where("id", "=", assetId),
-    db.insertInto("asset_audit").values({ action: "restore", assetId, actorId, reason: null, createdAt: nowIso() }),
-  ]);
-}
-
-function signAccess(assetId: number, expiresAt: number): string {
-  return createHmac("sha256", SIGN_SECRET).update(`${assetId}:${expiresAt}`).digest("hex");
-}
-
-function makeAssetPath(assetId: number, asAttachment: boolean): string {
-  return asAttachment ? `/api/assets/${assetId}/download` : `/api/assets/${assetId}`;
-}
-
-function makeSignedAssetUrl(assetId: number, expiresInSeconds: number, asAttachment: boolean): string {
-  const expiresAt = Math.floor(Date.now() / 1000) + expiresInSeconds;
-  const token = signAccess(assetId, expiresAt);
-  return `${getBackendUrl()}${makeAssetPath(assetId, asAttachment)}?expires=${expiresAt}&token=${token}`;
-}
-
-function makePublicAssetUrl(assetId: number, asAttachment: boolean): string {
-  return `${getBackendUrl()}${makeAssetPath(assetId, asAttachment)}`;
-}
-
-function accessUrl(asset: ActiveAsset | undefined): string | null {
-  if (!asset) return null;
-  return asset.visibility === "private"
-    ? makeSignedAssetUrl(asset.id, 300, false)
-    : makePublicAssetUrl(asset.id, false);
-}
-
-function accessLinks(asset: ActiveAsset | undefined): AssetLinks | null {
-  if (!asset) return null;
-  const isPrivate = asset.visibility === "private";
-  return {
-    inline: isPrivate ? makeSignedAssetUrl(asset.id, 300, false) : makePublicAssetUrl(asset.id, false),
-    download: isPrivate ? makeSignedAssetUrl(asset.id, 300, true) : makePublicAssetUrl(asset.id, true),
-  };
-}
-
-export async function resolveAssetAccessUrl(input: {
-  ownerType: OwnerType;
-  ownerId: number;
-  slot: string;
-}): Promise<string | null> {
-  return accessUrl((await getActiveAssets(input.ownerType, [input.ownerId], input.slot)).get(input.ownerId));
-}
-
-/** Resolves the slot of many owners with one query per 90 owners. Every requested owner has an entry. */
-export async function resolveAssetAccessUrls(input: {
-  ownerType: OwnerType;
-  ownerIds: number[];
-  slot: string;
-}): Promise<Map<number, string | null>> {
-  const assets = await getActiveAssets(input.ownerType, input.ownerIds, input.slot);
-  return new Map(input.ownerIds.map((id) => [id, accessUrl(assets.get(id))]));
-}
-
-/** Like `resolveAssetAccessUrls`, with the inline and download links of each file. */
-export async function resolveAssetAccessLinkMap(input: {
-  ownerType: OwnerType;
-  ownerIds: number[];
-  slot: string;
-}): Promise<Map<number, AssetLinks | null>> {
-  const assets = await getActiveAssets(input.ownerType, input.ownerIds, input.slot);
-  return new Map(input.ownerIds.map((id) => [id, accessLinks(assets.get(id))]));
 }
 
 export async function serveAssetById(
   c: Context,
   assetId: number,
-  options: { asAttachment: boolean; token?: string; expires?: number },
+  options: { asAttachment: boolean },
 ): Promise<Response> {
   const row = await db
     .selectFrom("asset")
-    .selectAll()
+    .select("storageKey")
     .where("id", "=", assetId)
-    .where("lifecycleStatus", "=", "active")
+    .where("deletedAt", "is", null)
     .executeTakeFirst();
   if (!row) throw notFound("File not found");
 
-  if (row.visibility === "private") {
-    if (!options.token || !options.expires) throw unauthorized();
-    if (options.expires < Math.floor(Date.now() / 1000)) throw unauthorized("Token expired");
-    if (signAccess(assetId, options.expires) !== options.token) throw unauthorized("Invalid token");
-  }
-
   const key = normalizeAssetKey(row.storageKey);
   if (!key) throw badRequest("Invalid asset key");
-  return serveAsset(c, { assetKey: key, asAttachment: options.asAttachment, private: row.visibility === "private" });
+  return serveAsset(c, { assetKey: key, asAttachment: options.asAttachment });
 }

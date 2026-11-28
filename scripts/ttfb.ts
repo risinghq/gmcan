@@ -78,9 +78,8 @@ async function writeArmConfigs(arm: string, code: string) {
   await Bun.write(join(PERF, "arm", arm, "code"), code);
 }
 
-async function deploy(arm: string, worker: Worker, nonce: string, secretsFile?: string) {
+async function deploy(arm: string, worker: Worker, nonce: string) {
   const args = ["deploy", "-c", "wrangler.jsonc", "--no-bundle", "--var", `NONCE:${nonce}`];
-  if (secretsFile) args.push("--secrets-file", secretsFile);
   for (let attempt = 1; ; attempt++) {
     try {
       return void (await wrangler(args, armDir(arm, worker)));
@@ -93,10 +92,7 @@ async function deploy(arm: string, worker: Worker, nonce: string, secretsFile?: 
 
 async function up(arm: string, code: string) {
   await writeArmConfigs(arm, code);
-  const secrets = join(PERF, "arm", arm, "secrets.env");
-  await Bun.write(secrets, `ASSET_SIGNING_SECRET=${crypto.randomUUID()}${crypto.randomUUID()}\n`);
-  await deploy(arm, "api", "up", secrets);
-  await rm(secrets);
+  await deploy(arm, "api", "up");
   await deploy(arm, "web", "up");
 }
 

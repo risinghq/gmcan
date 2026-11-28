@@ -7,8 +7,8 @@ import type { LocalizedTranslations } from "../lib/admin-translations.js";
 import { ftsPrefixQuery } from "../lib/fts.js";
 import { defaultLocaleValue } from "../lib/locales.js";
 import { type Locale } from "../lib/public-locale.js";
-import { resolveAssetAccessUrl, resolveAssetAccessUrls } from "./assets/service.js";
-import { resolveMemberPhotoViews } from "./member-photo.service.js";
+import { assetUrl } from "./assets/urls.js";
+import { memberPhotoView } from "./member-photo.service.js";
 import { newSlug } from "./slug.service.js";
 
 type NewsFtsColumn = "title" | "summary" | "authorName" | "kindName";
@@ -47,31 +47,16 @@ function statusLabel(statusCode: NewsStatusCode): string {
 }
 
 type NewsAuthorRow = {
-  authorId: number;
   firstName: string | null;
   lastName: string | null;
   maternalName: string | null;
+  authorPhotoAssetId: number | null;
 };
 
-/** Names and photos of every author in the rows, with one asset query for all of them. */
-async function resolveNewsAuthors(rows: NewsAuthorRow[], locale: Locale) {
-  const names = new Map(
-    rows.map((row) => [row.authorId, [row.firstName, row.lastName, row.maternalName].filter(Boolean).join(" ")]),
-  );
-  const photos = await resolveMemberPhotoViews(
-    [...names].map(([memberId, fullName]) => ({ memberId, fullName })),
-    locale,
-  );
-  return new Map(
-    [...names].map(([authorId, authorName]) => {
-      const photo = photos.get(authorId)!;
-      return [authorId, { authorName, authorPhotoUrl: photo.photoUrl, authorPhotoAlt: photo.photoAlt }];
-    }),
-  );
-}
-
-async function resolveNewsAuthor(row: NewsAuthorRow, locale: Locale) {
-  return (await resolveNewsAuthors([row], locale)).get(row.authorId)!;
+function newsAuthor(row: NewsAuthorRow, locale: Locale) {
+  const authorName = [row.firstName, row.lastName, row.maternalName].filter(Boolean).join(" ");
+  const photo = memberPhotoView({ photoAssetId: row.authorPhotoAssetId, fullName: authorName, locale });
+  return { authorName, authorPhotoUrl: photo.photoUrl, authorPhotoAlt: photo.photoAlt };
 }
 
 function toNewsRow(data: NewsUpsertInput) {
@@ -134,6 +119,8 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
       "member.firstName as firstName",
       "member.lastName as lastName",
       "member.maternalName as maternalName",
+      "member.photoAssetId as authorPhotoAssetId",
+      "news.photoAssetId as photoAssetId",
       "news_kind_translation.name as newsKindName",
     ])
     .$if(query.sortBy === "publishedAt", (qb) => qb.orderBy("news.publishedAt", query.sortOrder))
@@ -143,21 +130,16 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
     .offset(offset)
     .execute();
 
-  const [authors, assets] = await Promise.all([
-    resolveNewsAuthors(rows, locale),
-    resolveAssetAccessUrls({ ownerType: "news", ownerIds: rows.map((row) => row.id), slot: "photo" }),
-  ]);
-
   return {
     items: rows.map((row) => {
-      const author = authors.get(row.authorId)!;
+      const author = newsAuthor(row, locale);
       return {
         id: row.id,
         slug: row.slug,
         title: row.title,
         summary: row.summary,
         publishedAt: row.publishedAt,
-        asset: assets.get(row.id) ?? null,
+        asset: assetUrl(row.photoAssetId),
         priority: row.priority,
         authorId: row.authorId,
         authorSlug: row.authorSlug ?? "",
@@ -204,6 +186,8 @@ export async function getPublicNewsDetail(slug: string, locale: Locale) {
       "member.firstName as firstName",
       "member.lastName as lastName",
       "member.maternalName as maternalName",
+      "member.photoAssetId as authorPhotoAssetId",
+      "news.photoAssetId as photoAssetId",
       "news_kind_translation.name as newsKindName",
     ])
     .where("news.slug", "=", slug)
@@ -215,8 +199,8 @@ export async function getPublicNewsDetail(slug: string, locale: Locale) {
   return {
     ...row,
     authorSlug: row.authorSlug ?? "",
-    asset: await resolveAssetAccessUrl({ ownerType: "news", ownerId: row.id, slot: "photo" }),
-    ...(await resolveNewsAuthor(row, locale)),
+    asset: assetUrl(row.photoAssetId),
+    ...newsAuthor(row, locale),
     newsKindName: row.newsKindName ?? "",
   };
 }
@@ -256,6 +240,7 @@ export async function listAdminNews(locale: Locale, query: AdminNewsListQuery): 
       "member.firstName as firstName",
       "member.lastName as lastName",
       "member.maternalName as maternalName",
+      "member.photoAssetId as authorPhotoAssetId",
     ])
     .$if(query.sortBy === "publishedAt", (qb) => qb.orderBy("news.publishedAt", query.sortOrder))
     .$if(query.sortBy === "title", (qb) => qb.orderBy("news_translation.title", query.sortOrder))
@@ -267,9 +252,8 @@ export async function listAdminNews(locale: Locale, query: AdminNewsListQuery): 
     .offset(offset)
     .execute();
 
-  const authors = await resolveNewsAuthors(rows, locale);
   const items: AdminNewsListItem[] = rows.map((row) => {
-    const author = authors.get(row.authorId)!;
+    const author = newsAuthor(row, locale);
     return {
       id: row.id,
       title: row.title,
@@ -308,6 +292,7 @@ export async function toAdminNewsView(row: NewsRow) {
     priority: row.priority,
     authorId: row.authorId,
     newsKindCode: row.newsKindCode,
+    asset: assetUrl(row.photoAssetId),
     translations: Object.fromEntries(
       translations.map((tr) => [tr.locale, { title: tr.title, summary: tr.summary, body: tr.body }]),
     ),

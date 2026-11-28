@@ -14,8 +14,8 @@ import type { PublicationKindCode } from "../db/schema.js";
 import { monthYearEs } from "../lib/date-label.js";
 import { DEFAULT_LOCALE } from "../lib/locales.js";
 import { type Locale } from "../lib/public-locale.js";
-import { resolveAssetAccessLinkMap, resolveAssetAccessUrl } from "./assets/service.js";
-import { noPhotoView, resolveMemberPhotoViews } from "./member-photo.service.js";
+import { assetLinks, assetUrl } from "./assets/urls.js";
+import { memberPhotoView } from "./member-photo.service.js";
 
 export interface PublicPublicationFilter {
   id?: number;
@@ -42,7 +42,7 @@ function nameOf(first?: string | null, last?: string | null, maternal?: string |
   return [first, last, maternal].filter(Boolean).join(" ").trim();
 }
 
-/** The authors of every publication, in author order: one author query and one photo query for all of them. */
+/** The authors of every publication, in author order. */
 async function authorsByPublicationIds(
   publicationIds: number[],
   locale: Locale = DEFAULT_LOCALE,
@@ -60,28 +60,16 @@ async function authorsByPublicationIds(
         "member.firstName as memberFirstName",
         "member.lastName as memberLastName",
         "member.maternalName as memberMaternalName",
+        "member.photoAssetId as memberPhotoAssetId",
       ])
       .where("publication_author.publicationId", "in", chunk)
       .orderBy("publication_author.authorOrder", "asc")
       .execute(),
   );
 
-  const photos = await resolveMemberPhotoViews(
-    rows.flatMap((row) =>
-      row.memberId
-        ? [
-            {
-              memberId: row.memberId,
-              fullName: nameOf(row.memberFirstName, row.memberLastName, row.memberMaternalName),
-            },
-          ]
-        : [],
-    ),
-    locale,
-  );
-
   const authors = new Map<number, PublicationAuthor[]>(publicationIds.map((id) => [id, []]));
   for (const row of rows) {
+    const name = nameOf(row.memberFirstName, row.memberLastName, row.memberMaternalName);
     authors.get(row.publicationId)?.push(
       row.memberId
         ? ({
@@ -89,8 +77,8 @@ async function authorsByPublicationIds(
             authorOrder: row.authorOrder,
             memberId: row.memberId,
             memberSlug: row.memberSlug ?? "",
-            name: nameOf(row.memberFirstName, row.memberLastName, row.memberMaternalName),
-            ...photos.get(row.memberId)!,
+            name,
+            ...memberPhotoView({ photoAssetId: row.memberPhotoAssetId, fullName: name, locale }),
           } satisfies PublicationAuthor)
         : ({
             kind: "external",
@@ -252,6 +240,7 @@ export async function listPublications(
       "publication.publishedAt as publishedAt",
       "publication.updatedAt as updatedAt",
       "publication.createdAt as createdAt",
+      "publication.fileAssetId as fileAssetId",
     ]);
 
   if (filter.id) query = query.where("publication.id", "=", filter.id);
@@ -277,10 +266,9 @@ export async function listPublications(
 
   if (publications.length === 0) return [];
   const ids = publications.map((p) => p.id);
-  const [subtypes, authorsById, assets] = await Promise.all([
+  const [subtypes, authorsById] = await Promise.all([
     subtypeByPublicationIds(ids),
     authorsByPublicationIds(ids, locale),
-    resolveAssetAccessLinkMap({ ownerType: "publication", ownerIds: ids, slot: "file" }),
   ]);
 
   return publications.map((row) => {
@@ -291,7 +279,7 @@ export async function listPublications(
       id: row.id,
       kindCode: row.kindCode,
       title: row.title,
-      asset: assets.get(row.id) ?? null,
+      asset: assetLinks(row.fileAssetId),
       abstract: row.abstract,
       doi: row.doi,
       publishedAt: row.publishedAt,
@@ -361,6 +349,7 @@ export async function listAdminPublications(
           "member.firstName as firstName",
           "member.lastName as lastName",
           "member.maternalName as maternalName",
+          "member.photoAssetId as photoAssetId",
         ])
         .where("publication_author.publicationId", "in", chunk)
         .orderBy("publication_author.publicationId", "asc")
@@ -377,28 +366,17 @@ export async function listAdminPublications(
       firstName: string | null;
       lastName: string | null;
       maternalName: string | null;
+      photoAssetId: number | null;
     }
   >();
   for (const row of authorRows) {
     if (firstAuthorRowsByPublication.has(row.publicationId)) continue;
     firstAuthorRowsByPublication.set(row.publicationId, row);
   }
-  const photos = await resolveMemberPhotoViews(
-    [...firstAuthorRowsByPublication.values()].flatMap((row) =>
-      row.memberId ? [{ memberId: row.memberId, fullName: nameOf(row.firstName, row.lastName, row.maternalName) }] : [],
-    ),
-    locale,
-  );
   const firstAuthorByPublication = new Map(
     [...firstAuthorRowsByPublication].map(([publicationId, row]) => {
-      if (!row.memberId) {
-        const name = row.externalName ?? "";
-        return [publicationId, { name, ...noPhotoView({ fullName: name, locale }) }] as const;
-      }
-      return [
-        publicationId,
-        { name: nameOf(row.firstName, row.lastName, row.maternalName), ...photos.get(row.memberId)! },
-      ] as const;
+      const name = row.memberId ? nameOf(row.firstName, row.lastName, row.maternalName) : (row.externalName ?? "");
+      return [publicationId, { name, ...memberPhotoView({ photoAssetId: row.photoAssetId, fullName: name, locale }) }];
     }),
   );
 
@@ -410,7 +388,7 @@ export async function listAdminPublications(
     const universityName = subtype.kindCode === "thesis" ? subtype.thesis.universityName : "";
     const thesisKindName = subtype.kindCode === "thesis" ? subtype.thesis.thesisKindName : "";
     const firstAuthor = firstAuthorByPublication.get(publication.id);
-    const placeholder = noPhotoView({ fullName: "", locale });
+    const placeholder = memberPhotoView({ photoAssetId: null, fullName: "", locale });
 
     return {
       id: publication.id,
@@ -449,7 +427,7 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
   const publication = await db.selectFrom("publication").selectAll().where("id", "=", id).executeTakeFirst();
   if (!publication) return null;
 
-  const [translations, subtypes, authors, asset] = await Promise.all([
+  const [translations, subtypes, authors] = await Promise.all([
     db
       .selectFrom("publication_translation")
       .select(["locale", "title", "abstract"])
@@ -462,7 +440,6 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
       .where("publicationId", "=", id)
       .orderBy("authorOrder")
       .execute(),
-    resolveAssetAccessUrl({ ownerType: "publication", ownerId: id, slot: "file" }),
   ]);
   const subtype = subtypes.get(id);
   if (!subtype) throw new Error(`Publication ${id} has no subtype row`);
@@ -476,7 +453,7 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
     subtype,
     authors: authors.map(toAuthorWrite),
     translations: Object.fromEntries(translations.map((tr) => [tr.locale, { title: tr.title, abstract: tr.abstract }])),
-    asset,
+    asset: assetUrl(publication.fileAssetId),
   };
 }
 

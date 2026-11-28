@@ -10,13 +10,11 @@ import { z } from "zod";
 import { notFound } from "../../../lib/errors/app-error.js";
 import { respond } from "../../../lib/respond.js";
 import { validate } from "../../../lib/validate.js";
-import { resolveAssetAccessUrls } from "../../../services/assets/service.js";
 import {
   listAboutLocalized,
   listEquipment,
   listGroupsLocalized,
   listSoftwareLocalized,
-  resolveGroupAssets,
 } from "../../../services/group.service.js";
 
 const router = new Hono();
@@ -26,21 +24,12 @@ const GroupIdParam = z.object({ groupId: z.coerce.number().int().positive() });
 router.get("/", async (c) => {
   const [row] = await listGroupsLocalized(c.get("locale"));
   if (!row) throw notFound();
-  return respond(c, PublicGroupSchema, { ...row, assets: await resolveGroupAssets(row.id) });
+  return respond(c, PublicGroupSchema, row);
 });
 
 router.get("/:id/about", validate("param", IdParam), async (c) => {
   const rows = await listAboutLocalized(c.req.valid("param").id, c.get("locale"));
-  const assets = await resolveAssetAccessUrls({
-    ownerType: "about",
-    ownerIds: rows.map((row) => row.id),
-    slot: "photo",
-  });
-  return respond(
-    c,
-    z.array(PublicAboutSchema),
-    rows.map((row) => Object.assign(row, { asset: assets.get(row.id) ?? null })),
-  );
+  return respond(c, z.array(PublicAboutSchema), rows);
 });
 
 router.get("/:groupId/software", validate("param", GroupIdParam), async (c) => {

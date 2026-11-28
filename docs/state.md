@@ -86,21 +86,13 @@ routes return every status.
 
 ## Assets
 
-`asset.lifecycleStatus` is `active` or `soft_deleted`. The database refuses any
-other value (`asset_lifecycle_status_check`). `deletedAt` is set exactly when
-the asset is `soft_deleted`.
+`asset.deletedAt` is `null` while the asset is served and set when it leaves its
+slot. A slot column names only assets whose `deletedAt` is `null`.
 
-| Value          | Meaning                                                       |
-| -------------- | ------------------------------------------------------------- |
-| `active`       | The asset is served and can be the current asset of a slot.   |
-| `soft_deleted` | The asset is no longer served. The row and the file are kept. |
+| Transition        | Who                        | Code                                                                              |
+| ----------------- | -------------------------- | --------------------------------------------------------------------------------- |
+| none to served    | holders of `content.write` | `PUT /admin/assets`, `putAsset`. The seed script does the same for sample assets. |
+| served to retired | holders of `content.write` | `PUT /admin/assets`, `putAsset`, for the asset the upload replaces                |
+| served to retired | holders of `content.write` | `DELETE /admin/assets`, `deleteCurrentAsset`, for the current asset of a slot     |
 
-| Transition             | Who                        | Code                                                                              |
-| ---------------------- | -------------------------- | --------------------------------------------------------------------------------- |
-| none to active         | holders of `content.write` | `PUT /admin/assets`, `putAsset`. The seed script does the same for sample assets. |
-| active to soft_deleted | holders of `content.write` | `PUT /admin/assets`, `putAsset`, for the asset the upload replaces                |
-| active to soft_deleted | holders of `content.write` | `DELETE /admin/assets`, `deleteCurrentAsset`, for the current asset of a slot     |
-| soft_deleted to active | holders of `content.write` | `POST /admin/assets/restore`, `restoreAsset`, by asset id                         |
-
-Only `active` assets are served or linked. No code removes an asset row or its
-file, and no job purges soft-deleted assets.
+No code removes an asset row or its file, and no job purges retired assets.

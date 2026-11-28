@@ -63,13 +63,10 @@ Run from `apps/api` unless noted. The Workers free plan is enough.
    `security.allowedHosts` in
    [`apps/web/angular.json`](../apps/web/angular.json).
 
-4. Deploy the API with its signing secret. The Worker validates its
-   configuration when it loads, so the first deploy needs the secret:
+4. Deploy the API, from `apps/api`:
 
    ```sh
-   echo "ASSET_SIGNING_SECRET=$(openssl rand -hex 32)" > secrets.env
-   bunx wrangler deploy --secrets-file secrets.env
-   rm secrets.env
+   bun run deploy
    ```
 
 5. Deploy the web app, from `apps/web`:

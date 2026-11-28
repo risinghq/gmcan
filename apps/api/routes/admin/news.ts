@@ -13,7 +13,6 @@ import { notFound } from "../../lib/errors/app-error.js";
 import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
-import { resolveAssetAccessUrl } from "../../services/assets/service.js";
 import {
   createNews,
   deleteNews,
@@ -44,11 +43,7 @@ router.get("/:id", validate("param", IdParam), async (c) => {
   const { id } = c.req.valid("param");
   const row = await getNewsItem(id);
   if (!row) throw notFound();
-  const view = await toAdminNewsView(row);
-  return respond(c, AdminNewsSchema, {
-    ...view,
-    asset: await resolveAssetAccessUrl({ ownerType: "news", ownerId: view.id, slot: "photo" }),
-  });
+  return respond(c, AdminNewsSchema, await toAdminNewsView(row));
 });
 
 router.post("/", validate("json", NewsBody), async (c) => {

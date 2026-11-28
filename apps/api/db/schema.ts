@@ -14,8 +14,6 @@ export type CurrencyCode = "pen" | "usd";
 export type FundingSourceCode = "vrip" | "none";
 export type NewsStatusCode = "draft" | "published" | "archived";
 export type ProjectStatusCode = "planned" | "active" | "completed" | "archived";
-export type AssetVisibility = "public" | "private";
-export type AssetLifecycleStatus = "active" | "soft_deleted";
 
 /** The asset a slot shows. An insert leaves it out; an upload sets it. */
 type AssetRef = ColumnType<number | null, number | null | undefined, number | null>;
@@ -313,20 +311,17 @@ export interface MemberGroupTable {
 export interface AssetTable {
   id: Generated<number>;
   storageKey: string;
-  bucket: string;
   mimeDetected: string;
   ext: string;
   sizeBytes: number;
   sha256: string;
-  visibility: AssetVisibility;
-  lifecycleStatus: AssetLifecycleStatus;
   createdAt: DateString;
   deletedAt: DateString | null;
 }
 export interface AssetAuditTable {
   id: Generated<number>;
   assetId: number | null;
-  action: "upload" | "replace" | "soft_delete" | "restore";
+  action: "upload" | "replace" | "soft_delete";
   actorId: number | null;
   reason: string | null;
   createdAt: DateString;

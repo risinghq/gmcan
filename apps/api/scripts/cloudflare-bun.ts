@@ -9,7 +9,6 @@ import { getPlatformProxy } from "wrangler";
 const OVERRIDABLE = [
   "NODE_ENV",
   "FRONTEND_URL",
-  "ASSET_SIGNING_SECRET",
   "EMAIL_FROM",
   "INSTITUTIONAL_EMAIL",
   "SUPPORTED_LOCALES",

@@ -14,14 +14,15 @@ import type { MemberTypeCode } from "../db/schema.js";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "../lib/locales.js";
 import { hashPassword } from "../lib/password.js";
 import { type Locale } from "../lib/public-locale.js";
-import { memberFullName, resolveMemberPhotoView, resolveMemberPhotoViews } from "./member-photo.service.js";
+import { memberFullName, memberPhotoView, withMemberPhoto } from "./member-photo.service.js";
 import { memberPublishability, publicLocalizedMemberSelectQuery } from "./member-read-model.js";
 import { listProjectsLocalized } from "./project.service.js";
 import { listPublications } from "./publication.service.js";
 import { newSlug } from "./slug.service.js";
 
 export async function listMembersLocalized(locale: Locale) {
-  return publicLocalizedMemberSelectQuery(locale).execute();
+  const rows = await publicLocalizedMemberSelectQuery(locale).execute();
+  return rows.map((row) => withMemberPhoto(row, locale));
 }
 
 export async function listAdminMembers(
@@ -57,6 +58,7 @@ export async function listAdminMembers(
       "member.roleCode",
       "member.memberTypeCode",
       "member.prefixCode",
+      "member.photoAssetId",
       "member_type_translation.nameSingular as memberTypeName",
       "prefix.label as prefixName",
     ]);
@@ -76,36 +78,41 @@ export async function listAdminMembers(
   }
 
   const rows = await query.orderBy("member.lastName", "asc").execute();
-  const photos = await resolveMemberPhotoViews(
-    rows.map((row) => ({ memberId: row.id, fullName: memberFullName(row) })),
-    locale,
+  return rows.map((row) =>
+    Object.assign(memberPhotoView({ photoAssetId: row.photoAssetId, fullName: memberFullName(row), locale }), {
+      id: row.id,
+      dni: row.dni,
+      email: row.email,
+      firstName: row.firstName,
+      lastName: row.lastName,
+      maternalName: row.maternalName,
+      birthDate: row.birthDate,
+      bio: row.bio,
+      isActive: row.isActive,
+      roleCode: row.roleCode,
+      memberTypeCode: row.memberTypeCode,
+      memberTypeName: row.memberTypeName ?? "",
+      prefixCode: row.prefixCode,
+      prefixName: row.prefixName,
+      publishability: memberPublishability(row),
+    }),
   );
-
-  return rows.map((row) => ({
-    id: row.id,
-    dni: row.dni,
-    email: row.email,
-    firstName: row.firstName,
-    lastName: row.lastName,
-    maternalName: row.maternalName,
-    birthDate: row.birthDate,
-    bio: row.bio,
-    isActive: row.isActive,
-    roleCode: row.roleCode,
-    memberTypeCode: row.memberTypeCode,
-    memberTypeName: row.memberTypeName ?? "",
-    prefixCode: row.prefixCode,
-    prefixName: row.prefixName,
-    photoUrl: photos.get(row.id)!.photoUrl,
-    photoAlt: photos.get(row.id)!.photoAlt,
-    publishability: memberPublishability(row),
-  }));
 }
 
 export async function getAccountMember(id: number) {
   return db
     .selectFrom("member")
-    .select(["id", "email", "firstName", "lastName", "maternalName", "prefixCode", "roleCode", "isActive"])
+    .select([
+      "id",
+      "email",
+      "firstName",
+      "lastName",
+      "maternalName",
+      "prefixCode",
+      "roleCode",
+      "isActive",
+      "photoAssetId",
+    ])
     .where("id", "=", id)
     .executeTakeFirst();
 }
@@ -120,8 +127,9 @@ export async function getMemberByEmail(email: string) {
 }
 
 export async function getMemberProfileLocalized(slug: string, locale: Locale) {
-  const member = await publicLocalizedMemberSelectQuery(locale).where("member.slug", "=", slug).executeTakeFirst();
-  if (!member) return { member, projects: [], publications: [] };
+  const row = await publicLocalizedMemberSelectQuery(locale).where("member.slug", "=", slug).executeTakeFirst();
+  if (!row) return null;
+  const member = withMemberPhoto(row, locale);
 
   const [projects, publications] = await Promise.all([
     listProjectsLocalized(locale, undefined, member.id),
@@ -135,7 +143,7 @@ export async function searchAuthorPool(q: string, locale: Locale = DEFAULT_LOCAL
   const [members, externals] = await Promise.all([
     db
       .selectFrom("member")
-      .select(["id", "firstName", "lastName", "maternalName"])
+      .select(["id", "firstName", "lastName", "maternalName", "photoAssetId"])
       .where((eb) =>
         eb.or([eb("firstName", "like", like), eb("lastName", "like", like), eb("maternalName", "like", like)]),
       )
@@ -151,13 +159,13 @@ export async function searchAuthorPool(q: string, locale: Locale = DEFAULT_LOCAL
       .execute(),
   ]);
 
-  const photos = await resolveMemberPhotoViews(
-    members.map((m) => ({ memberId: m.id, fullName: memberFullName(m) })),
-    locale,
-  );
   const registered = members.map((m): AuthorCandidate => {
-    const { photoUrl, photoAlt } = photos.get(m.id)!;
-    return { kind: "registered", memberId: m.id, name: memberFullName(m), photoUrl, photoAlt };
+    const name = memberFullName(m);
+    return Object.assign(memberPhotoView({ photoAssetId: m.photoAssetId, fullName: name, locale }), {
+      kind: "registered" as const,
+      memberId: m.id,
+      name,
+    });
   });
   const external = externals.flatMap(({ externalName }): AuthorCandidate[] =>
     externalName === null ? [] : [{ kind: "external", name: externalName }],
@@ -212,6 +220,7 @@ export async function getAdminMember(id: number, locale: Locale): Promise<AdminM
         "memberTypeCode",
         "prefixCode",
         "genderCode",
+        "photoAssetId",
       ])
       .where("id", "=", id),
     db.selectFrom("member_translation").select(["locale", "bio"]).where("memberId", "=", id),
@@ -220,12 +229,10 @@ export async function getAdminMember(id: number, locale: Locale): Promise<AdminM
   if (!member) return undefined;
 
   const bios = new Map(translations.map((tr) => [tr.locale, tr.bio]));
-  const photo = await resolveMemberPhotoView({ memberId: id, fullName: memberFullName(member), locale });
   return {
-    ...member,
+    ...withMemberPhoto(member, locale),
     isActive: member.isActive === 1 ? 1 : 0,
     translations: Object.fromEntries(SUPPORTED_LOCALES.map((code) => [code, { bio: bios.get(code) ?? "" }])),
-    ...photo,
   };
 }
 

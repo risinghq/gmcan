@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "bun:test";
 
 import { db } from "../db/client.js";
-import { deleteCurrentAsset, restoreAsset } from "../services/assets/service.js";
+import { deleteCurrentAsset, putAsset } from "../services/assets/service.js";
 import { createNews } from "../services/news.service.js";
 
 let newsId = 0;
@@ -43,13 +43,10 @@ beforeEach(async () => {
     .insertInto("asset")
     .values({
       storageKey: "test/photo.png",
-      bucket: "r2",
       mimeDetected: "image/png",
       ext: "png",
       sizeBytes: 1,
       sha256: "0",
-      visibility: "public",
-      lifecycleStatus: "active",
       createdAt: "2026-01-01",
       deletedAt: null,
     })
@@ -58,34 +55,26 @@ beforeEach(async () => {
   await db.updateTable("news").set({ photoAssetId: assetId }).where("id", "=", newsId).execute();
 });
 
-async function assetRow() {
-  return db.selectFrom("asset").selectAll().where("id", "=", assetId).executeTakeFirstOrThrow();
+async function assetRow(id = assetId) {
+  return db.selectFrom("asset").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
 }
 
-test("a soft delete records when it happened", async () => {
+async function newsPhotoAssetId() {
+  const row = await db.selectFrom("news").select("photoAssetId").where("id", "=", newsId).executeTakeFirstOrThrow();
+  return row.photoAssetId;
+}
+
+test("a delete empties the slot and records when the file was retired", async () => {
   await deleteCurrentAsset({ ownerType: "news", ownerId: newsId, slot: "photo", actorId: null });
-  const row = await assetRow();
-  expect(row.lifecycleStatus).toBe("soft_deleted");
-  expect(row.deletedAt).not.toBeNull();
+  expect(await newsPhotoAssetId()).toBeNull();
+  expect((await assetRow()).deletedAt).not.toBeNull();
 });
 
-test("restoring clears the deletion time", async () => {
-  await deleteCurrentAsset({ ownerType: "news", ownerId: newsId, slot: "photo", actorId: null });
-  await restoreAsset(assetId, null);
-  const row = await assetRow();
-  expect(row.lifecycleStatus).toBe("active");
-  expect(row.deletedAt).toBeNull();
-});
-
-test("the database accepts only the active and soft_deleted states", async () => {
-  const updates = ["hard_deleted", "quarantined"].map((lifecycleStatus) =>
-    db
-      .updateTable("asset")
-      .set({ lifecycleStatus: lifecycleStatus as never })
-      .where("id", "=", assetId)
-      .execute(),
-  );
-  const results = await Promise.allSettled(updates);
-  expect(results.map((result) => result.status)).toEqual(["rejected", "rejected"]);
-  expect((await assetRow()).lifecycleStatus).toBe("active");
+test("a replacement points the slot at the new file and retires the old one", async () => {
+  const file = new File([new Uint8Array([1, 2])], "next.png", { type: "image/png" });
+  await putAsset({ ownerType: "news", ownerId: newsId, slot: "photo", file, actorId: null });
+  const current = await newsPhotoAssetId();
+  expect(current).not.toBe(assetId);
+  expect((await assetRow(current!)).deletedAt).toBeNull();
+  expect((await assetRow()).deletedAt).not.toBeNull();
 });
