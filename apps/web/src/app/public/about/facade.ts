@@ -3,9 +3,8 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { toNavigationAppError } from "@app/shared/errors/app-error";
 import { AppErrorHandlingService } from "@app/shared/errors/app-error-handling.service";
-import type { Group } from "@app/shared/models/group";
-import type { Method } from "@app/shared/models/method";
 import { SessionService } from "@app/shared/services/session.service";
+import type { PublicGroup, PublicGroupTopic } from "@gmcan/contracts/public";
 import { map, startWith } from "rxjs";
 
 import { AboutDataService } from "./data";
@@ -43,8 +42,8 @@ export class AboutFacade {
     return this.categories().find((category) => category.path === path)?.label ?? "";
   });
 
-  readonly methods = signal<Method[]>([]);
-  readonly group = signal<Group | null>(null);
+  readonly methods = signal<PublicGroupTopic[]>([]);
+  readonly group = signal<PublicGroup | null>(null);
 
   async loadMethods(): Promise<void> {
     try {

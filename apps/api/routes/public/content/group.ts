@@ -1,3 +1,4 @@
+import type { PublicAbout, PublicEquipment, PublicGroup, PublicSoftware } from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -20,7 +21,7 @@ router.get("/", async (c) => {
   const groups = await listGroupsLocalized(locale);
   const row = groups[0];
   if (!row) throw notFound();
-  return c.json({
+  const group: PublicGroup = {
     id: row.id,
     summary: row.summary,
     address: row.address,
@@ -35,7 +36,8 @@ router.get("/", async (c) => {
     projectsSection: row.projectsSection,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
-  });
+  };
+  return c.json(group);
 });
 
 router.get("/:id/about", validate("param", IdParam), async (c) => {
@@ -48,7 +50,7 @@ router.get("/:id/about", validate("param", IdParam), async (c) => {
     slot: "photo",
   });
   return c.json(
-    rows.map((row) => ({
+    rows.map((row): PublicAbout => ({
       id: row.id,
       description: row.description,
       objectivesContent: row.objectivesContent,
@@ -69,7 +71,7 @@ router.get(
     const { groupId } = c.req.valid("param");
     const rows = await listSoftwareLocalized(locale, groupId);
     return c.json(
-      rows.map((row) => ({
+      rows.map((row): PublicSoftware => ({
         id: row.id,
         name: row.name,
         description: row.description,
@@ -88,7 +90,7 @@ router.get(
   async (c) => {
     const { groupId } = c.req.valid("param");
     const rows = await listEquipment(groupId);
-    return c.json(rows);
+    return c.json(rows satisfies PublicEquipment[]);
   },
 );
 

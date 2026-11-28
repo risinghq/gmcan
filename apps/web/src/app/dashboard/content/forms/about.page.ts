@@ -8,7 +8,8 @@ import { CONTENT_LOCALES, localeLabel } from "@app/shared/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { AssetService } from "@app/shared/services/asset.service";
 import { GroupService } from "@app/shared/services/group.service";
-import type { AboutSection, AboutTranslation, AdminAbout, Translations } from "@gmcan/contracts/admin";
+import type { AboutTranslation, AdminAbout, Translations } from "@gmcan/contracts/admin";
+import type { AboutSection } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { type AboutPreview, AboutPreviewDialog } from "./about-preview.dialog";

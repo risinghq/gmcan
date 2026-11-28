@@ -19,7 +19,6 @@ import type { ToolbarBadge } from "@app/dashboard/dashboard.resolvers";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { confirmAction } from "@app/shared/forms/confirm-dialog.component";
-import type { Group } from "@app/shared/models/factories";
 import { deepestChild, deriveFromRoute, routeTitle } from "@app/shared/routing/derived-data";
 import { AuthService } from "@app/shared/services/auth.service";
 import { AuthzService } from "@app/shared/services/authz.service";
@@ -27,6 +26,7 @@ import { GLOBAL } from "@app/shared/services/global";
 import { GroupService } from "@app/shared/services/group.service";
 import { UiStateService } from "@app/shared/services/ui-state.service";
 import { personName } from "@app/shared/utils/person-name";
+import type { PublicGroup } from "@gmcan/contracts/public";
 import { filter, map } from "rxjs";
 
 import { DASHBOARD_NAV, visibleNav } from "./nav";
@@ -99,7 +99,7 @@ export default class LogHomeComponent implements OnInit {
   }
 
   private getGrupoInfo(): void {
-    this.groupService.getGroup().subscribe((group: Group) => {
+    this.groupService.getGroup().subscribe((group: PublicGroup) => {
       this.uiState.setGroupInfo(group);
       this.restoreSession();
     });

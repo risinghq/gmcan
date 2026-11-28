@@ -10,8 +10,8 @@ export const PublicGroupTopicSchema = z.object({
   description: z.string().nullable(),
   asset: z.string().nullable(),
   groupId: z.number(),
-  createdAt: z.string().nullable(),
-  updatedAt: z.string().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
 });
 
 export const HOME_PUBLICATIONS = 5;

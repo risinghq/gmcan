@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { PublicEquipment } from "../public/group.js";
+
 /**
  * A write carries one entry per supported locale, keyed by locale. The API checks the keys against
  * its SUPPORTED_LOCALES setting, so the record type stays open here.
@@ -36,8 +38,8 @@ export type EquipmentFields = z.infer<typeof EquipmentFieldsSchema>;
 interface AdminContentView<T> {
   id: number;
   groupId: number;
-  createdAt: string | null;
-  updatedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
   translations: Translations<T>;
 }
 
@@ -53,14 +55,4 @@ export interface AdminSoftware extends AdminContentView<Required<SoftwareTransla
   moreInfo: string | null;
 }
 
-export interface AdminEquipment {
-  id: number;
-  groupId: number;
-  name: string;
-  cpu: string | null;
-  gpu: string | null;
-  ram: string | null;
-  storage: string | null;
-  createdAt: string | null;
-  updatedAt: string | null;
-}
+export type AdminEquipment = PublicEquipment;

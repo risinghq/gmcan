@@ -1,8 +1,8 @@
 import { DOCUMENT } from "@angular/common";
 import { Injectable, inject } from "@angular/core";
 import { Meta, Title } from "@angular/platform-browser";
-import type { Group } from "@app/shared/models/group";
 import { languagePath, type SiteLanguage } from "@app/shared/site-language";
+import type { PublicGroup } from "@gmcan/contracts/public";
 
 import { GLOBAL } from "./global";
 import { SessionService } from "./session.service";
@@ -56,7 +56,7 @@ export class SeoService {
   }
 
   /** The group's own details: the site-wide description and the Organization record. */
-  setGroup(group: Group): void {
+  setGroup(group: PublicGroup): void {
     this.siteDescription = group.summary ?? "";
     if (!this.pageDescribed) this.writeDescription(this.siteDescription);
     this.writeJsonLd("site-ld", {

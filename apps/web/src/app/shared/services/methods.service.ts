@@ -1,9 +1,9 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import type { AdminMethod, MethodTranslation, Translations } from "@gmcan/contracts/admin";
+import type { PublicGroupTopic } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
-import type { Method } from "../models/method";
 import { GLOBAL } from "./global";
 
 export interface MethodWrite {
@@ -14,8 +14,8 @@ export interface MethodWrite {
 export class MethodsService {
   private http = inject(HttpClient);
 
-  list(): Observable<Method[]> {
-    return this.http.get<Method[]>(GLOBAL.api("methods"));
+  list(): Observable<PublicGroupTopic[]> {
+    return this.http.get<PublicGroupTopic[]>(GLOBAL.api("methods"));
   }
 
   listAdmin(): Observable<AdminMethod[]> {

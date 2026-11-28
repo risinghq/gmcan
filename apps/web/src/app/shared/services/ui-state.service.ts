@@ -1,10 +1,10 @@
 import { Injectable, signal } from "@angular/core";
-import { createGroup } from "@app/shared/models/factories";
-import type { Group } from "@app/shared/models/group";
+import { createGroup } from "@app/shared/models/group";
+import type { PublicGroup } from "@gmcan/contracts/public";
 
 @Injectable({ providedIn: "root" })
 export class UiStateService {
-  private readonly groupInfoState = signal<Group>(createGroup());
+  private readonly groupInfoState = signal<PublicGroup>(createGroup());
   private readonly sessionEndingState = signal(false);
   private readonly methodLanguageState = signal<0 | 1>(0);
 
@@ -12,7 +12,7 @@ export class UiStateService {
   readonly sessionEnding = this.sessionEndingState.asReadonly();
   readonly methodLanguage = this.methodLanguageState.asReadonly();
 
-  setGroupInfo(group: Group): void {
+  setGroupInfo(group: PublicGroup): void {
     this.groupInfoState.set(group);
   }
 
