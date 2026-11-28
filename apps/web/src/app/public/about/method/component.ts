@@ -1,22 +1,14 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
-import { AboutFacade } from "@app/public/about/facade";
+import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { SessionService } from "@app/shared/services/session.service";
+import type { PublicGroupTopic } from "@gmcan/contracts/public";
 
 @Component({
   selector: "app-method",
   templateUrl: "./component.html",
   styleUrl: "./component.scss",
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class MethodComponent {
-  private readonly session = inject(SessionService);
-  private readonly facade = inject(AboutFacade);
-
-  readonly language = this.session.language;
-  readonly methods = this.facade.methods;
-
-  constructor() {
-    void this.facade.loadMethods();
-  }
+  readonly language = inject(SessionService).language;
+  readonly methods = input.required<PublicGroupTopic[]>();
 }
