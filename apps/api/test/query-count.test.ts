@@ -19,7 +19,6 @@ async function insertAsset(owner: { table: "member" | "news"; id: number }) {
       sha256: `${owner.table}-${owner.id}`,
       visibility: "public",
       lifecycleStatus: "active",
-      createdBy: null,
       createdAt: "2026-01-01",
       deletedAt: null,
     })

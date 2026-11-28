@@ -306,7 +306,6 @@ async function insertPrivateAsset(key: string) {
       sha256: key,
       visibility: "private",
       lifecycleStatus: "active",
-      createdBy: null,
       createdAt: "2026-01-01",
       deletedAt: null,
     })

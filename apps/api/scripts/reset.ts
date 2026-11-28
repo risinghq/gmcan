@@ -8,6 +8,8 @@ import { join, resolve } from "node:path";
 
 import { unstable_readConfig } from "wrangler";
 
+import { childrenFirst } from "./table-order.js";
+
 // Tables whose rows are derived: wrangler's migration bookkeeping, the FTS index, which triggers fill,
 // and the content version, which the migration sets to a new value on every reset.
 const DERIVED_TABLES = /^(d1_migrations|_cf_.*|sqlite_.*|news_fts(_.*)?|site_state)$/;
@@ -115,24 +117,6 @@ function dropTables(tables: Array<{ name: string; sql: string }>): string {
     (table) => !virtual.some((owner) => table.name === owner || table.name.startsWith(`${owner}_`)),
   );
   return [...virtual, ...childrenFirst(owned)].map((name) => `DROP TABLE "${name}";`).join("\n");
-}
-
-/** Orders tables so that each comes before every table it references. */
-function childrenFirst(tables: Array<{ name: string; sql: string }>): string[] {
-  let remaining = tables.map((table) => ({ name: table.name, parents: referencedTables(table) }));
-  const order: string[] = [];
-  while (remaining.length > 0) {
-    const leaves = remaining.filter((table) => !remaining.some((other) => other.parents.has(table.name)));
-    if (leaves.length === 0) throw new Error(`Foreign keys form a cycle among ${remaining.map((t) => t.name)}`);
-    order.push(...leaves.map((table) => table.name));
-    remaining = remaining.filter((table) => !leaves.includes(table));
-  }
-  return order;
-}
-
-function referencedTables(table: { name: string; sql: string }): Set<string> {
-  const parents = [...table.sql.matchAll(/references\s+["`]?(\w+)/gi)].map((match) => match[1] ?? "");
-  return new Set(parents.filter((parent) => parent !== table.name));
 }
 
 function dumpData(): string {
