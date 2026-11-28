@@ -3,6 +3,7 @@ import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/cor
 import { MatCard } from "@angular/material/card";
 import { MatProgressBar } from "@angular/material/progress-bar";
 import { ActivatedRoute, RouterLink } from "@angular/router";
+import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { NewsMetaComponent } from "@app/shared/components/news-meta.component";
 import { ProjectItemComponent } from "@app/shared/components/project-item.component";
 import { ProjectMembersComponent } from "@app/shared/components/project-members.component";
@@ -30,6 +31,7 @@ import type { HomeCounter, HomeNewsItem, HomeProyecto, HomePublicacion, HomeView
     MatProgressBar,
     MatCard,
     NewsMetaComponent,
+    IconComponent,
     SlicePipe,
     EmphasisPipe,
     MoneyPipe,

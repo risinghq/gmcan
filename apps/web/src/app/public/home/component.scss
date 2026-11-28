@@ -261,6 +261,11 @@
 
 .services-card {
   text-align: center;
+
+  .services-icon {
+    --icon-stroke: 1.5;
+    color: var(--deep-green);
+  }
   border-radius: 4px;
   background-color: #ffffff;
 }
@@ -527,7 +532,7 @@
     margin-bottom: 64px;
   }
   .services-icon {
-    height: 84px;
+    font-size: 84px;
   }
   .more-button {
     margin-left: 24px;
