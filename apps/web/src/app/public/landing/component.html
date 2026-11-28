@@ -1,5 +1,5 @@
-<mat-sidenav-container class="d-flex flex-column h-100">
-  <mat-sidenav #sidenav mode="over" position="end">
+<mat-sidenav-container class="public-shell">
+  <mat-sidenav #sidenav mode="over" position="end" fixedInViewport>
     <div class="sidenav-header">
       <div class="close-div">
         <button type="button" class="icon-btn tap-target" [attr.aria-label]="language.close" (click)="sidenav.close()">

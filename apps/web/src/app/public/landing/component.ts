@@ -1,4 +1,5 @@
-import { Component, computed, inject, viewChild, ChangeDetectionStrategy } from "@angular/core";
+import { ViewportScroller } from "@angular/common";
+import { Component, computed, inject, ChangeDetectionStrategy } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { MatMenuTrigger, MatMenu, MatMenuItem } from "@angular/material/menu";
 import { MatSidenavContainer, MatSidenav, MatSidenavContent } from "@angular/material/sidenav";
@@ -38,7 +39,7 @@ export default class LandingComponent {
   private session = inject(SessionService);
   private uiState = inject(UiStateService);
   private seo = inject(SeoService);
-  private content = viewChild.required(MatSidenavContent);
+  private scroller = inject(ViewportScroller);
 
   constructor() {
     this.router.events
@@ -49,7 +50,7 @@ export default class LandingComponent {
         skip(1),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.content().scrollTo({ top: 0 }));
+      .subscribe(() => this.scroller.scrollToPosition([0, 0]));
   }
 
   readonly groupInfo = toSignal(
