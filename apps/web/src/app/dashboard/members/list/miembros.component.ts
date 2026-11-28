@@ -16,8 +16,9 @@ import {
 } from "@angular/material/table";
 import { ActivatedRoute, Router } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
-import { IconComponent } from "@app/shared/components/icon/icon.component";
+import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
+import { StatusChipComponent } from "@app/shared/components/status-chip.component";
 import { PublishabilityDialogComponent } from "@app/shared/member-publishability/dialog.component";
 import { publishabilityStatus } from "@app/shared/member-publishability/utils";
 import type { AdminMemberListItem } from "@app/shared/models/admin-list";
@@ -31,9 +32,10 @@ import { personName } from "@app/shared/utils/person-name";
   styleUrl: "./miembros.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ListToolbarComponent,
+    StatusChipComponent,
     EmptyListComponent,
     PersonComponent,
-    IconComponent,
     MatTable,
     MatSort,
     MatColumnDef,

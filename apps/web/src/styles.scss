@@ -173,11 +173,17 @@ circle {
   margin: 72px 32px 8px 8px;
 }
 
-.noticias-div,
-.tab-mat {
-  .mat-mdc-tab-body-content {
-    padding-top: 24px;
-  }
+.list-card .mat-mdc-tab-body-content {
+  padding-top: 24px;
+}
+
+.mat-mdc-table th {
+  font-size: 14px;
+  color: #000000;
+}
+
+.mat-mdc-cell {
+  padding-block: 12px;
 }
 
 .mat-mdc-tab.mdc-tab {
@@ -383,6 +389,25 @@ circle {
   cursor: pointer;
 }
 
+.clickable-row:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.doi-link {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--muted-accent);
+  text-decoration: underline;
+}
+
+.doi-link:hover {
+  color: #000000;
+}
+
 .row-action {
   padding: 0;
   border: 0;
@@ -535,6 +560,15 @@ circle {
   background: unset;
   border: unset;
   outline: unset;
+}
+
+.list-card {
+  display: block;
+  margin: 32px;
+  padding: 24px;
+  overflow-x: auto;
+  border-radius: 4px;
+  background-color: #ffffff;
 }
 
 // Dashboard forms

@@ -17,7 +17,7 @@ import {
 import { MatTabGroup, MatTab } from "@angular/material/tabs";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
-import { IconComponent } from "@app/shared/components/icon/icon.component";
+import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";
@@ -30,14 +30,13 @@ import { type PublicationRow, publicationRows, publicationSearchText, publicatio
 @Component({
   selector: "app-articulos",
   templateUrl: "./articulos.component.html",
-  styleUrl: "./articulos.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ListToolbarComponent,
     EmptyListComponent,
     PersonComponent,
     MatTabGroup,
     MatTab,
-    IconComponent,
     MatTable,
     MatSort,
     MatColumnDef,

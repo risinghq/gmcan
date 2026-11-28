@@ -1,18 +1,11 @@
-<mat-tab-group class="noticias-div" [(selectedIndex)]="selectedTab" (selectedIndexChange)="changedTab($event)">
+<mat-tab-group class="list-card" [(selectedIndex)]="selectedTab" (selectedIndexChange)="changedTab($event)">
   <mat-tab label="Listado de resúmenes">
-    <div class="flex-news mb-16">
-      <div class="search-news">
-        <input
-          type="search"
-          class="input-search-text"
-          aria-label="Buscar resumen por título, fecha de publicación o evento"
-          (keyup)="abstracts.filterFrom($event)"
-          placeholder="Buscar resumen por título, fecha de publicación o evento"
-        />
-        <app-icon class="icon-search-toolbar" name="search" />
-      </div>
+    <app-list-toolbar
+      label="Buscar resumen por título, fecha de publicación o evento"
+      (search)="abstracts.filter($event)"
+    >
       <button type="button" class="center button" (click)="addResumen()">Agregar resumen</button>
-    </div>
+    </app-list-toolbar>
     <table
       mat-table
       [dataSource]="abstracts.dataSource"
@@ -63,19 +56,9 @@
     }
   </mat-tab>
   <mat-tab label="Eventos">
-    <div class="flex-news mb-16">
-      <div class="search-news">
-        <input
-          type="search"
-          class="input-search-text"
-          aria-label="Buscar evento por nombre, país o ciudad"
-          (keyup)="events.filterFrom($event)"
-          placeholder="Buscar evento por nombre, país o ciudad"
-        />
-        <app-icon class="icon-search-toolbar" name="search" />
-      </div>
+    <app-list-toolbar label="Buscar evento por nombre, país o ciudad" (search)="events.filter($event)">
       <button type="button" class="center button" (click)="addEvento()">Agregar evento</button>
-    </div>
+    </app-list-toolbar>
     <table mat-table [dataSource]="events.dataSource" [hidden]="events.notFound()" matSort #eventsSort="matSort">
       <ng-container matColumnDef="nombre">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>

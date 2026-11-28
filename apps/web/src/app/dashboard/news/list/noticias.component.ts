@@ -16,14 +16,21 @@ import {
 import { MatTabGroup, MatTab } from "@angular/material/tabs";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
-import { IconComponent } from "@app/shared/components/icon/icon.component";
+import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
+import { StatusChipComponent, type StatusTone } from "@app/shared/components/status-chip.component";
 import type { AdminNewsListItem, AdminNewsSortBy } from "@app/shared/models/admin-list";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { NewsService } from "@app/shared/services/news.service";
 import { TabStateService } from "@app/shared/services/tab-state.service";
 import { PAGE_SIZE } from "@app/shared/tables/list-table";
 import { dateText } from "@app/shared/utils/date";
+
+const STATUS_TONES: Record<AdminNewsListItem["statusCode"], StatusTone> = {
+  published: "ready",
+  draft: "draft",
+  archived: "muted",
+};
 
 interface NewsListItem {
   id: number;
@@ -33,7 +40,7 @@ interface NewsListItem {
   authorName: string;
   authorPhotoUrl: string | null;
   authorPhotoAlt: string;
-  statusCode: "draft" | "published" | "archived";
+  statusTone: StatusTone;
   statusLabel: string;
 }
 
@@ -43,11 +50,12 @@ interface NewsListItem {
   styleUrl: "./noticias.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ListToolbarComponent,
+    StatusChipComponent,
     EmptyListComponent,
     PersonComponent,
     MatTabGroup,
     MatTab,
-    IconComponent,
     MatTable,
     MatSort,
     MatColumnDef,
@@ -122,13 +130,13 @@ export default class NewsListComponent implements OnInit {
       authorName: news.authorName,
       authorPhotoUrl: news.authorPhotoUrl,
       authorPhotoAlt: news.authorPhotoAlt,
-      statusCode: news.statusCode,
+      statusTone: STATUS_TONES[news.statusCode],
       statusLabel: news.statusLabel,
     };
   }
 
-  onSearchChange(event: Event): void {
-    this.search = (event.target as HTMLInputElement).value.trim();
+  onSearchChange(text: string): void {
+    this.search = text.trim();
     this.pageIndex = 0;
     this.loadNews();
   }
@@ -166,8 +174,8 @@ export default class NewsListComponent implements OnInit {
     this.loadNews();
   }
 
-  onCategorySearch(event: Event): void {
-    this.categorySearch.set((event.target as HTMLInputElement).value.trim().toLowerCase());
+  onCategorySearch(text: string): void {
+    this.categorySearch.set(text.trim().toLowerCase());
   }
 
   addNews(): void {

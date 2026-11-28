@@ -1,19 +1,9 @@
 @if (ongoing) {
-  <mat-tab-group class="tab-mat" [(selectedIndex)]="selectedTab" (selectedIndexChange)="changedTab($event)">
+  <mat-tab-group class="list-card" [(selectedIndex)]="selectedTab" (selectedIndexChange)="changedTab($event)">
     <mat-tab label="Listado de proyectos">
-      <div class="flex-news mb-16">
-        <div class="search-news">
-          <input
-            type="search"
-            class="input-search-text"
-            aria-label="Buscar proyecto por título, fecha, código"
-            (keyup)="table.filterFrom($event)"
-            placeholder="Buscar proyecto por título, fecha, código"
-          />
-          <app-icon class="icon-search-toolbar" name="search" />
-        </div>
+      <app-list-toolbar label="Buscar proyecto por título, fecha, código" (search)="table.filter($event)">
         <button type="button" class="center button" (click)="addProject()">Agregar proyecto</button>
-      </div>
+      </app-list-toolbar>
       <table mat-table [dataSource]="table.dataSource" [hidden]="table.notFound()" matSort>
         <ng-container matColumnDef="titulo">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>
@@ -55,18 +45,7 @@
       }
     </mat-tab>
     <mat-tab label="Fuentes de financiamiento">
-      <div class="flex-news mb-16">
-        <div class="search-news">
-          <input
-            type="search"
-            class="input-search-text"
-            aria-label="Buscar fuente por nombre"
-            (keyup)="onFundingSearch($event)"
-            placeholder="Buscar fuente por nombre"
-          />
-          <app-icon class="icon-search-toolbar" name="search" />
-        </div>
-      </div>
+      <app-list-toolbar label="Buscar fuente por nombre" (search)="onFundingSearch($event)" />
       @if (filteredFundingSources().length > 0) {
         <table mat-table [dataSource]="filteredFundingSources()">
           <ng-container matColumnDef="nombre">
@@ -83,19 +62,8 @@
   </mat-tab-group>
 }
 @if (!ongoing) {
-  <div class="noticias-div">
-    <div class="flex-news mb-16">
-      <div class="search-news">
-        <input
-          type="search"
-          class="input-search-text"
-          aria-label="Buscar proyecto por título, fecha, código"
-          (keyup)="table.filterFrom($event)"
-          placeholder="Buscar proyecto por título, fecha, código"
-        />
-        <app-icon class="icon-search-toolbar" name="search" />
-      </div>
-    </div>
+  <div class="list-card">
+    <app-list-toolbar label="Buscar proyecto por título, fecha, código" (search)="table.filter($event)" />
     <table mat-table [dataSource]="table.dataSource" [hidden]="table.notFound()" matSort>
       <ng-container matColumnDef="titulo">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>

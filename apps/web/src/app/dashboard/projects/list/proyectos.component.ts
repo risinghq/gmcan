@@ -24,7 +24,7 @@ import {
 import { MatTabGroup, MatTab } from "@angular/material/tabs";
 import { ActivatedRoute, Router } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
-import { IconComponent } from "@app/shared/components/icon/icon.component";
+import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
 import type { AdminProjectListItem } from "@app/shared/models/admin-list";
 import { LookupService } from "@app/shared/services/lookup.service";
@@ -40,11 +40,11 @@ import { isOngoing } from "../project-status";
   styleUrl: "./proyectos.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ListToolbarComponent,
     EmptyListComponent,
     PersonComponent,
     MatTabGroup,
     MatTab,
-    IconComponent,
     MatTable,
     MatSort,
     MatColumnDef,
@@ -101,8 +101,8 @@ export default class ProyectosComponent implements AfterViewInit {
     this.table.attach(this.matSort(), this.paginator());
   }
 
-  onFundingSearch(event: Event): void {
-    this.fundingSearch.set((event.target as HTMLInputElement).value.trim().toLowerCase());
+  onFundingSearch(text: string): void {
+    this.fundingSearch.set(text.trim().toLowerCase());
   }
 
   changedTab(event: number): void {

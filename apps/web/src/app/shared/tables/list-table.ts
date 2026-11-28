@@ -67,10 +67,6 @@ export class ListTable<T> {
     this.notFound.set(matches === 0);
     this.paged.set(matches > PAGE_SIZE);
   }
-
-  filterFrom(event: Event): void {
-    this.filter((event.target as HTMLInputElement).value);
-  }
 }
 
 /** Sorts a reference list, such as journals or universities, whose one column is `nombre`. */

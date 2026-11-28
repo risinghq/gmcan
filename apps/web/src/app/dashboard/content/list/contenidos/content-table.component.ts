@@ -15,17 +15,16 @@ import {
 } from "@angular/material/table";
 import { Router, RouterLink } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
-import { IconComponent } from "@app/shared/components/icon/icon.component";
+import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 
 import { ContentTable } from "./table";
 
 @Component({
   selector: "app-content-table",
-  styleUrl: "./content-table.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EmptyListComponent,
-    IconComponent,
+    ListToolbarComponent,
     MatTable,
     MatSort,
     MatColumnDef,
@@ -43,22 +42,11 @@ import { ContentTable } from "./table";
   ],
   template: `
     @let list = table();
-    <div class="flex-news mb-16">
-      <div class="search-news">
-        <input
-          #search
-          type="search"
-          class="input-search-text"
-          [attr.aria-label]="searchLabel()"
-          (keyup)="list.filter(search.value)"
-          [placeholder]="searchLabel()"
-        />
-        <app-icon class="icon-search-toolbar" name="search" />
-      </div>
+    <app-list-toolbar [label]="searchLabel()" (search)="list.filter($event)">
       <a class="center button" [routerLink]="list.addRoute">
         {{ addLabel() }}
       </a>
-    </div>
+    </app-list-toolbar>
     <table mat-table [dataSource]="list.dataSource" [hidden]="list.notFound()" matSort>
       <ng-container matColumnDef="nombre">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>

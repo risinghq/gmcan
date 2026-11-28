@@ -1,18 +1,8 @@
-<mat-tab-group class="noticias-div" [(selectedIndex)]="selectedTab" (selectedIndexChange)="changedTab($event)">
+<mat-tab-group class="list-card" [(selectedIndex)]="selectedTab" (selectedIndexChange)="changedTab($event)">
   <mat-tab label="Listado de artículos">
-    <div class="flex-news mb-16">
-      <div class="search-news">
-        <input
-          type="search"
-          class="input-search-text"
-          aria-label="Buscar artículos por título o fecha de publicación"
-          (keyup)="articles.filterFrom($event)"
-          placeholder="Buscar artículos por título o fecha de publicación"
-        />
-        <app-icon class="icon-search-toolbar" name="search" />
-      </div>
+    <app-list-toolbar label="Buscar artículos por título o fecha de publicación" (search)="articles.filter($event)">
       <button type="button" class="center button" (click)="addArticle()">Agregar artículo</button>
-    </div>
+    </app-list-toolbar>
     <table mat-table [dataSource]="articles.dataSource" [hidden]="articles.notFound()" matSort #articlesSort="matSort">
       <ng-container matColumnDef="titulo">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>
@@ -20,7 +10,7 @@
           <button type="button" class="row-action">{{ row.title }}</button>
           @if (row.doi) {
             <a
-              class="link-DOI"
+              class="doi-link"
               href="https://doi.org/{{ row.doi }}"
               target="_blank"
               rel="noopener"
@@ -63,19 +53,9 @@
     }
   </mat-tab>
   <mat-tab label="Revistas">
-    <div class="flex-news mb-16">
-      <div class="search-news">
-        <input
-          type="search"
-          class="input-search-text"
-          aria-label="Buscar revista por nombre"
-          (keyup)="journals.filterFrom($event)"
-          placeholder="Buscar revista por nombre"
-        />
-        <app-icon class="icon-search-toolbar" name="search" />
-      </div>
+    <app-list-toolbar label="Buscar revista por nombre" (search)="journals.filter($event)">
       <button type="button" class="center button" (click)="addRevista()">Agregar revista</button>
-    </div>
+    </app-list-toolbar>
     <table mat-table [dataSource]="journals.dataSource" [hidden]="journals.notFound()" matSort #journalsSort="matSort">
       <ng-container matColumnDef="nombre">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
