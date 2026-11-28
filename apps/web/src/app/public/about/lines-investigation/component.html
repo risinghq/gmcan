@@ -34,7 +34,7 @@
       <div [id]="'line-' + linea.id + '-projects'">
         @for (proyecto of linea.proyectos | slice: (pageForLine(linea.id) - 1) * pageSize : (pageForLine(linea.id) - 1)
         * pageSize + pageSize; track proyecto.id ) {
-        <app-project-item [project]="proyecto" from="about" [showLine]="false" />
+        <app-project-item [project]="proyecto" [showLine]="false" />
         } @if (linea.proyectos.length > pageSize) {
         <ngb-pagination
           [page]="pageForLine(linea.id)"

@@ -4,7 +4,7 @@
     <div class="col-12 col-lg-8">
       <app-breadcrumb [trail]="trail()" />
       <div class="member-detail-card">
-        <a app-back-link [routerLink]="previouslink">{{ language.detailMemberText[0].back }}</a>
+        <a app-back-link routerLink="/members">{{ language.detailMemberText[0].back }}</a>
         <div class="member-title-div">
           <div class="member-detail-img-div">
             <app-avatar
@@ -26,7 +26,7 @@
         <div>
           @for ( publicacion of publicaciones | slice: (page - 1) * pageSize : (page - 1) * pageSize + pageSize; track
           publicacion.id) {
-          <app-publication-item [publication]="publicacion" from="members" />
+          <app-publication-item [publication]="publicacion" />
           } @if (publicaciones.length > 5) {
           <ngb-pagination
             [(page)]="page"

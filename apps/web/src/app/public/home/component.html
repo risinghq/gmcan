@@ -4,7 +4,7 @@
 <div class="page primer-box">
   <div class="center">
     <h1 class="description-info">{{ info.summary }}</h1>
-    <a class="white-btn" routerLink="/about-us/about">{{ language.knowAboutUs }}</a>
+    <a class="white-btn" routerLink="/about">{{ language.knowAboutUs }}</a>
   </div>
   <div class="numbers-div">
     @for (counter of counters; track $index) {
@@ -16,7 +16,7 @@
   </div>
   <div class="center know-more hide-mobile">
     {{ language.knowAbout }}
-    <a class="know-more-link" routerLink="/about-us/lines-investigation">{{ language.linesminus }}</a>
+    <a class="know-more-link" routerLink="/about/research-lines">{{ language.linesminus }}</a>
   </div>
 </div>
 <div class="page segundo-box">
@@ -33,7 +33,7 @@
         </div>
         <div class="linea-title">{{ linea.name }}</div>
         <div class="linea-text">{{ linea.description }}</div>
-        <a class="linea-text-green" routerLink="/about-us/lines-investigation"> {{ language.seeMore }} </a>
+        <a class="linea-text-green" routerLink="/about/research-lines"> {{ language.seeMore }} </a>
       </mat-card>
     </div>
     }
@@ -58,12 +58,7 @@
           [date]="featured.publishedAt"
           [label]="featured.publishedAtLabel"
         />
-        <a
-          class="main-news-title stretched-link"
-          [routerLink]="['/detail-news', featured.id]"
-          [queryParams]="{ from: 'home' }"
-          >{{ featured.title }}</a
-        >
+        <a class="main-news-title stretched-link" [routerLink]="['/news', featured.slug]">{{ featured.title }}</a>
         <p class="main-news-res hide-mobile">{{ featured.summary }}</p>
         <p class="news-author">{{ language.newsText[0].by }} {{ featured.authorNameLabel }}</p>
       </article>
@@ -78,12 +73,7 @@
             [date]="newsItem.publishedAt"
             [label]="newsItem.publishedAtLabel"
           />
-          <a
-            class="other-news-title stretched-link"
-            [routerLink]="['/detail-news', newsItem.id]"
-            [queryParams]="{ from: 'home' }"
-            >{{ newsItem.title }}</a
-          >
+          <a class="other-news-title stretched-link" [routerLink]="['/news', newsItem.slug]">{{ newsItem.title }}</a>
           <p class="news-author">{{ language.newsText[0].by }} {{ newsItem.authorNameLabel }}</p>
         </div>
         @if (newsItem.asset) {
@@ -107,21 +97,21 @@
       </p>
       }
     </div>
-    <a class="btn-black align-center hide-mobile" routerLink="/about-us/about">
+    <a class="btn-black align-center hide-mobile" routerLink="/about">
       <span class="btn-text2"> {{ language.knowMore }} </span>
     </a>
   </div>
-  <a class="btn-black hide-desktop" routerLink="/about-us/about">
+  <a class="btn-black hide-desktop" routerLink="/about">
     <span class="btn-text2"> {{ language.knowMore }} </span>
   </a>
   <div class="future-work">
     <div class="interested-text">{{ language.interested }}</div>
     <div class="know-more-text">
       {{ language.knowWork }}
-      <a class="know-more-link" routerLink="/about-us/works">{{ language.knowWork2 }}</a>
+      <a class="know-more-link" routerLink="/about/future-work">{{ language.knowWork2 }}</a>
     </div>
     <div class="flex-news btn-knowmore">
-      <a class="btn-black" routerLink="/about-us/works">
+      <a class="btn-black" routerLink="/about/future-work">
         <span class="btn-text2"> {{ language.goTo }} </span>
       </a>
       <a class="btn-black" routerLink="/join-us">
@@ -139,7 +129,7 @@
           <div class="method-title">{{ metodo.name }}</div>
         </div>
         <div class="linea-text method-text" [innerHTML]="metodo.description"></div>
-        <a class="linea-text-green method-green" routerLink="/about-us/methods"> {{ language.seeMore }} </a>
+        <a class="linea-text-green method-green" routerLink="/about/methods"> {{ language.seeMore }} </a>
       </mat-card>
     </div>
     }
@@ -182,13 +172,13 @@
       </div>
       <div class="col-lg-8 col-md-12 nopd">
         <div class="publication-title">{{ publicacion.title }}</div>
-        <app-publication-authors class="publication-mt" [authors]="publicacion.authors" from="home" />
+        <app-publication-authors class="publication-mt" [authors]="publicacion.authors" />
         @if (publicacion.abstract) {
         <div class="abstract">{{ publicacion.abstract }}</div>
         }
       </div>
     </div>
-    <app-publication-item class="hide-desktop" [publication]="publicacion" from="home" />
+    <app-publication-item class="hide-desktop" [publication]="publicacion" />
     }
   </div>
   <a class="btn-black hide-desktop" routerLink="/publications">
@@ -228,12 +218,12 @@
       <div class="col-lg-8 nopd">
         <div class="project-title">{{ proyecto.title }}</div>
         @if (proyecto.members.length) {
-        <app-project-members [members]="proyecto.members" from="home" />
+        <app-project-members [members]="proyecto.members" />
         }
         <div class="abstract">{{ proyecto.description }}</div>
       </div>
     </div>
-    <app-project-item class="hide-desktop" [project]="proyecto" from="home" />
+    <app-project-item class="hide-desktop" [project]="proyecto" />
     }
   </div>
   <a class="btn-black hide-desktop" routerLink="/projects">

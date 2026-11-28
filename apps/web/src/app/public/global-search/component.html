@@ -1,7 +1,7 @@
 <div class="page global-search-div">
   <app-breadcrumb [trail]="[{ label: language().results }]" />
   <div class="card-global">
-    <a app-back-link [routerLink]="previouslink">{{ language().detailMemberText[0].back }}</a>
+    <a app-back-link routerLink="/">{{ language().detailMemberText[0].back }}</a>
     <h1 class="global-results-title">{{ language().results }}</h1>
     <app-search-box
       class="mt-16"
@@ -35,7 +35,7 @@
           <div class="collapse" [class.show]="publicationExpanded()" id="collapsePublication">
             @for ( publicacion of publicaciones() | slice: (page1() - 1) * pageSize : (page1() - 1) * pageSize +
             pageSize; track publicacion.id) {
-            <app-publication-item [publication]="publicacion" from="search" />
+            <app-publication-item [publication]="publicacion" />
             } @if (publicaciones().length > 5) {
             <ngb-pagination
               [(page)]="page1"
@@ -79,7 +79,7 @@
           <div class="collapse" [class.show]="projectExpanded()" id="collapseProjects">
             @for ( proyecto of proyectos() | slice: (page2() - 1) * pageSize : (page2() - 1) * pageSize + pageSize;
             track proyecto.id ) {
-            <app-project-item [project]="proyecto" from="search" />
+            <app-project-item [project]="proyecto" />
             } @if (proyectos().length > 5) {
             <ngb-pagination
               [(page)]="page2"
@@ -126,7 +126,7 @@
           </h2>
           <div class="collapse miembro-mt" [class.show]="memberExpanded()" id="collapseMembers">
             @for (miembro of miembros(); track miembro.id; let i = $index) {
-            <app-member-row [class.mb-24]="i + 1 != miembros().length" [member]="miembro" from="search" />
+            <app-member-row [class.mb-24]="i + 1 != miembros().length" [member]="miembro" />
             }
           </div>
         </div>
@@ -157,13 +157,7 @@
                     [date]="noticia.publishedAt"
                     [label]="noticia.fechaFormateada"
                   />
-                  <a
-                    class="news-link stretched-link"
-                    [routerLink]="['/detail-news', noticia.id]"
-                    [queryParams]="{ from: 'search' }"
-                  >
-                    {{ noticia.title }}
-                  </a>
+                  <a class="news-link stretched-link" [routerLink]="['/news', noticia.slug]"> {{ noticia.title }} </a>
                   <p class="news-author">{{ language().newsText[0].by }} {{ noticia.authorName }}</p>
                 </div>
                 @if (noticia.asset) {

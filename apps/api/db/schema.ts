@@ -112,6 +112,7 @@ export interface ResearchGroupTranslationTable {
 
 export interface MemberTable {
   id: Generated<number>;
+  slug: string;
   dni: string;
   email: string;
   passwordHash: string;
@@ -208,6 +209,7 @@ export interface AboutTranslationTable {
 
 export interface NewsTable {
   id: Generated<number>;
+  slug: string;
   statusCode: NewsStatusCode;
   publishedAt: DateString;
   priority: number | null;

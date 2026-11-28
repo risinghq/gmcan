@@ -21,9 +21,9 @@ describe("AboutComponent", () => {
         provideHttpClientTesting(),
         provideRouter([
           {
-            path: "about-us",
+            path: "about",
             component: AboutComponent,
-            children: ["", "about", "lines-investigation", "methods", "facilities-resources", "works"].map((path) => ({
+            children: ["", "research-lines", "methods", "facilities", "future-work"].map((path) => ({
               path,
               component: StubPage,
             })),
@@ -38,20 +38,20 @@ describe("AboutComponent", () => {
   const current = () => links().filter((link) => link.getAttribute("aria-current") === "page");
 
   it("links every category so crawlers and the keyboard can follow it", async () => {
-    await harness.navigateByUrl("/about-us/methods");
+    await harness.navigateByUrl("/about/methods");
 
     expect(links().map((link) => link.getAttribute("href"))).toEqual([
-      "/about-us/about",
-      "/about-us/lines-investigation",
-      "/about-us/methods",
-      "/about-us/facilities-resources",
-      "/about-us/works",
+      "/about",
+      "/about/research-lines",
+      "/about/methods",
+      "/about/facilities",
+      "/about/future-work",
     ]);
-    expect(current().map((link) => link.getAttribute("href"))).toEqual(["/about-us/methods"]);
+    expect(current().map((link) => link.getAttribute("href"))).toEqual(["/about/methods"]);
   });
 
   it("names the current category in the breadcrumb when the url carries a query", async () => {
-    await harness.navigateByUrl("/about-us/works?from=home");
+    await harness.navigateByUrl("/about/future-work?ref=newsletter");
     const label = current()[0]?.textContent?.trim();
 
     expect(label).toBeTruthy();

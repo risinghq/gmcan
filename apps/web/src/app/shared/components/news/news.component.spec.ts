@@ -2,8 +2,8 @@ import { provideHttpClient } from "@angular/common/http";
 import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
-import type { PublicNewsListItem } from "@app/shared/models/news";
 import { NewsService } from "@app/shared/services/news.service";
+import type { PublicNewsListItem } from "@gmcan/contracts/public";
 import { of } from "rxjs";
 import { describe, expect, it } from "vitest";
 
@@ -12,12 +12,14 @@ import NewsComponent from "./news.component";
 function newsItem(id: number): PublicNewsListItem {
   return {
     id,
+    slug: `noticia-${id}`,
     title: `Noticia ${id}`,
     summary: "",
     publishedAt: `2024-06-${String(30 - id).padStart(2, "0")}`,
     asset: id % 2 === 0 ? `/assets/news-${id}.webp` : null,
     priority: null,
     authorId: 1,
+    authorSlug: "ana-torres",
     newsKindCode: "research",
     authorName: "Ana Torres",
     authorPhotoUrl: null,

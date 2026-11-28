@@ -7,8 +7,8 @@ const origin = "https://gmcan.test";
 describe("sitemapResponse", () => {
   it("lists static pages and published content in both languages", async () => {
     const entries = {
-      news: [{ id: 4, updatedAt: "2026-03-01 10:00:00" }],
-      members: [{ id: 9, updatedAt: "2026-01-01" }],
+      news: [{ slug: "taller-dft", updatedAt: "2026-03-01 10:00:00" }],
+      members: [{ slug: "ana-quispe", updatedAt: "2026-01-01" }],
     };
     const response = await sitemapResponse(origin, async () => Response.json(entries));
     const xml = await response.text();
@@ -16,9 +16,9 @@ describe("sitemapResponse", () => {
     expect(response.headers.get("Content-Type")).toContain("application/xml");
     expect(xml).toContain(`<loc>${origin}/</loc>`);
     expect(xml).toContain(`<loc>${origin}/en/</loc>`);
-    expect(xml).toContain(`<loc>${origin}/about-us/about</loc>`);
-    expect(xml).toContain(`<loc>${origin}/en/detail-news/4</loc><lastmod>2026-03-01</lastmod>`);
-    expect(xml).toContain(`hreflang="x-default" href="${origin}/detail-member/9"`);
+    expect(xml).toContain(`<loc>${origin}/about</loc>`);
+    expect(xml).toContain(`<loc>${origin}/en/news/taller-dft</loc><lastmod>2026-03-01</lastmod>`);
+    expect(xml).toContain(`hreflang="x-default" href="${origin}/members/ana-quispe"`);
     expect(xml).not.toContain("/dashboard");
   });
 

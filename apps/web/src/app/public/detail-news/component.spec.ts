@@ -12,12 +12,14 @@ import type { DetailNewsViewModel } from "./types";
 const NEWS: DetailNewsViewModel = {
   newsItem: {
     id: 60,
+    slug: "integracion-de-dinamica-molecular",
     title: "Integración de Dinámica Molecular",
     summary: "Resumen",
     publishedAt: "2024-06-11",
     asset: null,
     priority: null,
     authorId: 4,
+    authorSlug: "chachi-rojas-ayala",
     newsKindCode: "event",
     authorName: "Chachi Rojas Ayala",
     authorPhotoUrl: null,

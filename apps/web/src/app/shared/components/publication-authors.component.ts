@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
-import type { PublicOrigin } from "@app/shared/routing/public-origin";
 import type { PublicationAuthor } from "@gmcan/contracts/public";
 
 /** A publication's authors in order. Registered members link to their profile with `from` as the page to return to. */
@@ -15,7 +14,7 @@ import type { PublicationAuthor } from "@gmcan/contracts/public";
         <li>
           @if (author.kind === "registered") {
             <app-avatar [src]="author.photoUrl" [alt]="author.photoAlt" [name]="author.name" />
-            <a [routerLink]="['/detail-member', author.memberId]" [queryParams]="{ from: from() }">{{ author.name }}</a>
+            <a [routerLink]="['/members', author.memberSlug]">{{ author.name }}</a>
           } @else {
             <app-avatar [name]="author.name" />
             <span>{{ author.name }}</span>
@@ -66,5 +65,4 @@ import type { PublicationAuthor } from "@gmcan/contracts/public";
 })
 export class PublicationAuthorsComponent {
   readonly authors = input.required<readonly PublicationAuthor[]>();
-  readonly from = input.required<PublicOrigin>();
 }

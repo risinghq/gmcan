@@ -20,6 +20,7 @@ async function insertMember(values: { dni: string; email: string; isActive: numb
     .insertInto("member")
     .values({
       ...values,
+      slug: `ana-torres-${values.dni.slice(-1)}`,
       passwordHash: await storedPasswordHash(PASSWORD),
       firstName: "Ana",
       lastName: "Torres",
@@ -115,9 +116,19 @@ describe("public news", () => {
   });
 
   test("the detail of an unpublished item is not found", async () => {
-    expect((await getJson(`/api/news/${newsIds.published}`)).status).toBe(200);
-    expect((await getJson(`/api/news/${newsIds.draft}`)).status).toBe(404);
-    expect((await getJson(`/api/news/${newsIds.archived}`)).status).toBe(404);
+    expect((await getJson("/api/news/noticia-publica")).status).toBe(200);
+    expect((await getJson("/api/news/noticia-borrador")).status).toBe(404);
+    expect((await getJson("/api/news/noticia-archivada")).status).toBe(404);
+  });
+
+  test("an item is addressed by the slug of its Spanish title, made distinct from earlier ones", async () => {
+    const twin = await createNews(newsInput("published", "Noticia pública"));
+
+    const { status, body } = await getJson("/api/news/noticia-publica-2");
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ id: twin, slug: "noticia-publica-2", authorSlug: `ana-torres-1` });
+    expect((await getJson(`/api/news/${newsIds.published}`)).status).toBe(404);
+    expect((await getJson("/api/news/Noticia_Publica")).status).toBe(400);
   });
 
   test("global search does not find unpublished items", async () => {
@@ -135,8 +146,8 @@ describe("sitemap", () => {
 
     expect(status).toBe(200);
     expect(SitemapSchema.parse(body)).toEqual({
-      news: [{ id: newsIds.published, updatedAt: expect.any(String) }],
-      members: [{ id: memberId, updatedAt: "2026-01-01" }],
+      news: [{ slug: "noticia-publica", updatedAt: expect.any(String) }],
+      members: [{ slug: `ana-torres-1`, updatedAt: "2026-01-01" }],
     });
   });
 });
@@ -217,7 +228,7 @@ describe("public members", () => {
   test("the profile carries the member's publications with subtype and authors", async () => {
     await insertArticle();
 
-    const profile = await getJson(`/api/members/${memberId}`);
+    const profile = await getJson(`/api/members/ana-torres-1`);
     expect(profile.status).toBe(200);
     expect(profile.body.publications).toHaveLength(1);
     const publication = profile.body.publications[0];
@@ -229,7 +240,7 @@ describe("public members", () => {
   test("the list and the profile carry no personal data", async () => {
     const list = await getJson("/api/members");
     expect(list.body.map((m: { id: number }) => m.id)).toEqual([memberId]);
-    const profile = await getJson(`/api/members/${memberId}`);
+    const profile = await getJson(`/api/members/ana-torres-1`);
     expect(profile.status).toBe(200);
     expect(profile.body.member.firstName).toBe("Ana");
 

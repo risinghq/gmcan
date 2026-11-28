@@ -192,6 +192,7 @@ export async function deleteProject(id: number) {
 interface ProjectMemberRow {
   projectId: number;
   memberId: number;
+  memberSlug: string;
   firstName: string;
   lastName: string;
   maternalName: string | null;
@@ -205,6 +206,7 @@ async function listProjectMemberRowsByProjectIds(projectIds: number[], orderByPr
       .select([
         "project_member.projectId as projectId",
         "member.id as memberId",
+        "member.slug as memberSlug",
         "member.firstName as firstName",
         "member.lastName as lastName",
         "member.maternalName as maternalName",
@@ -233,13 +235,14 @@ export async function listProjectsLocalized(locale: Locale, statusCode?: Project
 
   const membersByProject = new Map<
     number,
-    { memberId: number; name: string; photoUrl: string | null; photoAlt: string }[]
+    { memberId: number; memberSlug: string; name: string; photoUrl: string | null; photoAlt: string }[]
   >();
   for (const row of memberRows) {
     const current = membersByProject.get(row.projectId) ?? [];
     const photo = photoByMemberId.get(row.memberId);
     current.push({
       memberId: row.memberId,
+      memberSlug: row.memberSlug,
       name: memberDisplayName(row),
       photoUrl: photo?.photoUrl ?? null,
       photoAlt: photo?.photoAlt ?? "",

@@ -1,4 +1,4 @@
-import type { PublicNewsDetail } from "@app/shared/models/news";
+import type { PublicNewsDetail } from "@gmcan/contracts/public";
 
 export type DetailNewsViewModel = {
   newsItem: PublicNewsDetail;

@@ -1,3 +1,5 @@
+import { defaultLocaleValue } from "../../lib/locales.js";
+import { distinctSlugs } from "../../lib/slug.js";
 import { db } from "../client.js";
 import { insertInChunks } from "./chunks.js";
 import { seedData } from "./data.js";
@@ -13,10 +15,12 @@ function memberId(ids: Map<string, number>, email: string): number {
 export async function seedNews() {
   const news = seedData.news;
   const members = await memberIdsByEmail();
+  const slugs = distinctSlugs(news.map((item) => defaultLocaleValue(item.translations)?.title ?? ""));
 
   await insertInChunks(
-    news.map((item) => ({
+    news.map((item, index) => ({
       id: item.id,
+      slug: slugs[index] ?? "",
       statusCode: item.statusCode,
       publishedAt: item.publishedAt,
       priority: null,

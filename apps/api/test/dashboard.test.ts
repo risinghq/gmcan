@@ -10,6 +10,7 @@ async function insertMember(dni: string, email: string, isActive: number) {
     .insertInto("member")
     .values({
       dni,
+      slug: `m-${dni}`,
       email,
       passwordHash: "x",
       firstName: "Dashboard",

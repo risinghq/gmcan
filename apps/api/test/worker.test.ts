@@ -26,6 +26,7 @@ beforeEach(async () => {
     .insertInto("member")
     .values({
       dni: "40000301",
+      slug: "m-40000301",
       email: AUTHOR,
       passwordHash: "x",
       firstName: "Autor",

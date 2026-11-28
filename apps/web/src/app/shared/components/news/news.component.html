@@ -16,11 +16,7 @@
         [date]="featuredNews.publishedAt"
         [label]="featuredNews.publishedAtLabel"
       />
-      <a
-        class="news-link stretched-link"
-        [routerLink]="['/detail-news', featuredNews.id]"
-        [queryParams]="{ from: origin }"
-      >
+      <a class="news-link stretched-link" [routerLink]="['/news', featuredNews.slug]">
         {{ featuredNews.title }}
       </a>
       <p class="news-author">{{ language().newsText[0].by }} {{ featuredNews.authorNameLabel }}</p>
@@ -36,11 +32,7 @@
             [date]="newsItem.publishedAt"
             [label]="newsItem.publishedAtLabel"
           />
-          <a
-            class="news-link stretched-link"
-            [routerLink]="['/detail-news', newsItem.id]"
-            [queryParams]="{ from: origin }"
-          >
+          <a class="news-link stretched-link" [routerLink]="['/news', newsItem.slug]">
             {{ newsItem.title }}
           </a>
           <p class="news-author">{{ language().newsText[0].by }} {{ newsItem.authorNameLabel }}</p>

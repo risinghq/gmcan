@@ -17,6 +17,7 @@ export const GlobalSearchResultsSchema = z.object({
   news: z.array(
     z.object({
       id: z.number(),
+      slug: z.string(),
       title: z.string(),
       publishedAt: z.string(),
       asset: z.string().nullable(),

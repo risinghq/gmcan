@@ -8,11 +8,11 @@ const STATIC_PATHS = [
   "/news",
   "/members",
   "/projects",
-  "/about-us/about",
-  "/about-us/lines-investigation",
-  "/about-us/methods",
-  "/about-us/facilities-resources",
-  "/about-us/works",
+  "/about",
+  "/about/research-lines",
+  "/about/methods",
+  "/about/facilities",
+  "/about/future-work",
   "/join-us",
 ];
 
@@ -52,8 +52,8 @@ function urlEntry(origin: string, path: string, updatedAt?: string): string {
 export function sitemapXml(origin: string, entries: Sitemap): string {
   const urls = [
     ...STATIC_PATHS.map((path) => urlEntry(origin, path)),
-    ...entries.news.map((item) => urlEntry(origin, `/detail-news/${item.id}`, item.updatedAt)),
-    ...entries.members.map((item) => urlEntry(origin, `/detail-member/${item.id}`, item.updatedAt)),
+    ...entries.news.map((item) => urlEntry(origin, `/news/${item.slug}`, item.updatedAt)),
+    ...entries.members.map((item) => urlEntry(origin, `/members/${item.slug}`, item.updatedAt)),
   ];
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',

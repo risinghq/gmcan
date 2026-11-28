@@ -1,13 +1,11 @@
-import { PublicNewsListQuerySchema } from "@gmcan/contracts/public";
+import { PublicNewsListQuerySchema, SlugParamSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
-import { z } from "zod";
 
 import { notFound } from "../../../lib/errors/app-error.js";
 import { validate } from "../../../lib/validate.js";
 import { getPublicNewsDetail, listPublicNews } from "../../../services/news.service.js";
 
 const router = new Hono();
-const IdParam = z.object({ id: z.coerce.number().int().positive() });
 
 router.get("/", validate("query", PublicNewsListQuerySchema), async (c) => {
   const locale = c.get("locale");
@@ -23,10 +21,10 @@ router.get("/", validate("query", PublicNewsListQuerySchema), async (c) => {
   return c.json(response);
 });
 
-router.get("/:id", validate("param", IdParam), async (c) => {
+router.get("/:slug", validate("param", SlugParamSchema), async (c) => {
   const locale = c.get("locale");
-  const { id } = c.req.valid("param");
-  const row = await getPublicNewsDetail(id, locale);
+  const { slug } = c.req.valid("param");
+  const row = await getPublicNewsDetail(slug, locale);
   if (!row) throw notFound();
   return c.json(row);
 });

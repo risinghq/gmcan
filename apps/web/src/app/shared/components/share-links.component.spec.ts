@@ -8,7 +8,7 @@ import { ShareLinksComponent } from "./share-links.component";
 function render() {
   TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
   const fixture = TestBed.createComponent(ShareLinksComponent);
-  fixture.componentRef.setInput("url", "https://gmcan.example/detail-news/7");
+  fixture.componentRef.setInput("url", "https://gmcan.example/news/taller-dft");
   fixture.componentRef.setInput("title", "Dinámica & DFT");
   fixture.detectChanges();
   return [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>("a")];
@@ -33,9 +33,9 @@ describe("ShareLinksComponent", () => {
   it("encodes the page url and title into each share url", () => {
     const [facebook, x, , whatsapp] = render().map((link) => new URL(link.href));
 
-    expect(facebook.searchParams.get("u")).toBe("https://gmcan.example/detail-news/7");
-    expect(x.searchParams.get("url")).toBe("https://gmcan.example/detail-news/7");
+    expect(facebook.searchParams.get("u")).toBe("https://gmcan.example/news/taller-dft");
+    expect(x.searchParams.get("url")).toBe("https://gmcan.example/news/taller-dft");
     expect(x.searchParams.get("text")).toBe("Dinámica & DFT");
-    expect(whatsapp.searchParams.get("text")).toBe("Dinámica & DFT https://gmcan.example/detail-news/7");
+    expect(whatsapp.searchParams.get("text")).toBe("Dinámica & DFT https://gmcan.example/news/taller-dft");
   });
 });

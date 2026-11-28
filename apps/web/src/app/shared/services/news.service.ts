@@ -1,10 +1,10 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import type { AdminNews, NewsWrite } from "@gmcan/contracts/admin";
+import type { PublicNewsDetail, PublicNewsListQueryInput, PublicNewsListResponse } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
 import type { AdminNewsListQuery, AdminNewsListResponse } from "../models/admin-list";
-import type { PublicNewsDetail, PublicNewsListQuery, PublicNewsListResponse } from "../models/news";
 import { GLOBAL } from "./global";
 
 /** Query parameters without the unset ones: HttpClient would send an undefined value as the text "undefined". */
@@ -16,12 +16,12 @@ function definedParams(query: object): Record<string, string | number | boolean>
 export class NewsService {
   private http = inject(HttpClient);
 
-  listNews(query: PublicNewsListQuery = {}): Observable<PublicNewsListResponse> {
+  listNews(query: PublicNewsListQueryInput = {}): Observable<PublicNewsListResponse> {
     return this.http.get<PublicNewsListResponse>(GLOBAL.api("news"), { params: definedParams(query) });
   }
 
-  getNews(id: number): Observable<PublicNewsDetail> {
-    return this.http.get<PublicNewsDetail>(GLOBAL.api(`news/${id}`));
+  getNews(slug: string): Observable<PublicNewsDetail> {
+    return this.http.get<PublicNewsDetail>(GLOBAL.api(`news/${slug}`));
   }
 
   listAdminNews(query: AdminNewsListQuery): Observable<AdminNewsListResponse> {

@@ -20,7 +20,7 @@ describe("AppErrorHandlingService.redirect", () => {
   it("shows the not-found page in place without reporting a missing record", () => {
     const { service, serialize, handleError } = setup();
 
-    const command = service.redirect({ code: "not_found", message: "gone" }, "/detail-member/9999");
+    const command = service.redirect({ code: "not_found", message: "gone" }, "/members/nadie");
 
     expect(serialize(command)).toBe("/not-found");
     expect(command.navigationBehaviorOptions?.skipLocationChange).toBe(true);

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from "@angular/core";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { ProjectMembersComponent } from "@app/shared/components/project-members.component";
-import type { PublicOrigin } from "@app/shared/routing/public-origin";
 import { SessionService } from "@app/shared/services/session.service";
 import { dateLabel } from "@app/shared/utils/date";
 import { MoneyPipe } from "@app/shared/utils/money";
@@ -38,7 +37,7 @@ export type ListedProject = Pick<
       </div>
     }
     @if (item.members.length) {
-      <app-project-members [members]="item.members" [from]="from()" />
+      <app-project-members [members]="item.members" />
     }
     <button
       type="button"
@@ -164,7 +163,6 @@ export class ProjectItemComponent {
   private readonly session = inject(SessionService);
 
   readonly project = input.required<ListedProject>();
-  readonly from = input.required<PublicOrigin>();
   /** Off inside a research line's own listing, where the line is the heading above. */
   readonly showLine = input(true);
 

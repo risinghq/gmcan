@@ -6,7 +6,15 @@ import { describe, expect, it } from "vitest";
 import { PublicationAuthorsComponent } from "./publication-authors.component";
 
 const AUTHORS: PublicationAuthor[] = [
-  { kind: "registered", authorOrder: 1, memberId: 4, name: "Justo Rojas Tapia", photoUrl: null, photoAlt: "" },
+  {
+    kind: "registered",
+    authorOrder: 1,
+    memberId: 4,
+    memberSlug: "justo-rojas",
+    name: "Justo Rojas Tapia",
+    photoUrl: null,
+    photoAlt: "",
+  },
   { kind: "external", authorOrder: 2, name: "Ana Torres" },
 ];
 
@@ -14,7 +22,6 @@ async function render() {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(PublicationAuthorsComponent);
   fixture.componentRef.setInput("authors", AUTHORS);
-  fixture.componentRef.setInput("from", "search");
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
 }
@@ -32,7 +39,7 @@ describe("PublicationAuthorsComponent", () => {
 
     const links = element.querySelectorAll("a");
     expect(links).toHaveLength(1);
-    expect(links[0].getAttribute("href")).toBe("/detail-member/4?from=search");
+    expect(links[0].getAttribute("href")).toBe("/members/justo-rojas");
   });
 
   it("gives every author an avatar", async () => {

@@ -21,6 +21,7 @@ import {
 } from "./member-read-model.js";
 import { listProjectsLocalized } from "./project.service.js";
 import { listPublications } from "./publication.service.js";
+import { newSlug } from "./slug.service.js";
 
 export async function listMembersLocalized(locale: Locale) {
   return publicLocalizedMemberSelectQuery(locale).execute();
@@ -138,11 +139,13 @@ export async function getMemberByEmail(email: string) {
     .executeTakeFirst();
 }
 
-export async function getMemberProfileLocalized(id: number, locale: Locale) {
-  const [member, projects, publications] = await Promise.all([
-    publicLocalizedMemberSelectQuery(locale).where("member.id", "=", id).executeTakeFirst(),
-    listProjectsLocalized(locale, undefined, id),
-    listPublications(locale, { memberId: id }),
+export async function getMemberProfileLocalized(slug: string, locale: Locale) {
+  const member = await publicLocalizedMemberSelectQuery(locale).where("member.slug", "=", slug).executeTakeFirst();
+  if (!member) return { member, projects: [], publications: [] };
+
+  const [projects, publications] = await Promise.all([
+    listProjectsLocalized(locale, undefined, member.id),
+    listPublications(locale, { memberId: member.id }),
   ]);
   return { member, projects, publications };
 }
@@ -253,6 +256,7 @@ export async function createMember(data: MemberCreate) {
   const results = await atomic([
     db.insertInto("member").values({
       ...adminRow(data),
+      slug: await newSlug("member", `${data.firstName} ${data.lastName}`),
       dni: data.dni,
       passwordHash: await hashPassword(data.password),
       createdAt: now,

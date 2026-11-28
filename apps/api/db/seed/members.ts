@@ -1,4 +1,5 @@
 import { hashPassword } from "../../lib/password.js";
+import { distinctSlugs } from "../../lib/slug.js";
 import { db } from "../client.js";
 import { insertInChunks } from "./chunks.js";
 import { seedData } from "./data.js";
@@ -19,10 +20,12 @@ export async function seedMembers(password: string) {
 
 async function insertMembers(password: string) {
   const passwordHash = await hashPassword(password);
+  const slugs = distinctSlugs(seedData.members.map((member) => `${member.firstName} ${member.lastName}`));
 
   await insertInChunks(
     seedData.members.map((member, index) => ({
       dni: `seed-${index + 1}`,
+      slug: slugs[index] ?? "",
       email: member.email,
       passwordHash,
       firstName: member.firstName,

@@ -32,6 +32,7 @@ function article(id: number, title: string): Publication {
 function newsItem(id: number, asset: string | null): GlobalSearchResults["news"][number] {
   return {
     id,
+    slug: `noticia-${id}`,
     title: `Noticia ${id}`,
     publishedAt: "2024-06-11",
     asset,
@@ -52,7 +53,7 @@ function thesis(id: number, title: string): Publication {
 describe("GlobalSearchComponent", () => {
   const original = environment.apiUrl;
   const data = new BehaviorSubject<{ search: GlobalSearchResults }>({ search: EMPTY });
-  const params = new BehaviorSubject<{ id: string }>({ id: "" });
+  const queryParamMap = new BehaviorSubject(convertToParamMap({}));
   let fixture: ComponentFixture<GlobalSearchComponent>;
 
   const page = () => fixture.nativeElement as HTMLElement;
@@ -60,7 +61,7 @@ describe("GlobalSearchComponent", () => {
     [...page().querySelectorAll(selector)].map((element) => element.textContent?.trim());
 
   async function search(term: string, results: GlobalSearchResults) {
-    params.next({ id: term });
+    queryParamMap.next(convertToParamMap({ q: term }));
     data.next({ search: results });
     await fixture.whenStable();
   }
@@ -68,7 +69,7 @@ describe("GlobalSearchComponent", () => {
   beforeEach(async () => {
     environment.apiUrl = "https://api.example.test";
     data.next({ search: EMPTY });
-    params.next({ id: "" });
+    queryParamMap.next(convertToParamMap({}));
     TestBed.configureTestingModule({
       imports: [GlobalSearchComponent],
       providers: [
@@ -77,7 +78,7 @@ describe("GlobalSearchComponent", () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { data, params, snapshot: { queryParamMap: convertToParamMap({ from: "news" }) } },
+          useValue: { data, queryParamMap },
         },
       ],
     });
@@ -106,8 +107,8 @@ describe("GlobalSearchComponent", () => {
     TestBed.inject(HttpTestingController).verify();
   });
 
-  it("links back to the page the search started from", () => {
-    expect(page().querySelector("a[app-back-link]")?.getAttribute("href")).toBe("/news");
+  it("links back to the home page", () => {
+    expect(page().querySelector("a[app-back-link]")?.getAttribute("href")).toBe("/");
   });
 
   it("titles the page with a single h1", () => {

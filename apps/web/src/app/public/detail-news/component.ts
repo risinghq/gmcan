@@ -5,11 +5,10 @@ import { BreadcrumbComponent, type Crumb } from "@app/shared/components/breadcru
 import { NewsMetaComponent } from "@app/shared/components/news-meta.component";
 import NewsComponent from "@app/shared/components/news/news.component";
 import { ShareLinksComponent } from "@app/shared/components/share-links.component";
-import type { PublicNewsDetail } from "@app/shared/models/news";
-import { originLabel, originRoute, parsePublicOrigin } from "@app/shared/routing/public-origin";
 import { GLOBAL } from "@app/shared/services/global";
 import { SeoService } from "@app/shared/services/seo.service";
 import { SessionService } from "@app/shared/services/session.service";
+import type { PublicNewsDetail } from "@gmcan/contracts/public";
 
 import type { DetailNewsViewModel } from "./types";
 
@@ -24,18 +23,15 @@ export default class DetailNewsComponent {
   private readonly seo = inject(SeoService);
 
   readonly news = input.required<DetailNewsViewModel>();
-  readonly from = input<string>();
 
   protected readonly language = inject(SessionService).language;
   protected readonly item = computed(() => this.news().newsItem);
-  protected readonly shareUrl = computed(() => GLOBAL.app(`detail-news/${this.item().id}`));
+  protected readonly shareUrl = computed(() => GLOBAL.app(`news/${this.item().slug}`));
 
-  protected readonly trail = computed((): Crumb[] => {
-    const origin = parsePublicOrigin(this.from());
-    const link = originRoute(origin);
-    const current = { label: this.language().detailNews };
-    return link === "/" ? [current] : [{ label: originLabel(origin, this.language()), link }, current];
-  });
+  protected readonly trail = computed((): Crumb[] => [
+    { label: this.language().news, link: "/news" },
+    { label: this.language().detailNews },
+  ]);
 
   constructor() {
     effect(() => this.describe(this.item(), this.shareUrl()));
@@ -56,7 +52,7 @@ export default class DetailNewsComponent {
         ? {
             "@type": "Person",
             name: item.authorName,
-            url: item.authorId ? GLOBAL.app(`detail-member/${item.authorId}`) : undefined,
+            url: item.authorSlug ? GLOBAL.app(`members/${item.authorSlug}`) : undefined,
           }
         : undefined,
       publisher: { "@type": "ResearchOrganization", name: "GMCAN", logo: GLOBAL.app("img/gmcan.jpg") },

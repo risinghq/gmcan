@@ -23,6 +23,7 @@ async function insertMember(dni: string, email: string) {
     .insertInto("member")
     .values({
       dni,
+      slug: `m-${dni}`,
       email,
       passwordHash: await storedPasswordHash(PASSWORD),
       firstName: "Ana",

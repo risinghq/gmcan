@@ -1,11 +1,10 @@
 import { Component, ElementRef, OnInit, inject, signal, ChangeDetectionStrategy } from "@angular/core";
 import { FormBuilder, Validators, ReactiveFormsModule } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { RouterLink } from "@angular/router";
 import { BackLinkComponent } from "@app/shared/components/back-link.component";
 import { BreadcrumbComponent } from "@app/shared/components/breadcrumb.component";
 import NewsComponent from "@app/shared/components/news/news.component";
-import { originRoute, parsePublicOrigin } from "@app/shared/routing/public-origin";
 import { EmailService } from "@app/shared/services/email.service";
 import { SessionService } from "@app/shared/services/session.service";
 
@@ -23,7 +22,6 @@ type JoinUsField = "nombre" | "razon" | "correo" | "telefono";
 export default class JoinUsComponent implements OnInit {
   private emailService = inject(EmailService);
   private dialog = inject(MatDialog);
-  private route = inject(ActivatedRoute);
   private session = inject(SessionService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -38,7 +36,6 @@ export default class JoinUsComponent implements OnInit {
   readonly attempted = signal(false);
 
   language: any = {};
-  readonly previouslink = originRoute(parsePublicOrigin(this.route.snapshot.queryParamMap.get("from")));
 
   ngOnInit(): void {
     this.language = this.session.language();

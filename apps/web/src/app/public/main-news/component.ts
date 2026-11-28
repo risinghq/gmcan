@@ -7,13 +7,13 @@ import { ActivatedRoute, RouterLink } from "@angular/router";
 import { BreadcrumbComponent } from "@app/shared/components/breadcrumb.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { NewsMetaComponent } from "@app/shared/components/news-meta.component";
-import type { PublicNewsListItem } from "@app/shared/models/news";
 import { BrowserService } from "@app/shared/services/browser.service";
 import { GLOBAL } from "@app/shared/services/global";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { NewsService } from "@app/shared/services/news.service";
 import { SessionService } from "@app/shared/services/session.service";
 import { dateText } from "@app/shared/utils/date";
+import type { PublicNewsListItem } from "@gmcan/contracts/public";
 import {
   NgbPagination,
   NgbPaginationPrevious,

@@ -1,6 +1,6 @@
 import { SlicePipe } from "@angular/common";
 import { Component, computed, effect, inject, input, ChangeDetectionStrategy } from "@angular/core";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { RouterLink } from "@angular/router";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { BackLinkComponent } from "@app/shared/components/back-link.component";
 import { BreadcrumbComponent, type Crumb } from "@app/shared/components/breadcrumb.component";
@@ -8,7 +8,6 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
 import NewsComponent from "@app/shared/components/news/news.component";
 import { PublicationItemComponent } from "@app/shared/components/publication-item.component";
 import { publicationDisplay } from "@app/shared/publication-display";
-import { originLabel, originRoute, parsePublicOrigin } from "@app/shared/routing/public-origin";
 import { BrowserService } from "@app/shared/services/browser.service";
 import { GLOBAL } from "@app/shared/services/global";
 import { LookupService } from "@app/shared/services/lookup.service";
@@ -46,7 +45,6 @@ type MemberDisplay = PublicMember & { name: string; tipoMiembro: string };
   ],
 })
 export default class DetailMemberComponent {
-  private readonly route = inject(ActivatedRoute);
   private readonly lookup = inject(LookupService);
   private readonly session = inject(SessionService);
   private readonly browser = inject(BrowserService);
@@ -67,14 +65,10 @@ export default class DetailMemberComponent {
 
   readonly language = this.session.language();
 
-  private readonly origin = parsePublicOrigin(this.route.snapshot.queryParamMap.get("from"));
-  readonly previouslink = originRoute(this.origin);
-  private readonly previouspage = originLabel(this.origin, this.language);
-
-  protected readonly trail = computed((): Crumb[] => {
-    const current = { label: this.member().name };
-    return this.previouslink === "/" ? [current] : [{ label: this.previouspage, link: this.previouslink }, current];
-  });
+  protected readonly trail = computed((): Crumb[] => [
+    { label: this.language.members, link: "/members" },
+    { label: this.member().name },
+  ]);
 
   page = 1;
   pageSize = 5;

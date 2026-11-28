@@ -13,6 +13,7 @@ import { MemberRowComponent } from "./member-row.component";
 function member(prefixCode: PublicMember["prefixCode"]): PublicMember {
   return {
     id: 4,
+    slug: "ana-torres",
     firstName: "Ana",
     lastName: "Torres",
     maternalName: "Ruiz",
@@ -28,7 +29,6 @@ function member(prefixCode: PublicMember["prefixCode"]): PublicMember {
 async function render(prefixCode: PublicMember["prefixCode"]): Promise<HTMLElement> {
   const fixture = TestBed.createComponent(MemberRowComponent);
   fixture.componentRef.setInput("member", member(prefixCode));
-  fixture.componentRef.setInput("from", "search");
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
 }
@@ -64,7 +64,7 @@ describe("MemberRowComponent", () => {
     const links = row.querySelectorAll("a");
 
     expect(links).toHaveLength(1);
-    expect(links[0]?.getAttribute("href")).toBe("/detail-member/4?from=search");
+    expect(links[0]?.getAttribute("href")).toBe("/members/ana-torres");
     expect(row.querySelector(".name")?.textContent).toBe("Dra. Ana Torres Ruiz");
   });
 

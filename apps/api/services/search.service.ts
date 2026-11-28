@@ -15,6 +15,7 @@ async function searchNewsRows(locale: Locale, q: string) {
     .leftJoin("member", "member.id", "news.authorId")
     .select([
       "news.id",
+      "news.slug",
       "news_translation.title as title",
       "news.publishedAt",
       "news.authorId",
@@ -71,6 +72,7 @@ async function searchActiveProjectRows(locale: Locale, like: string) {
 interface ProjectSearchMemberRow {
   projectId: number;
   id: number;
+  slug: string;
   firstName: string;
   lastName: string;
 }
@@ -82,13 +84,13 @@ async function listProjectSearchMemberRowsByProjectIds(projectIds: number[]) {
       db
         .selectFrom("project_member")
         .innerJoin("member", "member.id", "project_member.memberId")
-        .select(["project_member.projectId", "member.id", "member.firstName", "member.lastName"])
+        .select(["project_member.projectId", "member.id", "member.slug", "member.firstName", "member.lastName"])
         .where("project_member.projectId", "in", chunk)
         .execute() as Promise<ProjectSearchMemberRow[]>,
   );
 }
 
-type ProjectMemberEntry = { memberId: number; name: string };
+type ProjectMemberEntry = { memberId: number; memberSlug: string; name: string };
 
 function toShortMemberName(firstName: string, lastName: string): string {
   return firstName.length > 0 ? `${firstName[0]}. ${lastName}` : lastName;
@@ -118,6 +120,7 @@ export async function globalSearch(q: string, types: Set<string>, locale: Locale
     const current = membersByProject.get(row.projectId) ?? [];
     current.push({
       memberId: row.id,
+      memberSlug: row.slug,
       name: toShortMemberName(row.firstName, row.lastName),
     });
     membersByProject.set(row.projectId, current);

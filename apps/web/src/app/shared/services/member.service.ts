@@ -22,8 +22,8 @@ export class MemberService {
     return this.http.get<PublicMember[]>(GLOBAL.api("members"));
   }
 
-  getMemberProfile(id: number): Observable<PublicMemberProfile> {
-    return this.http.get<PublicMemberProfile>(GLOBAL.api(`members/${id}`));
+  getMemberProfile(slug: string): Observable<PublicMemberProfile> {
+    return this.http.get<PublicMemberProfile>(GLOBAL.api(`members/${slug}`));
   }
 
   listAdminMembers(params?: { isActive?: number; memberTypeCode?: MemberTypeCode }): Observable<AdminMemberListItem[]> {
