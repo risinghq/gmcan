@@ -1,9 +1,10 @@
+import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 
 import { sql } from "kysely";
 
 import { db } from "../db/client.js";
-import { childrenFirst, type TableDef } from "../scripts/table-order.js";
+import { childrenFirst, dropAll, type TableDef } from "../scripts/table-order.js";
 
 describe("table order", () => {
   test("the migrated schema has no foreign key cycle, so a remote reset can drop and reload it", async () => {
@@ -23,5 +24,24 @@ describe("table order", () => {
       { name: "b", sql: 'create table "b" ("a" integer references "a" ("id"))' },
     ];
     expect(() => childrenFirst(tables)).toThrow("Foreign keys form a cycle among a,b");
+  });
+
+  test("the drop removes a schema whose filled tables reference each other in a cycle", () => {
+    const sqlite = new Database(":memory:");
+    sqlite.exec("PRAGMA foreign_keys = on");
+    sqlite.exec(`
+      create table a (id integer primary key, b integer references b (id));
+      create table b (id integer primary key, a integer references a (id));
+      create virtual table notes using fts5 (body);
+      insert into a values (1, null);
+      insert into b values (1, 1);
+      update a set b = 1;
+      insert into notes values ('kept until the drop');`);
+    const tables = sqlite.query<TableDef, []>("select name, sql from sqlite_master where type = 'table'").all();
+
+    // D1 runs a SQL file as one transaction.
+    sqlite.transaction(() => sqlite.exec(dropAll(tables)))();
+
+    expect(sqlite.query("select name from sqlite_master").all()).toEqual([]);
   });
 });

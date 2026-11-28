@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 
 import { unstable_readConfig } from "wrangler";
 
-import { childrenFirst } from "./table-order.js";
+import { childrenFirst, dropAll } from "./table-order.js";
 
 // Tables whose rows are derived: wrangler's migration bookkeeping, the FTS index, which triggers fill,
 // and the content version, which the migration sets to a new value on every reset.
@@ -91,7 +91,7 @@ async function replaceRemote() {
     ? remoteQuery<{ storageKey: string }>("select storageKey from asset").map((row) => row.storageKey)
     : [];
 
-  if (tables.length > 0) runRemoteSql("drop.sql", dropTables(tables));
+  if (tables.length > 0) runRemoteSql("drop.sql", dropAll(tables));
   wrangler("d1", "migrations", "apply", "gmcan", "--remote");
   runRemoteSql("seed.sql", dumpData());
 
@@ -105,18 +105,6 @@ function runRemoteSql(name: string, sql: string) {
   const file = join(stateDir, name);
   writeFileSync(file, sql);
   wrangler("d1", "execute", "gmcan", "--remote", "--yes", "--file", file);
-}
-
-/**
- * D1 checks foreign keys on every DROP TABLE, so a table goes only once no remaining table references it.
- * An FTS table's shadow tables share its name as a prefix and go when it does.
- */
-function dropTables(tables: Array<{ name: string; sql: string }>): string {
-  const virtual = tables.filter((table) => /^create virtual table/i.test(table.sql)).map((table) => table.name);
-  const owned = tables.filter(
-    (table) => !virtual.some((owner) => table.name === owner || table.name.startsWith(`${owner}_`)),
-  );
-  return [...virtual, ...childrenFirst(owned)].map((name) => `DROP TABLE "${name}";`).join("\n");
 }
 
 function dumpData(): string {
