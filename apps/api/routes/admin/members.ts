@@ -1,11 +1,20 @@
-import { MemberAdminFieldsSchema, MemberCreateFieldsSchema, MemberTranslationSchema } from "@gmcan/contracts/admin";
+import {
+  AdminMemberListItemSchema,
+  AdminMemberSchema,
+  AuthorCandidateSchema,
+  EmailExistsSchema,
+  MemberAdminFieldsSchema,
+  MemberCreateFieldsSchema,
+  MemberPublishabilitySchema,
+  MemberTranslationSchema,
+} from "@gmcan/contracts/admin";
 import { MemberTypeCodeSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { z } from "zod";
 
 import { translationsSchema } from "../../lib/admin-translations.js";
-import { okStatus } from "../../lib/contracts.js";
 import { notFound } from "../../lib/errors/app-error.js";
+import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
 import {
@@ -38,7 +47,11 @@ const FilterQuery = z.object({
 router.get("/", requirePermission("members.read"), validate("query", FilterQuery), async (c) => {
   const locale = c.get("locale");
   const { q, isActive, memberTypeCode } = c.req.valid("query");
-  return c.json(await listAdminMembers(locale, { q, isActive, memberTypeCode }));
+  return respond(
+    c,
+    z.array(AdminMemberListItemSchema),
+    await listAdminMembers(locale, { q, isActive, memberTypeCode }),
+  );
 });
 
 router.get(
@@ -48,7 +61,7 @@ router.get(
   async (c) => {
     const { email } = c.req.valid("query");
     const found = await verifyEmailExists(email);
-    return c.json({ exists: !!found });
+    return respond(c, EmailExistsSchema, { exists: !!found });
   },
 );
 
@@ -59,7 +72,7 @@ router.get(
   async (c) => {
     const { q } = c.req.valid("query");
     const results = await searchAuthorPool(q, c.get("locale"));
-    return c.json(results);
+    return respond(c, z.array(AuthorCandidateSchema), results);
   },
 );
 
@@ -67,18 +80,18 @@ router.get("/:id", requirePermission("members.read"), validate("param", IdParam)
   const { id } = c.req.valid("param");
   const member = await getAdminMember(id, c.get("locale"));
   if (!member) throw notFound();
-  return c.json(member);
+  return respond(c, AdminMemberSchema, member);
 });
 
 router.get("/:id/publishability", requirePermission("members.read"), validate("param", IdParam), async (c) => {
   const { id } = c.req.valid("param");
   const publishability = await getMemberPublishability(id);
-  return c.json(publishability);
+  return respond(c, MemberPublishabilitySchema, publishability);
 });
 
 router.post("/", requirePermission("members.write"), validate("json", MemberCreateBody), async (c) => {
   const id = await createMember(c.req.valid("json"));
-  return c.json({ id }, 201);
+  return created(c, id);
 });
 
 router.put(
@@ -90,14 +103,14 @@ router.put(
     const { id } = c.req.valid("param");
     if (!(await memberExists(id))) throw notFound();
     await updateMember(id, c.req.valid("json"));
-    return c.json(okStatus());
+    return ok(c);
   },
 );
 
 router.delete("/:id", requirePermission("members.write"), validate("param", IdParam), async (c) => {
   const { id } = c.req.valid("param");
   await deleteMember(id);
-  return c.json(okStatus());
+  return ok(c);
 });
 
 export default router;

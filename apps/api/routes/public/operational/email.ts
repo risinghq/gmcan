@@ -1,10 +1,10 @@
 import { Hono } from "hono";
 import { z } from "zod";
 
-import { okStatus } from "../../../lib/contracts.js";
 import { badRequest } from "../../../lib/errors/app-error.js";
 import { escapeHtml } from "../../../lib/html.js";
 import { institutionalAddress, type Mailer, resendMailer } from "../../../lib/mail.js";
+import { ok } from "../../../lib/respond.js";
 import { validate } from "../../../lib/validate.js";
 import {
   findMemberByResetToken,
@@ -44,7 +44,7 @@ export function createEmailRouter(mailer: Mailer = resendMailer) {
     `,
       });
 
-      return c.json(okStatus());
+      return ok(c);
     },
   );
 
@@ -55,13 +55,13 @@ export function createEmailRouter(mailer: Mailer = resendMailer) {
     // Check configuration before lookup so an error cannot reveal registered addresses.
     mailer.assertConfigured();
     c.executionCtx.waitUntil(sendPasswordReset(email, (mail) => mailer.send(mail)));
-    return c.json(okStatus());
+    return ok(c);
   });
 
   router.post("/password-reset/verify", validate("json", z.object({ token: z.string().min(1) })), async (c) => {
     const { token } = c.req.valid("json");
     if (!(await findMemberByResetToken(token))) throw badRequest("Invalid or expired token");
-    return c.json(okStatus());
+    return ok(c);
   });
 
   router.post(
@@ -70,7 +70,7 @@ export function createEmailRouter(mailer: Mailer = resendMailer) {
     async (c) => {
       const { token, newPassword } = c.req.valid("json");
       if (!(await resetPasswordWithToken(token, newPassword))) throw badRequest("Invalid or expired token");
-      return c.json(okStatus());
+      return ok(c);
     },
   );
 

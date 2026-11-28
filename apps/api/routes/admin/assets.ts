@@ -2,8 +2,8 @@ import { AssetTargetSchema } from "@gmcan/contracts/admin";
 import { Hono } from "hono";
 import { z } from "zod";
 
-import { okStatus } from "../../lib/contracts.js";
 import { badRequest } from "../../lib/errors/app-error.js";
+import { ok } from "../../lib/respond.js";
 import { extractFirstFile } from "../../lib/upload.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
@@ -30,18 +30,18 @@ router.put("/", async (c) => {
   if (!file) throw badRequest("No file uploaded");
 
   await putAsset({ ...parsed.data, file, actorId: c.get("memberId") });
-  return c.json(okStatus());
+  return ok(c);
 });
 
 router.delete("/", validate("json", AssetTargetSchema), async (c) => {
   await deleteCurrentAsset({ ...c.req.valid("json"), actorId: c.get("memberId") });
-  return c.json(okStatus());
+  return ok(c);
 });
 
 router.post("/restore", validate("json", RestoreBody), async (c) => {
   const { assetId } = c.req.valid("json");
   await restoreAsset(assetId, c.get("memberId"));
-  return c.json(okStatus());
+  return ok(c);
 });
 
 export default router;

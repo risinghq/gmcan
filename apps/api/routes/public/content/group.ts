@@ -1,8 +1,14 @@
-import type { PublicAbout, PublicEquipment, PublicGroup, PublicSoftware } from "@gmcan/contracts/public";
+import {
+  PublicAboutSchema,
+  PublicEquipmentSchema,
+  PublicGroupSchema,
+  PublicSoftwareSchema,
+} from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { z } from "zod";
 
 import { notFound } from "../../../lib/errors/app-error.js";
+import { respond } from "../../../lib/respond.js";
 import { validate } from "../../../lib/validate.js";
 import { resolveAssetAccessUrls } from "../../../services/assets/service.js";
 import {
@@ -15,83 +21,35 @@ import {
 
 const router = new Hono();
 const IdParam = z.object({ id: z.coerce.number().int().positive() });
+const GroupIdParam = z.object({ groupId: z.coerce.number().int().positive() });
 
 router.get("/", async (c) => {
-  const locale = c.get("locale");
-  const groups = await listGroupsLocalized(locale);
-  const row = groups[0];
+  const [row] = await listGroupsLocalized(c.get("locale"));
   if (!row) throw notFound();
-  const group: PublicGroup = {
-    id: row.id,
-    summary: row.summary,
-    address: row.address,
-    email: row.email,
-    phone: row.phone,
-    name: row.name,
-    fullName: row.fullName,
-    assets: await resolveGroupAssets(row.id),
-    facilities: row.facilities,
-    futureWork: row.futureWork,
-    publicationsSection: row.publicationsSection,
-    projectsSection: row.projectsSection,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-  };
-  return c.json(group);
+  return respond(c, PublicGroupSchema, { ...row, assets: await resolveGroupAssets(row.id) });
 });
 
 router.get("/:id/about", validate("param", IdParam), async (c) => {
-  const locale = c.get("locale");
-  const { id } = c.req.valid("param");
-  const rows = await listAboutLocalized(id, locale);
+  const rows = await listAboutLocalized(c.req.valid("param").id, c.get("locale"));
   const assets = await resolveAssetAccessUrls({
     ownerType: "about",
     ownerIds: rows.map((row) => row.id),
     slot: "photo",
   });
-  return c.json(
-    rows.map((row): PublicAbout => ({
-      id: row.id,
-      description: row.description,
-      objectivesContent: row.objectivesContent,
-      servicesContent: row.servicesContent,
-      asset: assets.get(row.id) ?? null,
-      groupId: row.groupId,
-      createdAt: row.createdAt,
-      updatedAt: row.updatedAt,
-    })),
+  return respond(
+    c,
+    z.array(PublicAboutSchema),
+    rows.map((row) => Object.assign(row, { asset: assets.get(row.id) ?? null })),
   );
 });
 
-router.get(
-  "/:groupId/software",
-  validate("param", z.object({ groupId: z.coerce.number().int().positive() })),
-  async (c) => {
-    const locale = c.get("locale");
-    const { groupId } = c.req.valid("param");
-    const rows = await listSoftwareLocalized(locale, groupId);
-    return c.json(
-      rows.map((row): PublicSoftware => ({
-        id: row.id,
-        name: row.name,
-        description: row.description,
-        moreInfo: row.moreInfo,
-        groupId: row.groupId,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
-      })),
-    );
-  },
-);
+router.get("/:groupId/software", validate("param", GroupIdParam), async (c) => {
+  const rows = await listSoftwareLocalized(c.get("locale"), c.req.valid("param").groupId);
+  return respond(c, z.array(PublicSoftwareSchema), rows);
+});
 
-router.get(
-  "/:groupId/equipment",
-  validate("param", z.object({ groupId: z.coerce.number().int().positive() })),
-  async (c) => {
-    const { groupId } = c.req.valid("param");
-    const rows = await listEquipment(groupId);
-    return c.json(rows satisfies PublicEquipment[]);
-  },
-);
+router.get("/:groupId/equipment", validate("param", GroupIdParam), async (c) => {
+  return respond(c, z.array(PublicEquipmentSchema), await listEquipment(c.req.valid("param").groupId));
+});
 
 export default router;

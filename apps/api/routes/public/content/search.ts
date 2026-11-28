@@ -1,6 +1,8 @@
+import { GlobalSearchResultsSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { z } from "zod";
 
+import { respond } from "../../../lib/respond.js";
 import { validate } from "../../../lib/validate.js";
 import { resolveAssetAccessUrls } from "../../../services/assets/service.js";
 import { memberFullName, resolveMemberPhotoViews } from "../../../services/member-photo.service.js";
@@ -19,7 +21,7 @@ router.get("/", validate("query", SearchQuery), async (c) => {
   const term = q.trim();
 
   if (term.length < 2) {
-    return c.json({ publications: [], members: [], news: [], projects: [] });
+    return respond(c, GlobalSearchResultsSchema, { publications: [], members: [], news: [], projects: [] });
   }
 
   const requested = new Set(types.split(",").map((t) => t.trim()));
@@ -38,38 +40,14 @@ router.get("/", validate("query", SearchQuery), async (c) => {
     ),
   ]);
 
-  const publications = result.publications.map(({ createdAt: _c, updatedAt: _u, ...row }) => row);
-
-  const members = result.members.map((row) => Object.assign({}, row, photos.get(row.id)));
-
-  const news = result.news.map((row) => ({
-    id: row.id,
-    title: row.title,
-    publishedAt: row.publishedAt,
-    asset: newsAssets.get(row.id) ?? null,
-    newsKindCode: row.newsKindCode,
-    statusCode: row.statusCode,
-    authorName: row.authorName,
-  }));
-
-  const projects = result.projects.map((row) => ({
-    id: row.id,
-    title: row.title,
-    code: row.code,
-    fundedAmountMinor: row.fundedAmountMinor,
-    description: row.description,
-    statusCode: row.statusCode,
-    startDate: row.startDate,
-    endDate: row.endDate,
-    researchLineId: row.researchLineId,
-    fundingSourceCode: row.fundingSourceCode,
-    currencyCode: row.currencyCode,
-    researchLine: row.researchLine,
-    fundingSource: row.fundingSource,
-    members: row.members.map((member) => Object.assign({}, member, photos.get(member.memberId))),
-  }));
-
-  return c.json({ publications, members, news, projects });
+  return respond(c, GlobalSearchResultsSchema, {
+    publications: result.publications,
+    members: result.members.map((row) => Object.assign(row, photos.get(row.id)!)),
+    news: result.news.map((row) => Object.assign(row, { asset: newsAssets.get(row.id) ?? null })),
+    projects: result.projects.map((row) =>
+      Object.assign(row, { members: row.members.map((member) => Object.assign(member, photos.get(member.memberId)!)) }),
+    ),
+  });
 });
 
 export default router;

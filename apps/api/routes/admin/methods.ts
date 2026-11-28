@@ -1,10 +1,10 @@
-import { MethodTranslationSchema } from "@gmcan/contracts/admin";
+import { AdminMethodSchema, MethodTranslationSchema } from "@gmcan/contracts/admin";
 import { Hono } from "hono";
 import { z } from "zod";
 
 import { translationsSchema } from "../../lib/admin-translations.js";
-import { okStatus } from "../../lib/contracts.js";
 import { notFound } from "../../lib/errors/app-error.js";
+import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
 import { resolveAssetAccessUrl, resolveAssetAccessUrls } from "../../services/assets/service.js";
@@ -40,7 +40,11 @@ router.get("/", async (c) => {
     toAdminMethodViews(rows),
     resolveAssetAccessUrls({ ownerType: "method", ownerIds: rows.map((row) => row.id), slot: "photo" }),
   ]);
-  return c.json(views.map((view) => Object.assign({}, view, { asset: assets.get(view.id) ?? null })));
+  return respond(
+    c,
+    z.array(AdminMethodSchema),
+    views.map((view) => Object.assign(view, { asset: assets.get(view.id) ?? null })),
+  );
 });
 
 router.get("/:id", validate("param", IdParam), async (c) => {
@@ -49,30 +53,29 @@ router.get("/:id", validate("param", IdParam), async (c) => {
   if (!row) throw notFound();
   const [view] = await toAdminMethodViews([row]);
   if (!view) throw notFound();
-  return c.json(
-    Object.assign({}, view, {
-      asset: await resolveAssetAccessUrl({ ownerType: "method", ownerId: view.id, slot: "photo" }),
-    }),
-  );
+  return respond(c, AdminMethodSchema, {
+    ...view,
+    asset: await resolveAssetAccessUrl({ ownerType: "method", ownerId: view.id, slot: "photo" }),
+  });
 });
 
 router.post("/", validate("json", Body), async (c) => {
   const data = c.req.valid("json");
   const id = await createMethod(data);
-  return c.json({ id }, 201);
+  return created(c, id);
 });
 
 router.put("/:id", validate("param", IdParam), validate("json", UpdateBody), async (c) => {
   const { id } = c.req.valid("param");
   const data = c.req.valid("json");
   await updateMethod(id, data);
-  return c.json(okStatus());
+  return ok(c);
 });
 
 router.delete("/:id", validate("param", IdParam), async (c) => {
   const { id } = c.req.valid("param");
   await deleteMethod(id);
-  return c.json(okStatus());
+  return ok(c);
 });
 
 export default router;

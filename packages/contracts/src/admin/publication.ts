@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { PublicationKindCodeSchema, ThesisKindCodeSchema } from "../public/common.js";
-import type { Translations } from "./content.js";
+import { type Translations, translationsOf } from "./content.js";
 
 export const PublicationTranslationSchema = z.object({
   title: z.string().trim().min(1),
@@ -24,9 +24,17 @@ export type PublicationAuthorWrite = z.infer<typeof PublicationAuthorWriteSchema
  * A registered candidate is a member. An external candidate is a name an earlier byline already
  * used.
  */
-export type AuthorCandidate =
-  | { kind: "registered"; memberId: number; name: string; photoUrl: string | null; photoAlt: string }
-  | { kind: "external"; name: string };
+export const AuthorCandidateSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("registered"),
+    memberId: z.number(),
+    name: z.string(),
+    photoUrl: z.string().nullable(),
+    photoAlt: z.string(),
+  }),
+  z.object({ kind: z.literal("external"), name: z.string() }),
+]);
+export type AuthorCandidate = z.infer<typeof AuthorCandidateSchema>;
 
 export const PublicationSubtypeWriteSchema = z.discriminatedUnion("kindCode", [
   z.object({
@@ -61,12 +69,14 @@ export interface PublicationWrite extends z.infer<typeof PublicationWriteFieldsS
 }
 
 /** `asset` is the link to the attached PDF. */
-export interface AdminPublication extends PublicationWrite {
-  id: number;
-  createdAt: string;
-  updatedAt: string;
-  asset: string | null;
-}
+export const AdminPublicationSchema = PublicationWriteFieldsSchema.extend({
+  id: z.number(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  translations: translationsOf(z.object({ title: z.string(), abstract: z.string().optional() })),
+  asset: z.string().nullable(),
+});
+export type AdminPublication = z.infer<typeof AdminPublicationSchema>;
 
 export const AdminPublicationSubtypeSchema = z.discriminatedUnion("kindCode", [
   z.object({

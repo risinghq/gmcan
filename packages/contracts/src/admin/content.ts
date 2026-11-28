@@ -1,12 +1,16 @@
 import { z } from "zod";
 
-import type { PublicEquipment } from "../public/group.js";
+import { PublicEquipmentSchema } from "../public/group.js";
 
 /**
  * A write carries one entry per supported locale, keyed by locale. The API checks the keys against
  * its SUPPORTED_LOCALES setting, so the record type stays open here.
  */
 export type Translations<T> = Record<string, T>;
+
+export function translationsOf<T extends z.ZodType>(schema: T) {
+  return z.record(z.string(), schema);
+}
 
 export const ResearchLineTranslationSchema = z.object({
   name: z.string().trim().min(1),
@@ -35,24 +39,24 @@ export const EquipmentFieldsSchema = z.object({
 });
 export type EquipmentFields = z.infer<typeof EquipmentFieldsSchema>;
 
-interface AdminContentView<T> {
-  id: number;
-  groupId: number;
-  createdAt: string;
-  updatedAt: string;
-  translations: Translations<T>;
+function adminContentView<T extends z.ZodType>(translation: T) {
+  return z.object({
+    id: z.number(),
+    groupId: z.number(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    translations: translationsOf(translation),
+  });
 }
 
-export interface AdminResearchLine extends AdminContentView<Required<ResearchLineTranslation>> {
-  asset: string | null;
-}
+const NamedTextSchema = z.object({ name: z.string(), description: z.string() });
 
-export interface AdminMethod extends AdminContentView<MethodTranslation> {
-  asset: string | null;
-}
+export const AdminResearchLineSchema = adminContentView(NamedTextSchema).extend({ asset: z.string().nullable() });
+export const AdminMethodSchema = adminContentView(NamedTextSchema).extend({ asset: z.string().nullable() });
+export const AdminSoftwareSchema = adminContentView(NamedTextSchema).extend({ moreInfo: z.string().nullable() });
+export const AdminEquipmentSchema = PublicEquipmentSchema;
 
-export interface AdminSoftware extends AdminContentView<Required<SoftwareTranslation>> {
-  moreInfo: string | null;
-}
-
-export type AdminEquipment = PublicEquipment;
+export type AdminResearchLine = z.infer<typeof AdminResearchLineSchema>;
+export type AdminMethod = z.infer<typeof AdminMethodSchema>;
+export type AdminSoftware = z.infer<typeof AdminSoftwareSchema>;
+export type AdminEquipment = z.infer<typeof AdminEquipmentSchema>;

@@ -21,9 +21,9 @@ import { ListToolbarComponent } from "@app/shared/components/list-toolbar.compon
 import { PersonComponent } from "@app/shared/components/person.component";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";
-import type { JournalItem } from "@app/shared/services/ref.service";
 import { TabStateService } from "@app/shared/services/tab-state.service";
 import { ListTable, byName } from "@app/shared/tables/list-table";
+import type { Journal } from "@gmcan/contracts/admin";
 
 import { type PublicationRow, publicationRows, publicationSearchText, publicationSort } from "../publication-row";
 
@@ -60,7 +60,7 @@ export default class ArticulosComponent implements AfterViewInit {
   readonly displayedColumns = ["titulo", "primerAutor", "publicacion"];
   readonly displayedColumns2 = ["nombre"];
   readonly articles = new ListTable<PublicationRow>({ search: publicationSearchText, sort: publicationSort });
-  readonly journals = new ListTable<JournalItem>({ sort: byName });
+  readonly journals = new ListTable<Journal>({ sort: byName });
   selectedTab = this.tabState.articleTab();
   private readonly publications = toSignal(
     inject(PublicationService).listPublications({ kindCode: "journal_article" }),

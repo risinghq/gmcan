@@ -1,13 +1,14 @@
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { AuthzService } from "@app/shared/services/authz.service";
-import { type DashboardCountItem, DashboardService } from "@app/shared/services/dashboard.service";
+import { DashboardService } from "@app/shared/services/dashboard.service";
+import type { DashboardCount } from "@gmcan/contracts/admin";
 import { of } from "rxjs";
 import { describe, expect, it } from "vitest";
 
 import DashboardComponent from "./dashboard.component";
 
-async function render(membersByType: DashboardCountItem[], publicationsByKind: DashboardCountItem[]) {
+async function render(membersByType: DashboardCount[], publicationsByKind: DashboardCount[]) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),

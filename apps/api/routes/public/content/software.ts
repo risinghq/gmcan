@@ -1,23 +1,12 @@
+import { PublicSoftwareSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
+import { z } from "zod";
 
+import { respond } from "../../../lib/respond.js";
 import { listSoftwareLocalized } from "../../../services/group.service.js";
 
 const router = new Hono();
 
-router.get("/", async (c) => {
-  const locale = c.get("locale");
-  const rows = await listSoftwareLocalized(locale);
-  return c.json(
-    rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      description: row.description,
-      moreInfo: row.moreInfo,
-      groupId: row.groupId,
-      createdAt: row.createdAt,
-      updatedAt: row.updatedAt,
-    })),
-  );
-});
+router.get("/", async (c) => respond(c, z.array(PublicSoftwareSchema), await listSoftwareLocalized(c.get("locale"))));
 
 export default router;

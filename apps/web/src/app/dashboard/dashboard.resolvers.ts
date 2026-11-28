@@ -2,16 +2,18 @@ import { inject } from "@angular/core";
 import { ResolveFn } from "@angular/router";
 import { primaryName } from "@app/shared/forms/locale-form";
 import type { Derive } from "@app/shared/routing/derived-data";
-import { type AdminEvent, EventService, type EventItem } from "@app/shared/services/event.service";
+import { EventService } from "@app/shared/services/event.service";
 import { MemberService } from "@app/shared/services/member.service";
 import { NewsService } from "@app/shared/services/news.service";
 import { ProjectService } from "@app/shared/services/project.service";
 import { PublicationService } from "@app/shared/services/publication.service";
-import { type AdminUniversity, type JournalItem, RefService } from "@app/shared/services/ref.service";
+import { RefService } from "@app/shared/services/ref.service";
 import { ResearchLinesService } from "@app/shared/services/research-lines.service";
 import { personName } from "@app/shared/utils/person-name";
+import type { AdminEvent, AdminUniversity, Journal } from "@gmcan/contracts/admin";
 import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 import type { AdminMember, AdminNews, AdminProject, AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
+import type { PublicEvent } from "@gmcan/contracts/public";
 import { map } from "rxjs";
 
 import { byId } from "./content/forms/content.resolvers";
@@ -30,7 +32,7 @@ export const adminMembersResolver: ResolveFn<AdminMemberListItem[]> = () => inje
 
 export const authorCandidatesResolver: ResolveFn<AuthorCandidate[]> = () => inject(MemberService).searchAuthors("");
 
-export const adminEventsResolver: ResolveFn<EventItem[]> = () => inject(EventService).listAdmin();
+export const adminEventsResolver: ResolveFn<PublicEvent[]> = () => inject(EventService).listAdmin();
 
 export interface ResearchLineOption {
   id: number;
@@ -42,7 +44,7 @@ export const adminResearchLinesResolver: ResolveFn<ResearchLineOption[]> = () =>
     .listAdmin()
     .pipe(map((lines) => lines.map(({ id, translations }) => ({ id, name: primaryName(translations) }))));
 
-export const journalItemResolver: ResolveFn<JournalItem | null> = (route) => {
+export const journalItemResolver: ResolveFn<Journal | null> = (route) => {
   const refs = inject(RefService);
   return byId(route, (id) => refs.getJournal(id));
 };

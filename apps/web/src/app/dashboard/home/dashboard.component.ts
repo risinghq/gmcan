@@ -4,8 +4,9 @@ import { RouterLink } from "@angular/router";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import type { IconName } from "@app/shared/components/icon/icons";
 import { AuthzService } from "@app/shared/services/authz.service";
-import { type DashboardCountItem, DashboardService } from "@app/shared/services/dashboard.service";
+import { DashboardService } from "@app/shared/services/dashboard.service";
 import { GLOBAL } from "@app/shared/services/global";
+import type { DashboardCount } from "@gmcan/contracts/admin";
 import type { Permission } from "@gmcan/contracts/admin";
 import { ArcElement, type ChartDataset, type ChartOptions, PieController, Tooltip } from "chart.js";
 import { BaseChartDirective, provideCharts } from "ng2-charts";
@@ -72,7 +73,7 @@ const ACTIONS: Action[] = [
   },
 ];
 
-function chart(items: DashboardCountItem[], label: string, style: Partial<ChartDataset>) {
+function chart(items: DashboardCount[], label: string, style: Partial<ChartDataset>) {
   return {
     total: items.reduce((sum, item) => sum + item.count, 0),
     legend: items.map((item, index) => ({ ...item, color: PALETTE[index % PALETTE.length] })),
@@ -81,7 +82,7 @@ function chart(items: DashboardCountItem[], label: string, style: Partial<ChartD
   };
 }
 
-function bars(items: DashboardCountItem[]) {
+function bars(items: DashboardCount[]) {
   const longest = Math.max(1, ...items.map((item) => item.count));
   return {
     total: items.reduce((sum, item) => sum + item.count, 0),

@@ -3,7 +3,8 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
 import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
-import { type AdminUniversity, RefService } from "@app/shared/services/ref.service";
+import { RefService } from "@app/shared/services/ref.service";
+import type { AdminUniversity } from "@gmcan/contracts/admin";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../content/forms/content-form-flow";

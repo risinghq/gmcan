@@ -1,16 +1,10 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { Translations } from "@gmcan/contracts/admin";
+import type { AdminEvent, Translations } from "@gmcan/contracts/admin";
+import type { Created, OkStatus, PublicEvent } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
 import { GLOBAL } from "./global";
-
-export interface EventItem {
-  id: number;
-  name: string;
-  city: string | null;
-  country: string | null;
-}
 
 export interface EventTranslation {
   name: string;
@@ -22,37 +16,31 @@ export interface EventWrite {
   translations: Translations<EventTranslation>;
 }
 
-/** A locale without a city or country omits the key. */
-export interface AdminEvent {
-  id: number;
-  translations: Translations<{ name: string; city?: string; country?: string }>;
-}
-
 @Injectable({ providedIn: "root" })
 export class EventService {
   private http = inject(HttpClient);
 
-  list(): Observable<EventItem[]> {
-    return this.http.get<EventItem[]>(GLOBAL.api("events"));
+  list(): Observable<PublicEvent[]> {
+    return this.http.get<PublicEvent[]>(GLOBAL.api("events"));
   }
 
-  listAdmin(): Observable<EventItem[]> {
-    return this.http.get<EventItem[]>(GLOBAL.admin("events"));
+  listAdmin(): Observable<PublicEvent[]> {
+    return this.http.get<PublicEvent[]>(GLOBAL.admin("events"));
   }
 
   get(id: number): Observable<AdminEvent> {
     return this.http.get<AdminEvent>(GLOBAL.admin(`events/${id}`));
   }
 
-  create(body: EventWrite): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(GLOBAL.admin("events"), body);
+  create(body: EventWrite): Observable<Created> {
+    return this.http.post<Created>(GLOBAL.admin("events"), body);
   }
 
-  update(id: number, body: EventWrite): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin(`events/${id}`), body);
+  update(id: number, body: EventWrite): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin(`events/${id}`), body);
   }
 
-  delete(id: number): Observable<{ status: number }> {
-    return this.http.delete<{ status: number }>(GLOBAL.admin(`events/${id}`));
+  delete(id: number): Observable<OkStatus> {
+    return this.http.delete<OkStatus>(GLOBAL.admin(`events/${id}`));
   }
 }

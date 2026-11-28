@@ -2,7 +2,7 @@ import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import type { AdminProject, ProjectWrite } from "@gmcan/contracts/admin";
 import type { AdminProjectListItem } from "@gmcan/contracts/admin";
-import type { PublicProject } from "@gmcan/contracts/public";
+import type { Created, OkStatus, PublicProject } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
 import { GLOBAL } from "./global";
@@ -23,15 +23,15 @@ export class ProjectService {
     return this.http.get<AdminProject>(GLOBAL.admin(`projects/${id}`));
   }
 
-  createProject(body: ProjectWrite): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(GLOBAL.admin("projects"), body);
+  createProject(body: ProjectWrite): Observable<Created> {
+    return this.http.post<Created>(GLOBAL.admin("projects"), body);
   }
 
-  updateProject(id: number, body: ProjectWrite): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin(`projects/${id}`), body);
+  updateProject(id: number, body: ProjectWrite): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin(`projects/${id}`), body);
   }
 
-  deleteProject(id: number): Observable<{ status: number }> {
-    return this.http.delete<{ status: number }>(GLOBAL.admin(`projects/${id}`));
+  deleteProject(id: number): Observable<OkStatus> {
+    return this.http.delete<OkStatus>(GLOBAL.admin(`projects/${id}`));
   }
 }

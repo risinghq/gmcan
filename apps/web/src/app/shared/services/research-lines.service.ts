@@ -1,7 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import type { AdminResearchLine, ResearchLineTranslation, Translations } from "@gmcan/contracts/admin";
-import type { PublicGroupTopic } from "@gmcan/contracts/public";
+import type { Created, OkStatus, PublicGroupTopic } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
 import { GLOBAL } from "./global";
@@ -26,15 +26,15 @@ export class ResearchLinesService {
     return this.http.get<AdminResearchLine>(GLOBAL.admin(`research-lines/${id}`));
   }
 
-  create(body: ResearchLineWrite & { groupId: number }): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(GLOBAL.admin("research-lines"), body);
+  create(body: ResearchLineWrite & { groupId: number }): Observable<Created> {
+    return this.http.post<Created>(GLOBAL.admin("research-lines"), body);
   }
 
-  update(id: number, body: ResearchLineWrite): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin(`research-lines/${id}`), body);
+  update(id: number, body: ResearchLineWrite): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin(`research-lines/${id}`), body);
   }
 
-  delete(id: number): Observable<{ status: number }> {
-    return this.http.delete<{ status: number }>(GLOBAL.admin(`research-lines/${id}`));
+  delete(id: number): Observable<OkStatus> {
+    return this.http.delete<OkStatus>(GLOBAL.admin(`research-lines/${id}`));
   }
 }

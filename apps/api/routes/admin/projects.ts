@@ -1,11 +1,16 @@
-import { type AdminProject, ProjectTranslationSchema, ProjectWriteFieldsSchema } from "@gmcan/contracts/admin";
+import {
+  AdminProjectListItemSchema,
+  AdminProjectSchema,
+  ProjectTranslationSchema,
+  ProjectWriteFieldsSchema,
+} from "@gmcan/contracts/admin";
 import { ProjectStatusCodeSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { z } from "zod";
 
 import { translationsSchema } from "../../lib/admin-translations.js";
-import { okStatus } from "../../lib/contracts.js";
 import { notFound } from "../../lib/errors/app-error.js";
+import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
 import {
@@ -36,31 +41,31 @@ router.use("*", async (c, next) => {
 router.get("/", validate("query", FilterQuery), async (c) => {
   const locale = c.get("locale");
   const { statusCode, q } = c.req.valid("query");
-  return c.json(await listAdminProjects(locale, statusCode, q));
+  return respond(c, z.array(AdminProjectListItemSchema), await listAdminProjects(locale, statusCode, q));
 });
 
 router.get("/:id", validate("param", IdParam), async (c) => {
   const { id } = c.req.valid("param");
   const project = await getAdminProject(id);
   if (!project) throw notFound();
-  return c.json(project satisfies AdminProject);
+  return respond(c, AdminProjectSchema, project);
 });
 
 router.post("/", validate("json", ProjectBody), async (c) => {
   const id = await createProject(c.req.valid("json"));
-  return c.json({ id }, 201);
+  return created(c, id);
 });
 
 router.put("/:id", validate("param", IdParam), validate("json", ProjectBody), async (c) => {
   const { id } = c.req.valid("param");
   await updateProject(id, c.req.valid("json"));
-  return c.json(okStatus());
+  return ok(c);
 });
 
 router.delete("/:id", validate("param", IdParam), async (c) => {
   const { id } = c.req.valid("param");
   await deleteProject(id);
-  return c.json(okStatus());
+  return ok(c);
 });
 
 export default router;

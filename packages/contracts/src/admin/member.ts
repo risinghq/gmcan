@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { GenderCodeSchema, MemberTypeCodeSchema, PrefixCodeSchema, RoleCodeSchema } from "../public/common.js";
-import type { Translations } from "./content.js";
+import { type Translations, translationsOf } from "./content.js";
 
 export const MemberTranslationSchema = z.object({ bio: z.string().trim().max(500) });
 export type MemberTranslation = z.infer<typeof MemberTranslationSchema>;
@@ -42,12 +42,18 @@ export interface MemberCreate extends z.infer<typeof MemberCreateFieldsSchema> {
   translations: Translations<MemberTranslation>;
 }
 
-export interface AdminMember extends MemberWrite {
-  id: number;
-  dni: string;
-  photoUrl: string | null;
-  photoAlt: string;
-}
+export const AdminMemberSchema = MemberAdminFieldsSchema.extend({
+  id: z.number(),
+  dni: z.string(),
+  photoUrl: z.string().nullable(),
+  photoAlt: z.string(),
+  translations: translationsOf(z.object({ bio: z.string() })),
+});
+
+export const EmailExistsSchema = z.object({ exists: z.boolean() });
+
+export type AdminMember = z.infer<typeof AdminMemberSchema>;
+export type EmailExists = z.infer<typeof EmailExistsSchema>;
 
 export const MemberPublishabilitySchema = z.object({
   publishable: z.boolean(),

@@ -12,7 +12,14 @@ import type {
   SoftwareTranslation,
   Translations,
 } from "@gmcan/contracts/admin";
-import type { PublicAbout, PublicEquipment, PublicGroup, PublicSoftware } from "@gmcan/contracts/public";
+import type {
+  Created,
+  OkStatus,
+  PublicAbout,
+  PublicEquipment,
+  PublicGroup,
+  PublicSoftware,
+} from "@gmcan/contracts/public";
 import { Observable, MonoTypeOperatorFunction, shareReplay, tap } from "rxjs";
 
 import { AssetService } from "./asset.service";
@@ -57,11 +64,11 @@ export class GroupService {
     return this.http.get<AdminGroup[]>(GLOBAL.admin("group"));
   }
 
-  updateGroup(id: number, data: GroupWrite): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin(`group/${id}`), data).pipe(this.dropsGroup());
+  updateGroup(id: number, data: GroupWrite): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin(`group/${id}`), data).pipe(this.dropsGroup());
   }
 
-  uploadAsset(id: number, slot: AssetSlot<"research_group">, file: File): Observable<{ status: number }> {
+  uploadAsset(id: number, slot: AssetSlot<"research_group">, file: File): Observable<OkStatus> {
     return this.assets.put({ ownerType: "research_group", ownerId: id, slot }, file).pipe(this.dropsGroup());
   }
 
@@ -69,8 +76,8 @@ export class GroupService {
     return this.http.get<AdminAbout[]>(GLOBAL.admin(`group/${groupId}/about`));
   }
 
-  updateAbout(id: number, data: AboutWrite): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin(`group/about/${id}`), data);
+  updateAbout(id: number, data: AboutWrite): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin(`group/about/${id}`), data);
   }
 
   listSoftware(groupId: number): Observable<AdminSoftware[]> {
@@ -81,16 +88,16 @@ export class GroupService {
     return this.http.get<AdminSoftware>(GLOBAL.admin(`group/software/${id}`));
   }
 
-  createSoftware(data: SoftwareWrite & { groupId: number }): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(GLOBAL.admin("group/software"), data);
+  createSoftware(data: SoftwareWrite & { groupId: number }): Observable<Created> {
+    return this.http.post<Created>(GLOBAL.admin("group/software"), data);
   }
 
-  updateSoftware(id: number, data: SoftwareWrite): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin(`group/software/${id}`), data);
+  updateSoftware(id: number, data: SoftwareWrite): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin(`group/software/${id}`), data);
   }
 
-  deleteSoftware(id: number): Observable<{ status: number }> {
-    return this.http.delete<{ status: number }>(GLOBAL.admin(`group/software/${id}`));
+  deleteSoftware(id: number): Observable<OkStatus> {
+    return this.http.delete<OkStatus>(GLOBAL.admin(`group/software/${id}`));
   }
 
   listEquipment(groupId: number): Observable<AdminEquipment[]> {
@@ -101,15 +108,15 @@ export class GroupService {
     return this.http.get<AdminEquipment>(GLOBAL.admin(`group/equipment/${id}`));
   }
 
-  createEquipment(data: EquipmentFields & { groupId: number }): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(GLOBAL.admin("group/equipment"), data);
+  createEquipment(data: EquipmentFields & { groupId: number }): Observable<Created> {
+    return this.http.post<Created>(GLOBAL.admin("group/equipment"), data);
   }
 
-  updateEquipment(id: number, data: EquipmentFields): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin(`group/equipment/${id}`), data);
+  updateEquipment(id: number, data: EquipmentFields): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin(`group/equipment/${id}`), data);
   }
 
-  deleteEquipment(id: number): Observable<{ status: number }> {
-    return this.http.delete<{ status: number }>(GLOBAL.admin(`group/equipment/${id}`));
+  deleteEquipment(id: number): Observable<OkStatus> {
+    return this.http.delete<OkStatus>(GLOBAL.admin(`group/equipment/${id}`));
   }
 }

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { CurrencyCodeSchema, FundingSourceCodeSchema, ProjectStatusCodeSchema } from "../public/common.js";
-import type { Translations } from "./content.js";
+import { type Translations, translationsOf } from "./content.js";
 
 export const ProjectTranslationSchema = z.object({
   title: z.string().trim().min(1),
@@ -27,11 +27,13 @@ export interface ProjectWrite extends z.infer<typeof ProjectWriteFieldsSchema> {
   translations: Translations<ProjectTranslation>;
 }
 
-export interface AdminProject extends ProjectWrite {
-  id: number;
-  createdAt: string;
-  updatedAt: string;
-}
+export const AdminProjectSchema = ProjectWriteFieldsSchema.extend({
+  id: z.number(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  translations: translationsOf(z.object({ title: z.string(), description: z.string() })),
+});
+export type AdminProject = z.infer<typeof AdminProjectSchema>;
 
 export const AdminProjectMemberListItemSchema = z.object({
   memberId: z.number(),

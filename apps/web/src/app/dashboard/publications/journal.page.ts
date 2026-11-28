@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal 
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
 import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
-import { type JournalItem, RefService } from "@app/shared/services/ref.service";
+import { RefService } from "@app/shared/services/ref.service";
+import type { Journal } from "@gmcan/contracts/admin";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../content/forms/content-form-flow";
@@ -37,7 +38,7 @@ const JOURNAL_LIST = "/dashboard/articulos";
   `,
 })
 export default class JournalPage implements OnInit, HasUnsavedChanges {
-  readonly item = input<JournalItem | null>(null);
+  readonly item = input<Journal | null>(null);
 
   private readonly refs = inject(RefService);
   private readonly flow = inject(ContentFormFlow);

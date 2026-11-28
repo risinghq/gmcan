@@ -1,6 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject, signal } from "@angular/core";
 import type { Account, LoginResponse } from "@gmcan/contracts/admin";
+import type { OkStatus } from "@gmcan/contracts/public";
 import { Observable, of, tap } from "rxjs";
 import { catchError } from "rxjs/operators";
 
@@ -37,8 +38,8 @@ export class AuthService {
     );
   }
 
-  updateMyPassword(params: { newPassword: string }): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin("account/password"), {
+  updateMyPassword(params: { newPassword: string }): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin("account/password"), {
       password: params.newPassword,
     });
   }

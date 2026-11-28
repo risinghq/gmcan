@@ -2,7 +2,13 @@ import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import type { AdminNews, NewsWrite } from "@gmcan/contracts/admin";
 import type { AdminNewsListQuery, AdminNewsListResponse } from "@gmcan/contracts/admin";
-import type { PublicNewsDetail, PublicNewsListQueryInput, PublicNewsListResponse } from "@gmcan/contracts/public";
+import type {
+  Created,
+  OkStatus,
+  PublicNewsDetail,
+  PublicNewsListQueryInput,
+  PublicNewsListResponse,
+} from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
 import { GLOBAL } from "./global";
@@ -32,15 +38,15 @@ export class NewsService {
     return this.http.get<AdminNews>(GLOBAL.admin(`news/${id}`));
   }
 
-  createNews(data: NewsWrite): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(GLOBAL.admin("news"), data);
+  createNews(data: NewsWrite): Observable<Created> {
+    return this.http.post<Created>(GLOBAL.admin("news"), data);
   }
 
-  updateNews(id: number, data: NewsWrite): Observable<{ status: number }> {
-    return this.http.put<{ status: number }>(GLOBAL.admin(`news/${id}`), data);
+  updateNews(id: number, data: NewsWrite): Observable<OkStatus> {
+    return this.http.put<OkStatus>(GLOBAL.admin(`news/${id}`), data);
   }
 
-  deleteNews(id: number): Observable<{ status: number }> {
-    return this.http.delete<{ status: number }>(GLOBAL.admin(`news/${id}`));
+  deleteNews(id: number): Observable<OkStatus> {
+    return this.http.delete<OkStatus>(GLOBAL.admin(`news/${id}`));
   }
 }
