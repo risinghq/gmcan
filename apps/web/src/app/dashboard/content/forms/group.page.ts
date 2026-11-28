@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { FormGroup, ReactiveFormsModule } from "@angular/forms";
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
 import { ImageFieldComponent } from "@app/shared/components/image-field/image-field.component";
 import { RichTextEditorComponent } from "@app/shared/components/rich-text-editor/rich-text-editor.component";
@@ -13,7 +13,7 @@ import { firstValueFrom, map } from "rxjs";
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
 import { type FutureWorkPreview, FutureWorkPreviewDialog } from "./future-work-preview.dialog";
-import { optionalText, requiredText } from "./text-fields";
+import { requiredText } from "./text-fields";
 
 type GroupSlot = AssetSlot<"research_group">;
 
@@ -92,14 +92,14 @@ export default class GroupPage implements OnInit, HasUnsavedChanges {
   readonly locales = CONTENT_LOCALES;
   readonly label = localeLabel;
   readonly form = new FormGroup({
-    email: optionalText(),
-    phone: optionalText(),
+    email: new FormControl("", { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    phone: requiredText(),
     translations: localeForm(() => ({
       summary: requiredText(),
-      facilities: optionalText(),
-      futureWork: optionalText(),
-      publicationsSection: optionalText(),
-      projectsSection: optionalText(),
+      facilities: requiredText(),
+      futureWork: requiredText(),
+      publicationsSection: requiredText(),
+      projectsSection: requiredText(),
     })),
   });
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {

@@ -93,6 +93,9 @@ beforeAll(async () => {
       slug: "projects-test",
       shortName: "PT",
       fullName: "Projects Test",
+      address: "Av. Universitaria 1801",
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
       createdAt: SEEDED_AT,
       updatedAt: SEEDED_AT,
     })
@@ -109,7 +112,10 @@ beforeAll(async () => {
 
   const line = await send("POST", "/admin/research-lines", {
     groupId,
-    translations: { es: { name: "Línea" }, en: { name: "Line" } },
+    translations: {
+      es: { name: "Línea", description: "Descripción" },
+      en: { name: "Line", description: "Description" },
+    },
   });
   expect(line.status).toBe(201);
   researchLineId = ((await line.json()) as { id: number }).id;

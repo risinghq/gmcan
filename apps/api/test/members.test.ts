@@ -38,6 +38,13 @@ async function insertMember(dni: string, email: string, roleCode: "administrator
     })
     .returning("id")
     .executeTakeFirstOrThrow();
+  await db
+    .insertInto("member_translation")
+    .values([
+      { memberId: id, locale: "es", bio: "Investigador." },
+      { memberId: id, locale: "en", bio: "Researcher." },
+    ])
+    .execute();
   return id;
 }
 
@@ -93,7 +100,7 @@ describe("admin member writes", () => {
     isActive: 1,
     roleCode: "researcher",
     memberTypeCode: "phd_student",
-    translations: { es: { bio: "Doctorando." }, en: { bio: "" } },
+    translations: { es: { bio: "Doctorando." }, en: { bio: "PhD student." } },
   } as const;
 
   test("a created member reads back with every locale's bio", async () => {
@@ -108,13 +115,22 @@ describe("admin member writes", () => {
       photoUrl: null,
     });
 
-    const update = { ...member, isActive: 0, translations: { es: { bio: "" }, en: { bio: "PhD student." } } };
+    const update = {
+      ...member,
+      isActive: 0,
+      translations: { es: { bio: "Doctorado." }, en: { bio: "Doctoral student." } },
+    };
     expect((await send("PUT", `/admin/members/${id}`, update, admin)).status).toBe(200);
     expect(await (await send("GET", `/admin/members/${id}`, undefined, admin)).json()).toMatchObject(update);
   });
 
   test("a write missing a locale is refused", async () => {
-    const res = await send("PUT", `/admin/members/${otherId}`, { ...member, translations: { es: { bio: "" } } }, admin);
+    const res = await send(
+      "PUT",
+      `/admin/members/${otherId}`,
+      { ...member, translations: { es: { bio: "Doctorando." } } },
+      admin,
+    );
     expect(res.status).toBe(400);
   });
 
@@ -188,15 +204,15 @@ describe("own profile", () => {
     expect((await send("GET", `/admin/members/${otherId}/publishability`, undefined, researcher)).status).toBe(403);
   });
 
-  test("an active member without a bio is public and the administrator never is", async () => {
+  test("an active member is public and the administrator never is", async () => {
     const other = await send("GET", `/admin/members/${otherId}/publishability`, undefined, admin);
     expect(await other.json()).toEqual({ publishable: true, missing: [] });
 
     const own = await send("GET", "/admin/account/profile/publishability", undefined, admin);
     expect(await own.json()).toEqual({ publishable: false, missing: ["roleCode"] });
 
-    const listed = (await (await send("GET", "/api/members")).json()) as Array<{ id: number; bio: string | null }>;
-    expect(listed.find((member) => member.id === otherId)).toMatchObject({ bio: null });
+    const listed = (await (await send("GET", "/api/members")).json()) as Array<{ id: number; bio: string }>;
+    expect(listed.find((member) => member.id === otherId)).toMatchObject({ bio: "Investigador." });
     expect(listed.map((member) => member.id)).not.toContain(adminId);
   });
 

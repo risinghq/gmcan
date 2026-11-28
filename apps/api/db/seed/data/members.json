@@ -9,8 +9,8 @@
     "memberTypeCode": "researcher",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Miembro del equipo de investigación del GMCAN.",
+      "en": "Member of the GMCAN research team."
     },
     "photo": null
   },
@@ -39,8 +39,8 @@
     "memberTypeCode": "collaborator",
     "prefixCode": "dr",
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Colabora con las líneas de investigación del GMCAN.",
+      "en": "Collaborates on the research lines of GMCAN."
     },
     "photo": null
   },
@@ -54,8 +54,8 @@
     "memberTypeCode": "researcher",
     "prefixCode": "dr",
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Miembro del equipo de investigación del GMCAN.",
+      "en": "Member of the GMCAN research team."
     },
     "photo": "members/chachi-rojas.png"
   },
@@ -69,8 +69,8 @@
     "memberTypeCode": "collaborator",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Colabora con las líneas de investigación del GMCAN.",
+      "en": "Collaborates on the research lines of GMCAN."
     },
     "photo": null
   },
@@ -84,8 +84,8 @@
     "memberTypeCode": "phd_student",
     "prefixCode": "mg",
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de doctorado en el GMCAN.",
+      "en": "PhD student at GMCAN."
     },
     "photo": null
   },
@@ -99,8 +99,8 @@
     "memberTypeCode": "researcher",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Miembro del equipo de investigación del GMCAN.",
+      "en": "Member of the GMCAN research team."
     },
     "photo": null
   },
@@ -114,8 +114,8 @@
     "memberTypeCode": "collaborator",
     "prefixCode": "dr",
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Colabora con las líneas de investigación del GMCAN.",
+      "en": "Collaborates on the research lines of GMCAN."
     },
     "photo": null
   },
@@ -129,8 +129,8 @@
     "memberTypeCode": "researcher",
     "prefixCode": "mg",
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Miembro del equipo de investigación del GMCAN.",
+      "en": "Member of the GMCAN research team."
     },
     "photo": null
   },
@@ -159,8 +159,8 @@
     "memberTypeCode": "master_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de maestría en el GMCAN.",
+      "en": "Master's student at GMCAN."
     },
     "photo": null
   },
@@ -189,8 +189,8 @@
     "memberTypeCode": "phd_student",
     "prefixCode": "mg",
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de doctorado en el GMCAN.",
+      "en": "PhD student at GMCAN."
     },
     "photo": null
   },
@@ -204,8 +204,8 @@
     "memberTypeCode": "collaborator",
     "prefixCode": "mg",
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Colabora con las líneas de investigación del GMCAN.",
+      "en": "Collaborates on the research lines of GMCAN."
     },
     "photo": null
   },
@@ -219,8 +219,8 @@
     "memberTypeCode": "undergraduate_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de pregrado en el GMCAN.",
+      "en": "Undergraduate student at GMCAN."
     },
     "photo": null
   },
@@ -234,8 +234,8 @@
     "memberTypeCode": "undergraduate_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de pregrado en el GMCAN.",
+      "en": "Undergraduate student at GMCAN."
     },
     "photo": null
   },
@@ -249,8 +249,8 @@
     "memberTypeCode": "undergraduate_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de pregrado en el GMCAN.",
+      "en": "Undergraduate student at GMCAN."
     },
     "photo": null
   },
@@ -279,8 +279,8 @@
     "memberTypeCode": "undergraduate_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de pregrado en el GMCAN.",
+      "en": "Undergraduate student at GMCAN."
     },
     "photo": null
   },
@@ -294,8 +294,8 @@
     "memberTypeCode": "undergraduate_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de pregrado en el GMCAN.",
+      "en": "Undergraduate student at GMCAN."
     },
     "photo": null
   },
@@ -309,8 +309,8 @@
     "memberTypeCode": "undergraduate_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de pregrado en el GMCAN.",
+      "en": "Undergraduate student at GMCAN."
     },
     "photo": null
   },
@@ -324,8 +324,8 @@
     "memberTypeCode": "undergraduate_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de pregrado en el GMCAN.",
+      "en": "Undergraduate student at GMCAN."
     },
     "photo": null
   },
@@ -369,8 +369,8 @@
     "memberTypeCode": "undergraduate_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de pregrado en el GMCAN.",
+      "en": "Undergraduate student at GMCAN."
     },
     "photo": null
   },
@@ -384,8 +384,8 @@
     "memberTypeCode": "undergraduate_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de pregrado en el GMCAN.",
+      "en": "Undergraduate student at GMCAN."
     },
     "photo": null
   },
@@ -414,8 +414,8 @@
     "memberTypeCode": "collaborator",
     "prefixCode": "bach",
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Colabora con las líneas de investigación del GMCAN.",
+      "en": "Collaborates on the research lines of GMCAN."
     },
     "photo": "members/fabrizzio-villanueva.jpg"
   },
@@ -429,8 +429,8 @@
     "memberTypeCode": "undergraduate_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de pregrado en el GMCAN.",
+      "en": "Undergraduate student at GMCAN."
     },
     "photo": null
   },
@@ -444,8 +444,8 @@
     "memberTypeCode": "undergraduate_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de pregrado en el GMCAN.",
+      "en": "Undergraduate student at GMCAN."
     },
     "photo": null
   },
@@ -459,8 +459,8 @@
     "memberTypeCode": "master_student",
     "prefixCode": null,
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de maestría en el GMCAN.",
+      "en": "Master's student at GMCAN."
     },
     "photo": null
   },
@@ -474,8 +474,8 @@
     "memberTypeCode": "master_student",
     "prefixCode": "lic",
     "bio": {
-      "es": "",
-      "en": ""
+      "es": "Estudiante de maestría en el GMCAN.",
+      "en": "Master's student at GMCAN."
     },
     "photo": null
   }

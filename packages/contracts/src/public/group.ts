@@ -1,27 +1,26 @@
 import { z } from "zod";
 
-const line = z.string().trim().min(1);
+import { TextSchema } from "./common.js";
 
 /** A titled block on the about page: lead paragraphs, then a bullet list. */
 export const AboutSectionSchema = z.object({
-  introParagraphs: z.array(line),
-  items: z.array(line),
+  introParagraphs: z.array(TextSchema),
+  items: z.array(TextSchema),
 });
 
-/** Absent optional sections are null, so the site hides them. */
 export const PublicGroupSchema = z.object({
   id: z.number(),
   summary: z.string(),
-  address: z.string().nullable(),
-  email: z.string().nullable(),
-  phone: z.string().nullable(),
+  address: z.string(),
+  email: z.string(),
+  phone: z.string(),
   name: z.string(),
   fullName: z.string(),
   assets: z.object({ facilities: z.string().nullable(), header: z.string().nullable(), footer: z.string().nullable() }),
-  facilities: z.string().nullable(),
-  futureWork: z.string().nullable(),
-  publicationsSection: z.string().nullable(),
-  projectsSection: z.string().nullable(),
+  facilities: z.string(),
+  futureWork: z.string(),
+  publicationsSection: z.string(),
+  projectsSection: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -40,7 +39,7 @@ export const PublicAboutSchema = z.object({
 export const PublicSoftwareSchema = z.object({
   id: z.number(),
   name: z.string(),
-  description: z.string().nullable(),
+  description: z.string(),
   moreInfo: z.string().nullable(),
   groupId: z.number(),
   createdAt: z.string(),
@@ -51,10 +50,10 @@ export const PublicEquipmentSchema = z.object({
   id: z.number(),
   groupId: z.number(),
   name: z.string(),
-  cpu: z.string().nullable(),
+  cpu: z.string(),
   gpu: z.string().nullable(),
-  ram: z.string().nullable(),
-  storage: z.string().nullable(),
+  ram: z.string(),
+  storage: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

@@ -9,12 +9,9 @@ export const AdminUniversitySchema = z.object({
   translations: translationsOf(z.object({ name: z.string() })),
 });
 
-/** A locale without a city or country omits the key. */
 export const AdminEventSchema = z.object({
   id: z.number(),
-  translations: translationsOf(
-    z.object({ name: z.string(), city: z.string().optional(), country: z.string().optional() }),
-  ),
+  translations: translationsOf(z.object({ name: z.string(), city: z.string(), country: z.string() })),
 });
 
 export type Journal = z.infer<typeof JournalSchema>;

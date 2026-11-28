@@ -76,9 +76,9 @@ export class LookupService {
     return this.data().prefixes;
   }
 
-  /** A member's public name. The "none" and "bach" prefixes print nothing. */
+  /** A member's public name. The "bach" prefix prints nothing. */
   memberName(member: Pick<PublicMember, "prefixCode" | "firstName" | "lastName" | "maternalName">): string {
-    const shown = member.prefixCode !== "none" && member.prefixCode !== "bach";
+    const shown = member.prefixCode !== "bach";
     const title = shown ? this.data().prefixes.find((item) => item.code === member.prefixCode)?.label : undefined;
     return title ? `${title} ${personName(member)}` : personName(member);
   }

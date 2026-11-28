@@ -12,7 +12,7 @@ import { firstValueFrom, map } from "rxjs";
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
 import { RecordSave } from "./record-save";
-import { optionalText, requiredText } from "./text-fields";
+import { requiredText } from "./text-fields";
 
 @Component({
   selector: "app-research-line-page",
@@ -63,7 +63,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
 
   readonly locales = CONTENT_LOCALES;
   readonly label = localeLabel;
-  readonly form = localeForm(() => ({ name: requiredText(), description: optionalText() }));
+  readonly form = localeForm(() => ({ name: requiredText(), description: requiredText() }));
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,
   });

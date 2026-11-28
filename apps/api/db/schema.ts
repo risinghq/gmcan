@@ -6,7 +6,7 @@ export type LocaleCode = string;
 export type RoleCode = "administrator" | "researcher" | "visitor";
 export type MemberTypeCode = "researcher" | "phd_student" | "master_student" | "undergraduate_student" | "collaborator";
 export type GenderCode = "male" | "female";
-export type PrefixCode = "dr" | "dra" | "mg" | "lic" | "bach" | "ing" | "none";
+export type PrefixCode = "dr" | "dra" | "mg" | "lic" | "bach" | "ing";
 export type PublicationKindCode = "journal_article" | "conference_paper" | "thesis";
 export type ThesisKindCode = "phd" | "masters";
 export type NewsKindCode = "general" | "research" | "event";
@@ -90,8 +90,8 @@ export interface EventTranslationTable {
   eventId: number;
   locale: LocaleCode;
   name: string;
-  city: string | null;
-  country: string | null;
+  city: string;
+  country: string;
 }
 
 export interface ResearchGroupTable {
@@ -99,9 +99,9 @@ export interface ResearchGroupTable {
   slug: string;
   shortName: string;
   fullName: string;
-  address: string | null;
-  email: string | null;
-  phone: string | null;
+  address: string;
+  email: string;
+  phone: string;
   createdAt: DateString;
   updatedAt: DateString;
 }
@@ -109,10 +109,10 @@ export interface ResearchGroupTranslationTable {
   groupId: number;
   locale: LocaleCode;
   summary: string;
-  facilities: string | null;
-  futureWork: string | null;
-  publicationsSection: string | null;
-  projectsSection: string | null;
+  facilities: string;
+  futureWork: string;
+  publicationsSection: string;
+  projectsSection: string;
 }
 
 export interface MemberTable {
@@ -136,7 +136,7 @@ export interface MemberTable {
 export interface MemberTranslationTable {
   memberId: number;
   locale: LocaleCode;
-  bio: string | null;
+  bio: string;
 }
 export interface SessionTable {
   id: string;
@@ -160,7 +160,7 @@ export interface ResearchLineTranslationTable {
   researchLineId: number;
   locale: LocaleCode;
   name: string;
-  description: string | null;
+  description: string;
 }
 export interface MethodTable {
   id: Generated<number>;
@@ -172,16 +172,16 @@ export interface MethodTranslationTable {
   methodId: number;
   locale: LocaleCode;
   name: string;
-  description: string | null;
+  description: string;
 }
 export interface EquipmentTable {
   id: Generated<number>;
   groupId: number;
   name: string;
-  cpu: string | null;
+  cpu: string;
   gpu: string | null;
-  ram: string | null;
-  storage: string | null;
+  ram: string;
+  storage: string;
   createdAt: DateString;
   updatedAt: DateString;
 }
@@ -196,7 +196,7 @@ export interface SoftwareTranslationTable {
   softwareId: number;
   locale: LocaleCode;
   name: string;
-  description: string | null;
+  description: string;
 }
 export interface AboutTable {
   id: Generated<number>;
@@ -243,12 +243,12 @@ export interface PublicationTranslationTable {
   publicationId: number;
   locale: LocaleCode;
   title: string;
-  abstract: string | null;
+  abstract: string;
 }
 export interface JournalArticleTable {
   publicationId: number;
-  journalId: number | null;
-  issue: number | null;
+  journalId: number;
+  issue: number;
 }
 export interface ConferencePaperTable {
   publicationId: number;

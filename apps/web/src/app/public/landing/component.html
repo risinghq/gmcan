@@ -287,14 +287,12 @@
                 </span>
                 <span class="footer-text footer-direction">{{ groupInfo().email }}</span>
               </a>
-              @if (groupInfo().phone) {
               <a class="footer-contact" [href]="phoneHref()">
                 <span class="footer-icon-div">
                   <app-icon class="footer-icon" name="phone" />
                 </span>
                 <span class="footer-text footer-direction">{{ groupInfo().phone }}</span>
               </a>
-              }
             </div>
           </div>
           <div class="col-12 col-sm-6">

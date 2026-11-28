@@ -57,7 +57,7 @@ export class SeoService {
 
   /** The group's own details: the site-wide description and the Organization record. */
   setGroup(group: PublicGroup): void {
-    this.siteDescription = group.summary ?? "";
+    this.siteDescription = group.summary;
     if (!this.pageDescribed) this.writeDescription(this.siteDescription);
     this.writeJsonLd("site-ld", {
       "@context": "https://schema.org",
@@ -67,7 +67,7 @@ export class SeoService {
       url: GLOBAL.appUrl,
       logo: GLOBAL.app("img/gmcan.jpg"),
       email: group.email,
-      telephone: group.phone || undefined,
+      telephone: group.phone,
       address: group.address,
       parentOrganization: { "@type": "CollegeOrUniversity", name: "Universidad Nacional Mayor de San Marcos" },
     });

@@ -1,16 +1,22 @@
 import { z } from "zod";
 
-import { GenderCodeSchema, MemberTypeCodeSchema, PrefixCodeSchema, RoleCodeSchema } from "../public/common.js";
+import {
+  GenderCodeSchema,
+  MemberTypeCodeSchema,
+  PrefixCodeSchema,
+  RoleCodeSchema,
+  TextSchema,
+} from "../public/common.js";
 import { type Translations, translationsOf } from "./content.js";
 
-export const MemberTranslationSchema = z.object({ bio: z.string().trim().max(500) });
+export const MemberTranslationSchema = z.object({ bio: TextSchema.max(500) });
 export type MemberTranslation = z.infer<typeof MemberTranslationSchema>;
 
 export const MemberProfileFieldsSchema = z.object({
   email: z.email(),
   /** The given names, a middle name included. */
-  firstName: z.string().trim().min(1),
-  lastName: z.string().trim().min(1),
+  firstName: TextSchema,
+  lastName: TextSchema,
   maternalName: z.string().trim().nullable(),
   /** A `YYYY-MM-DD` date. */
   birthDate: z.string().nullable(),
@@ -34,7 +40,7 @@ export interface MemberWrite extends z.infer<typeof MemberAdminFieldsSchema> {
 }
 
 export const MemberCreateFieldsSchema = MemberAdminFieldsSchema.extend({
-  dni: z.string().trim().min(1),
+  dni: TextSchema,
   password: z.string().min(1),
 });
 
@@ -69,7 +75,7 @@ export const AdminMemberListItemSchema = z.object({
   lastName: z.string(),
   maternalName: z.string().nullable(),
   birthDate: z.string().nullable(),
-  bio: z.string().nullable(),
+  bio: z.string(),
   isActive: z.number(),
   roleCode: RoleCodeSchema,
   memberTypeCode: MemberTypeCodeSchema,

@@ -39,7 +39,6 @@ export async function seedLookups() {
       { code: Prefix.LIC, label: "Lic." },
       { code: Prefix.BACH, label: "Bach." },
       { code: Prefix.ING, label: "Ing." },
-      { code: Prefix.NONE, label: "-" },
     ])
     .onConflict((oc) => oc.doNothing())
     .execute();

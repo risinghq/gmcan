@@ -159,9 +159,7 @@
       <div class="col-lg-8 col-md-12 nopd">
         <div class="publication-title">{{ publicacion.title }}</div>
         <app-publication-authors class="publication-mt" [authors]="publicacion.authors" />
-        @if (publicacion.abstract) {
         <div class="abstract">{{ publicacion.abstract }}</div>
-        }
       </div>
     </div>
     <app-publication-item class="hide-desktop" [publication]="publicacion" />

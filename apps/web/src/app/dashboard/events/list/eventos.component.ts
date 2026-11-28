@@ -68,7 +68,7 @@ export default class EventosComponent implements AfterViewInit {
     },
   });
   readonly events = new ListTable<PublicEvent>({
-    sort: { ...byName, pais: (row) => row.country ?? "", ciudad: (row) => row.city ?? "" },
+    sort: { ...byName, pais: (row) => row.country, ciudad: (row) => row.city },
   });
   selectedTab = this.tabState.resumenTab();
 

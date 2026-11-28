@@ -11,7 +11,6 @@
       @for (machine of machines(); track machine.id) {
       <section>
         <h3 class="item-name">{{ machine.name }}</h3>
-        @if (machine.specs.length > 0) {
         <dl class="specs">
           @for (spec of machine.specs; track spec.label) {
           <div class="spec">
@@ -20,7 +19,6 @@
           </div>
           }
         </dl>
-        }
       </section>
       }
     </div>

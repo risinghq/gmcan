@@ -67,7 +67,7 @@ function publicationForm() {
     universityId: new FormControl<number | null>(null),
     thesisKindCode: new FormControl<ThesisKindCode | null>(null),
     authors: new FormArray<AuthorRow>([authorRow()], Validators.required),
-    translations: localeForm(() => ({ title: requiredText(), abstract: optionalText() })),
+    translations: localeForm(() => ({ title: requiredText(), abstract: requiredText() })),
   });
 }
 
@@ -75,9 +75,9 @@ type PublicationForm = ReturnType<typeof publicationForm>;
 type PublicationFormValue = ReturnType<PublicationForm["getRawValue"]>;
 
 function requireSubtype(form: PublicationForm, kind: PublicationKindCode): void {
-  const { journalId, eventId, universityId, thesisKindCode } = form.controls;
+  const { journalId, issue, eventId, universityId, thesisKindCode } = form.controls;
   const required = {
-    journal_article: [journalId],
+    journal_article: [journalId, issue],
     conference_paper: [eventId],
     thesis: [universityId, thesisKindCode],
   }[kind];
@@ -89,7 +89,8 @@ function toSubtypeWrite(value: PublicationFormValue, kind: PublicationKindCode):
   const { journalId, issue, eventId, universityId, thesisKindCode } = value;
   switch (kind) {
     case "journal_article":
-      return { kindCode: kind, journalArticle: { journalId: journalId ?? undefined, issue: issue ?? undefined } };
+      if (journalId === null || issue === null) throw new Error("The article has no journal or issue");
+      return { kindCode: kind, journalArticle: { journalId, issue } };
     case "conference_paper":
       if (eventId === null) throw new Error("The paper has no event");
       return { kindCode: kind, conferencePaper: { eventId } };
@@ -409,8 +410,8 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
     this.form.patchValue({
       publishedAt: parseLocalDate(item.publishedAt) ?? null,
       doi: item.doi ?? "",
-      journalId: subtype.kindCode === "journal_article" ? (subtype.journalArticle.journalId ?? null) : null,
-      issue: subtype.kindCode === "journal_article" ? (subtype.journalArticle.issue ?? null) : null,
+      journalId: subtype.kindCode === "journal_article" ? subtype.journalArticle.journalId : null,
+      issue: subtype.kindCode === "journal_article" ? subtype.journalArticle.issue : null,
       eventId: subtype.kindCode === "conference_paper" ? subtype.conferencePaper.eventId : null,
       universityId: subtype.kindCode === "thesis" ? subtype.thesis.universityId : null,
       thesisKindCode: subtype.kindCode === "thesis" ? subtype.thesis.thesisKindCode : null,

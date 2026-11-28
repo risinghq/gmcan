@@ -22,9 +22,9 @@ export default class FacilitiesComponent {
       specs: [
         { label: "CPU", value: machine.cpu },
         { label: "RAM", value: machine.ram },
-        { label: "GPU", value: machine.gpu },
+        ...(machine.gpu === null ? [] : [{ label: "GPU", value: machine.gpu }]),
         { label: "HD", value: machine.storage },
-      ].filter((spec) => spec.value),
+      ],
     })),
   );
 }

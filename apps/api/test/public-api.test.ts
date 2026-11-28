@@ -65,7 +65,12 @@ async function insertArticle() {
       { publicationId, locale: "en", title: "Paper", abstract: "abstract" },
     ])
     .execute();
-  await db.insertInto("journal_article").values({ publicationId, journalId: null, issue: null }).execute();
+  const journal = await db
+    .insertInto("journal")
+    .values({ name: `Revista ${publicationId}` })
+    .returning("id")
+    .executeTakeFirstOrThrow();
+  await db.insertInto("journal_article").values({ publicationId, journalId: journal.id, issue: 3 }).execute();
   await db
     .insertInto("publication_author")
     .values({ publicationId, authorOrder: 1, memberId, externalName: null })
@@ -155,7 +160,16 @@ describe("sitemap", () => {
 async function insertProject(code: string, endDate: string | null) {
   const group = await db
     .insertInto("research_group")
-    .values({ slug: code, shortName: code, fullName: code, createdAt: "2026-01-01", updatedAt: "2026-01-01" })
+    .values({
+      slug: code,
+      shortName: code,
+      fullName: code,
+      address: "Av. Universitaria 1801",
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
+      createdAt: "2026-01-01",
+      updatedAt: "2026-01-01",
+    })
     .executeTakeFirstOrThrow();
   const line = await db
     .insertInto("research_line")
@@ -217,7 +231,9 @@ describe("global search", () => {
     expect(body).toEqual({ publications: [], members: [], news: [], projects: [] });
 
     const results = GlobalSearchResultsSchema.parse((await getJson("/api/search?q=Art")).body);
-    expect(results.publications.map((p) => p.subtype)).toEqual([{ kindCode: "journal_article", journalArticle: {} }]);
+    expect(results.publications.map((p) => p.subtype)).toEqual([
+      { kindCode: "journal_article", journalArticle: { journalId: expect.any(Number), issue: 3 } },
+    ]);
     expect(GlobalSearchResultsSchema.parse((await getJson("/api/search?q=Torres")).body).members).toHaveLength(1);
   });
 });
@@ -233,7 +249,10 @@ describe("public members", () => {
     expect(profile.body.publications).toHaveLength(1);
     const publication = profile.body.publications[0];
     expect(publication.title).toBe("Artículo");
-    expect(publication.subtype).toEqual({ kindCode: "journal_article", journalArticle: {} });
+    expect(publication.subtype).toEqual({
+      kindCode: "journal_article",
+      journalArticle: { journalId: expect.any(Number), issue: 3 },
+    });
     expect(publication.authors.map((a: { memberId?: number }) => a.memberId)).toEqual([memberId]);
   });
 
@@ -329,7 +348,7 @@ function newMember(isActive: number) {
     birthDate: null,
     prefixCode: null,
     genderCode: null,
-    translations: { es: { bio: "" }, en: { bio: "" } },
+    translations: { es: { bio: "Investigador." }, en: { bio: "Researcher." } },
   };
 }
 

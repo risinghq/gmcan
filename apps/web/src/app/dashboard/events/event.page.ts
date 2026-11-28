@@ -11,18 +11,17 @@ import { firstValueFrom, map } from "rxjs";
 import { ContentFormFlow } from "../content/forms/content-form-flow";
 import { ContentFormComponent } from "../content/forms/content-form.component";
 import { RecordSave } from "../content/forms/record-save";
-import { optionalText, requiredText } from "../content/forms/text-fields";
+import { requiredText } from "../content/forms/text-fields";
 
 const EVENT_LIST = "/dashboard/eventos";
 
 type EventFields = { name: string; city: string; country: string };
 
-/** The API stores a blank city or country as null. */
 function toTranslations(value: Translations<EventFields>): Translations<EventTranslation> {
   return Object.fromEntries(
     Object.entries(value).map(([locale, { name, city, country }]) => [
       locale,
-      { name: name.trim(), city: city.trim() || null, country: country.trim() || null },
+      { name: name.trim(), city: city.trim(), country: country.trim() },
     ]),
   );
 }
@@ -74,7 +73,7 @@ export default class EventPage implements OnInit, HasUnsavedChanges {
 
   readonly locales = CONTENT_LOCALES;
   readonly label = localeLabel;
-  readonly form = localeForm(() => ({ name: requiredText(), city: optionalText(), country: optionalText() }));
+  readonly form = localeForm(() => ({ name: requiredText(), city: requiredText(), country: requiredText() }));
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,
   });

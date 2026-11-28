@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-import { NewsKindCodeSchema, NewsStatusCodeSchema } from "../public/common.js";
+import { NewsKindCodeSchema, NewsStatusCodeSchema, TextSchema } from "../public/common.js";
 import { type Translations, translationsOf } from "./content.js";
 
 export const NewsTranslationSchema = z.object({
-  title: z.string().trim().min(1),
-  summary: z.string().trim().min(1),
-  body: z.string().trim().min(1),
+  title: TextSchema,
+  summary: TextSchema,
+  body: TextSchema,
 });
 export type NewsTranslation = z.infer<typeof NewsTranslationSchema>;
 

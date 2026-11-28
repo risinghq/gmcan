@@ -28,7 +28,7 @@ export function memberPublishability(member: PublishFields): MemberPublishabilit
 export function publicLocalizedMemberSelectQuery(locale: Locale) {
   return db
     .selectFrom("member")
-    .leftJoin("member_translation", (join) =>
+    .innerJoin("member_translation", (join) =>
       join.onRef("member_translation.memberId", "=", "member.id").on("member_translation.locale", "=", locale),
     )
     .select([

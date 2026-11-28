@@ -85,7 +85,7 @@ export default class DetailMemberComponent {
         name,
         image: m.photoUrl || undefined,
         jobTitle: m.tipoMiembro || undefined,
-        description: m.bio || undefined,
+        description: m.bio,
         affiliation: { "@type": "ResearchOrganization", name: "GMCAN", url: GLOBAL.appUrl },
       });
     });

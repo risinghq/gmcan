@@ -28,33 +28,33 @@ export interface SeedGroup {
   phone: string;
   translations: Localized<{
     summary: string;
-    facilities: string | null;
-    futureWork: string | null;
-    publicationsSection: string | null;
-    projectsSection: string | null;
+    facilities: string;
+    futureWork: string;
+    publicationsSection: string;
+    projectsSection: string;
   }>;
   assets: Record<"facilities" | "header" | "footer", string>;
 }
 
 export interface SeedTopic {
   id: number;
-  translations: Localized<{ name: string; description: string | null }>;
+  translations: Localized<{ name: string; description: string }>;
   photo: string | null;
 }
 
 export interface SeedSoftware {
   id: number;
   moreInfo: string | null;
-  translations: Localized<{ name: string; description: string | null }>;
+  translations: Localized<{ name: string; description: string }>;
 }
 
 export interface SeedEquipment {
   id: number;
   name: string;
-  cpu: string | null;
+  cpu: string;
   gpu: string | null;
-  ram: string | null;
-  storage: string | null;
+  ram: string;
+  storage: string;
 }
 
 export interface SeedAbout {
@@ -125,14 +125,14 @@ interface SeedPublicationBase {
   id: number;
   doi: string | null;
   publishedAt: string;
-  translations: Localized<{ title: string; abstract: string | null }>;
+  translations: Localized<{ title: string; abstract: string }>;
   authors: SeedAuthor[];
   file: string | null;
 }
 
 export type SeedPublication = SeedPublicationBase &
   (
-    | { kindCode: "journal_article"; journalId: number | null; issue: number | null }
+    | { kindCode: "journal_article"; journalId: number; issue: number }
     | { kindCode: "conference_paper"; eventId: number }
     | { kindCode: "thesis"; universityId: number; thesisKindCode: ThesisKindCode }
   );

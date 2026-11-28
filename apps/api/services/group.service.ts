@@ -18,8 +18,6 @@ function parseStoredJson<T>(raw: string, schema: z.ZodType<T>, field: string): T
   }
 }
 
-const emptyToNull = (value: string) => (value.trim() === "" ? null : value);
-
 export async function resolveGroupAssets(groupId: number): Promise<AdminGroup["assets"]> {
   const [facilities, header, footer] = await Promise.all(
     (["facilities", "header", "footer"] as const).map((slot) =>
@@ -40,8 +38,8 @@ export async function listAdminGroups(): Promise<AdminGroup[]> {
       id: row.id,
       shortName: row.shortName,
       fullName: row.fullName,
-      email: row.email ?? "",
-      phone: row.phone ?? "",
+      email: row.email,
+      phone: row.phone,
       assets: await resolveGroupAssets(row.id),
       translations: Object.fromEntries(
         translations
@@ -50,10 +48,10 @@ export async function listAdminGroups(): Promise<AdminGroup[]> {
             tr.locale,
             {
               summary: tr.summary,
-              facilities: tr.facilities ?? "",
-              futureWork: tr.futureWork ?? "",
-              publicationsSection: tr.publicationsSection ?? "",
-              projectsSection: tr.projectsSection ?? "",
+              facilities: tr.facilities,
+              futureWork: tr.futureWork,
+              publicationsSection: tr.publicationsSection,
+              projectsSection: tr.projectsSection,
             },
           ]),
       ),
@@ -68,7 +66,7 @@ export async function updateGroup(id: number, data: GroupWrite): Promise<boolean
   await atomic([
     db
       .updateTable("research_group")
-      .set({ email: emptyToNull(data.email), phone: emptyToNull(data.phone), updatedAt: new Date().toISOString() })
+      .set({ email: data.email, phone: data.phone, updatedAt: new Date().toISOString() })
       .where("id", "=", id),
     db.deleteFrom("research_group_translation").where("groupId", "=", id),
     db.insertInto("research_group_translation").values(
@@ -76,10 +74,10 @@ export async function updateGroup(id: number, data: GroupWrite): Promise<boolean
         groupId: id,
         locale,
         summary: tr.summary,
-        facilities: emptyToNull(tr.facilities),
-        futureWork: emptyToNull(tr.futureWork),
-        publicationsSection: emptyToNull(tr.publicationsSection),
-        projectsSection: emptyToNull(tr.projectsSection),
+        facilities: tr.facilities,
+        futureWork: tr.futureWork,
+        publicationsSection: tr.publicationsSection,
+        projectsSection: tr.projectsSection,
       })),
     ),
   ]);
@@ -271,14 +269,14 @@ export async function toAdminResearchLineViews(rows: ResearchLineRow[]) {
     translations: Object.fromEntries(
       translations
         .filter((tr) => tr.researchLineId === row.id)
-        .map((tr) => [tr.locale, { name: tr.name, description: tr.description ?? "" }]),
+        .map((tr) => [tr.locale, { name: tr.name, description: tr.description }]),
     ),
   }));
 }
 
 export async function createResearchLine(data: {
   groupId: number;
-  translations: LocalizedTranslations<{ name: string; description?: string }>;
+  translations: LocalizedTranslations<{ name: string; description: string }>;
 }) {
   const now = new Date().toISOString();
   const results = await atomic([
@@ -288,7 +286,7 @@ export async function createResearchLine(data: {
         researchLineId: lastInsertId("research_line"),
         locale,
         name: tr.name,
-        description: tr.description ?? null,
+        description: tr.description,
       })),
     ),
   ]);
@@ -297,7 +295,7 @@ export async function createResearchLine(data: {
 
 export async function updateResearchLine(
   id: number,
-  data: { translations: LocalizedTranslations<{ name: string; description?: string }> },
+  data: { translations: LocalizedTranslations<{ name: string; description: string }> },
 ) {
   await atomic([
     db.deleteFrom("research_line_translation").where("researchLineId", "=", id),
@@ -306,7 +304,7 @@ export async function updateResearchLine(
         researchLineId: id,
         locale,
         name: row.name,
-        description: row.description ?? null,
+        description: row.description,
       })),
     ),
   ]);
@@ -378,7 +376,7 @@ export async function toAdminMethodViews(rows: MethodRow[]) {
     translations: Object.fromEntries(
       translations
         .filter((tr) => tr.methodId === row.id)
-        .map((tr) => [tr.locale, { name: tr.name, description: tr.description ?? "" }]),
+        .map((tr) => [tr.locale, { name: tr.name, description: tr.description }]),
     ),
   }));
 }
@@ -448,7 +446,7 @@ export async function listSoftwareLocalized(locale: Locale, groupId?: number) {
 }
 
 export async function createSoftware(data: {
-  translations: LocalizedTranslations<{ name: string; description?: string }>;
+  translations: LocalizedTranslations<{ name: string; description: string }>;
   moreInfo?: string;
   groupId: number;
 }) {
@@ -462,7 +460,7 @@ export async function createSoftware(data: {
         softwareId: lastInsertId("software"),
         locale,
         name: tr.name,
-        description: tr.description ?? null,
+        description: tr.description,
       })),
     ),
   ]);
@@ -471,7 +469,7 @@ export async function createSoftware(data: {
 
 export async function updateSoftware(
   id: number,
-  data: { translations: LocalizedTranslations<{ name: string; description?: string }>; moreInfo?: string },
+  data: { translations: LocalizedTranslations<{ name: string; description: string }>; moreInfo?: string },
 ) {
   await atomic([
     db
@@ -484,7 +482,7 @@ export async function updateSoftware(
         softwareId: id,
         locale,
         name: tr.name,
-        description: tr.description ?? null,
+        description: tr.description,
       })),
     ),
   ]);
@@ -517,7 +515,7 @@ export async function toAdminSoftwareViews(rows: Awaited<ReturnType<typeof listS
     translations: Object.fromEntries(
       translations
         .filter((tr) => tr.softwareId === row.id)
-        .map((tr) => [tr.locale, { name: tr.name, description: tr.description ?? "" }]),
+        .map((tr) => [tr.locale, { name: tr.name, description: tr.description }]),
     ),
   }));
 }
@@ -534,10 +532,10 @@ export async function listEquipment(groupId?: number) {
 
 export async function createEquipment(data: {
   name: string;
-  cpu?: string;
+  cpu: string;
   gpu?: string;
-  ram?: string;
-  storage?: string;
+  ram: string;
+  storage: string;
   groupId: number;
 }) {
   const now = new Date().toISOString();
@@ -550,11 +548,11 @@ export async function createEquipment(data: {
 
 export async function updateEquipment(
   id: number,
-  data: { name: string; cpu?: string; gpu?: string; ram?: string; storage?: string },
+  data: { name: string; cpu: string; gpu?: string; ram: string; storage: string },
 ) {
   await db
     .updateTable("equipment")
-    .set({ ...data, updatedAt: new Date().toISOString() })
+    .set({ ...data, gpu: data.gpu ?? null, updatedAt: new Date().toISOString() })
     .where("id", "=", id)
     .execute();
 }

@@ -1,16 +1,16 @@
 import { z } from "zod";
 
-import { CurrencyCodeSchema, FundingSourceCodeSchema, ProjectStatusCodeSchema } from "../public/common.js";
+import { CurrencyCodeSchema, FundingSourceCodeSchema, ProjectStatusCodeSchema, TextSchema } from "../public/common.js";
 import { type Translations, translationsOf } from "./content.js";
 
 export const ProjectTranslationSchema = z.object({
-  title: z.string().trim().min(1),
-  description: z.string().trim().min(1),
+  title: TextSchema,
+  description: TextSchema,
 });
 export type ProjectTranslation = z.infer<typeof ProjectTranslationSchema>;
 
 export const ProjectWriteFieldsSchema = z.object({
-  code: z.string().trim().min(1),
+  code: TextSchema,
   fundedAmountMinor: z.number().int().nonnegative(),
   statusCode: ProjectStatusCodeSchema,
   /** `YYYY-MM-DD` dates. */

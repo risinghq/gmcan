@@ -19,7 +19,7 @@ function article(id: number, title: string): Publication {
     id,
     title,
     asset: null,
-    abstract: null,
+    abstract: "Resumen.",
     doi: null,
     publishedAt: "2024-03-15",
     kindCode: "journal_article",

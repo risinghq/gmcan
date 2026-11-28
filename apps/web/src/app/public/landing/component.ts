@@ -61,7 +61,7 @@ export default class LandingComponent {
     ),
     { initialValue: this.uiState.groupInfo() },
   );
-  readonly phoneHref = computed(() => `tel:${(this.groupInfo().phone ?? "").replace(/[^\d+]/g, "")}`);
+  readonly phoneHref = computed(() => `tel:${this.groupInfo().phone.replace(/[^\d+]/g, "")}`);
   url = GLOBAL.url;
   enteredButton = false;
   isMatMenuOpen = false;
