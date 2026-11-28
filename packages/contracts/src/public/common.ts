@@ -1,12 +1,12 @@
 import { z } from "zod";
 
+import { PASSWORD_MIN_LENGTH, SLUG_PATTERN } from "../common/formats.js";
+
 export const AssetLinksSchema = z.object({
   inline: z.string(),
   download: z.string(),
 });
 
-/** The URL key of a news item or member: lowercase ASCII words joined by single dashes. */
-export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SlugParamSchema = z.object({ slug: z.string().regex(SLUG_PATTERN) });
 export const IdParamSchema = z.object({ id: z.coerce.number().int().positive() });
 export const GroupIdParamSchema = z.object({ groupId: z.coerce.number().int().positive() });
@@ -39,7 +39,6 @@ export const DoiSchema = z
   .trim()
   .regex(/^10\.\d{4,9}\/\S+$/);
 export const LinkSchema = z.httpUrl();
-export const PASSWORD_MIN_LENGTH = 8;
 /** A password being set. The upper bound caps the scrypt input. */
 export const PasswordSchema = z.string().min(PASSWORD_MIN_LENGTH).max(256);
 

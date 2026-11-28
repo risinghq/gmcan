@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 
-import { ErrorEnvelopeSchema } from "@gmcan/contracts/error";
+import { errorOf } from "@gmcan/contracts/error";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
@@ -120,7 +120,7 @@ describe("an administrator changing another member's password", () => {
 
     const res = await send("PUT", "/admin/members/999999/password", { password: NEW_PASSWORD }, admin);
     expect(res.status).toBe(404);
-    expect(ErrorEnvelopeSchema.safeParse(await res.json()).success).toBe(true);
+    expect(errorOf(await res.json())).toMatchObject({ code: "not_found", status: 404 });
     expect(await isSignedIn(ana)).toBe(true);
   });
 });

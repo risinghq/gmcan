@@ -47,9 +47,14 @@ import. Its entry points are listed in
 | `@gmcan/contracts/public`   | Query and response shapes of the public API                         |
 | `@gmcan/contracts/admin`    | Shapes of the admin API, permissions and roles                      |
 | `@gmcan/contracts/error`    | The error envelope and its codes ([API errors](api.md#errors))      |
+| `@gmcan/contracts/formats`  | Slug and password rules as plain values, free of zod                |
 | `@gmcan/contracts/endpoint` | `resource()`, the endpoint type, and the request and response types |
 | `@gmcan/contracts/api`      | The endpoint tables: one entry per method and path the API serves   |
 | `@gmcan/contracts/routes`   | The tables without schemas, for the web; `bun run routes` writes it |
+
+`/error`, `/formats` and `/routes` import no zod, so the web's initial bundle
+loads without it. The `initial` budget in
+[`angular.json`](../apps/web/angular.json) fails the build when it grows back.
 
 ## `apps/api`
 
