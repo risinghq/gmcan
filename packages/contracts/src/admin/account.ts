@@ -32,6 +32,7 @@ export const AccountSchema = z.object({
   capabilities: z.array(PermissionSchema),
 });
 
+export const LoginRequestSchema = z.object({ email: z.email(), password: z.string().min(1) });
 export const LoginResponseSchema = z.object({ user: AccountSchema });
 
 export type Permission = z.infer<typeof PermissionSchema>;

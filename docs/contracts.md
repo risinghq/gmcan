@@ -7,15 +7,26 @@ admin form in `apps/web`. Each section names the test that enforces it.
 
 ## Requests and responses
 
-A route reads its body, query and params through `validate()` in
-[`lib/validate.ts`](../apps/api/lib/validate.ts). Input that fails the schema
-answers 400 `invalid_request` ([API errors](api.md#errors)).
-
-A route writes JSON through `respond()` in
-[`lib/respond.ts`](../apps/api/lib/respond.ts). It parses the body with the
+Each endpoint is one entry in the tables of
+[`packages/contracts/src/api`](../packages/contracts/src/api): its method, path,
+permission, and the schemas of its params, query, body and response. `routes()`
+in [`lib/bind.ts`](../apps/api/lib/bind.ts) binds a handler to each entry. It
+validates the input with [`lib/validate.ts`](../apps/api/lib/validate.ts), and
+input that fails answers 400 `invalid_request` ([API errors](api.md#errors)). It
+writes the handler's result through `respond()` in
+[`lib/respond.ts`](../apps/api/lib/respond.ts), which parses it with the
 response schema, strips undeclared keys, and turns a body that breaks its
 contract into a 500. [`respond.test.ts`](../apps/api/test/respond.test.ts) fails
 when a route calls `c.json()` directly.
+
+The web calls the API through `ApiClient` in
+[`api-client.ts`](../apps/web/src/app/shared/services/api-client.ts) with a
+route from `@gmcan/contracts/routes`. A route is a table entry without its
+schemas, so the browser bundle carries no zod for it, and its type still carries
+the entry's request and response. `bun run routes` writes
+[`routes.ts`](../packages/contracts/src/routes.ts) from the tables.
+[`web-endpoints.test.ts`](../apps/api/test/web-endpoints.test.ts) fails when
+`routes.ts` differs from the tables or the app does not serve a route.
 
 ## Text
 

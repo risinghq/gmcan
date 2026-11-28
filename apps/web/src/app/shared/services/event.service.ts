@@ -1,46 +1,34 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { AdminEvent, Translations } from "@gmcan/contracts/admin";
-import type { Created, OkStatus, PublicEvent } from "@gmcan/contracts/public";
-import { Observable } from "rxjs";
+import type { EventWrite } from "@gmcan/contracts/admin";
+import { AdminEventsApi, PublicEventsApi } from "@gmcan/contracts/routes";
 
-import { GLOBAL } from "./global";
-
-export interface EventTranslation {
-  name: string;
-  city: string | null;
-  country: string | null;
-}
-
-export interface EventWrite {
-  translations: Translations<EventTranslation>;
-}
+import { ApiClient } from "./api-client";
 
 @Injectable({ providedIn: "root" })
 export class EventService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
-  list(): Observable<PublicEvent[]> {
-    return this.http.get<PublicEvent[]>(GLOBAL.api("events"));
+  list() {
+    return this.api.call(PublicEventsApi.endpoints.list);
   }
 
-  listAdmin(): Observable<PublicEvent[]> {
-    return this.http.get<PublicEvent[]>(GLOBAL.admin("events"));
+  listAdmin() {
+    return this.api.call(AdminEventsApi.endpoints.list);
   }
 
-  get(id: number): Observable<AdminEvent> {
-    return this.http.get<AdminEvent>(GLOBAL.admin(`events/${id}`));
+  get(id: number) {
+    return this.api.call(AdminEventsApi.endpoints.get, { params: { id } });
   }
 
-  create(body: EventWrite): Observable<Created> {
-    return this.http.post<Created>(GLOBAL.admin("events"), body);
+  create(body: EventWrite) {
+    return this.api.call(AdminEventsApi.endpoints.create, { body });
   }
 
-  update(id: number, body: EventWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin(`events/${id}`), body);
+  update(id: number, body: EventWrite) {
+    return this.api.call(AdminEventsApi.endpoints.update, { params: { id }, body });
   }
 
-  delete(id: number): Observable<OkStatus> {
-    return this.http.delete<OkStatus>(GLOBAL.admin(`events/${id}`));
+  delete(id: number) {
+    return this.api.call(AdminEventsApi.endpoints.remove, { params: { id } });
   }
 }

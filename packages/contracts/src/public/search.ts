@@ -24,3 +24,9 @@ export const GlobalSearchResultsSchema = z.object({
 });
 
 export type GlobalSearchResults = z.infer<typeof GlobalSearchResultsSchema>;
+
+/** `types` is a comma-separated list of result groups. */
+export const GlobalSearchQuerySchema = z.object({
+  q: z.string().default(""),
+  types: z.string().default("publications,members,news,projects"),
+});

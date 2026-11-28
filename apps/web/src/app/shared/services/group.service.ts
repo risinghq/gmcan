@@ -1,46 +1,21 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type {
-  AboutWrite,
-  AdminAbout,
-  AdminEquipment,
-  AdminGroup,
-  AdminSoftware,
-  AssetSlot,
-  EquipmentFields,
-  GroupWrite,
-  SoftwareTranslation,
-  Translations,
-} from "@gmcan/contracts/admin";
-import type {
-  Created,
-  OkStatus,
-  PublicAbout,
-  PublicEquipment,
-  PublicGroup,
-  PublicSoftware,
-} from "@gmcan/contracts/public";
+import type { AboutWrite, AssetSlot, EquipmentFields, GroupWrite, SoftwareWrite } from "@gmcan/contracts/admin";
+import type { PublicGroup } from "@gmcan/contracts/public";
+import { AdminEquipmentApi, AdminGroupApi, AdminSoftwareApi, PublicGroupApi } from "@gmcan/contracts/routes";
 import { Observable, MonoTypeOperatorFunction, shareReplay, tap } from "rxjs";
 
+import { ApiClient } from "./api-client";
 import { AssetService } from "./asset.service";
-import { GLOBAL } from "./global";
-
-export interface SoftwareWrite {
-  translations: Translations<SoftwareTranslation>;
-  moreInfo: string | null;
-}
 
 @Injectable({ providedIn: "root" })
 export class GroupService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
   private assets = inject(AssetService);
   private group?: Observable<PublicGroup>;
 
   /** Every component asks for the group, so one request serves them all until an admin edit. */
-  getGroup(): Observable<PublicGroup> {
-    this.group ??= this.http
-      .get<PublicGroup>(GLOBAL.api("group"))
-      .pipe(shareReplay({ bufferSize: 1, refCount: false }));
+  getGroup() {
+    this.group ??= this.api.call(PublicGroupApi.endpoints.get).pipe(shareReplay({ bufferSize: 1, refCount: false }));
     return this.group;
   }
 
@@ -48,75 +23,75 @@ export class GroupService {
     return tap(() => (this.group = undefined));
   }
 
-  listPublicAbout(groupId: number): Observable<PublicAbout[]> {
-    return this.http.get<PublicAbout[]>(GLOBAL.api(`group/${groupId}/about`));
+  listPublicAbout(id: number) {
+    return this.api.call(PublicGroupApi.endpoints.about, { params: { id } });
   }
 
-  listPublicSoftware(groupId: number): Observable<PublicSoftware[]> {
-    return this.http.get<PublicSoftware[]>(GLOBAL.api(`group/${groupId}/software`));
+  listPublicSoftware(groupId: number) {
+    return this.api.call(PublicGroupApi.endpoints.software, { params: { groupId } });
   }
 
-  listPublicEquipment(groupId: number): Observable<PublicEquipment[]> {
-    return this.http.get<PublicEquipment[]>(GLOBAL.api(`group/${groupId}/equipment`));
+  listPublicEquipment(groupId: number) {
+    return this.api.call(PublicGroupApi.endpoints.equipment, { params: { groupId } });
   }
 
-  listGroups(): Observable<AdminGroup[]> {
-    return this.http.get<AdminGroup[]>(GLOBAL.admin("group"));
+  listGroups() {
+    return this.api.call(AdminGroupApi.endpoints.list);
   }
 
-  updateGroup(id: number, data: GroupWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin(`group/${id}`), data).pipe(this.dropsGroup());
+  updateGroup(id: number, body: GroupWrite) {
+    return this.api.call(AdminGroupApi.endpoints.update, { params: { id }, body }).pipe(this.dropsGroup());
   }
 
-  uploadAsset(id: number, slot: AssetSlot<"research_group">, file: File): Observable<OkStatus> {
+  uploadAsset(id: number, slot: AssetSlot<"research_group">, file: File) {
     return this.assets.put({ ownerType: "research_group", ownerId: id, slot }, file).pipe(this.dropsGroup());
   }
 
-  listAdminAbout(groupId: number): Observable<AdminAbout[]> {
-    return this.http.get<AdminAbout[]>(GLOBAL.admin(`group/${groupId}/about`));
+  listAdminAbout(id: number) {
+    return this.api.call(AdminGroupApi.endpoints.about, { params: { id } });
   }
 
-  updateAbout(id: number, data: AboutWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin(`group/about/${id}`), data);
+  updateAbout(id: number, body: AboutWrite) {
+    return this.api.call(AdminGroupApi.endpoints.updateAbout, { params: { id }, body });
   }
 
-  listSoftware(groupId: number): Observable<AdminSoftware[]> {
-    return this.http.get<AdminSoftware[]>(GLOBAL.admin(`group/${groupId}/software`));
+  listSoftware(groupId: number) {
+    return this.api.call(AdminGroupApi.endpoints.software, { params: { groupId } });
   }
 
-  getSoftwareItem(id: number): Observable<AdminSoftware> {
-    return this.http.get<AdminSoftware>(GLOBAL.admin(`group/software/${id}`));
+  getSoftwareItem(id: number) {
+    return this.api.call(AdminSoftwareApi.endpoints.get, { params: { id } });
   }
 
-  createSoftware(data: SoftwareWrite & { groupId: number }): Observable<Created> {
-    return this.http.post<Created>(GLOBAL.admin("group/software"), data);
+  createSoftware(body: SoftwareWrite & { groupId: number }) {
+    return this.api.call(AdminSoftwareApi.endpoints.create, { body });
   }
 
-  updateSoftware(id: number, data: SoftwareWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin(`group/software/${id}`), data);
+  updateSoftware(id: number, body: SoftwareWrite) {
+    return this.api.call(AdminSoftwareApi.endpoints.update, { params: { id }, body });
   }
 
-  deleteSoftware(id: number): Observable<OkStatus> {
-    return this.http.delete<OkStatus>(GLOBAL.admin(`group/software/${id}`));
+  deleteSoftware(id: number) {
+    return this.api.call(AdminSoftwareApi.endpoints.remove, { params: { id } });
   }
 
-  listEquipment(groupId: number): Observable<AdminEquipment[]> {
-    return this.http.get<AdminEquipment[]>(GLOBAL.admin(`group/${groupId}/equipment`));
+  listEquipment(groupId: number) {
+    return this.api.call(AdminGroupApi.endpoints.equipment, { params: { groupId } });
   }
 
-  getEquipment(id: number): Observable<AdminEquipment> {
-    return this.http.get<AdminEquipment>(GLOBAL.admin(`group/equipment/${id}`));
+  getEquipment(id: number) {
+    return this.api.call(AdminEquipmentApi.endpoints.get, { params: { id } });
   }
 
-  createEquipment(data: EquipmentFields & { groupId: number }): Observable<Created> {
-    return this.http.post<Created>(GLOBAL.admin("group/equipment"), data);
+  createEquipment(body: EquipmentFields & { groupId: number }) {
+    return this.api.call(AdminEquipmentApi.endpoints.create, { body });
   }
 
-  updateEquipment(id: number, data: EquipmentFields): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin(`group/equipment/${id}`), data);
+  updateEquipment(id: number, body: EquipmentFields) {
+    return this.api.call(AdminEquipmentApi.endpoints.update, { params: { id }, body });
   }
 
-  deleteEquipment(id: number): Observable<OkStatus> {
-    return this.http.delete<OkStatus>(GLOBAL.admin(`group/equipment/${id}`));
+  deleteEquipment(id: number) {
+    return this.api.call(AdminEquipmentApi.endpoints.remove, { params: { id } });
   }
 }

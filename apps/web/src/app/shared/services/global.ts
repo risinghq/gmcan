@@ -23,12 +23,6 @@ export const GLOBAL = {
   get appUrl(): string {
     return trimTrailingSlash(environment.appUrl);
   },
-  api(path: string): string {
-    return joinUrl(this.url, `api/${path}`);
-  },
-  admin(path: string): string {
-    return joinUrl(this.url, `admin/${path}`);
-  },
   app(path: string): string {
     return joinUrl(this.appUrl, path);
   },

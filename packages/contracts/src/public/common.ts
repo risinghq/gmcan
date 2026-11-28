@@ -8,6 +8,8 @@ export const AssetLinksSchema = z.object({
 /** The URL key of a news item or member: lowercase ASCII words joined by single dashes. */
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SlugParamSchema = z.object({ slug: z.string().regex(SLUG_PATTERN) });
+export const IdParamSchema = z.object({ id: z.coerce.number().int().positive() });
+export const GroupIdParamSchema = z.object({ groupId: z.coerce.number().int().positive() });
 
 export const NewsKindCodeSchema = z.enum(["general", "research", "event"]);
 export const NewsStatusCodeSchema = z.enum(["draft", "published", "archived"]);
@@ -43,6 +45,8 @@ export const PasswordSchema = z.string().min(PASSWORD_MIN_LENGTH).max(256);
 
 /** The body of every write that returns nothing else. */
 export const OkStatusSchema = z.object({ status: z.literal(1) });
+/** A response with no body. */
+export const NoContentSchema = z.void();
 export const CreatedSchema = z.object({ id: z.number().int().positive() });
 export const ContentVersionSchema = z.object({ version: z.string().min(1) });
 

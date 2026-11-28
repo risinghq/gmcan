@@ -38,14 +38,18 @@ async function insertMember(dni: string, email: string, roleCode: "administrator
   return Number(result.insertId);
 }
 
+let ids: Record<string, number> = {};
+
 beforeEach(async () => {
   await db.deleteFrom("session").execute();
   await db.deleteFrom("news").execute();
   await db.deleteFrom("asset").execute();
   await db.deleteFrom("member").execute();
-  await insertMember("30000001", ADMIN, "administrator");
-  await insertMember("30000002", ANA, "researcher");
-  await insertMember("30000003", LUIS, "researcher");
+  ids = {
+    [ADMIN]: await insertMember("30000001", ADMIN, "administrator"),
+    [ANA]: await insertMember("30000002", ANA, "researcher"),
+    [LUIS]: await insertMember("30000003", LUIS, "researcher"),
+  };
 });
 
 function send(method: string, path: string, body?: unknown, cookie?: string) {
@@ -88,7 +92,7 @@ describe("an administrator changing another member's password", () => {
     const phone = await signIn(ANA);
     const someoneElse = await signIn(LUIS);
 
-    const res = await send("PUT", "/admin/email/member-password", { email: ANA, password: NEW_PASSWORD }, admin);
+    const res = await send("PUT", `/admin/members/${ids[ANA]}/password`, { password: NEW_PASSWORD }, admin);
     expect(res.status).toBe(200);
 
     expect(await isSignedIn(laptop)).toBe(false);
@@ -103,23 +107,18 @@ describe("an administrator changing another member's password", () => {
     const here = await signIn(ADMIN);
     const elsewhere = await signIn(ADMIN);
 
-    const res = await send("PUT", "/admin/email/member-password", { email: ADMIN, password: NEW_PASSWORD }, here);
+    const res = await send("PUT", `/admin/members/${ids[ADMIN]}/password`, { password: NEW_PASSWORD }, here);
     expect(res.status).toBe(200);
 
     expect(await isSignedIn(here)).toBe(true);
     expect(await isSignedIn(elsewhere)).toBe(false);
   });
 
-  test("changes nothing for an unknown address", async () => {
+  test("changes nothing for an unknown member", async () => {
     const admin = await signIn(ADMIN);
     const ana = await signIn(ANA);
 
-    const res = await send(
-      "PUT",
-      "/admin/email/member-password",
-      { email: "nobody@example.test", password: NEW_PASSWORD },
-      admin,
-    );
+    const res = await send("PUT", "/admin/members/999999/password", { password: NEW_PASSWORD }, admin);
     expect(res.status).toBe(404);
     expect(ErrorEnvelopeSchema.safeParse(await res.json()).success).toBe(true);
     expect(await isSignedIn(ana)).toBe(true);
@@ -155,7 +154,7 @@ describe("a password change while a reset link is outstanding", () => {
     const token = await issueResetToken(ana);
     const admin = await signIn(ADMIN);
 
-    const res = await send("PUT", "/admin/email/member-password", { email: ANA, password: NEW_PASSWORD }, admin);
+    const res = await send("PUT", `/admin/members/${ids[ANA]}/password`, { password: NEW_PASSWORD }, admin);
     expect(res.status).toBe(200);
 
     expect(await outstanding(ana)).toEqual([]);
@@ -173,7 +172,7 @@ describe("a password being set", () => {
     const token = await issueResetToken(await idOf(ANA));
 
     expect((await send("PUT", "/admin/account/password", { password: "short" }, ana)).status).toBe(400);
-    const adminSet = await send("PUT", "/admin/email/member-password", { email: ANA, password: "short" }, admin);
+    const adminSet = await send("PUT", `/admin/members/${ids[ANA]}/password`, { password: "short" }, admin);
     expect(adminSet.status).toBe(400);
     expect((await post("/api/email/password-reset/confirm", { token, newPassword: "short" })).status).toBe(400);
 

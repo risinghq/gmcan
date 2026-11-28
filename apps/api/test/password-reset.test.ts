@@ -8,7 +8,7 @@ import { db } from "../db/client.js";
 import { AppError } from "../lib/errors/app-error.js";
 import type { Mail, Mailer } from "../lib/mail.js";
 import { onError } from "../middleware/error.js";
-import { createEmailRouter } from "../routes/public/operational/email.js";
+import { emailRoutes } from "../routes/public/operational/email.js";
 import { findMemberByResetToken, issueResetToken, sweepExpiredResets } from "../services/password-reset.service.js";
 import { storedPasswordHash } from "./fixtures.js";
 
@@ -191,7 +191,7 @@ function emailApp(mailer: Mailer) {
   const queued: Promise<unknown>[] = [];
   const host = new Hono();
   host.onError(onError);
-  host.route("/", createEmailRouter(mailer));
+  host.route("/", emailRoutes(mailer).router);
   const context = { waitUntil: (work: Promise<unknown>) => queued.push(work), passThroughOnException() {} };
   return {
     requestReset: (email: string) =>

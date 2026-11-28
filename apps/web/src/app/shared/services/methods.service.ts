@@ -1,40 +1,34 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { AdminMethod, MethodTranslation, Translations } from "@gmcan/contracts/admin";
-import type { Created, OkStatus, PublicGroupTopic } from "@gmcan/contracts/public";
-import { Observable } from "rxjs";
+import type { MethodWrite } from "@gmcan/contracts/admin";
+import { AdminMethodsApi, PublicMethodsApi } from "@gmcan/contracts/routes";
 
-import { GLOBAL } from "./global";
-
-export interface MethodWrite {
-  translations: Translations<MethodTranslation>;
-}
+import { ApiClient } from "./api-client";
 
 @Injectable({ providedIn: "root" })
 export class MethodsService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
-  list(): Observable<PublicGroupTopic[]> {
-    return this.http.get<PublicGroupTopic[]>(GLOBAL.api("methods"));
+  list() {
+    return this.api.call(PublicMethodsApi.endpoints.list);
   }
 
-  listAdmin(): Observable<AdminMethod[]> {
-    return this.http.get<AdminMethod[]>(GLOBAL.admin("methods"));
+  listAdmin() {
+    return this.api.call(AdminMethodsApi.endpoints.list);
   }
 
-  get(id: number): Observable<AdminMethod> {
-    return this.http.get<AdminMethod>(GLOBAL.admin(`methods/${id}`));
+  get(id: number) {
+    return this.api.call(AdminMethodsApi.endpoints.get, { params: { id } });
   }
 
-  create(body: MethodWrite & { groupId: number }): Observable<Created> {
-    return this.http.post<Created>(GLOBAL.admin("methods"), body);
+  create(body: MethodWrite & { groupId: number }) {
+    return this.api.call(AdminMethodsApi.endpoints.create, { body });
   }
 
-  update(id: number, body: MethodWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin(`methods/${id}`), body);
+  update(id: number, body: MethodWrite) {
+    return this.api.call(AdminMethodsApi.endpoints.update, { params: { id }, body });
   }
 
-  delete(id: number): Observable<OkStatus> {
-    return this.http.delete<OkStatus>(GLOBAL.admin(`methods/${id}`));
+  delete(id: number) {
+    return this.api.call(AdminMethodsApi.endpoints.remove, { params: { id } });
   }
 }

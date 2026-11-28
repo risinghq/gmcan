@@ -1,35 +1,19 @@
-import { PasswordSchema } from "@gmcan/contracts/public";
-import { Hono } from "hono";
-import { z } from "zod";
+import { EmailApi } from "@gmcan/contracts/api";
 
+import { routes } from "../../../lib/bind.js";
 import { badRequest } from "../../../lib/errors/app-error.js";
 import { escapeHtml } from "../../../lib/html.js";
 import { institutionalAddress, type Mailer, resendMailer } from "../../../lib/mail.js";
-import { ok } from "../../../lib/respond.js";
-import { validate } from "../../../lib/validate.js";
+import { OK } from "../../../lib/respond.js";
 import {
   findMemberByResetToken,
   resetPasswordWithToken,
   sendPasswordReset,
 } from "../../../services/password-reset.service.js";
 
-export function createEmailRouter(mailer: Mailer = resendMailer) {
-  const router = new Hono();
-
-  router.post(
-    "/contact",
-    validate(
-      "json",
-      z.object({
-        name: z.string().min(1),
-        reason: z.string().min(1),
-        email: z.email(),
-        phone: z.string().min(1),
-      }),
-    ),
-    async (c) => {
-      const { name, reason, email, phone } = c.req.valid("json");
-
+export function emailRoutes(mailer: Mailer = resendMailer) {
+  return routes(EmailApi, {
+    contact: async (_c, { body: { name, reason, email, phone } }) => {
       await mailer.send({
         to: [institutionalAddress()],
         subject: `GMCAN Membership Request - ${name.replace(/[\r\n]+/g, " ")}`,
@@ -44,36 +28,26 @@ export function createEmailRouter(mailer: Mailer = resendMailer) {
       </div>
     `,
       });
-
-      return ok(c);
+      return OK;
     },
-  );
 
-  // The token reaches the member only by email. Lookup and delivery run after
-  // the response, so registered and unknown addresses receive the same response.
-  router.post("/password-reset/request", validate("json", z.object({ email: z.email() })), async (c) => {
-    const { email } = c.req.valid("json");
-    // Check configuration before lookup so an error cannot reveal registered addresses.
-    mailer.assertConfigured();
-    c.executionCtx.waitUntil(sendPasswordReset(email, (mail) => mailer.send(mail)));
-    return ok(c);
-  });
-
-  router.post("/password-reset/verify", validate("json", z.object({ token: z.string().min(1) })), async (c) => {
-    const { token } = c.req.valid("json");
-    if (!(await findMemberByResetToken(token))) throw badRequest("Invalid or expired token");
-    return ok(c);
-  });
-
-  router.post(
-    "/password-reset/confirm",
-    validate("json", z.object({ token: z.string().min(1), newPassword: PasswordSchema })),
-    async (c) => {
-      const { token, newPassword } = c.req.valid("json");
-      if (!(await resetPasswordWithToken(token, newPassword))) throw badRequest("Invalid or expired token");
-      return ok(c);
+    // The token reaches the member only by email. Lookup and delivery run after
+    // the response, so registered and unknown addresses receive the same response.
+    requestReset: async (c, { body }) => {
+      // Check configuration before lookup so an error cannot reveal registered addresses.
+      mailer.assertConfigured();
+      c.executionCtx.waitUntil(sendPasswordReset(body.email, (mail) => mailer.send(mail)));
+      return OK;
     },
-  );
 
-  return router;
+    verifyReset: async (_c, { body }) => {
+      if (!(await findMemberByResetToken(body.token))) throw badRequest("Invalid or expired token");
+      return OK;
+    },
+
+    confirmReset: async (_c, { body }) => {
+      if (!(await resetPasswordWithToken(body.token, body.newPassword))) throw badRequest("Invalid or expired token");
+      return OK;
+    },
+  });
 }

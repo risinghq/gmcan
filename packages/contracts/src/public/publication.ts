@@ -57,3 +57,13 @@ export type PublicationSubtype = z.infer<typeof PublicationSubtypeSchema>;
 export type PublicPublication = z.infer<typeof PublicPublicationSchema>;
 export type PublicPublicationWithAuthors = z.infer<typeof PublicPublicationWithAuthorsSchema>;
 export type PublicationCounts = z.infer<typeof PublicationCountsSchema>;
+
+const ReferenceIdSchema = z.coerce.number().int().positive();
+
+/** Each filter but the kind names a reference row by id. */
+export const PublicPublicationsQuerySchema = z.object({
+  kindCode: PublicationKindCodeSchema.optional(),
+  event: ReferenceIdSchema.optional(),
+  journal: ReferenceIdSchema.optional(),
+  university: ReferenceIdSchema.optional(),
+});

@@ -1,7 +1,7 @@
 import type { Account } from "@gmcan/contracts/admin";
 
 import { roleByCode } from "../authz/permissions.js";
-import { capabilitiesForActor } from "../middleware/authz.js";
+import { capabilitiesForActor } from "../authz/policy.js";
 import { withMemberPhoto } from "./member-photo.service.js";
 import { getAccountMember } from "./member/queries.js";
 

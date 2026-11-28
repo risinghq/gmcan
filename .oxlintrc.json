@@ -41,6 +41,15 @@
                 "name": "@angular/platform-browser",
                 "importNames": ["DomSanitizer"],
                 "message": "Bind untrusted HTML through [innerHTML], which Angular sanitizes. Only the icon component trusts its own compiled SVG."
+              },
+              {
+                "name": "@angular/common/http",
+                "importNames": ["HttpClient"],
+                "message": "Call the API through ApiClient with a route from @gmcan/contracts/routes."
+              },
+              {
+                "name": "@gmcan/contracts/api",
+                "message": "Import the route from @gmcan/contracts/routes, which carries no zod schemas into the bundle."
               }
             ]
           }
@@ -48,7 +57,10 @@
       }
     },
     {
-      "files": ["apps/web/src/app/shared/components/icon/icon.component.ts"],
+      "files": [
+        "apps/web/src/app/shared/components/icon/icon.component.ts",
+        "apps/web/src/app/shared/services/api-client.ts"
+      ],
       "rules": { "no-restricted-imports": "off" }
     }
   ]

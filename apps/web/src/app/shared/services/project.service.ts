@@ -1,37 +1,34 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { AdminProject, ProjectWrite } from "@gmcan/contracts/admin";
-import type { AdminProjectListItem } from "@gmcan/contracts/admin";
-import type { Created, OkStatus, PublicProject } from "@gmcan/contracts/public";
-import { Observable } from "rxjs";
+import type { ProjectWrite } from "@gmcan/contracts/admin";
+import { AdminProjectsApi, PublicProjectsApi } from "@gmcan/contracts/routes";
 
-import { GLOBAL } from "./global";
+import { ApiClient } from "./api-client";
 
 @Injectable({ providedIn: "root" })
 export class ProjectService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
-  listProjects(): Observable<PublicProject[]> {
-    return this.http.get<PublicProject[]>(GLOBAL.api("projects"));
+  listProjects() {
+    return this.api.call(PublicProjectsApi.endpoints.list);
   }
 
-  listAdminProjects(): Observable<AdminProjectListItem[]> {
-    return this.http.get<AdminProjectListItem[]>(GLOBAL.admin("projects"));
+  listAdminProjects() {
+    return this.api.call(AdminProjectsApi.endpoints.list);
   }
 
-  getAdminProject(id: number): Observable<AdminProject> {
-    return this.http.get<AdminProject>(GLOBAL.admin(`projects/${id}`));
+  getAdminProject(id: number) {
+    return this.api.call(AdminProjectsApi.endpoints.get, { params: { id } });
   }
 
-  createProject(body: ProjectWrite): Observable<Created> {
-    return this.http.post<Created>(GLOBAL.admin("projects"), body);
+  createProject(body: ProjectWrite) {
+    return this.api.call(AdminProjectsApi.endpoints.create, { body });
   }
 
-  updateProject(id: number, body: ProjectWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin(`projects/${id}`), body);
+  updateProject(id: number, body: ProjectWrite) {
+    return this.api.call(AdminProjectsApi.endpoints.update, { params: { id }, body });
   }
 
-  deleteProject(id: number): Observable<OkStatus> {
-    return this.http.delete<OkStatus>(GLOBAL.admin(`projects/${id}`));
+  deleteProject(id: number) {
+    return this.api.call(AdminProjectsApi.endpoints.remove, { params: { id } });
   }
 }

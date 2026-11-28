@@ -1,6 +1,6 @@
 import type { Context, MiddlewareHandler, Next } from "hono";
 
-import { permissionsForRole, roleByCode } from "../authz/permissions.js";
+import { roleByCode } from "../authz/permissions.js";
 import { can } from "../authz/policy.js";
 import type { Actor, Permission } from "../authz/types.js";
 import { forbidden, unauthorized } from "../lib/errors/app-error.js";
@@ -59,37 +59,4 @@ export function requirePermission(permission: Permission): MiddlewareHandler {
     }
     await next();
   };
-}
-
-interface SelfOrPermissionGuardOptions {
-  resourceParam: string;
-  selfPermission: Permission;
-  elevatedPermission: Permission;
-}
-
-export function requireSelfOrPermission(options: SelfOrPermissionGuardOptions): MiddlewareHandler {
-  const { resourceParam, selfPermission, elevatedPermission } = options;
-
-  return async (c, next) => {
-    const actor = c.get("actor");
-    const resourceRaw = c.req.param(resourceParam);
-    const resourceMemberId = Number(resourceRaw);
-
-    if (can(actor, elevatedPermission)) {
-      await next();
-      return;
-    }
-
-    if (Number.isFinite(resourceMemberId) && can(actor, selfPermission, { resourceMemberId })) {
-      await next();
-      return;
-    }
-
-    logDenial(c, elevatedPermission, "missing_permission_or_not_self");
-    throw forbidden();
-  };
-}
-
-export function capabilitiesForActor(actor: Actor): Permission[] {
-  return [...new Set<Permission>([...permissionsForRole(actor.role), "account.self.read", "account.self.write"])];
 }

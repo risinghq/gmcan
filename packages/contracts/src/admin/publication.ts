@@ -7,7 +7,7 @@ import {
   TextSchema,
   ThesisKindCodeSchema,
 } from "../public/common.js";
-import { type Translations, translationsOf } from "./content.js";
+import { translationsOf } from "./content.js";
 
 export const PublicationTranslationSchema = z.object({
   title: TextSchema,
@@ -68,9 +68,10 @@ export const PublicationWriteFieldsSchema = z.object({
   authors: z.array(PublicationAuthorWriteSchema).min(1),
 });
 
-export interface PublicationWrite extends z.infer<typeof PublicationWriteFieldsSchema> {
-  translations: Translations<PublicationTranslation>;
-}
+export const PublicationWriteSchema = PublicationWriteFieldsSchema.extend({
+  translations: translationsOf(PublicationTranslationSchema),
+});
+export type PublicationWrite = z.infer<typeof PublicationWriteSchema>;
 
 /** `asset` is the link to the attached PDF. */
 export const AdminPublicationSchema = PublicationWriteFieldsSchema.extend({

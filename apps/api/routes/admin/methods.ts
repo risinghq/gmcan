@@ -1,62 +1,21 @@
-import { AdminMethodSchema, MethodTranslationSchema } from "@gmcan/contracts/admin";
-import { Hono } from "hono";
-import { z } from "zod";
+import { AdminMethodsApi } from "@gmcan/contracts/api";
 
-import { translationsSchema } from "../../lib/admin-translations.js";
-import { notFound } from "../../lib/errors/app-error.js";
-import { created, ok, respond } from "../../lib/respond.js";
-import { validate } from "../../lib/validate.js";
-import { requirePermission } from "../../middleware/authz.js";
+import { routes } from "../../lib/bind.js";
+import { found } from "../../lib/errors/app-error.js";
+import { OK } from "../../lib/respond.js";
 import { createMethod, deleteMethod, updateMethod } from "../../services/group/commands.js";
 import { getMethod, listMethods, toAdminMethodViews } from "../../services/group/queries.js";
 
-const router = new Hono();
-const IdParam = z.object({ id: z.coerce.number().int().positive() });
-
-const Body = z.object({
-  groupId: z.number().int(),
-  translations: translationsSchema(MethodTranslationSchema.shape),
+export default routes(AdminMethodsApi, {
+  list: async () => toAdminMethodViews(await listMethods()),
+  get: async (_c, { params }) => found((await toAdminMethodViews([found(await getMethod(params.id))]))[0]),
+  create: async (_c, { body }) => ({ id: await createMethod(body) }),
+  update: async (_c, { params, body }) => {
+    await updateMethod(params.id, body);
+    return OK;
+  },
+  remove: async (_c, { params }) => {
+    await deleteMethod(params.id);
+    return OK;
+  },
 });
-
-const UpdateBody = z.object({
-  translations: translationsSchema(MethodTranslationSchema.shape),
-});
-
-router.use("*", async (c, next) => {
-  if (c.req.method === "GET") return requirePermission("content.read")(c, next);
-  return requirePermission("content.write")(c, next);
-});
-
-router.get("/", async (c) => {
-  return respond(c, z.array(AdminMethodSchema), await toAdminMethodViews(await listMethods()));
-});
-
-router.get("/:id", validate("param", IdParam), async (c) => {
-  const { id } = c.req.valid("param");
-  const row = await getMethod(id);
-  if (!row) throw notFound();
-  const [view] = await toAdminMethodViews([row]);
-  if (!view) throw notFound();
-  return respond(c, AdminMethodSchema, view);
-});
-
-router.post("/", validate("json", Body), async (c) => {
-  const data = c.req.valid("json");
-  const id = await createMethod(data);
-  return created(c, id);
-});
-
-router.put("/:id", validate("param", IdParam), validate("json", UpdateBody), async (c) => {
-  const { id } = c.req.valid("param");
-  const data = c.req.valid("json");
-  await updateMethod(id, data);
-  return ok(c);
-});
-
-router.delete("/:id", validate("param", IdParam), async (c) => {
-  const { id } = c.req.valid("param");
-  await deleteMethod(id);
-  return ok(c);
-});
-
-export default router;

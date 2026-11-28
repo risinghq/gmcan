@@ -1,15 +1,13 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { DashboardSummary } from "@gmcan/contracts/admin";
-import { Observable } from "rxjs";
+import { AdminDashboardApi } from "@gmcan/contracts/routes";
 
-import { GLOBAL } from "./global";
+import { ApiClient } from "./api-client";
 
 @Injectable({ providedIn: "root" })
 export class DashboardService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
-  getSummary(): Observable<DashboardSummary> {
-    return this.http.get<DashboardSummary>(GLOBAL.admin("dashboard/summary"));
+  getSummary() {
+    return this.api.call(AdminDashboardApi.endpoints.summary);
   }
 }

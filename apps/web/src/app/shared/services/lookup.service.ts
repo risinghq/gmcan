@@ -1,23 +1,22 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject, signal } from "@angular/core";
 import type { LookupData, PublicMember } from "@gmcan/contracts/public";
-import { catchError, defer, firstValueFrom, of } from "rxjs";
+import { PublicLookupApi } from "@gmcan/contracts/routes";
+import { catchError, firstValueFrom, of } from "rxjs";
 
 import { personName } from "../utils/person-name";
-import { GLOBAL } from "./global";
+import { ApiClient } from "./api-client";
 
 // Pages and resolvers read lookups synchronously, so the app initializer awaits load() before the first route renders.
 @Injectable({ providedIn: "root" })
 export class LookupService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
   private readonly data = signal<LookupData>(this.getEmptyLookup());
 
-  // The build extracts routes with no request, so no API URL exists and GLOBAL.api throws. defer turns that
-  // throw into the same empty lookup as a failed request.
+  /** The build extracts routes with no API URL, so the call fails and the lookup stays empty. */
   async load(): Promise<void> {
     const data = await firstValueFrom(
-      defer(() => this.http.get<LookupData>(GLOBAL.api("lookup"))).pipe(catchError(() => of(this.getEmptyLookup()))),
+      this.api.call(PublicLookupApi.endpoints.get).pipe(catchError(() => of(this.getEmptyLookup()))),
     );
     this.data.set(data);
   }

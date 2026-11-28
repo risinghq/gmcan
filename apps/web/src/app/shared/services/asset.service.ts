@@ -1,22 +1,15 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import type { AssetTarget } from "@gmcan/contracts/admin";
-import type { OkStatus } from "@gmcan/contracts/public";
-import { Observable } from "rxjs";
+import { AdminAssetsApi } from "@gmcan/contracts/routes";
 
-import { GLOBAL } from "./global";
+import { ApiClient } from "./api-client";
 
 @Injectable({ providedIn: "root" })
 export class AssetService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
   /** The previous asset in the slot stays as an older version. */
-  put(target: AssetTarget, file: File): Observable<OkStatus> {
-    const form = new FormData();
-    form.append("ownerType", target.ownerType);
-    form.append("ownerId", String(target.ownerId));
-    form.append("slot", target.slot);
-    form.append("file", file, file.name);
-    return this.http.put<OkStatus>(GLOBAL.admin("assets"), form);
+  put(target: AssetTarget, file: File) {
+    return this.api.call(AdminAssetsApi.endpoints.upload, { body: target, file });
   }
 }

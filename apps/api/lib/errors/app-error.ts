@@ -19,6 +19,12 @@ export const unauthorized = (message = "Unauthorized") => new AppError("unauthor
 export const forbidden = (message = "Forbidden") => new AppError("forbidden", message, 403);
 export const notFound = (message = "Not found") => new AppError("not_found", message, 404);
 
+/** The row, or a not_found error when the lookup found none. */
+export function found<T>(row: T | undefined | null): T {
+  if (row === undefined || row === null) throw notFound();
+  return row;
+}
+
 const STATUS_TO_CODE_MAP: Record<ErrorHttpStatus, AppErrorCode> = {
   400: "invalid_request",
   401: "unauthorized",

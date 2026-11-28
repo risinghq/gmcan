@@ -52,17 +52,18 @@ Web tests are `*.spec.ts` files next to the code and run by `ng test` (vitest).
 [Architecture](../docs/architecture.md) says what each directory owns. Common
 changes:
 
-- **A new public or admin endpoint.** Add a router under
-  [`apps/api/routes`](../apps/api/routes), mount it in
-  [`app.ts`](../apps/api/app.ts), and guard admin routes with
-  `requirePermission` ([authorization](../docs/authorization.md)). Put a shape
-  that the web app also reads in `packages/contracts`.
-- **A new permission.** Add it to `Permission` in
-  [`authz/types.ts`](../apps/api/authz/types.ts) and to the roles that hold it
-  in [`authz/permissions.ts`](../apps/api/authz/permissions.ts). The web app's
-  `Capability` type in
-  [`shared/models/capabilities.ts`](../apps/web/src/app/shared/models/capabilities.ts)
-  mirrors the list.
+- **A new public or admin endpoint.** Add an entry, with its permission for an
+  admin endpoint, to a table in
+  [`packages/contracts/src/api`](../packages/contracts/src/api). Add its handler
+  to the `routes(...)` call of that resource under
+  [`apps/api/routes`](../apps/api/routes), and mount a new resource in
+  [`app.ts`](../apps/api/app.ts). Run `bun run routes`, then call it from the
+  web with `ApiClient.call`
+  ([contracts](../docs/contracts.md#requests-and-responses)).
+- **A new permission.** Add it to `PermissionSchema` in
+  [`packages/contracts/src/admin/account.ts`](../packages/contracts/src/admin/account.ts),
+  which the API and the web both read, and to the roles that hold it in
+  [`authz/permissions.ts`](../apps/api/authz/permissions.ts).
 - **A schema change.** See [database](../docs/database.md#migrations).
 - **A write that touches several tables.** See
   [database](../docs/database.md#transactions).

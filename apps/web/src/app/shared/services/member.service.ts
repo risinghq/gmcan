@@ -1,80 +1,67 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type {
-  AdminMember,
-  AdminMemberListItem,
-  AuthorCandidate,
-  MemberCreate,
-  MemberProfileWrite,
-  MemberPublishability,
-  MemberWrite,
-} from "@gmcan/contracts/admin";
-import type { Created, MemberTypeCode, OkStatus, PublicMember, PublicMemberProfile } from "@gmcan/contracts/public";
-import { Observable } from "rxjs";
+import type { MemberCreate, MemberProfileWrite, MemberWrite } from "@gmcan/contracts/admin";
+import type { MemberTypeCode } from "@gmcan/contracts/public";
+import { AdminAccountApi, AdminMembersApi, PublicMembersApi } from "@gmcan/contracts/routes";
 
-import { GLOBAL } from "./global";
+import { ApiClient } from "./api-client";
 
 @Injectable({ providedIn: "root" })
 export class MemberService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
-  listMembers(): Observable<PublicMember[]> {
-    return this.http.get<PublicMember[]>(GLOBAL.api("members"));
+  listMembers() {
+    return this.api.call(PublicMembersApi.endpoints.list);
   }
 
-  getMemberProfile(slug: string): Observable<PublicMemberProfile> {
-    return this.http.get<PublicMemberProfile>(GLOBAL.api(`members/${slug}`));
+  getMemberProfile(slug: string) {
+    return this.api.call(PublicMembersApi.endpoints.get, { params: { slug } });
   }
 
-  listAdminMembers(params?: { isActive?: number; memberTypeCode?: MemberTypeCode }): Observable<AdminMemberListItem[]> {
-    return this.http.get<AdminMemberListItem[]>(GLOBAL.admin("members"), {
-      params: params as Record<string, string | number>,
-    });
+  listAdminMembers(query?: { isActive?: number; memberTypeCode?: MemberTypeCode }) {
+    return this.api.call(AdminMembersApi.endpoints.list, { query });
   }
 
-  getAdminMember(id: number): Observable<AdminMember> {
-    return this.http.get<AdminMember>(GLOBAL.admin(`members/${id}`));
+  getAdminMember(id: number) {
+    return this.api.call(AdminMembersApi.endpoints.get, { params: { id } });
   }
 
-  createMember(body: MemberCreate): Observable<Created> {
-    return this.http.post<Created>(GLOBAL.admin("members"), body);
+  createMember(body: MemberCreate) {
+    return this.api.call(AdminMembersApi.endpoints.create, { body });
   }
 
-  updateMember(id: number, body: MemberWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin(`members/${id}`), body);
+  updateMember(id: number, body: MemberWrite) {
+    return this.api.call(AdminMembersApi.endpoints.update, { params: { id }, body });
   }
 
-  getOwnProfile(): Observable<AdminMember> {
-    return this.http.get<AdminMember>(GLOBAL.admin("account/profile"));
+  deleteMember(id: number) {
+    return this.api.call(AdminMembersApi.endpoints.remove, { params: { id } });
   }
 
-  updateOwnProfile(body: MemberProfileWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin("account/profile"), body);
+  getOwnProfile() {
+    return this.api.call(AdminAccountApi.endpoints.profile);
   }
 
-  uploadOwnPhoto(file: File): Observable<OkStatus> {
-    const form = new FormData();
-    form.set("file", file);
-    return this.http.put<OkStatus>(GLOBAL.admin("account/profile/photo"), form);
+  updateOwnProfile(body: MemberProfileWrite) {
+    return this.api.call(AdminAccountApi.endpoints.updateProfile, { body });
   }
 
-  deleteMember(id: number): Observable<OkStatus> {
-    return this.http.delete<OkStatus>(GLOBAL.admin(`members/${id}`));
+  uploadOwnPhoto(file: File) {
+    return this.api.call(AdminAccountApi.endpoints.uploadPhoto, { file });
   }
 
-  searchAuthors(q: string): Observable<AuthorCandidate[]> {
-    return this.http.get<AuthorCandidate[]>(GLOBAL.admin("members/authors/search"), { params: { q } });
+  searchAuthors(q: string) {
+    return this.api.call(AdminMembersApi.endpoints.searchAuthors, { query: { q } });
   }
 
-  verifyEmail(email: string): Observable<{ exists: boolean }> {
-    return this.http.get<{ exists: boolean }>(GLOBAL.admin("members/exists/email"), { params: { email } });
+  verifyEmail(email: string) {
+    return this.api.call(AdminMembersApi.endpoints.emailExists, { query: { email } });
   }
 
-  getMemberPublishability(id: number): Observable<MemberPublishability> {
-    return this.http.get<MemberPublishability>(GLOBAL.admin(`members/${id}/publishability`));
+  getMemberPublishability(id: number) {
+    return this.api.call(AdminMembersApi.endpoints.publishability, { params: { id } });
   }
 
-  getOwnPublishability(): Observable<MemberPublishability> {
-    return this.http.get<MemberPublishability>(GLOBAL.admin("account/profile/publishability"));
+  getOwnPublishability() {
+    return this.api.call(AdminAccountApi.endpoints.publishability);
   }
 }

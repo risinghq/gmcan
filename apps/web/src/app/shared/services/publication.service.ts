@@ -1,15 +1,9 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type {
-  AdminPublication,
-  AdminPublicationListItem,
-  AdminPublicationListQuery,
-  PublicationWrite,
-} from "@gmcan/contracts/admin";
-import type { Created, OkStatus, PublicPublicationWithAuthors, PublicationKindCode } from "@gmcan/contracts/public";
-import { Observable } from "rxjs";
+import type { AdminPublicationListQuery, PublicationWrite } from "@gmcan/contracts/admin";
+import type { PublicationKindCode } from "@gmcan/contracts/public";
+import { AdminPublicationsApi, PublicPublicationsApi } from "@gmcan/contracts/routes";
 
-import { GLOBAL } from "./global";
+import { ApiClient } from "./api-client";
 
 export interface PublicationFilters {
   kindCode?: PublicationKindCode;
@@ -20,33 +14,29 @@ export interface PublicationFilters {
 
 @Injectable({ providedIn: "root" })
 export class PublicationService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
-  listPublications(filters?: PublicationFilters): Observable<PublicPublicationWithAuthors[]> {
-    return this.http.get<PublicPublicationWithAuthors[]>(GLOBAL.api("publications"), {
-      params: filters as Record<string, string | number> | undefined,
-    });
+  listPublications(query?: PublicationFilters) {
+    return this.api.call(PublicPublicationsApi.endpoints.list, { query });
   }
 
-  listAdminPublications(filters?: AdminPublicationListQuery): Observable<AdminPublicationListItem[]> {
-    return this.http.get<AdminPublicationListItem[]>(GLOBAL.admin("publications"), {
-      params: filters as Record<string, string | number> | undefined,
-    });
+  listAdminPublications(query?: AdminPublicationListQuery) {
+    return this.api.call(AdminPublicationsApi.endpoints.list, { query });
   }
 
-  getAdminPublication(id: number): Observable<AdminPublication> {
-    return this.http.get<AdminPublication>(GLOBAL.admin(`publications/${id}`));
+  getAdminPublication(id: number) {
+    return this.api.call(AdminPublicationsApi.endpoints.get, { params: { id } });
   }
 
-  createPublication(body: PublicationWrite): Observable<Created> {
-    return this.http.post<Created>(GLOBAL.admin("publications"), body);
+  createPublication(body: PublicationWrite) {
+    return this.api.call(AdminPublicationsApi.endpoints.create, { body });
   }
 
-  updatePublication(id: number, body: PublicationWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin(`publications/${id}`), body);
+  updatePublication(id: number, body: PublicationWrite) {
+    return this.api.call(AdminPublicationsApi.endpoints.update, { params: { id }, body });
   }
 
-  deletePublication(id: number): Observable<OkStatus> {
-    return this.http.delete<OkStatus>(GLOBAL.admin(`publications/${id}`));
+  deletePublication(id: number) {
+    return this.api.call(AdminPublicationsApi.endpoints.remove, { params: { id } });
   }
 }

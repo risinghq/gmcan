@@ -1,52 +1,39 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { AdminNews, NewsWrite } from "@gmcan/contracts/admin";
-import type { AdminNewsListQuery, AdminNewsListResponse } from "@gmcan/contracts/admin";
-import type {
-  Created,
-  OkStatus,
-  PublicNewsDetail,
-  PublicNewsListQueryInput,
-  PublicNewsListResponse,
-} from "@gmcan/contracts/public";
-import { Observable } from "rxjs";
+import type { AdminNewsListQuery, NewsWrite } from "@gmcan/contracts/admin";
+import type { PublicNewsListQueryInput } from "@gmcan/contracts/public";
+import { AdminNewsApi, PublicNewsApi } from "@gmcan/contracts/routes";
 
-import { GLOBAL } from "./global";
-
-/** Query parameters without the unset ones: HttpClient would send an undefined value as the text "undefined". */
-function definedParams(query: object): Record<string, string | number | boolean> {
-  return Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined && value !== null));
-}
+import { ApiClient } from "./api-client";
 
 @Injectable({ providedIn: "root" })
 export class NewsService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
 
-  listNews(query: PublicNewsListQueryInput = {}): Observable<PublicNewsListResponse> {
-    return this.http.get<PublicNewsListResponse>(GLOBAL.api("news"), { params: definedParams(query) });
+  listNews(query: PublicNewsListQueryInput = {}) {
+    return this.api.call(PublicNewsApi.endpoints.list, { query });
   }
 
-  getNews(slug: string): Observable<PublicNewsDetail> {
-    return this.http.get<PublicNewsDetail>(GLOBAL.api(`news/${slug}`));
+  getNews(slug: string) {
+    return this.api.call(PublicNewsApi.endpoints.get, { params: { slug } });
   }
 
-  listAdminNews(query: AdminNewsListQuery): Observable<AdminNewsListResponse> {
-    return this.http.get<AdminNewsListResponse>(GLOBAL.admin("news"), { params: definedParams(query) });
+  listAdminNews(query: AdminNewsListQuery) {
+    return this.api.call(AdminNewsApi.endpoints.list, { query });
   }
 
-  getAdminNews(id: number): Observable<AdminNews> {
-    return this.http.get<AdminNews>(GLOBAL.admin(`news/${id}`));
+  getAdminNews(id: number) {
+    return this.api.call(AdminNewsApi.endpoints.get, { params: { id } });
   }
 
-  createNews(data: NewsWrite): Observable<Created> {
-    return this.http.post<Created>(GLOBAL.admin("news"), data);
+  createNews(body: NewsWrite) {
+    return this.api.call(AdminNewsApi.endpoints.create, { body });
   }
 
-  updateNews(id: number, data: NewsWrite): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin(`news/${id}`), data);
+  updateNews(id: number, body: NewsWrite) {
+    return this.api.call(AdminNewsApi.endpoints.update, { params: { id }, body });
   }
 
-  deleteNews(id: number): Observable<OkStatus> {
-    return this.http.delete<OkStatus>(GLOBAL.admin(`news/${id}`));
+  deleteNews(id: number) {
+    return this.api.call(AdminNewsApi.endpoints.remove, { params: { id } });
   }
 }

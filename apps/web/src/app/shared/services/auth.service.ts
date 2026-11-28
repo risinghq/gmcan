@@ -1,47 +1,36 @@
-import { HttpClient } from "@angular/common/http";
 import { Injectable, inject, signal } from "@angular/core";
-import type { Account, LoginResponse } from "@gmcan/contracts/admin";
-import type { OkStatus } from "@gmcan/contracts/public";
+import type { Account } from "@gmcan/contracts/admin";
+import { AdminAccountApi, AdminAuthApi } from "@gmcan/contracts/routes";
 import { Observable, of, tap } from "rxjs";
 import { catchError } from "rxjs/operators";
 
+import { ApiClient } from "./api-client";
 import { AuthzService } from "./authz.service";
-import { GLOBAL } from "./global";
 
 @Injectable({ providedIn: "root" })
 export class AuthService {
-  private http = inject(HttpClient);
+  private api = inject(ApiClient);
   private authz = inject(AuthzService);
   private readonly current = signal<Account | null>(null);
   /** The signed-in member as the last login or `account/me` read returned them. */
   readonly user = this.current.asReadonly();
 
-  login(credentials: { email: string; password: string }): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(GLOBAL.admin("auth/login"), credentials).pipe(
-      tap(({ user }) => {
-        this.current.set(user);
-        this.authz.setCapabilities(user.capabilities);
-      }),
-    );
+  login(credentials: { email: string; password: string }) {
+    return this.api
+      .call(AdminAuthApi.endpoints.login, { body: credentials })
+      .pipe(tap(({ user }) => this.signIn(user)));
   }
 
-  logout(): Observable<void> {
-    return this.http.post<void>(GLOBAL.admin("auth/logout"), {}).pipe(tap(() => this.clearSessionState()));
+  logout() {
+    return this.api.call(AdminAuthApi.endpoints.logout).pipe(tap(() => this.clearSessionState()));
   }
 
-  fetchCurrentUser(): Observable<Account> {
-    return this.http.get<Account>(GLOBAL.admin("account/me")).pipe(
-      tap((user) => {
-        this.current.set(user);
-        this.authz.setCapabilities(user.capabilities);
-      }),
-    );
+  fetchCurrentUser() {
+    return this.api.call(AdminAccountApi.endpoints.me).pipe(tap((user) => this.signIn(user)));
   }
 
-  updateMyPassword(params: { newPassword: string }): Observable<OkStatus> {
-    return this.http.put<OkStatus>(GLOBAL.admin("account/password"), {
-      password: params.newPassword,
-    });
+  updateMyPassword(params: { newPassword: string }) {
+    return this.api.call(AdminAccountApi.endpoints.changePassword, { body: { password: params.newPassword } });
   }
 
   tryRestoreSession(): Observable<Account | null> {
@@ -53,5 +42,10 @@ export class AuthService {
   clearSessionState(): void {
     this.current.set(null);
     this.authz.setCapabilities([]);
+  }
+
+  private signIn(user: Account): void {
+    this.current.set(user);
+    this.authz.setCapabilities(user.capabilities);
   }
 }
