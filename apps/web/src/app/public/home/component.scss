@@ -23,7 +23,7 @@
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   letter-spacing: 0.3px;
-  color: var(--muted-text);
+  color: var(--text-3);
   background-color: #e8e8e8;
 }
 
@@ -43,7 +43,7 @@
 }
 
 .project-rev {
-  color: var(--muted-text);
+  color: var(--text-3);
 }
 
 .abstract {
@@ -159,7 +159,7 @@
   width: max-content;
   line-height: 1.54;
   letter-spacing: 0.3px;
-  color: var(--deep-green);
+  color: var(--green-dark);
   text-decoration: none;
   cursor: pointer;
   margin-left: auto;
@@ -174,7 +174,7 @@
   font-weight: 300;
   line-height: 1;
   letter-spacing: 0.3px;
-  color: var(--muted-text);
+  color: var(--text-3);
 }
 
 .black-title {
@@ -237,7 +237,7 @@
   margin: 0;
   line-height: 2.67;
   letter-spacing: 0.3px;
-  color: var(--muted-text);
+  color: var(--text-3);
 }
 
 @media (hover: hover) {
@@ -264,7 +264,7 @@
 
   .services-icon {
     --icon-stroke: 1.5;
-    color: var(--deep-green);
+    color: var(--green-dark);
   }
   border-radius: 4px;
   background-color: #ffffff;
@@ -344,7 +344,7 @@
 
 .publication-meta,
 .publication-doi {
-  color: var(--muted-text);
+  color: var(--text-3);
 }
 
 .publication-meta > span:not(:first-child)::before {
@@ -379,7 +379,7 @@
 }
 
 .publication-green {
-  color: var(--deep-green);
+  color: var(--green-dark);
   text-decoration: none;
 
   &:hover {

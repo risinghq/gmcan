@@ -10,20 +10,21 @@
 // Tokens
 
 :root {
-  --muted-text: #666666;
-  --true-green: #039300;
-  --black: #000000;
-  --muted-accent: #6e6e8c;
-  --deep-green: #006400;
-  --very-dark-blue: #000032;
-  --pale-gray: #9595b2;
-  --dark-blue: #00155b;
-  --dark-forest-green: #003000;
-  --page-gutter: 20px;
-
-  @media (min-width: 961px) {
-    --page-gutter: max(68px, calc((100% - 1234px) / 2));
-  }
+  --green: #1a7f1f;
+  --green-dark: #0f5c14;
+  --green-light: #e3efe3;
+  --green-faint: #eef4ee;
+  --ink: #141a16;
+  --text-2: #3d443f;
+  --text-3: #535b55;
+  --field-border: #8a938c;
+  --rule: #dde3de;
+  --band: #f5f7f5;
+  --footer: #242a2b;
+  --error: #a8261b;
+  --radius: 4px;
+  --container: 1280px;
+  --page-gutter: max(clamp(16px, 3.4vw, 48px), calc((100% - var(--container)) / 2 + 48px));
 }
 
 // Elements
@@ -65,18 +66,18 @@ html {
       filled-container-shape: 0,
       filled-active-indicator-color: transparent,
       filled-hover-active-indicator-color: transparent,
-      filled-focus-active-indicator-color: var(--deep-green),
-      filled-input-text-placeholder-color: var(--muted-accent),
+      filled-focus-active-indicator-color: var(--green-dark),
+      filled-input-text-placeholder-color: var(--text-3),
     )
   );
   @include mat.datepicker-overrides(
     (
-      calendar-date-selected-state-background-color: var(--deep-green),
+      calendar-date-selected-state-background-color: var(--green-dark),
     )
   );
   @include mat.select-overrides(
     (
-      placeholder-text-color: var(--muted-accent),
+      placeholder-text-color: var(--text-3),
     )
   );
 }
@@ -84,12 +85,18 @@ html {
 html,
 body {
   height: 100%;
-  background: #f5f5f5;
+  background: var(--band);
 }
 
 body {
   margin: 0;
+  color: var(--ink);
   font-family: "IBM Plex Sans", sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
 }
 
 app-root {
@@ -115,13 +122,12 @@ blockquote {
 }
 
 ::placeholder {
-  color: var(--muted-accent);
+  color: var(--text-3);
 }
 
-:where(input:not(.input-search-text), textarea, .ProseMirror):focus-visible,
 :where(:has(> .input-search-text:focus-visible)) {
-  outline: 2px solid var(--deep-green);
-  outline-offset: 1px;
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
 }
 
 .input-search-text:focus-visible {
@@ -164,6 +170,22 @@ mat-sidenav-container {
 
 .mat-drawer-container {
   background: unset;
+}
+
+.section-menu {
+  min-width: 240px;
+  border-radius: var(--radius);
+
+  .mat-mdc-menu-item {
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 15px;
+  }
+
+  .mat-mdc-menu-item.active {
+    color: var(--green-dark);
+    font-weight: 600;
+  }
 }
 
 mat-spinner {
@@ -240,7 +262,7 @@ circle {
     letter-spacing: 0.3px;
     border: solid 1px #e5e5e5;
     background-color: #ffffff;
-    color: var(--muted-text);
+    color: var(--text-3);
   }
 
   .page-link {
@@ -254,7 +276,7 @@ circle {
     }
 
     .pag-arrow {
-      color: var(--muted-text);
+      color: var(--text-3);
       font-size: 32px;
     }
   }
@@ -310,42 +332,62 @@ circle {
 }
 
 .button {
-  @extend %underline-on-hover;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
-  border: 2px solid currentColor;
-  border-radius: 4px;
-  background: none;
-  color: #000000;
+  padding: 0 18px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: var(--ink);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.3px;
   text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
 
-  &.active {
-    text-decoration-color: currentColor;
+  &:hover {
+    background: var(--green-faint);
   }
 
   &:disabled {
-    color: var(--muted-accent);
-    text-decoration-color: transparent;
+    border-color: var(--rule);
+    background: #ffffff;
+    color: var(--text-3);
     cursor: default;
   }
 }
 
-.button-inverse {
+.button-primary {
+  border-color: var(--green);
+  background: var(--green);
   color: #ffffff;
+
+  &:hover {
+    border-color: var(--green-dark);
+    background: var(--green-dark);
+  }
+}
+
+.button-inverse {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--green-dark);
+
+  &:hover {
+    background: var(--green-faint);
+  }
 }
 
 .button-danger {
-  color: #a00000;
+  border-color: var(--error);
+  color: var(--error);
 }
 
 .expand-toggle {
@@ -385,7 +427,7 @@ circle {
     outline: none;
 
     &::after {
-      outline: 2px solid var(--deep-green);
+      outline: 2px solid var(--green-dark);
       outline-offset: 2px;
     }
   }
@@ -406,7 +448,7 @@ circle {
   margin-top: 4px;
   overflow-wrap: anywhere;
   font-size: 13px;
-  color: var(--muted-accent);
+  color: var(--text-3);
   text-decoration: underline;
 }
 
@@ -430,7 +472,7 @@ circle {
   border-radius: 4px;
   line-height: 1;
   letter-spacing: 0.3px;
-  color: var(--deep-green);
+  color: var(--green-dark);
   background-color: rgba(3, 147, 0, 0.2);
 
   &[data-kind="thesis"] {
@@ -483,7 +525,7 @@ circle {
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: 0.3px;
-  color: var(--muted-text);
+  color: var(--text-3);
 
   @media (min-width: 961px) {
     font-size: 20px;
@@ -494,7 +536,7 @@ circle {
   width: 40px;
   height: 2px;
   margin: 12px 0 16px;
-  background-color: var(--deep-green);
+  background-color: var(--green-dark);
 
   @media (min-width: 961px) {
     margin: 22px 0 16px;
@@ -605,7 +647,7 @@ circle {
 
 .green-text {
   font-weight: 600;
-  color: var(--true-green);
+  color: var(--green);
 }
 
 .red-text {
@@ -653,7 +695,7 @@ textarea.input-category {
 
 .field-count {
   font-size: 13px;
-  color: var(--muted-text);
+  color: var(--text-3);
   font-variant-numeric: tabular-nums;
 }
 

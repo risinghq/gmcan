@@ -29,7 +29,7 @@ describe("NotFoundComponent", () => {
     const page = await open("/no-such-page", routes);
 
     expect(TestBed.inject(Title).getTitle()).toBe("GMCAN | Página no encontrada");
-    expect(page.querySelector("#main-toolbar")).not.toBeNull();
+    expect(page.querySelector("app-site-header")).not.toBeNull();
     expect(page.querySelector("app-not-found .not-btn")?.getAttribute("href")).toBe("/");
   });
 

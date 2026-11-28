@@ -1,0 +1,74 @@
+<div class="strip">
+  <span class="affiliation">{{ affiliation() }}</span>
+  <div class="strip-actions">
+    <app-language-switch />
+    <span class="divider"></span>
+    <a class="member-link" [routerLink]="login.path">
+      <app-icon name="user" />
+      {{ text().login }}
+    </a>
+  </div>
+</div>
+
+<div class="bar">
+  <a class="home-link" routerLink="/" [attr.aria-label]="text().homeLink">
+    <app-logo-mark />
+    <span class="wordmark">GMCAN</span>
+  </a>
+
+  <nav class="main-nav" [attr.aria-label]="text().mainNav">
+    @for (item of nav; track item.label) {
+      @if (isSection(item)) {
+        <button type="button" class="nav-item" [class.active]="sectionActive(item)" [matMenuTriggerFor]="sectionMenu">
+          {{ text()[item.label] }}
+          <app-icon name="chevron-down" />
+        </button>
+        <mat-menu #sectionMenu="matMenu" class="section-menu">
+          @for (link of item.links; track link.label) {
+            <a
+              mat-menu-item
+              [routerLink]="link.path"
+              [fragment]="link.fragment"
+              [class.active]="linkActive(link)"
+              [attr.aria-current]="linkActive(link) ? 'page' : null"
+            >
+              {{ text()[link.label] }}
+            </a>
+          }
+        </mat-menu>
+      } @else {
+        <a class="nav-item" [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+          {{ text()[item.label] }}
+        </a>
+      }
+    }
+  </nav>
+
+  <a class="icon-link desktop-only" routerLink="/search" [attr.aria-label]="text().searchSite">
+    <app-icon name="search" />
+  </a>
+  <a class="button button-primary desktop-only" [routerLink]="join.path">{{ text().join }}</a>
+
+  <a
+    class="icon-link mobile-only"
+    [href]="languageHrefs()[otherLanguage]"
+    [attr.hreflang]="otherLanguage"
+    [attr.lang]="otherLanguage"
+    [attr.aria-label]="text().otherLanguage"
+  >
+    {{ otherLanguage.toUpperCase() }}
+  </a>
+  <a class="icon-link mobile-only" [routerLink]="login.path" [attr.aria-label]="text().login">
+    <app-icon name="user" />
+  </a>
+  <button
+    type="button"
+    class="menu-button mobile-only"
+    [attr.aria-label]="text().openMenu"
+    [attr.aria-expanded]="menuExpanded()"
+    (click)="menuRequested.emit()"
+  >
+    <app-icon name="menu" />
+    {{ text().menu }}
+  </button>
+</div>

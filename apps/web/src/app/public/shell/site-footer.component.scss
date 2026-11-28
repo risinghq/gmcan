@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  padding: 56px var(--page-gutter) 24px;
+  background-color: var(--footer);
+  color: #e4e9e5;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 40px;
+  padding-bottom: 48px;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+
+  app-logo-mark {
+    --mark-light: #f8f8f8;
+    --mark-dark: #e8e8e8;
+  }
+
+  img {
+    width: 134px;
+    height: auto;
+  }
+}
+
+.full-name {
+  max-width: 32ch;
+  margin: 0;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+h2 {
+  margin: 0 0 12px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+address {
+  max-width: 34ch;
+  color: #c9d1cb;
+  font-style: normal;
+  line-height: 1.6;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #c9d1cb;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: #ffffff;
+  }
+}
+
+.legal {
+  margin: 0;
+  padding-top: 24px;
+  border-top: 1px solid #3a4243;
+  color: #b4bdb6;
+  font-size: 14px;
+}
