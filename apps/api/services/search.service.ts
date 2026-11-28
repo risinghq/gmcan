@@ -3,8 +3,8 @@ import { type Locale } from "../lib/public-locale.js";
 import { assetUrl } from "./assets/urls.js";
 import { withMemberPhoto } from "./member-photo.service.js";
 import { publicLocalizedMemberSelectQuery } from "./member-read-model.js";
-import { newsSearchFilter } from "./news.service.js";
-import { listPublications } from "./publication.service.js";
+import { newsSearchFilter } from "./news/queries.js";
+import { listPublications } from "./publication/queries.js";
 
 async function searchNewsRows(locale: Locale, q: string) {
   const filter = newsSearchFilter(locale, q, ["title", "summary"]);

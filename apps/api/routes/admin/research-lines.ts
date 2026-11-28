@@ -7,14 +7,8 @@ import { notFound } from "../../lib/errors/app-error.js";
 import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
-import {
-  createResearchLine,
-  deleteResearchLine,
-  getResearchLine,
-  listResearchLines,
-  toAdminResearchLineViews,
-  updateResearchLine,
-} from "../../services/group.service.js";
+import { createResearchLine, deleteResearchLine, updateResearchLine } from "../../services/group/commands.js";
+import { getResearchLine, listResearchLines, toAdminResearchLineViews } from "../../services/group/queries.js";
 
 const router = new Hono();
 const IdParam = z.object({ id: z.coerce.number().int().positive() });

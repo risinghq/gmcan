@@ -13,14 +13,8 @@ import { notFound } from "../../lib/errors/app-error.js";
 import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
-import {
-  createNews,
-  deleteNews,
-  getNewsItem,
-  listAdminNews,
-  toAdminNewsView,
-  updateNews,
-} from "../../services/news.service.js";
+import { createNews, deleteNews, updateNews } from "../../services/news/commands.js";
+import { getNewsItem, listAdminNews, toAdminNewsView } from "../../services/news/queries.js";
 
 const router = new Hono();
 const IdParam = z.object({ id: z.coerce.number().int().positive() });

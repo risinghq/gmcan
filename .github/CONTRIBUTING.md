@@ -66,12 +66,11 @@ changes:
 - **A schema change.** See [database](../docs/database.md#migrations).
 - **A write that touches several tables.** See
   [database](../docs/database.md#transactions).
-- **A new owner of uploaded files.** Create its `<owner>_asset` table (a
-  migration and `schema.ts`), add it to `OWNER_CONFIG` in
-  [`services/assets/policy.ts`](../apps/api/services/assets/policy.ts), and to
-  the owner types in
-  [`services/assets/types.ts`](../apps/api/services/assets/types.ts) and
-  [`validators.ts`](../apps/api/services/assets/validators.ts)
+- **A new owner of uploaded files.** Add a `<slot>AssetId` column to its table
+  (a migration and `schema.ts`), its slots to `ASSET_SLOTS` in
+  [`contracts/src/admin/assets.ts`](../packages/contracts/src/admin/assets.ts),
+  and each slot's column and file kind to `SLOTS` in
+  [`services/assets/policy.ts`](../apps/api/services/assets/policy.ts)
   ([assets](../docs/assets.md)).
 - **A new icon.** Pick it from [Tabler Icons](https://tabler.io/icons), import
   its SVG in [`icons.ts`](../apps/web/src/app/shared/components/icon/icons.ts),

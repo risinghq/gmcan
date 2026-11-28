@@ -7,14 +7,8 @@ import { notFound } from "../../lib/errors/app-error.js";
 import { created, ok, respond } from "../../lib/respond.js";
 import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
-import {
-  createMethod,
-  deleteMethod,
-  getMethod,
-  listMethods,
-  toAdminMethodViews,
-  updateMethod,
-} from "../../services/group.service.js";
+import { createMethod, deleteMethod, updateMethod } from "../../services/group/commands.js";
+import { getMethod, listMethods, toAdminMethodViews } from "../../services/group/queries.js";
 
 const router = new Hono();
 const IdParam = z.object({ id: z.coerce.number().int().positive() });

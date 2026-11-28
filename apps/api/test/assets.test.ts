@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from "bun:test";
 
 import { db } from "../db/client.js";
 import { deleteCurrentAsset, putAsset } from "../services/assets/service.js";
-import { createNews } from "../services/news.service.js";
+import { createNews } from "../services/news/commands.js";
 
 let newsId = 0;
 let assetId = 0;

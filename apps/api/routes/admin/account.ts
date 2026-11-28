@@ -18,12 +18,8 @@ import { validate } from "../../lib/validate.js";
 import { requirePermission } from "../../middleware/authz.js";
 import { getAccountView } from "../../services/account.service.js";
 import { putAsset } from "../../services/assets/service.js";
-import {
-  getAdminMember,
-  getMemberPublishability,
-  updateMemberProfile,
-  updatePassword,
-} from "../../services/member.service.js";
+import { updateMemberProfile, updatePassword } from "../../services/member/commands.js";
+import { getAdminMember, getMemberPublishability } from "../../services/member/queries.js";
 
 const router = new Hono();
 const ProfileBody = MemberProfileFieldsSchema.extend({

@@ -7,7 +7,7 @@ import { HTTPException } from "hono/http-exception";
 import { app } from "../app.js";
 import { db } from "../db/client.js";
 import { onError } from "../middleware/error.js";
-import { createNews } from "../services/news.service.js";
+import { createNews } from "../services/news/commands.js";
 import { storedPasswordHash } from "./fixtures.js";
 
 const EMAIL = "ana.torres@example.test";

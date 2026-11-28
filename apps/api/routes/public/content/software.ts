@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 
 import { respond } from "../../../lib/respond.js";
-import { listSoftwareLocalized } from "../../../services/group.service.js";
+import { listSoftwareLocalized } from "../../../services/group/queries.js";
 
 const router = new Hono();
 

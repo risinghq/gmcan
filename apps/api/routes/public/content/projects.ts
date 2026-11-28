@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { respond } from "../../../lib/respond.js";
 import { validate } from "../../../lib/validate.js";
-import { listProjectsLocalized } from "../../../services/project.service.js";
+import { listProjectsLocalized } from "../../../services/project/queries.js";
 
 const router = new Hono();
 const FilterQuery = z.object({ statusCode: ProjectStatusCodeSchema.optional() });
