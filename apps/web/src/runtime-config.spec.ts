@@ -1,12 +1,18 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { environment } from "./environments/environment";
 import { applyRuntimeConfig, currentRuntimeConfig, embedRuntimeConfig, embeddedRuntimeConfig } from "./runtime-config";
 
 describe("runtime config", () => {
+  const built = { ...environment };
+
   beforeEach(() => {
     environment.apiUrl = "";
     environment.appUrl = "";
+  });
+
+  afterEach(() => {
+    Object.assign(environment, built);
   });
 
   it("overrides the build's URLs with the given ones", () => {
