@@ -144,7 +144,7 @@ describe("GlobalSearchComponent", () => {
       newsItem(index + 1, index === 0 ? "/assets/news-1.webp" : null),
     );
     await search("noticia", { ...EMPTY, news: many });
-    const rows = [...page().querySelectorAll("#collapseNews .other-news")];
+    const rows = [...page().querySelectorAll("#collapseNews [app-news-item]")];
 
     expect(rows).toHaveLength(7);
     for (const row of rows) {

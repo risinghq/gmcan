@@ -158,7 +158,7 @@ function toProjectWrite(value: ProjectFormValue, statusCode: ProjectStatusCode):
           </div>
         </div>
         <div class="flex-news">
-          <div class="width-479 mr-26">
+          <div class="width-479">
             <label class="text-category" for="project-start">Fecha de inicio <span class="red-text">*</span></label>
             <mat-form-field class="form-field">
               <input id="project-start" matInput [matDatepicker]="start" formControlName="startDate" />

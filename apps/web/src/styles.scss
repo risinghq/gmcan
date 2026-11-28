@@ -69,6 +69,11 @@ html {
       filled-input-text-placeholder-color: var(--muted-accent),
     )
   );
+  @include mat.datepicker-overrides(
+    (
+      calendar-date-selected-state-background-color: var(--deep-green),
+    )
+  );
   @include mat.select-overrides(
     (
       placeholder-text-color: var(--muted-accent),
@@ -610,6 +615,7 @@ circle {
   width: 100%;
   padding: 11px 16px;
   border: none;
+  margin-bottom: 8px;
   line-height: 1;
   background-color: #f4f5f4;
 }
@@ -630,6 +636,24 @@ textarea.input-category {
 .form-field {
   width: 100%;
   margin-bottom: 8px;
+}
+
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+
+  .text-category {
+    margin-bottom: 0;
+  }
+}
+
+.field-count {
+  font-size: 13px;
+  color: var(--muted-text);
+  font-variant-numeric: tabular-nums;
 }
 
 // Utilities
@@ -667,6 +691,10 @@ textarea.input-category {
   margin-top: 16px;
 }
 
+.mt-24 {
+  margin-top: 24px;
+}
+
 .mb-8 {
   margin-bottom: 8px;
 }
@@ -693,6 +721,10 @@ textarea.input-category {
 
 .mr-16 {
   margin-right: 16px;
+}
+
+.mr-32 {
+  margin-right: 32px;
 }
 
 @media (max-width: 959.98px) {

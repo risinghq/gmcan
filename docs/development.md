@@ -57,7 +57,7 @@ Run from the repository root.
 | `bun run dev`            | API on port 3000 and `ng serve` on port 4200                                                 |
 | `bun run preview`        | Production build of both Workers on port 4200                                                |
 | `bun run check`          | Lint, typecheck, test, build and `styles:classes`, as CI runs them                           |
-| `bun run styles:classes` | Fail on a template class no stylesheet defines, or a class in `styles.scss` no template uses |
+| `bun run styles:classes` | Fail on a template class out of its component's style reach, or a `styles.scss` class unused |
 | `bun run test`           | Web tests (vitest) and API tests (`bun test`)                                                |
 | `bun run typecheck`      | `tsc --noEmit` for both apps                                                                 |
 | `bun run lint`           | oxlint, oxfmt `--check`, the icon subset and a gitleaks scan                                 |

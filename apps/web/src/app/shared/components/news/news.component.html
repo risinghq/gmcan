@@ -2,47 +2,9 @@
   <h2 class="news-title">
     {{ title() }}
   </h2>
-  @let view = vm();
-  @if (view.featuredNews; as featuredNews) {
-    <article class="featured-news">
-      @if (featuredNews.asset) {
-        <div class="featured-news-img">
-          <img src="{{ featuredNews.asset }}" alt="" />
-        </div>
-      }
-      <app-news-meta
-        class="news-meta"
-        [type]="featuredNews.newsTypeNameLabel"
-        [date]="featuredNews.publishedAt"
-        [label]="featuredNews.publishedAtLabel"
-      />
-      <a class="news-link stretched-link" [routerLink]="['/news', featuredNews.slug]">
-        {{ featuredNews.title }}
-      </a>
-      <p class="news-author">{{ language().newsText[0].by }} {{ featuredNews.authorNameLabel }}</p>
-    </article>
-  }
-  <ul class="other-news-list capped">
-    @for (newsItem of view.newsItems | slice: 0 : 10; track newsItem.id) {
-      <li class="other-news">
-        <div class="other-news-text">
-          <app-news-meta
-            class="news-meta"
-            [type]="newsItem.newsTypeNameLabel"
-            [date]="newsItem.publishedAt"
-            [label]="newsItem.publishedAtLabel"
-          />
-          <a class="news-link stretched-link" [routerLink]="['/news', newsItem.slug]">
-            {{ newsItem.title }}
-          </a>
-          <p class="news-author">{{ language().newsText[0].by }} {{ newsItem.authorNameLabel }}</p>
-        </div>
-        @if (newsItem.asset) {
-          <div class="other-news-img">
-            <img loading="lazy" src="{{ newsItem.asset }}" alt="" />
-          </div>
-        }
-      </li>
+  <ul class="news-list">
+    @for (item of items(); track item.id; let first = $first) {
+      <li app-news-item [news]="item" [kind]="item.newsKindName" [featured]="first"></li>
     }
   </ul>
 </div>
