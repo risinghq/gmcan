@@ -102,28 +102,11 @@ export async function listAdminMembers(
   }));
 }
 
-export async function getMemberFull(id: number, locale: Locale = DEFAULT_LOCALE) {
+export async function getAccountMember(id: number) {
   return db
     .selectFrom("member")
-    .leftJoin("member_translation", (join) =>
-      join.onRef("member_translation.memberId", "=", "member.id").on("member_translation.locale", "=", locale),
-    )
-    .select([
-      "member.id as id",
-      "member.dni as dni",
-      "member.email as email",
-      "member.firstName as firstName",
-      "member.lastName as lastName",
-      "member.maternalName as maternalName",
-      "member.birthDate as birthDate",
-      "member_translation.bio as bio",
-      "member.isActive as isActive",
-      "member.roleCode as roleCode",
-      "member.memberTypeCode as memberTypeCode",
-      "member.prefixCode as prefixCode",
-      "member.genderCode as genderCode",
-    ])
-    .where("member.id", "=", id)
+    .select(["id", "email", "firstName", "lastName", "maternalName", "prefixCode", "roleCode", "isActive"])
+    .where("id", "=", id)
     .executeTakeFirst();
 }
 
@@ -335,17 +318,4 @@ export async function passwordChangeQueries(
 
 export async function updatePassword(memberId: number, newPassword: string, keepSessionId?: string) {
   await atomic(await passwordChangeQueries(memberId, newPassword, { keepSessionId }));
-}
-
-export async function listMemberGroups(memberId: number) {
-  return db.selectFrom("member_group").selectAll().where("memberId", "=", memberId).execute();
-}
-
-export async function addMemberToGroup(memberId: number, groupId: number) {
-  const now = new Date().toISOString();
-  await db.insertInto("member_group").values({ memberId, groupId, createdAt: now, updatedAt: now }).execute();
-}
-
-export async function removeMemberFromGroup(memberId: number, groupId: number) {
-  await db.deleteFrom("member_group").where("memberId", "=", memberId).where("groupId", "=", groupId).execute();
 }
