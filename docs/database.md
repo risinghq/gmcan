@@ -25,9 +25,10 @@ because production would never run the edit.
 
 While the data is disposable, a pull request may rewrite the migrations instead,
 for example to squash them into one. Label it `schema-reset`, which skips that
-check. After it deploys, run the reset workflow ([sample data](#sample-data)):
-the remote reset drops every table, including the migration record, and applies
-the files from the start.
+check. The deploy of a push that edits, renames or deletes a migration runs the
+remote reset instead of applying migrations ([sample data](#sample-data)): it
+drops every table, including the migration record, applies the files from the
+start and loads the sample data.
 
 ## Transactions
 

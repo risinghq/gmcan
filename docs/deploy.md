@@ -133,6 +133,9 @@ It replaces every row and file of the deployment
 ([database](database.md#sample-data)). With a token in `.env`,
 `bun run reset:remote` does the same from a checkout.
 
+The deploy of a push that rewrites a migration runs the same reset in place of
+`migrate:remote` ([migrations](database.md#migrations)).
+
 ## Start over
 
 Delete the database, then empty and delete the bucket. R2 refuses to delete a

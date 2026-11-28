@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 2
       - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
       # Production applies each migration once by name, so an edit to an applied file never reaches it.
-      # The schema-reset label marks a rewrite that reaches production only through the reset workflow.
+      # The schema-reset label marks a rewrite, which the deploy applies by resetting the sample data.
       # A pull request checks out its merge commit, whose first parent is the base branch.
       - name: Applied migrations are unchanged
         if:
@@ -43,6 +43,8 @@ jobs:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: blacksmith-2vcpu-ubuntu-2404
+    concurrency:
+      group: production-data
     environment:
       name: production
       url: ${{ env.SITE }}
@@ -54,11 +56,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
       - run: bun install --frozen-lockfile
       # The schema changes before the API, and the API before the web, which binds the gmcan-api service.
-      - run: bun run migrate:remote
-        working-directory: apps/api
+      # Master takes squash merges only, so HEAD^ is the state before this pull request. A push that rewrites
+      # an applied migration can only reach production by rebuilding the database from the sample data.
+      - name: Apply the schema
+        run: |
+          rewritten=$(git diff --name-only --diff-filter=MDR HEAD^ HEAD -- apps/api/migrations)
+          if [ -z "$rewritten" ]; then
+            (cd apps/api && bun run migrate:remote)
+          else
+            echo "Rewritten migrations, so the sample data is reset: $rewritten"
+            cp .env.example .env && cp apps/api/.dev.vars.example apps/api/.dev.vars
+            bun run reset:remote
+          fi
       - run: bun run deploy
         working-directory: apps/api
       - run: bun run deploy
