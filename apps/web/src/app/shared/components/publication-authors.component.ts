@@ -13,7 +13,7 @@ import type { PublicationAuthor } from "@gmcan/contracts/public";
       @for (author of authors(); track author.authorOrder) {
         <li>
           @if (author.kind === "registered") {
-            <app-avatar [src]="author.photoUrl" [alt]="author.photoAlt" [name]="author.name" />
+            <app-avatar [src]="author.photoUrl" [name]="author.name" />
             <a [routerLink]="['/members', author.memberSlug]">{{ author.name }}</a>
           } @else {
             <app-avatar [name]="author.name" />

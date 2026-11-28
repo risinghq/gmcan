@@ -71,14 +71,14 @@ router.get(
   validate("query", z.object({ q: z.string().default("") })),
   async (c) => {
     const { q } = c.req.valid("query");
-    const results = await searchAuthorPool(q, c.get("locale"));
+    const results = await searchAuthorPool(q);
     return respond(c, z.array(AuthorCandidateSchema), results);
   },
 );
 
 router.get("/:id", requirePermission("members.read"), validate("param", IdParam), async (c) => {
   const { id } = c.req.valid("param");
-  const member = await getAdminMember(id, c.get("locale"));
+  const member = await getAdminMember(id);
   if (!member) throw notFound();
   return respond(c, AdminMemberSchema, member);
 });

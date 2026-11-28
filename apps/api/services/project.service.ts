@@ -8,9 +8,9 @@ import type { Compilable, RawBuilder } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId, queryInChunks, readBatch } from "../db/client.js";
 import type { ProjectStatusCode } from "../db/schema.js";
-import { monthYearEs } from "../lib/date-label.js";
 import { type Locale } from "../lib/public-locale.js";
-import { memberFullName, memberPhotoView } from "./member-photo.service.js";
+import { assetUrl } from "./assets/urls.js";
+import { memberFullName } from "./member-photo.service.js";
 
 function toProjectRow(data: ProjectWrite) {
   return {
@@ -168,7 +168,7 @@ export async function deleteProject(id: number) {
   await db.deleteFrom("project").where("id", "=", id).execute();
 }
 
-async function listMembersByProject(projectIds: number[], locale: Locale) {
+async function listMembersByProject(projectIds: number[]) {
   const rows = await queryInChunks(projectIds, (chunk) =>
     db
       .selectFrom("project_member")
@@ -196,7 +196,7 @@ async function listMembersByProject(projectIds: number[], locale: Locale) {
       memberId: row.memberId,
       memberSlug: row.memberSlug,
       name,
-      ...memberPhotoView({ photoAssetId: row.photoAssetId, fullName: name, locale }),
+      photoUrl: assetUrl(row.photoAssetId),
     });
     membersByProject.set(row.projectId, members);
   }
@@ -209,10 +209,7 @@ export async function listProjectsLocalized(locale: Locale, statusCode?: Project
   const projects = await listProjectsLocalizedRows(locale, statusCode, memberId);
   if (projects.length === 0) return [];
 
-  const membersByProject = await listMembersByProject(
-    projects.map((project) => project.id),
-    locale,
-  );
+  const membersByProject = await listMembersByProject(projects.map((project) => project.id));
   return projects.map((project) => Object.assign(project, { members: membersByProject.get(project.id) ?? [] }));
 }
 
@@ -224,10 +221,7 @@ export async function listAdminProjects(
   const projects = await listAdminProjectRows(locale, statusCode, q);
   if (projects.length === 0) return [];
 
-  const membersByProject = await listMembersByProject(
-    projects.map((project) => project.id),
-    locale,
-  );
+  const membersByProject = await listMembersByProject(projects.map((project) => project.id));
 
   return projects.map((project) => ({
     id: project.id,
@@ -241,7 +235,6 @@ export async function listAdminProjects(
     researchLineId: project.researchLineId,
     currencyCode: project.currencyCode,
     fundingSourceCode: project.fundingSourceCode,
-    startDateLabel: monthYearEs(project.startDate),
     members: membersByProject.get(project.id) ?? [],
   }));
 }

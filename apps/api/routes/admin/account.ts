@@ -31,13 +31,13 @@ const ProfileBody = MemberProfileFieldsSchema.extend({
 });
 
 router.get("/me", requirePermission("account.self.read"), async (c) => {
-  const view = await getAccountView(c.get("memberId"), c.get("locale"));
+  const view = await getAccountView(c.get("memberId"));
   if (!view) throw notFound();
   return respond(c, AccountSchema, view);
 });
 
 router.get("/profile", requirePermission("account.self.read"), async (c) => {
-  const member = await getAdminMember(c.get("memberId"), c.get("locale"));
+  const member = await getAdminMember(c.get("memberId"));
   if (!member) throw notFound();
   return respond(c, AdminMemberSchema, member);
 });

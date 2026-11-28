@@ -1,7 +1,7 @@
 import { db, queryInChunks } from "../db/client.js";
 import { type Locale } from "../lib/public-locale.js";
 import { assetUrl } from "./assets/urls.js";
-import { memberPhotoView, withMemberPhoto } from "./member-photo.service.js";
+import { withMemberPhoto } from "./member-photo.service.js";
 import { publicLocalizedMemberSelectQuery } from "./member-read-model.js";
 import { newsSearchFilter } from "./news.service.js";
 import { listPublications } from "./publication.service.js";
@@ -106,7 +106,6 @@ type ProjectMemberEntry = {
   memberSlug: string;
   name: string;
   photoUrl: string | null;
-  photoAlt: string;
 };
 
 function toShortMemberName(firstName: string, lastName: string): string {
@@ -143,7 +142,7 @@ export async function globalSearch(q: string, types: Set<string>, locale: Locale
       memberId: row.id,
       memberSlug: row.slug,
       name,
-      ...memberPhotoView({ photoAssetId: row.photoAssetId, fullName: name, locale }),
+      photoUrl: assetUrl(row.photoAssetId),
     });
     membersByProject.set(row.projectId, current);
   }
@@ -152,7 +151,7 @@ export async function globalSearch(q: string, types: Set<string>, locale: Locale
 
   return {
     publications,
-    members: members.map((row) => withMemberPhoto(row, locale)),
+    members: members.map((row) => withMemberPhoto(row)),
     news: newsRows.map((row) =>
       Object.assign(row, {
         asset: assetUrl(row.photoAssetId),

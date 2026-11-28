@@ -36,7 +36,6 @@ export const AuthorCandidateSchema = z.discriminatedUnion("kind", [
     memberId: z.number(),
     name: z.string(),
     photoUrl: z.string().nullable(),
-    photoAlt: z.string(),
   }),
   z.object({ kind: z.literal("external"), name: z.string() }),
 ]);
@@ -121,10 +120,8 @@ export const AdminPublicationListItemSchema = z.object({
   universityName: z.string(),
   thesisKindName: z.string(),
   doi: z.string().nullable(),
-  publishedAtLabel: z.string(),
   firstAuthorName: z.string(),
   firstAuthorPhotoUrl: z.string().nullable(),
-  firstAuthorPhotoAlt: z.string(),
 });
 
 export const AdminPublicationListQuerySchema = z.object({

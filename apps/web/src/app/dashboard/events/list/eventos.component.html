@@ -23,14 +23,14 @@
       <ng-container matColumnDef="primerAutor">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Primer autor</th>
         <td mat-cell *matCellDef="let row">
-          <app-person [name]="row.firstAuthorName" [src]="row.firstAuthorPhotoUrl" [alt]="row.firstAuthorPhotoAlt" />
+          <app-person [name]="row.firstAuthorName" [src]="row.firstAuthorPhotoUrl" />
         </td>
       </ng-container>
 
       <ng-container matColumnDef="presentacion">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Publicación</th>
         <td mat-cell *matCellDef="let row">
-          {{ row.publishedAtLabel }}
+          {{ monthYear(row.publishedAt) }}
         </td>
       </ng-container>
 

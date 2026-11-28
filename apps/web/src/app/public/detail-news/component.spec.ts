@@ -23,7 +23,6 @@ const NEWS: DetailNewsViewModel = {
     newsKindCode: "event",
     authorName: "Chachi Rojas Ayala",
     authorPhotoUrl: null,
-    authorPhotoAlt: "",
     newsKindName: "Evento",
     body: "<p>Cuerpo</p>",
     statusCode: "published",

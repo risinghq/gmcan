@@ -14,7 +14,7 @@ import type { PublicProjectMember } from "@gmcan/contracts/public";
     <ul>
       @for (member of members(); track member.memberId) {
         <li>
-          <app-avatar [src]="member.photoUrl" [alt]="member.photoAlt" [name]="member.name" />
+          <app-avatar [src]="member.photoUrl" [name]="member.name" />
           <a [routerLink]="['/members', member.memberSlug]">{{ member.name }}</a>
         </li>
       }

@@ -292,12 +292,7 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
                         (onSelectionChange)="$event.isUserInput && link(row, candidate)"
                       >
                         @if (candidate.kind === "registered") {
-                          <app-avatar
-                            class="img-user"
-                            [src]="candidate.photoUrl"
-                            [alt]="candidate.photoAlt"
-                            [name]="candidate.name"
-                          />
+                          <app-avatar class="img-user" [src]="candidate.photoUrl" [name]="candidate.name" />
                         }
                         {{ candidate.name }}
                       </mat-option>

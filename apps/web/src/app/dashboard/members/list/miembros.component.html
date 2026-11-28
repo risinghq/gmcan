@@ -8,7 +8,7 @@
     <ng-container matColumnDef="name">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>Miembro</th>
       <td mat-cell *matCellDef="let row">
-        <app-person [name]="fullName(row)" [src]="row.photoUrl" [alt]="row.photoAlt">
+        <app-person [name]="fullName(row)" [src]="row.photoUrl">
           <span class="member">
             <button type="button" class="row-action">{{ fullName(row) }}</button>
             <span class="member-email">{{ row.email }}</span>

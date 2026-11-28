@@ -15,14 +15,14 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Responsable(s)</th>
           <td mat-cell *matCellDef="let row">
             @for (usuario of row.members; track usuario.memberId) {
-              <app-person [name]="usuario.name" [src]="usuario.photoUrl" [alt]="usuario.photoAlt" />
+              <app-person [name]="usuario.name" [src]="usuario.photoUrl" />
             }
           </td>
         </ng-container>
         <ng-container matColumnDef="fechaInicio">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Fecha de inicio</th>
           <td mat-cell *matCellDef="let row">
-            {{ row.startDateLabel }}
+            {{ monthYear(row.startDate) }}
           </td>
         </ng-container>
         <ng-container matColumnDef="codigo">
@@ -75,13 +75,13 @@
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Responsable(s)</th>
         <td mat-cell *matCellDef="let row">
           @for (usuario of row.members; track usuario.memberId) {
-            <app-person [name]="usuario.name" [src]="usuario.photoUrl" [alt]="usuario.photoAlt" />
+            <app-person [name]="usuario.name" [src]="usuario.photoUrl" />
           }
         </td>
       </ng-container>
       <ng-container matColumnDef="fechaInicio">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Fecha de inicio</th>
-        <td mat-cell *matCellDef="let row">{{ row.startDateLabel }}</td>
+        <td mat-cell *matCellDef="let row">{{ monthYear(row.startDate) }}</td>
       </ng-container>
       <ng-container matColumnDef="codigo">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Código</th>

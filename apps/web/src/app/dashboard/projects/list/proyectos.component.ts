@@ -30,6 +30,7 @@ import { LookupService } from "@app/shared/services/lookup.service";
 import { ProjectService } from "@app/shared/services/project.service";
 import { TabStateService } from "@app/shared/services/tab-state.service";
 import { ListTable } from "@app/shared/tables/list-table";
+import { dateLabel } from "@app/shared/utils/date";
 import type { AdminProjectListItem } from "@gmcan/contracts/admin";
 
 import { isOngoing } from "../project-status";
@@ -72,7 +73,12 @@ export default class ProyectosComponent implements AfterViewInit {
   readonly displayedColumns = ["titulo", "primerAutor", "fechaInicio", "codigo"];
   readonly displayedColumns2 = ["nombre"];
   readonly table = new ListTable<AdminProjectListItem>({
-    search: (row) => [row.title, row.startDateLabel, row.code, ...row.members.map((member) => member.name)],
+    search: (row) => [
+      row.title,
+      dateLabel(row.startDate, "MMMM y", "es"),
+      row.code,
+      ...row.members.map((member) => member.name),
+    ],
     sort: {
       titulo: (row) => row.title,
       primerAutor: (row) => row.members[0]?.name ?? "",
@@ -81,6 +87,7 @@ export default class ProyectosComponent implements AfterViewInit {
     },
   });
   selectedTab = this.tabState.projectTab();
+  protected readonly monthYear = (value: string | null) => dateLabel(value, "MMMM y", "es");
 
   private readonly paginator = viewChild.required(MatPaginator);
   private readonly matSort = viewChild.required(MatSort);

@@ -11,11 +11,9 @@ import type { RawBuilder } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId, queryInChunks } from "../db/client.js";
 import type { PublicationKindCode } from "../db/schema.js";
-import { monthYearEs } from "../lib/date-label.js";
 import { DEFAULT_LOCALE } from "../lib/locales.js";
 import { type Locale } from "../lib/public-locale.js";
 import { assetLinks, assetUrl } from "./assets/urls.js";
-import { memberPhotoView } from "./member-photo.service.js";
 
 export interface PublicPublicationFilter {
   id?: number;
@@ -43,10 +41,7 @@ function nameOf(first?: string | null, last?: string | null, maternal?: string |
 }
 
 /** The authors of every publication, in author order. */
-async function authorsByPublicationIds(
-  publicationIds: number[],
-  locale: Locale = DEFAULT_LOCALE,
-): Promise<Map<number, PublicationAuthor[]>> {
+async function authorsByPublicationIds(publicationIds: number[]): Promise<Map<number, PublicationAuthor[]>> {
   const rows = await queryInChunks(publicationIds, (chunk) =>
     db
       .selectFrom("publication_author")
@@ -78,7 +73,7 @@ async function authorsByPublicationIds(
             memberId: row.memberId,
             memberSlug: row.memberSlug ?? "",
             name,
-            ...memberPhotoView({ photoAssetId: row.memberPhotoAssetId, fullName: name, locale }),
+            photoUrl: assetUrl(row.memberPhotoAssetId),
           } satisfies PublicationAuthor)
         : ({
             kind: "external",
@@ -266,10 +261,7 @@ export async function listPublications(
 
   if (publications.length === 0) return [];
   const ids = publications.map((p) => p.id);
-  const [subtypes, authorsById] = await Promise.all([
-    subtypeByPublicationIds(ids),
-    authorsByPublicationIds(ids, locale),
-  ]);
+  const [subtypes, authorsById] = await Promise.all([subtypeByPublicationIds(ids), authorsByPublicationIds(ids)]);
 
   return publications.map((row) => {
     const subtype = subtypes.get(row.id);
@@ -376,7 +368,7 @@ export async function listAdminPublications(
   const firstAuthorByPublication = new Map(
     [...firstAuthorRowsByPublication].map(([publicationId, row]) => {
       const name = row.memberId ? nameOf(row.firstName, row.lastName, row.maternalName) : (row.externalName ?? "");
-      return [publicationId, { name, ...memberPhotoView({ photoAssetId: row.photoAssetId, fullName: name, locale }) }];
+      return [publicationId, { name, photoUrl: assetUrl(row.photoAssetId) }];
     }),
   );
 
@@ -388,7 +380,6 @@ export async function listAdminPublications(
     const universityName = subtype.kindCode === "thesis" ? subtype.thesis.universityName : "";
     const thesisKindName = subtype.kindCode === "thesis" ? subtype.thesis.thesisKindName : "";
     const firstAuthor = firstAuthorByPublication.get(publication.id);
-    const placeholder = memberPhotoView({ photoAssetId: null, fullName: "", locale });
 
     return {
       id: publication.id,
@@ -401,10 +392,8 @@ export async function listAdminPublications(
       thesisKindName,
       doi: publication.doi,
       publishedAt: publication.publishedAt,
-      publishedAtLabel: monthYearEs(publication.publishedAt),
       firstAuthorName: firstAuthor?.name ?? "",
-      firstAuthorPhotoUrl: firstAuthor?.photoUrl ?? placeholder.photoUrl,
-      firstAuthorPhotoAlt: firstAuthor?.photoAlt ?? placeholder.photoAlt,
+      firstAuthorPhotoUrl: firstAuthor?.photoUrl ?? null,
     };
   });
 }

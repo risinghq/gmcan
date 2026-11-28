@@ -11,7 +11,7 @@ export interface NewsPreview {
   body: string;
   image: string | null;
   kindName: string | null;
-  author: { name: string; photoUrl: string | null; photoAlt: string } | null;
+  author: { name: string; photoUrl: string | null } | null;
   publishedAt: Date | null;
 }
 
@@ -34,13 +34,7 @@ export interface NewsPreview {
         }
         <div class="author-div">
           @if (data.author; as author) {
-            <app-avatar
-              class="author-img"
-              [src]="author.photoUrl"
-              [alt]="author.photoAlt"
-              [name]="author.name"
-              loading="eager"
-            />
+            <app-avatar class="author-img" [src]="author.photoUrl" [name]="author.name" loading="eager" />
           }
           <div class="author-text">
             <div class="author-name">{{ data.author?.name }}</div>

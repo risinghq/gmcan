@@ -20,7 +20,7 @@ router.post("/login", validate("json", z.object({ email: z.email(), password: z.
   if (!(await verifyPassword(password, member.passwordHash))) throw unauthorized("Invalid credentials");
 
   await createSession(c, member.id);
-  const user = await getAccountView(member.id, c.get("locale"));
+  const user = await getAccountView(member.id);
   if (!user) throw unauthorized("Invalid credentials");
   return respond(c, LoginResponseSchema, { user });
 });

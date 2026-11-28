@@ -11,10 +11,11 @@ import type { Compilable, Expression, RawBuilder, SqlBool } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId, readBatch } from "../db/client.js";
 import type { MemberTypeCode } from "../db/schema.js";
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "../lib/locales.js";
+import { SUPPORTED_LOCALES } from "../lib/locales.js";
 import { hashPassword } from "../lib/password.js";
 import { type Locale } from "../lib/public-locale.js";
-import { memberFullName, memberPhotoView, withMemberPhoto } from "./member-photo.service.js";
+import { assetUrl } from "./assets/urls.js";
+import { memberFullName, withMemberPhoto } from "./member-photo.service.js";
 import { memberPublishability, publicLocalizedMemberSelectQuery } from "./member-read-model.js";
 import { listProjectsLocalized } from "./project.service.js";
 import { listPublications } from "./publication.service.js";
@@ -22,7 +23,7 @@ import { newSlug } from "./slug.service.js";
 
 export async function listMembersLocalized(locale: Locale) {
   const rows = await publicLocalizedMemberSelectQuery(locale).execute();
-  return rows.map((row) => withMemberPhoto(row, locale));
+  return rows.map((row) => withMemberPhoto(row));
 }
 
 export async function listAdminMembers(
@@ -79,23 +80,26 @@ export async function listAdminMembers(
 
   const rows = await query.orderBy("member.lastName", "asc").execute();
   return rows.map((row) =>
-    Object.assign(memberPhotoView({ photoAssetId: row.photoAssetId, fullName: memberFullName(row), locale }), {
-      id: row.id,
-      dni: row.dni,
-      email: row.email,
-      firstName: row.firstName,
-      lastName: row.lastName,
-      maternalName: row.maternalName,
-      birthDate: row.birthDate,
-      bio: row.bio,
-      isActive: row.isActive,
-      roleCode: row.roleCode,
-      memberTypeCode: row.memberTypeCode,
-      memberTypeName: row.memberTypeName ?? "",
-      prefixCode: row.prefixCode,
-      prefixName: row.prefixName,
-      publishability: memberPublishability(row),
-    }),
+    Object.assign(
+      { photoUrl: assetUrl(row.photoAssetId) },
+      {
+        id: row.id,
+        dni: row.dni,
+        email: row.email,
+        firstName: row.firstName,
+        lastName: row.lastName,
+        maternalName: row.maternalName,
+        birthDate: row.birthDate,
+        bio: row.bio,
+        isActive: row.isActive,
+        roleCode: row.roleCode,
+        memberTypeCode: row.memberTypeCode,
+        memberTypeName: row.memberTypeName ?? "",
+        prefixCode: row.prefixCode,
+        prefixName: row.prefixName,
+        publishability: memberPublishability(row),
+      },
+    ),
   );
 }
 
@@ -129,7 +133,7 @@ export async function getMemberByEmail(email: string) {
 export async function getMemberProfileLocalized(slug: string, locale: Locale) {
   const row = await publicLocalizedMemberSelectQuery(locale).where("member.slug", "=", slug).executeTakeFirst();
   if (!row) return null;
-  const member = withMemberPhoto(row, locale);
+  const member = withMemberPhoto(row);
 
   const [projects, publications] = await Promise.all([
     listProjectsLocalized(locale, undefined, member.id),
@@ -138,7 +142,7 @@ export async function getMemberProfileLocalized(slug: string, locale: Locale) {
   return { member, projects, publications };
 }
 
-export async function searchAuthorPool(q: string, locale: Locale = DEFAULT_LOCALE): Promise<AuthorCandidate[]> {
+export async function searchAuthorPool(q: string): Promise<AuthorCandidate[]> {
   const like = `%${q}%`;
   const [members, externals] = await Promise.all([
     db
@@ -161,11 +165,14 @@ export async function searchAuthorPool(q: string, locale: Locale = DEFAULT_LOCAL
 
   const registered = members.map((m): AuthorCandidate => {
     const name = memberFullName(m);
-    return Object.assign(memberPhotoView({ photoAssetId: m.photoAssetId, fullName: name, locale }), {
-      kind: "registered" as const,
-      memberId: m.id,
-      name,
-    });
+    return Object.assign(
+      { photoUrl: assetUrl(m.photoAssetId) },
+      {
+        kind: "registered" as const,
+        memberId: m.id,
+        name,
+      },
+    );
   });
   const external = externals.flatMap(({ externalName }): AuthorCandidate[] =>
     externalName === null ? [] : [{ kind: "external", name: externalName }],
@@ -203,7 +210,7 @@ function adminRow(data: MemberWrite) {
   return { ...profileRow(data), isActive: data.isActive, roleCode: data.roleCode, memberTypeCode: data.memberTypeCode };
 }
 
-export async function getAdminMember(id: number, locale: Locale): Promise<AdminMember | undefined> {
+export async function getAdminMember(id: number): Promise<AdminMember | undefined> {
   const [members, translations] = await readBatch([
     db
       .selectFrom("member")
@@ -230,7 +237,7 @@ export async function getAdminMember(id: number, locale: Locale): Promise<AdminM
 
   const bios = new Map(translations.map((tr) => [tr.locale, tr.bio]));
   return {
-    ...withMemberPhoto(member, locale),
+    ...withMemberPhoto(member),
     isActive: member.isActive === 1 ? 1 : 0,
     translations: Object.fromEntries(SUPPORTED_LOCALES.map((code) => [code, { bio: bios.get(code) ?? "" }])),
   };

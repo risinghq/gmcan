@@ -10,7 +10,7 @@ import { AvatarComponent } from "@app/shared/components/avatar.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AvatarComponent],
   template: `
-    <app-avatar [src]="src()" [alt]="alt()" [name]="name()" />
+    <app-avatar [src]="src()" [name]="name()" />
     <span
       ><ng-content>{{ name() }}</ng-content></span
     >
@@ -36,5 +36,4 @@ import { AvatarComponent } from "@app/shared/components/avatar.component";
 export class PersonComponent {
   readonly name = input.required<string>();
   readonly src = input<string | null | undefined>(null);
-  readonly alt = input("");
 }

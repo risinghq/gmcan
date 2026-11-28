@@ -57,12 +57,10 @@ export const AdminNewsListItemSchema = z.object({
   statusCode: NewsStatusCodeSchema,
   authorId: z.number(),
   newsKindCode: NewsKindCodeSchema,
-  statusLabel: z.string(),
   /** Null when the news kind has no translation in the request locale. */
   categoryName: z.string().nullable(),
   authorName: z.string(),
   authorPhotoUrl: z.string().nullable(),
-  authorPhotoAlt: z.string(),
 });
 
 export const AdminNewsListResponseSchema = z.object({

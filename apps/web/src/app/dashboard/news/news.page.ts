@@ -126,12 +126,7 @@ function toNewsWrite(value: NewsFormValue, statusCode: NewsStatusCode): NewsWrit
                 <mat-select formControlName="authorId" aria-labelledby="news-author-label">
                   @for (author of authors(); track author.id) {
                     <mat-option [value]="author.id">
-                      <app-avatar
-                        class="img-user"
-                        [src]="author.photoUrl"
-                        [alt]="author.photoAlt"
-                        [name]="name(author)"
-                      />
+                      <app-avatar class="img-user" [src]="author.photoUrl" [name]="name(author)" />
                       {{ name(author) }}
                     </mat-option>
                   }
@@ -245,7 +240,7 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
       body: fields?.body ?? "",
       image: file ? this.imageUrl : (this.item()?.asset ?? null),
       kindName: this.kinds().find((kind) => kind.code === value.newsKindCode)?.name ?? null,
-      author: author ? { name: personName(author), photoUrl: author.photoUrl, photoAlt: author.photoAlt } : null,
+      author: author ? { name: personName(author), photoUrl: author.photoUrl } : null,
       publishedAt: value.publishedAt,
     };
     this.dialog.open(NewsPreviewDialog, { width: "871px", data });
