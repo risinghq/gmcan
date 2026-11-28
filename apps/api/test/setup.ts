@@ -5,7 +5,7 @@ import { plugin } from "bun";
 
 import { applyMigrations, memoryBucket, sqliteD1 } from "./platform.js";
 
-// Every test file shares one in-memory database and bucket, built before any module reads the bindings.
+// One in-memory database and bucket per test file: `bun test --parallel` runs each file in a fresh global, which reruns this preload.
 const sqlite = new Database(":memory:");
 applyMigrations(sqlite, join(import.meta.dir, "../migrations"));
 

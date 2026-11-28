@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
@@ -50,10 +50,6 @@ beforeAll(async () => {
   const login = await send("POST", "/admin/auth/login", { email: ADMIN, password: PASSWORD });
   expect(login.status).toBe(200);
   admin = login.headers.get("set-cookie")!.split(";")[0]!;
-});
-
-afterAll(async () => {
-  await db.deleteFrom("member").where("email", "=", ADMIN).execute();
 });
 
 describe("content version", () => {

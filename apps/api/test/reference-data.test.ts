@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
@@ -49,7 +49,6 @@ async function signIn(email: string) {
 }
 
 beforeAll(async () => {
-  await db.deleteFrom("member").where("email", "in", [ADMIN, RESEARCHER]).execute();
   await insertMember("40000001", ADMIN, "administrator");
   await insertMember("40000002", RESEARCHER, "researcher");
   admin = await signIn(ADMIN);
@@ -82,7 +81,6 @@ async function clearReferenceData() {
 }
 
 beforeEach(clearReferenceData);
-afterAll(clearReferenceData);
 
 describe("events", () => {
   const translations = {

@@ -318,9 +318,13 @@ export async function createNews(data: NewsUpsertInput) {
   const now = new Date().toISOString();
   const slug = await newSlug("news", defaultLocaleValue(data.translations)?.title ?? "");
   const results = await atomic([
-    db
-      .insertInto("news")
-      .values({ ...toNewsRow(data), slug, publishedAt: data.publishedAt ?? now, createdAt: now, updatedAt: now }),
+    db.insertInto("news").values({
+      ...toNewsRow(data),
+      slug,
+      publishedAt: data.publishedAt ?? now.slice(0, 10),
+      createdAt: now,
+      updatedAt: now,
+    }),
     insertNewsTranslations(lastInsertId("news"), data.translations),
   ]);
   return insertedId(results, 0);

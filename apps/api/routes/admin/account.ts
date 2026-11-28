@@ -5,6 +5,7 @@ import {
   MemberPublishabilitySchema,
   MemberTranslationSchema,
 } from "@gmcan/contracts/admin";
+import { PasswordSchema } from "@gmcan/contracts/public";
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { z } from "zod";
@@ -62,7 +63,7 @@ router.put("/profile/photo", requirePermission("account.self.write"), async (c) 
 router.put(
   "/password",
   requirePermission("account.self.write"),
-  validate("json", z.object({ password: z.string().min(1) })),
+  validate("json", z.object({ password: PasswordSchema })),
   async (c) => {
     const { password } = c.req.valid("json");
     await updatePassword(c.get("memberId"), password, getCookie(c, "sid"));

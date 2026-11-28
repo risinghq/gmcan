@@ -19,9 +19,15 @@ bun run --filter api migrate:remote   # the deployed database
 
 To change the schema, add the next numbered file (`<number>_<name>.sql`, after
 the highest in the directory) and update the matching interface in
-[`db/schema.ts`](../apps/api/db/schema.ts), which only types the queries. Edit
-no applied migration. While the data is disposable, you can instead delete
-`apps/api/.wrangler/state` and migrate again.
+[`db/schema.ts`](../apps/api/db/schema.ts), which only types the queries. CI
+fails a pull request that edits, renames or deletes an applied migration,
+because production would never run the edit.
+
+While the data is disposable, a pull request may rewrite the migrations instead,
+for example to squash them into one. Label it `schema-reset`, which skips that
+check. After it deploys, run the reset workflow ([sample data](#sample-data)):
+the remote reset drops every table, including the migration record, and applies
+the files from the start.
 
 ## Transactions
 
@@ -87,8 +93,9 @@ table, and the `Database` interface that Kysely uses to type queries. Groups:
 | Search       | `news_fts`, an FTS5 virtual table kept current by triggers. It is not in `schema.ts`; the first migration creates it.             |
 | Site         | `site_state`, one row whose `contentVersion` changes on every admin write ([caching](caching.md#content-version))                 |
 
-Dates are stored as text, either `YYYY-MM-DD` or an ISO 8601 timestamp. Flags
-such as `member.isActive` are integers, 0 or 1.
+Dates are stored as `YYYY-MM-DD` text, and `createdAt` and `updatedAt` as ISO
+8601 timestamps. Flags such as `member.isActive` are integers, 0 or 1. The
+checks on each column are in [Data contracts](contracts.md).
 
 ## News search
 

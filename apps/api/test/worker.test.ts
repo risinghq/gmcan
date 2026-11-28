@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { createHmac } from "node:crypto";
 
 import { app } from "../app.js";
@@ -43,12 +43,6 @@ beforeEach(async () => {
     })
     .executeTakeFirstOrThrow();
   authorId = Number(author.insertId);
-});
-
-// Every test file shares one database, so leave no member for a later file's fixed DNI to collide with.
-afterAll(async () => {
-  await db.deleteFrom("news").execute();
-  await db.deleteFrom("member").where("email", "=", AUTHOR).execute();
 });
 
 const insert = () => db.insertInto("locale").values({ code: "zz" });

@@ -447,7 +447,7 @@ export async function listSoftwareLocalized(locale: Locale, groupId?: number) {
 
 export async function createSoftware(data: {
   translations: LocalizedTranslations<{ name: string; description: string }>;
-  moreInfo?: string;
+  moreInfo: string | null;
   groupId: number;
 }) {
   const now = new Date().toISOString();
@@ -469,7 +469,7 @@ export async function createSoftware(data: {
 
 export async function updateSoftware(
   id: number,
-  data: { translations: LocalizedTranslations<{ name: string; description: string }>; moreInfo?: string },
+  data: { translations: LocalizedTranslations<{ name: string; description: string }>; moreInfo: string | null },
 ) {
   await atomic([
     db

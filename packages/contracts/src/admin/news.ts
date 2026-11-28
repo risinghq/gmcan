@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { NewsKindCodeSchema, NewsStatusCodeSchema, TextSchema } from "../public/common.js";
+import { DateSchema, NewsKindCodeSchema, NewsStatusCodeSchema, TextSchema } from "../public/common.js";
 import { type Translations, translationsOf } from "./content.js";
 
 export const NewsTranslationSchema = z.object({
@@ -12,8 +12,8 @@ export type NewsTranslation = z.infer<typeof NewsTranslationSchema>;
 
 export const NewsWriteFieldsSchema = z.object({
   statusCode: NewsStatusCodeSchema,
-  /** A `YYYY-MM-DD` date. A create without one is published today. */
-  publishedAt: z.string().optional(),
+  /** A create without one is published today. */
+  publishedAt: DateSchema.optional(),
   authorId: z.number().int(),
   newsKindCode: NewsKindCodeSchema,
   priority: z.number().int().optional(),

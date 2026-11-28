@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import { AccountSchema, LoginResponseSchema } from "@gmcan/contracts/admin";
 
@@ -30,10 +30,6 @@ beforeAll(async () => {
       updatedAt: "2026-01-01",
     })
     .execute();
-});
-
-afterAll(async () => {
-  await db.deleteFrom("member").where("email", "=", EMAIL).execute();
 });
 
 describe("the signed-in account", () => {

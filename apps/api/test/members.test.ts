@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
@@ -73,19 +73,12 @@ const profile = {
   translations: { es: { bio: "Investigadora en visión." }, en: { bio: "Vision researcher." } },
 } as const;
 
-const emails = [ADMIN, RESEARCHER, OTHER, CREATED];
-
 beforeAll(async () => {
-  await db.deleteFrom("member").where("email", "in", emails).execute();
   adminId = await insertMember("41000001", ADMIN, "administrator");
   researcherId = await insertMember("41000002", RESEARCHER, "researcher");
   otherId = await insertMember("41000003", OTHER, "researcher");
   admin = await signIn(ADMIN);
   researcher = await signIn(RESEARCHER);
-});
-
-afterAll(async () => {
-  await db.deleteFrom("member").where("email", "in", emails).execute();
 });
 
 describe("admin member writes", () => {
@@ -136,6 +129,30 @@ describe("admin member writes", () => {
 
   test("an update of an unknown member is not found", async () => {
     expect((await send("PUT", "/admin/members/999999", member, admin)).status).toBe(404);
+  });
+
+  test("a member on a byline cannot be deleted, and one on none can", async () => {
+    const { id: publicationId } = await db
+      .insertInto("publication")
+      .values({
+        kindCode: "journal_article",
+        publishedAt: "2026-01-01",
+        createdAt: "2026-01-01",
+        updatedAt: "2026-01-01",
+      })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    await db.insertInto("publication_author").values({ publicationId, authorOrder: 1, memberId: otherId }).execute();
+
+    const refused = await send("DELETE", `/admin/members/${otherId}`, undefined, admin);
+    expect(refused.status).toBe(409);
+    expect(
+      await db.selectFrom("publication_author").select("memberId").where("publicationId", "=", publicationId).execute(),
+    ).toEqual([{ memberId: otherId }]);
+
+    await db.deleteFrom("publication").where("id", "=", publicationId).execute();
+    expect((await send("DELETE", `/admin/members/${otherId}`, undefined, admin)).status).toBe(200);
+    otherId = await insertMember("41000003", OTHER, "researcher");
   });
 
   test("a researcher cannot write another member", async () => {

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import type { AdminPublication, PublicationWrite } from "@gmcan/contracts/admin";
 
@@ -42,6 +42,7 @@ interface Stamped {
 function publicationBody(title: string): PublicationWrite {
   return {
     publishedAt: "2026-05-01",
+    doi: null,
     subtype: { kindCode: "conference_paper", conferencePaper: { eventId } },
     translations: { es: { title, abstract: "Resumen" }, en: { title, abstract: "Abstract" } },
     authors: [{ kind: "external", externalName: "Ana Torres", authorOrder: 1 }],
@@ -105,18 +106,6 @@ beforeAll(async () => {
   admin = login.headers.get("set-cookie")!.split(";")[0]!;
 });
 
-// Every test file shares one database, and other files clear tables such as event,
-// so remove the rows that hold restrict references before they run.
-afterAll(async () => {
-  const papers = db.selectFrom("conference_paper").select("publicationId").where("eventId", "=", eventId);
-  await db.deleteFrom("publication").where("id", "in", papers).execute();
-  const lines = db.selectFrom("research_line").select("id").where("groupId", "=", groupId);
-  await db.deleteFrom("project").where("researchLineId", "in", lines).execute();
-  await db.deleteFrom("research_group").where("id", "=", groupId).execute();
-  await db.deleteFrom("event").where("id", "=", eventId).execute();
-  await db.deleteFrom("member").where("email", "=", ADMIN).execute();
-});
-
 describe("admin create", () => {
   test("stores a research line", async () => {
     const id = await created(await send("POST", "/admin/research-lines", researchLineBody(groupId)));
@@ -161,6 +150,43 @@ describe("admin create", () => {
   test("an unknown software or equipment item is not_found", async () => {
     expect((await send("GET", "/admin/group/software/999999")).status).toBe(404);
     expect((await send("GET", "/admin/group/equipment/999999")).status).toBe(404);
+  });
+
+  test("clears a software link with null", async () => {
+    const translations = {
+      es: { name: "Visor", description: "Muestra" },
+      en: { name: "Viewer", description: "Shows" },
+    };
+    const id = await created(
+      await send("POST", "/admin/group/software", { groupId, translations, moreInfo: "https://example.test/viewer" }),
+    );
+
+    expect((await send("PUT", `/admin/group/software/${id}`, { translations, moreInfo: null })).status).toBe(200);
+    expect((await read<{ moreInfo: string | null }>(`/admin/group/software/${id}`)).moreInfo).toBeNull();
+  });
+
+  test("rejects a software link that is not http or https", async () => {
+    const translations = {
+      es: { name: "Visor", description: "Muestra" },
+      en: { name: "Viewer", description: "Shows" },
+    };
+    const bad = ["www.example.test", "javascript:alert(1)", ""];
+    const responses = await Promise.all(
+      bad.map((moreInfo) => send("POST", "/admin/group/software", { groupId, translations, moreInfo })),
+    );
+    expect(responses.map((res) => res.status)).toEqual([400, 400, 400]);
+  });
+
+  test("rejects a DOI with a resolver prefix and a date that is not YYYY-MM-DD", async () => {
+    const withResolver = { ...publicationBody("Con resolver"), doi: "https://doi.org/10.1016/j.jmmm.2018.08.072" };
+    expect((await send("POST", "/admin/publications", withResolver)).status).toBe(400);
+    const bad = ["2026-5-1", "2026-05-01T00:00:00.000Z", "2026-02-30"];
+    const responses = await Promise.all(
+      bad.map((publishedAt) => send("POST", "/admin/publications", { ...publicationBody("Fecha"), publishedAt })),
+    );
+    expect(responses.map((res) => res.status)).toEqual([400, 400, 400]);
+    const bare = { ...publicationBody("Con DOI"), doi: "10.1016/j.jmmm.2018.08.072" };
+    expect((await send("POST", "/admin/publications", bare)).status).toBe(201);
   });
 
   test("rejects software without a name, which the database requires", async () => {

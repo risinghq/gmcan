@@ -32,12 +32,13 @@ API tests live in [`apps/api/test`](../apps/api/test) and run with
 `bun run test:api`. [`test/setup.ts`](../apps/api/test/setup.ts), preloaded by
 [`bunfig.toml`](../apps/api/bunfig.toml), binds `DB` to an in-memory SQLite
 database with the migrations applied and the lookup tables seeded, and `STORAGE`
-to an in-memory bucket. Both are fakes in
-[`test/platform.ts`](../apps/api/test/platform.ts) that cover only the binding
-calls the code makes, so tests need no Cloudflare runtime. The D1 fake runs a
-batch in one transaction and refuses more than 100 bound parameters, as D1 does.
-Write new API tests the same way: call the service or the route, and assert on
-the stored result.
+to an in-memory bucket. The script runs files with `--parallel`, which gives
+each file its own database and bucket, so a test file needs no cleanup for the
+next. Both are fakes in [`test/platform.ts`](../apps/api/test/platform.ts) that
+cover only the binding calls the code makes, so tests need no Cloudflare
+runtime. The D1 fake runs a batch in one transaction and refuses more than 100
+bound parameters, as D1 does. Write new API tests the same way: call the service
+or the route, and assert on the stored result.
 
 Store fixture passwords with `storedPasswordHash` from
 [`test/fixtures.ts`](../apps/api/test/fixtures.ts). A production-cost scrypt

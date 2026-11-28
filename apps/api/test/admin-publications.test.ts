@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import type { AdminPublication, PublicationWrite } from "@gmcan/contracts/admin";
 
@@ -90,15 +90,6 @@ beforeAll(async () => {
   admin = login.headers.get("set-cookie")!.split(";")[0]!;
 });
 
-// Test files share one database: drop the rows that hold restrict references to the event and university.
-afterAll(async () => {
-  const authored = db.selectFrom("publication_author").select("publicationId").where("memberId", "=", adminId);
-  await db.deleteFrom("publication").where("id", "in", authored).execute();
-  await db.deleteFrom("event").where("id", "=", eventId).execute();
-  await db.deleteFrom("university").where("id", "=", universityId).execute();
-  await db.deleteFrom("member").where("id", "=", adminId).execute();
-});
-
 describe("admin publications", () => {
   test("a created conference paper reads back with every locale and its byline in order", async () => {
     const body = paper();
@@ -109,11 +100,11 @@ describe("admin publications", () => {
 
   test("a thesis keeps its university and kind", async () => {
     const subtype = { kindCode: "thesis", thesis: { universityId, thesisKindCode: "masters" } } as const;
-    const id = await create(paper({ subtype, doi: undefined }));
+    const id = await create(paper({ subtype, doi: null }));
 
     const publication = await read(id);
     expect(publication.subtype).toEqual(subtype);
-    expect(publication.doi).toBeUndefined();
+    expect(publication.doi).toBeNull();
   });
 
   test("an update replaces the translations, subtype and byline", async () => {

@@ -469,7 +469,7 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
 
   return {
     id: publication.id,
-    doi: publication.doi ?? undefined,
+    doi: publication.doi,
     publishedAt: publication.publishedAt,
     createdAt: publication.createdAt,
     updatedAt: publication.updatedAt,
@@ -486,7 +486,7 @@ export async function createPublication(data: PublicationWrite) {
   const results = await atomic([
     db.insertInto("publication").values({
       kindCode: data.subtype.kindCode,
-      doi: data.doi || null,
+      doi: data.doi,
       publishedAt: data.publishedAt,
       createdAt: now,
       updatedAt: now,
@@ -547,7 +547,7 @@ export async function updatePublication(id: number, data: PublicationWrite) {
       .updateTable("publication")
       .set({
         kindCode: data.subtype.kindCode,
-        doi: data.doi || null,
+        doi: data.doi,
         publishedAt: data.publishedAt,
         updatedAt: new Date().toISOString(),
       })

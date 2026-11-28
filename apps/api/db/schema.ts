@@ -315,7 +315,7 @@ export interface AssetTable {
 export interface AssetAuditTable {
   id: Generated<number>;
   assetId: number | null;
-  action: string;
+  action: "upload" | "replace" | "soft_delete" | "restore";
   actorId: number | null;
   reason: string | null;
   createdAt: DateString;

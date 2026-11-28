@@ -9,14 +9,16 @@
 5. [Email](email.md): turning on the contact form and password reset mail.
 6. [Database](database.md): migrations, transactions, seed data, tables, news
    search.
-7. [API](api.md): public and admin endpoints, error format.
-8. [Authorization](authorization.md): sessions, roles, permissions, password
+7. [Data contracts](contracts.md): the rules every value obeys, from schema to
+   column to form.
+8. [API](api.md): public and admin endpoints, error format.
+9. [Authorization](authorization.md): sessions, roles, permissions, password
    reset.
-9. [Assets](assets.md): uploads, versions, serving files, private URLs.
-10. [Localization](localization.md): locale selection, translations, adding a
+10. [Assets](assets.md): uploads, versions, serving files, private URLs.
+11. [Localization](localization.md): locale selection, translations, adding a
     locale.
-11. [State](state.md): states that concurrent requests can change, and who moves
+12. [State](state.md): states that concurrent requests can change, and who moves
     them.
-12. [Caching](caching.md): the edge cache of pages and public API reads.
-13. [Measure performance](measure-performance.md): cold and warm time to first
+13. [Caching](caching.md): the edge cache of pages and public API reads.
+14. [Measure performance](measure-performance.md): cold and warm time to first
     byte on throwaway copies of the deployed Workers.

@@ -5,6 +5,8 @@ import {
   MemberTypeCodeSchema,
   PrefixCodeSchema,
   RoleCodeSchema,
+  DateSchema,
+  PasswordSchema,
   TextSchema,
 } from "../public/common.js";
 import { type Translations, translationsOf } from "./content.js";
@@ -17,9 +19,8 @@ export const MemberProfileFieldsSchema = z.object({
   /** The given names, a middle name included. */
   firstName: TextSchema,
   lastName: TextSchema,
-  maternalName: z.string().trim().nullable(),
-  /** A `YYYY-MM-DD` date. */
-  birthDate: z.string().nullable(),
+  maternalName: TextSchema.nullable(),
+  birthDate: DateSchema.nullable(),
   prefixCode: PrefixCodeSchema.nullable(),
   genderCode: GenderCodeSchema.nullable(),
 });
@@ -41,7 +42,7 @@ export interface MemberWrite extends z.infer<typeof MemberAdminFieldsSchema> {
 
 export const MemberCreateFieldsSchema = MemberAdminFieldsSchema.extend({
   dni: TextSchema,
-  password: z.string().min(1),
+  password: PasswordSchema,
 });
 
 export interface MemberCreate extends z.infer<typeof MemberCreateFieldsSchema> {
