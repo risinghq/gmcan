@@ -16,11 +16,13 @@ export function translationsOf<T extends z.ZodType>(schema: T) {
 export const ResearchLineTranslationSchema = z.object({
   name: TextSchema,
   description: TextSchema,
+  systems: TextSchema,
 });
 export type ResearchLineTranslation = z.infer<typeof ResearchLineTranslationSchema>;
 
 export const MethodTranslationSchema = z.object({
   name: TextSchema,
+  summary: TextSchema,
   description: TextSchema,
 });
 export type MethodTranslation = z.infer<typeof MethodTranslationSchema>;
@@ -46,8 +48,16 @@ export function inGroup<S extends z.ZodRawShape>(schema: z.ZodObject<S>) {
 }
 export type InGroup<T> = T & { groupId: number };
 
-export const ResearchLineWriteSchema = z.object({ translations: translationsOf(ResearchLineTranslationSchema) });
-export const MethodWriteSchema = z.object({ translations: translationsOf(MethodTranslationSchema) });
+const LinkedIdsSchema = z.array(z.number().int().positive());
+
+export const ResearchLineWriteSchema = z.object({
+  translations: translationsOf(ResearchLineTranslationSchema),
+  methodIds: LinkedIdsSchema,
+});
+export const MethodWriteSchema = z.object({
+  translations: translationsOf(MethodTranslationSchema),
+  softwareIds: LinkedIdsSchema,
+});
 export const SoftwareWriteSchema = z.object({
   translations: translationsOf(SoftwareTranslationSchema),
   moreInfo: LinkSchema.nullable(),
@@ -69,8 +79,14 @@ function adminContentView<T extends z.ZodType>(translation: T) {
 
 const NamedTextSchema = z.object({ name: z.string(), description: z.string() });
 
-export const AdminResearchLineSchema = adminContentView(NamedTextSchema).extend({ asset: z.string().nullable() });
-export const AdminMethodSchema = adminContentView(NamedTextSchema).extend({ asset: z.string().nullable() });
+export const AdminResearchLineSchema = adminContentView(NamedTextSchema.extend({ systems: z.string() })).extend({
+  asset: z.string().nullable(),
+  methodIds: z.array(z.number()),
+});
+export const AdminMethodSchema = adminContentView(NamedTextSchema.extend({ summary: z.string() })).extend({
+  asset: z.string().nullable(),
+  softwareIds: z.array(z.number()),
+});
 export const AdminSoftwareSchema = adminContentView(NamedTextSchema).extend({ moreInfo: z.string().nullable() });
 export const AdminEquipmentSchema = PublicEquipmentSchema;
 

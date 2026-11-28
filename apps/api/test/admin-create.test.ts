@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 
-import type { AdminPublication, PublicationWrite } from "@gmcan/contracts/admin";
+import type { AdminPublication, AdminResearchLine, PublicationWrite } from "@gmcan/contracts/admin";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
@@ -46,6 +46,7 @@ function publicationBody(title: string): PublicationWrite {
     subtype: { kindCode: "conference_paper", conferencePaper: { eventId } },
     translations: { es: { title, abstract: "Resumen" }, en: { title, abstract: "Abstract" } },
     authors: [{ kind: "external", externalName: "Ana Torres", authorOrder: 1 }],
+    researchLineIds: [],
   };
 }
 
@@ -53,9 +54,10 @@ function researchLineBody(lineGroupId: number) {
   return {
     groupId: lineGroupId,
     translations: {
-      es: { name: "Visión", description: "Percepción" },
-      en: { name: "Vision", description: "Perception" },
+      es: { name: "Visión", description: "Percepción", systems: "Cámaras" },
+      en: { name: "Vision", description: "Perception", systems: "Cameras" },
     },
+    methodIds: [],
   };
 }
 
@@ -118,7 +120,11 @@ describe("admin create", () => {
     const id = await created(
       await send("POST", "/admin/methods", {
         groupId,
-        translations: { es: { name: "Método", description: "Uno" }, en: { name: "Method", description: "One" } },
+        translations: {
+          es: { name: "Método", summary: "Breve", description: "Uno" },
+          en: { name: "Method", summary: "Brief", description: "One" },
+        },
+        softwareIds: [],
       }),
     );
 
@@ -249,16 +255,18 @@ describe("admin update", () => {
     const id = await created(await send("POST", "/admin/research-lines", researchLineBody(groupId)));
 
     const res = await send("PUT", `/admin/research-lines/${id}`, {
-      translations: { es: { name: "Robótica", description: "Brazos" }, en: { name: "Robotics", description: "Arms" } },
+      translations: {
+        es: { name: "Robótica", description: "Brazos", systems: "Aleaciones" },
+        en: { name: "Robotics", description: "Arms", systems: "Alloys" },
+      },
+      methodIds: [],
     });
     expect(res.status).toBe(200);
 
-    const line = await read<{ translations: Record<string, { name: string; description: string }> }>(
-      `/admin/research-lines/${id}`,
-    );
+    const line = await read<AdminResearchLine>(`/admin/research-lines/${id}`);
     expect(line.translations).toEqual({
-      es: { name: "Robótica", description: "Brazos" },
-      en: { name: "Robotics", description: "Arms" },
+      es: { name: "Robótica", description: "Brazos", systems: "Aleaciones" },
+      en: { name: "Robotics", description: "Arms", systems: "Alloys" },
     });
   });
 

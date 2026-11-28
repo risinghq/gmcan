@@ -22,9 +22,9 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../content/forms/content-form-flow";
 import { ContentFormComponent } from "../content/forms/content-form.component";
+import type { NamedOption } from "../content/forms/content.resolvers";
 import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
-import type { ResearchLineOption } from "../dashboard.resolvers";
 import { isOngoing, projectListPath } from "./project-status";
 
 function projectForm() {
@@ -206,7 +206,7 @@ function toProjectWrite(value: ProjectFormValue, statusCode: ProjectStatusCode):
 export default class ProjectPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminProject | null>(null);
   readonly members = input.required<AdminMemberListItem[]>();
-  readonly researchLines = input.required<ResearchLineOption[]>();
+  readonly researchLines = input.required<NamedOption[]>();
 
   private readonly projects = inject(ProjectService);
   private readonly flow = inject(ContentFormFlow);

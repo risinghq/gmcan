@@ -30,6 +30,7 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../content/forms/content-form-flow";
 import { ContentFormComponent } from "../content/forms/content-form.component";
+import type { NamedOption } from "../content/forms/content.resolvers";
 import { RecordSave } from "../content/forms/record-save";
 import { optionalText, requiredText } from "../content/forms/text-fields";
 
@@ -67,6 +68,7 @@ function publicationForm() {
     universityId: new FormControl<number | null>(null),
     thesisKindCode: new FormControl<ThesisKindCode | null>(null),
     authors: new FormArray<AuthorRow>([authorRow()], Validators.required),
+    researchLineIds: new FormControl<number[]>([], { nonNullable: true }),
     translations: localeForm(() => ({ title: requiredText(), abstract: requiredText() })),
   });
 }
@@ -138,6 +140,7 @@ function toPublicationWrite(
     doi: value.doi.trim() || null,
     subtype: toSubtypeWrite(value, kind),
     authors: value.authors.map((row, index) => toAuthorWrite(row, index, candidates)),
+    researchLineIds: value.researchLineIds,
     translations: value.translations,
   };
 }
@@ -267,6 +270,17 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
         </div>
 
         <div class="full-width mt-16">
+          <div class="text-category" id="publication-lines-label">Líneas de investigación</div>
+          <mat-form-field class="form-field">
+            <mat-select formControlName="researchLineIds" multiple aria-labelledby="publication-lines-label">
+              @for (line of researchLines(); track line.id) {
+                <mat-option [value]="line.id">{{ line.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="full-width mt-16">
           <div class="text-category authors-label">Autores <span class="red-text">*</span></div>
           <div class="text-subtitle">
             En el orden de la publicación. Elige un miembro del GMCAN o escribe el nombre del autor tal como aparece en
@@ -367,6 +381,7 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminPublication | null>(null);
   readonly authorCandidates = input.required<AuthorCandidate[]>();
   readonly events = input<PublicEvent[]>([]);
+  readonly researchLines = input<NamedOption[]>([]);
 
   private readonly publications = inject(PublicationService);
   private readonly assets = inject(AssetService);
@@ -416,6 +431,7 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
       eventId: subtype.kindCode === "conference_paper" ? subtype.conferencePaper.eventId : null,
       universityId: subtype.kindCode === "thesis" ? subtype.thesis.universityId : null,
       thesisKindCode: subtype.kindCode === "thesis" ? subtype.thesis.thesisKindCode : null,
+      researchLineIds: item.researchLineIds,
       translations: item.translations,
     });
   }

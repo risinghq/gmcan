@@ -78,9 +78,9 @@ CREATE TABLE "about_translation" ("aboutId" integer not null references "about" 
 
 CREATE TABLE "member_translation" ("memberId" integer not null references "member" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "bio" text not null check (trim("bio") <> ''), constraint "member_translation_pk" primary key ("memberId", "locale"));
 
-CREATE TABLE "research_line_translation" ("researchLineId" integer not null references "research_line" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), "description" text not null check (trim("description") <> ''), constraint "research_line_translation_pk" primary key ("researchLineId", "locale"));
+CREATE TABLE "research_line_translation" ("researchLineId" integer not null references "research_line" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), "description" text not null check (trim("description") <> ''), "systems" text not null check (trim("systems") <> ''), constraint "research_line_translation_pk" primary key ("researchLineId", "locale"));
 
-CREATE TABLE "method_translation" ("methodId" integer not null references "method" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), "description" text not null check (trim("description") <> ''), constraint "method_translation_pk" primary key ("methodId", "locale"));
+CREATE TABLE "method_translation" ("methodId" integer not null references "method" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), "summary" text not null check (trim("summary") <> ''), "description" text not null check (trim("description") <> ''), constraint "method_translation_pk" primary key ("methodId", "locale"));
 
 CREATE TABLE "software_translation" ("softwareId" integer not null references "software" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), "description" text not null check (trim("description") <> ''), constraint "software_translation_pk" primary key ("softwareId", "locale"));
 
@@ -93,6 +93,12 @@ CREATE TABLE "news_translation" ("newsId" integer not null references "news" ("i
 CREATE TABLE "project_translation" ("projectId" integer not null references "project" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "title" text not null check (trim("title") <> ''), "description" text not null check (trim("description") <> ''), constraint "project_translation_pk" primary key ("projectId", "locale"));
 
 CREATE TABLE "project_member" ("projectId" integer not null references "project" ("id") on delete cascade, "memberId" integer not null references "member" ("id") on delete cascade, "createdAt" text not null, "updatedAt" text not null, constraint "project_member_pk" primary key ("projectId", "memberId"));
+
+CREATE TABLE "research_line_method" ("researchLineId" integer not null references "research_line" ("id") on delete cascade, "methodId" integer not null references "method" ("id") on delete cascade, constraint "research_line_method_pk" primary key ("researchLineId", "methodId"));
+
+CREATE TABLE "method_software" ("methodId" integer not null references "method" ("id") on delete cascade, "softwareId" integer not null references "software" ("id") on delete cascade, constraint "method_software_pk" primary key ("methodId", "softwareId"));
+
+CREATE TABLE "publication_research_line" ("publicationId" integer not null references "publication" ("id") on delete cascade, "researchLineId" integer not null references "research_line" ("id") on delete cascade, constraint "publication_research_line_pk" primary key ("publicationId", "researchLineId"));
 
 CREATE TABLE "asset_audit" ("id" integer not null primary key autoincrement, "assetId" integer references "asset" ("id") on delete set null, "action" text not null check ("action" in ('upload','replace','soft_delete')), "actorId" integer references "member" ("id") on delete set null, "reason" text check (trim("reason") <> ''), "createdAt" text not null);
 
@@ -107,6 +113,12 @@ CREATE INDEX "idx_project_status_start" on "project" ("statusCode", "startDate")
 CREATE INDEX "idx_publication_kind_published" on "publication" ("kindCode", "publishedAt");
 
 CREATE INDEX "idx_publication_author_member" on "publication_author" ("memberId");
+
+CREATE INDEX "idx_research_line_method_method" on "research_line_method" ("methodId");
+
+CREATE INDEX "idx_method_software_software" on "method_software" ("softwareId");
+
+CREATE INDEX "idx_publication_research_line_line" on "publication_research_line" ("researchLineId");
 
 CREATE UNIQUE INDEX "news_slug" ON "news" ("slug");
 

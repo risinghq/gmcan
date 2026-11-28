@@ -66,6 +66,7 @@ export const PublicationWriteFieldsSchema = z.object({
   subtype: PublicationSubtypeWriteSchema,
   /** The whole byline. A write replaces the stored authors. */
   authors: z.array(PublicationAuthorWriteSchema).min(1),
+  researchLineIds: z.array(z.number().int().positive()),
 });
 
 export const PublicationWriteSchema = PublicationWriteFieldsSchema.extend({

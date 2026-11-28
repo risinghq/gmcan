@@ -7,8 +7,10 @@ import {
   contentGroupIdResolver,
   equipmentItemResolver,
   methodItemResolver,
+  methodOptionsResolver,
   researchLineItemResolver,
   softwareItemResolver,
+  softwareOptionsResolver,
 } from "@app/dashboard/content/forms/content.resolvers";
 import {
   adminEventsResolver,
@@ -144,28 +146,28 @@ export default [
       {
         path: "add-linea",
         loadComponent: () => import("./content/forms/research-line.page"),
-        resolve: { item: researchLineItemResolver, groupId: contentGroupIdResolver },
+        resolve: { item: researchLineItemResolver, groupId: contentGroupIdResolver, methods: methodOptionsResolver },
         title: "Contenidos - Agregar línea",
         canDeactivate: [canDeactivateGuard],
       },
       {
         path: "edit-linea/:id",
         loadComponent: () => import("./content/forms/research-line.page"),
-        resolve: { item: researchLineItemResolver, groupId: contentGroupIdResolver },
+        resolve: { item: researchLineItemResolver, groupId: contentGroupIdResolver, methods: methodOptionsResolver },
         title: "Contenidos - Editar línea",
         canDeactivate: [canDeactivateGuard],
       },
       {
         path: "add-method",
         loadComponent: () => import("./content/forms/method.page"),
-        resolve: { item: methodItemResolver, groupId: contentGroupIdResolver },
+        resolve: { item: methodItemResolver, groupId: contentGroupIdResolver, software: softwareOptionsResolver },
         title: "Contenidos - Agregar método",
         canDeactivate: [canDeactivateGuard],
       },
       {
         path: "edit-method/:id",
         loadComponent: () => import("./content/forms/method.page"),
-        resolve: { item: methodItemResolver, groupId: contentGroupIdResolver },
+        resolve: { item: methodItemResolver, groupId: contentGroupIdResolver, software: softwareOptionsResolver },
         title: "Contenidos - Editar método",
         canDeactivate: [canDeactivateGuard],
       },
@@ -205,7 +207,11 @@ export default [
       {
         path: "add-article",
         loadComponent: () => import("./publications/publication.page"),
-        resolve: { item: publicationItemResolver, authorCandidates: authorCandidatesResolver },
+        resolve: {
+          item: publicationItemResolver,
+          authorCandidates: authorCandidatesResolver,
+          researchLines: adminResearchLinesResolver,
+        },
         data: { kind: "journal_article" },
         title: "Artículos - Agregar artículo",
         canDeactivate: [canDeactivateGuard],
@@ -213,7 +219,11 @@ export default [
       {
         path: "edit-article/:id",
         loadComponent: () => import("./publications/publication.page"),
-        resolve: { item: publicationItemResolver, authorCandidates: authorCandidatesResolver },
+        resolve: {
+          item: publicationItemResolver,
+          authorCandidates: authorCandidatesResolver,
+          researchLines: adminResearchLinesResolver,
+        },
         data: { kind: "journal_article", pageTitle: publicationEditTitle("Artículos") },
         canDeactivate: [canDeactivateGuard],
       },
@@ -235,7 +245,11 @@ export default [
       {
         path: "add-thesis",
         loadComponent: () => import("./publications/publication.page"),
-        resolve: { item: publicationItemResolver, authorCandidates: authorCandidatesResolver },
+        resolve: {
+          item: publicationItemResolver,
+          authorCandidates: authorCandidatesResolver,
+          researchLines: adminResearchLinesResolver,
+        },
         data: { kind: "thesis" },
         title: "Tesis - Agregar tesis",
         canDeactivate: [canDeactivateGuard],
@@ -243,7 +257,11 @@ export default [
       {
         path: "edit-thesis/:id",
         loadComponent: () => import("./publications/publication.page"),
-        resolve: { item: publicationItemResolver, authorCandidates: authorCandidatesResolver },
+        resolve: {
+          item: publicationItemResolver,
+          authorCandidates: authorCandidatesResolver,
+          researchLines: adminResearchLinesResolver,
+        },
         data: { kind: "thesis", pageTitle: publicationEditTitle("Tesis") },
         canDeactivate: [canDeactivateGuard],
       },
@@ -273,6 +291,7 @@ export default [
           item: publicationItemResolver,
           events: adminEventsResolver,
           authorCandidates: authorCandidatesResolver,
+          researchLines: adminResearchLinesResolver,
         },
         data: { kind: "conference_paper" },
         title: "Resúmenes - Agregar resumen",
@@ -285,6 +304,7 @@ export default [
           item: publicationItemResolver,
           events: adminEventsResolver,
           authorCandidates: authorCandidatesResolver,
+          researchLines: adminResearchLinesResolver,
         },
         data: { kind: "conference_paper", pageTitle: publicationEditTitle("Resúmenes") },
         canDeactivate: [canDeactivateGuard],

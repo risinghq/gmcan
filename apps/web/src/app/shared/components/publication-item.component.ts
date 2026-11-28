@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from "@angular/core";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { PublicationAuthorsComponent } from "@app/shared/components/publication-authors.component";
-import type { ListablePublication, PublicationDisplay } from "@app/shared/publication-display";
+import type { PublicationDisplay } from "@app/shared/publication-display";
 import { SessionService } from "@app/shared/services/session.service";
-import type { PublicationAuthor } from "@gmcan/contracts/public";
+import type { PublicationAuthor, PublicPublication } from "@gmcan/contracts/public";
 
-type ListedPublication = PublicationDisplay<ListablePublication & { authors?: PublicationAuthor[] }>;
+type ListedPublication = PublicationDisplay<
+  Omit<PublicPublication, "createdAt" | "updatedAt"> & { authors?: PublicationAuthor[] }
+>;
 
 /** One publication in a listing: kind, title, venue, DOI, authors, file links and a toggled abstract. */
 @Component({

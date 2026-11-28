@@ -226,14 +226,6 @@ export const PublicMembersApi: Routes<typeof Tables.PublicMembersApi> = {
   },
 };
 
-export const PublicMethodsApi: Routes<typeof Tables.PublicMethodsApi> = {
-  base: "/api/methods",
-  endpoints: {
-    list: { method: "GET", path: "/", base: "/api/methods" },
-    get: { method: "GET", path: "/:id", base: "/api/methods" },
-  },
-};
-
 export const PublicNewsApi: Routes<typeof Tables.PublicNewsApi> = {
   base: "/api/news",
   endpoints: {
@@ -255,12 +247,9 @@ export const PublicPublicationsApi: Routes<typeof Tables.PublicPublicationsApi> 
   },
 };
 
-export const PublicResearchLinesApi: Routes<typeof Tables.PublicResearchLinesApi> = {
-  base: "/api/research-lines",
-  endpoints: {
-    list: { method: "GET", path: "/", base: "/api/research-lines" },
-    get: { method: "GET", path: "/:id", base: "/api/research-lines" },
-  },
+export const PublicResearchApi: Routes<typeof Tables.PublicResearchApi> = {
+  base: "/api/research",
+  endpoints: { get: { method: "GET", path: "/", base: "/api/research" } },
 };
 
 export const PublicSearchApi: Routes<typeof Tables.PublicSearchApi> = {

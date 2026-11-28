@@ -1,12 +1,4 @@
-import type {
-  AboutWrite,
-  EquipmentFields,
-  GroupWrite,
-  InGroup,
-  MethodWrite,
-  ResearchLineWrite,
-  SoftwareWrite,
-} from "@gmcan/contracts/admin";
+import type { AboutWrite, EquipmentFields, GroupWrite, InGroup, SoftwareWrite } from "@gmcan/contracts/admin";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
 
@@ -53,74 +45,6 @@ export async function updateAbout(id: number, data: AboutWrite): Promise<boolean
     ),
   ]);
   return true;
-}
-
-export async function createResearchLine(data: InGroup<ResearchLineWrite>) {
-  const now = new Date().toISOString();
-  const results = await atomic([
-    db.insertInto("research_line").values({ groupId: data.groupId, createdAt: now, updatedAt: now }),
-    db.insertInto("research_line_translation").values(
-      Object.entries(data.translations).map(([locale, tr]) => ({
-        researchLineId: lastInsertId("research_line"),
-        locale,
-        name: tr.name,
-        description: tr.description,
-      })),
-    ),
-  ]);
-  return insertedId(results, 0);
-}
-
-export async function updateResearchLine(id: number, data: ResearchLineWrite) {
-  await atomic([
-    db.deleteFrom("research_line_translation").where("researchLineId", "=", id),
-    db.insertInto("research_line_translation").values(
-      Object.entries(data.translations).map(([locale, row]) => ({
-        researchLineId: id,
-        locale,
-        name: row.name,
-        description: row.description,
-      })),
-    ),
-  ]);
-}
-
-export async function deleteResearchLine(id: number) {
-  await db.deleteFrom("research_line").where("id", "=", id).execute();
-}
-
-export async function createMethod(data: InGroup<MethodWrite>) {
-  const now = new Date().toISOString();
-  const results = await atomic([
-    db.insertInto("method").values({ groupId: data.groupId, createdAt: now, updatedAt: now }),
-    db.insertInto("method_translation").values(
-      Object.entries(data.translations).map(([locale, tr]) => ({
-        methodId: lastInsertId("method"),
-        locale,
-        name: tr.name,
-        description: tr.description,
-      })),
-    ),
-  ]);
-  return insertedId(results, 0);
-}
-
-export async function updateMethod(id: number, data: MethodWrite) {
-  await atomic([
-    db.deleteFrom("method_translation").where("methodId", "=", id),
-    db.insertInto("method_translation").values(
-      Object.entries(data.translations).map(([locale, row]) => ({
-        methodId: id,
-        locale,
-        name: row.name,
-        description: row.description,
-      })),
-    ),
-  ]);
-}
-
-export async function deleteMethod(id: number) {
-  await db.deleteFrom("method").where("id", "=", id).execute();
 }
 
 export async function createSoftware(data: InGroup<SoftwareWrite>) {

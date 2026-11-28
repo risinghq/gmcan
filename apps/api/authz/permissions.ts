@@ -31,6 +31,7 @@ const permissionsByRole: Record<Role, ReadonlySet<Permission>> = {
     "projects.write",
     "publications.read",
     "publications.write",
+    "content.read",
     "account.self.read",
     "account.self.write",
   ]),

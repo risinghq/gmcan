@@ -1,16 +1,12 @@
 import { HOME_NEWS, HOME_PROJECTS, HOME_PUBLICATIONS, type PublicHome } from "@gmcan/contracts/public";
 
 import type { Locale } from "../lib/public-locale.js";
-import {
-  listAboutLocalized,
-  listGroupsLocalized,
-  listPublicMethods,
-  listPublicResearchLines,
-} from "./group/queries.js";
+import { listAboutLocalized, listGroupsLocalized } from "./group/queries.js";
 import { listMembersLocalized } from "./member/queries.js";
 import { listPublicNews } from "./news/queries.js";
 import { listProjectsLocalized } from "./project/queries.js";
 import { countPublicationsByKind, listPublications } from "./publication/queries.js";
+import { listMethodTopics, listResearchLineTopics } from "./research/queries.js";
 
 async function groupPhoto(locale: Locale): Promise<string | null> {
   const [group] = await listGroupsLocalized(locale);
@@ -34,8 +30,8 @@ export async function getHome(locale: Locale): Promise<PublicHome> {
     listPublications(locale, { limit: HOME_PUBLICATIONS }),
     ongoingProjects(locale),
     listPublicNews(locale, { sortBy: "publishedAt", sortOrder: "desc", page: 1, pageSize: HOME_NEWS }),
-    listPublicResearchLines(locale),
-    listPublicMethods(locale),
+    listResearchLineTopics(locale),
+    listMethodTopics(locale),
     groupPhoto(locale),
   ]);
 

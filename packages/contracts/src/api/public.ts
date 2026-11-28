@@ -16,12 +16,13 @@ import {
 } from "../public/email.js";
 import { PublicEventSchema } from "../public/event.js";
 import { PublicAboutSchema, PublicEquipmentSchema, PublicGroupSchema, PublicSoftwareSchema } from "../public/group.js";
-import { PublicGroupTopicSchema, PublicHomeSchema } from "../public/home.js";
+import { PublicHomeSchema } from "../public/home.js";
 import { LookupDataSchema } from "../public/lookup.js";
 import { PublicMemberProfileSchema, PublicMemberSchema } from "../public/member.js";
 import { PublicNewsDetailSchema, PublicNewsListQuerySchema, PublicNewsListResponseSchema } from "../public/news.js";
 import { PublicProjectSchema, PublicProjectsQuerySchema } from "../public/project.js";
 import { PublicPublicationsQuerySchema, PublicPublicationWithAuthorsSchema } from "../public/publication.js";
+import { PublicResearchSchema } from "../public/research.js";
 import { GlobalSearchQuerySchema, GlobalSearchResultsSchema } from "../public/search.js";
 import { SitemapSchema } from "../public/sitemap.js";
 
@@ -61,14 +62,8 @@ export const PublicEventsApi = resource("/api/events", {
   get: { method: "GET", path: "/:id", params, response: PublicEventSchema },
 });
 
-export const PublicResearchLinesApi = resource("/api/research-lines", {
-  list: { method: "GET", path: "/", response: z.array(PublicGroupTopicSchema) },
-  get: { method: "GET", path: "/:id", params, response: PublicGroupTopicSchema },
-});
-
-export const PublicMethodsApi = resource("/api/methods", {
-  list: { method: "GET", path: "/", response: z.array(PublicGroupTopicSchema) },
-  get: { method: "GET", path: "/:id", params, response: PublicGroupTopicSchema },
+export const PublicResearchApi = resource("/api/research", {
+  get: { method: "GET", path: "/", response: PublicResearchSchema },
 });
 
 export const PublicSoftwareApi = resource("/api/software", {
