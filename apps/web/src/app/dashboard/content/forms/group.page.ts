@@ -32,9 +32,15 @@ type GroupSlot = AssetSlot<"research_group">;
     >
       <form [formGroup]="form" class="mt-24">
         <div class="flex-news mb-24">
-          <app-image-field label="Logo del grupo" [current]="group().assets.header" (picked)="pick('header', $event)" />
+          <app-image-field
+            label="Logo del grupo"
+            format="png"
+            [current]="group().assets.header"
+            (picked)="pick('header', $event)"
+          />
           <app-image-field
             label="Logo en negativo"
+            format="png"
             [current]="group().assets.footer"
             (picked)="pick('footer', $event)"
           />

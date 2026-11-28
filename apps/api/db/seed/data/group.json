@@ -23,7 +23,7 @@
     }
   },
   "assets": {
-    "facilities": "group/facilities.png",
+    "facilities": "group/facilities.webp",
     "header": "group/header.png",
     "footer": "group/footer.png"
   }

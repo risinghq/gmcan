@@ -10,6 +10,7 @@ import {
   signal,
 } from "@angular/core";
 
+import { type ImageFormat, shrinkImage } from "../../utils/shrink-image";
 import { IconComponent } from "../icon/icon.component";
 
 @Component({
@@ -46,6 +47,8 @@ export class ImageFieldComponent {
   readonly label = input("Imagen");
   readonly required = input(false, { transform: booleanAttribute });
   readonly current = input<string | null>(null);
+  /** The format a resized upload is stored in; logos stay png. */
+  readonly format = input<ImageFormat>("webp");
   readonly picked = output<File>();
 
   private readonly preview = signal<string | null>(null);
@@ -55,12 +58,12 @@ export class ImageFieldComponent {
     inject(DestroyRef).onDestroy(() => this.revoke());
   }
 
-  pick(event: Event): void {
+  async pick(event: Event): Promise<void> {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file?.type.startsWith("image/")) return;
     this.revoke();
     this.preview.set(URL.createObjectURL(file));
-    this.picked.emit(file);
+    this.picked.emit(await shrinkImage(file, this.format()));
   }
 
   private revoke(): void {
