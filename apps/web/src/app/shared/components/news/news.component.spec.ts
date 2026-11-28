@@ -17,7 +17,6 @@ function newsItem(id: number): PublicNewsListItem {
     summary: "",
     publishedAt: `2024-06-${String(30 - id).padStart(2, "0")}`,
     asset: id % 2 === 0 ? `/assets/news-${id}.webp` : null,
-    priority: null,
     authorId: 1,
     authorSlug: "ana-torres",
     newsKindCode: "research",

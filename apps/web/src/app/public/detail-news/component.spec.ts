@@ -17,7 +17,6 @@ const NEWS: DetailNewsViewModel = {
     summary: "Resumen",
     publishedAt: "2024-06-11",
     asset: null,
-    priority: null,
     authorId: 4,
     authorSlug: "chachi-rojas-ayala",
     newsKindCode: "event",

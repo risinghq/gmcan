@@ -87,7 +87,7 @@ beforeAll(async () => {
 
 describe("admin news", () => {
   test("a created item reads back with every locale", async () => {
-    const body = write({ priority: 3 });
+    const body = write();
     const id = await create(body);
 
     const item = await read(id);
@@ -95,7 +95,6 @@ describe("admin news", () => {
       id,
       statusCode: "published",
       publishedAt: body.publishedAt,
-      priority: 3,
       authorId,
       newsKindCode: "research",
       translations: body.translations,
@@ -103,14 +102,13 @@ describe("admin news", () => {
     });
   });
 
-  test("an update without a priority keeps the stored one", async () => {
-    const id = await create(write({ priority: 5 }));
+  test("an update replaces the translations", async () => {
+    const id = await create(write());
     const changed = write({ translations: { es: text("Cambiada"), en: text("Changed") } });
 
     expect((await send("PUT", `/admin/news/${id}`, changed)).status).toBe(200);
 
     const item = await read(id);
-    expect(item.priority).toBe(5);
     expect(item.translations).toEqual(changed.translations);
   });
 
