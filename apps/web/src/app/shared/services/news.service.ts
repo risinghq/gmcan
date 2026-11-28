@@ -1,10 +1,10 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import type { AdminNews, NewsWrite } from "@gmcan/contracts/admin";
+import type { AdminNewsListQuery, AdminNewsListResponse } from "@gmcan/contracts/admin";
 import type { PublicNewsDetail, PublicNewsListQueryInput, PublicNewsListResponse } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
-import type { AdminNewsListQuery, AdminNewsListResponse } from "../models/admin-list";
 import { GLOBAL } from "./global";
 
 /** Query parameters without the unset ones: HttpClient would send an undefined value as the text "undefined". */

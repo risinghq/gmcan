@@ -1,5 +1,9 @@
-import { type AdminNews, NewsTranslationSchema, NewsWriteFieldsSchema } from "@gmcan/contracts/admin";
-import { NewsKindCodeSchema, NewsStatusCodeSchema } from "@gmcan/contracts/public";
+import {
+  type AdminNews,
+  AdminNewsListQuerySchema,
+  NewsTranslationSchema,
+  NewsWriteFieldsSchema,
+} from "@gmcan/contracts/admin";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -21,16 +25,6 @@ import {
 
 const router = new Hono();
 const IdParam = z.object({ id: z.coerce.number().int().positive() });
-const ListQuery = z.object({
-  q: z.string().trim().optional(),
-  statusCode: NewsStatusCodeSchema.optional(),
-  newsKindCode: NewsKindCodeSchema.optional(),
-  authorId: z.coerce.number().int().optional(),
-  sortBy: z.enum(["publishedAt", "title", "statusCode", "authorName", "categoryName"]).default("publishedAt"),
-  sortOrder: z.enum(["asc", "desc"]).default("desc"),
-  page: z.coerce.number().int().positive().default(1),
-  pageSize: z.coerce.number().int().positive().default(10),
-});
 
 const NewsBody = NewsWriteFieldsSchema.extend({ translations: translationsSchema(NewsTranslationSchema.shape) });
 
@@ -39,7 +33,7 @@ router.use("*", async (c, next) => {
   return requirePermission("news.write")(c, next);
 });
 
-router.get("/", validate("query", ListQuery), async (c) => {
+router.get("/", validate("query", AdminNewsListQuerySchema), async (c) => {
   const locale = c.get("locale");
   const query = c.req.valid("query");
   return c.json(await listAdminNews(locale, query));

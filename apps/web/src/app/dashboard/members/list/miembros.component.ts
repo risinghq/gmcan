@@ -21,10 +21,10 @@ import { PersonComponent } from "@app/shared/components/person.component";
 import { StatusChipComponent } from "@app/shared/components/status-chip.component";
 import { PublishabilityDialogComponent } from "@app/shared/member-publishability/dialog.component";
 import { publishabilityStatus } from "@app/shared/member-publishability/utils";
-import type { AdminMemberListItem } from "@app/shared/models/admin-list";
 import { MemberService } from "@app/shared/services/member.service";
 import { ListTable } from "@app/shared/tables/list-table";
 import { personName } from "@app/shared/utils/person-name";
+import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 
 @Component({
   selector: "app-miembros",

@@ -1,5 +1,6 @@
+import type { MemberPublishability } from "@gmcan/contracts/admin";
+
 import type { StatusTone } from "../components/status-chip.component";
-import type { MemberPublishability } from "../models/member";
 
 export interface PublishabilityStatus {
   tone: StatusTone;

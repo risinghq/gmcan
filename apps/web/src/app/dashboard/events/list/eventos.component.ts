@@ -18,12 +18,12 @@ import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
-import type { AdminPublicationListItem } from "@app/shared/models/admin-list";
 import type { EventItem } from "@app/shared/services/event.service";
 import { EventService } from "@app/shared/services/event.service";
 import { PublicationService } from "@app/shared/services/publication.service";
 import { TabStateService } from "@app/shared/services/tab-state.service";
 import { ListTable, byName } from "@app/shared/tables/list-table";
+import type { AdminPublicationListItem } from "@gmcan/contracts/admin";
 
 @Component({
   selector: "app-eventos",

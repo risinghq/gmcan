@@ -1,10 +1,10 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import type { AdminProject, ProjectWrite } from "@gmcan/contracts/admin";
+import type { AdminProjectListItem } from "@gmcan/contracts/admin";
 import type { PublicProject } from "@gmcan/contracts/public";
 import { Observable } from "rxjs";
 
-import type { AdminProjectListItem } from "../models/admin-list";
 import { GLOBAL } from "./global";
 
 @Injectable({ providedIn: "root" })

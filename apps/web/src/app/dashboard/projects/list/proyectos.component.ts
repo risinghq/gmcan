@@ -26,11 +26,11 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
-import type { AdminProjectListItem } from "@app/shared/models/admin-list";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { ProjectService } from "@app/shared/services/project.service";
 import { TabStateService } from "@app/shared/services/tab-state.service";
 import { ListTable } from "@app/shared/tables/list-table";
+import type { AdminProjectListItem } from "@gmcan/contracts/admin";
 
 import { isOngoing } from "../project-status";
 

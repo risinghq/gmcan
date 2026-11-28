@@ -32,3 +32,21 @@ export interface AdminProject extends ProjectWrite {
   createdAt: string;
   updatedAt: string;
 }
+
+export const AdminProjectMemberListItemSchema = z.object({
+  memberId: z.number(),
+  name: z.string(),
+  photoUrl: z.string().nullable(),
+  photoAlt: z.string(),
+});
+
+export const AdminProjectListItemSchema = ProjectWriteFieldsSchema.omit({ memberIds: true }).extend({
+  id: z.number(),
+  title: z.string(),
+  description: z.string(),
+  startDateLabel: z.string(),
+  members: z.array(AdminProjectMemberListItemSchema),
+});
+
+export type AdminProjectMemberListItem = z.infer<typeof AdminProjectMemberListItemSchema>;
+export type AdminProjectListItem = z.infer<typeof AdminProjectListItemSchema>;

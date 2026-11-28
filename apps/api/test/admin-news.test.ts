@@ -1,6 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
-import type { AdminNews, NewsTranslation, NewsWrite } from "@gmcan/contracts/admin";
+import {
+  type AdminNews,
+  AdminNewsListResponseSchema,
+  type NewsTranslation,
+  type NewsWrite,
+} from "@gmcan/contracts/admin";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
@@ -135,6 +140,20 @@ describe("admin news", () => {
     const pub = await app.request(`/api/news/${slug}`, { headers: { "accept-language": "en" } });
     expect(pub.status).toBe(200);
     expect(await pub.json()).toMatchObject({ id, title: "News" });
+  });
+
+  test("the list matches its contract and filters by author", async () => {
+    const id = await create(write({ statusCode: "draft" }));
+
+    const res = await send("GET", `/admin/news?authorId=${authorId}&statusCode=draft&sortBy=title&sortOrder=asc`);
+    expect(res.status).toBe(200);
+    const list = AdminNewsListResponseSchema.parse(await res.json());
+    expect(list.items.map((item) => item.id)).toContain(id);
+    expect(list.items.every((item) => item.authorId === authorId && item.statusCode === "draft")).toBe(true);
+  });
+
+  test("the list refuses an unknown sort", async () => {
+    expect((await send("GET", "/admin/news?sortBy=priority")).status).toBe(400);
   });
 
   test("a deleted item is not found", async () => {

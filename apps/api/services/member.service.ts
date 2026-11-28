@@ -1,8 +1,10 @@
 import type {
   AdminMember,
+  AdminMemberListItem,
   AuthorCandidate,
   MemberCreate,
   MemberProfileWrite,
+  MemberPublishability,
   MemberWrite,
 } from "@gmcan/contracts/admin";
 import type { Compilable, Expression, RawBuilder, SqlBool } from "kysely";
@@ -12,13 +14,8 @@ import type { MemberTypeCode } from "../db/schema.js";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "../lib/locales.js";
 import { hashPassword } from "../lib/password.js";
 import { type Locale } from "../lib/public-locale.js";
-import type { AdminMemberListItem } from "./admin-list.types.js";
 import { memberFullName, resolveMemberPhotoView, resolveMemberPhotoViews } from "./member-photo.service.js";
-import {
-  memberPublishability,
-  type MemberPublishability,
-  publicLocalizedMemberSelectQuery,
-} from "./member-read-model.js";
+import { memberPublishability, publicLocalizedMemberSelectQuery } from "./member-read-model.js";
 import { listProjectsLocalized } from "./project.service.js";
 import { listPublications } from "./publication.service.js";
 import { newSlug } from "./slug.service.js";

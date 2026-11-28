@@ -21,13 +21,13 @@ import { ImageFieldComponent } from "@app/shared/components/image-field/image-fi
 import { RichTextEditorComponent } from "@app/shared/components/rich-text-editor/rich-text-editor.component";
 import { confirmAction } from "@app/shared/forms/confirm-dialog.component";
 import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
-import type { AdminMemberListItem } from "@app/shared/models/admin-list";
 import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { NewsService } from "@app/shared/services/news.service";
 import { parseLocalDate, toIsoDate } from "@app/shared/utils/date";
 import { personName } from "@app/shared/utils/person-name";
+import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 import type { AdminNews, NewsWrite } from "@gmcan/contracts/admin";
 import type { NewsKindCode, NewsStatusCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";

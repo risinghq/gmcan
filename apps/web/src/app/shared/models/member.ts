@@ -22,11 +22,6 @@ export interface MemberFull extends Member {
   genderCode: "male" | "female" | null;
 }
 
-export interface MemberPublishability {
-  publishable: boolean;
-  missing: string[];
-}
-
 export interface MemberGroup {
   id: number;
   name: string;
