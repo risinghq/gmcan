@@ -1,7 +1,7 @@
 import { Languages } from "@app/shared/models/languages";
 import { describe, expect, it } from "vitest";
 
-import { homeCounters } from "./data";
+import { homeCounters } from "./counters";
 
 const [es, en] = Languages;
 
@@ -12,13 +12,33 @@ function labels(memberCount: number, journal_article: number, thesis: number, co
 
 describe("homeCounters", () => {
   it("names a single item in the singular", () => {
-    expect(labels(1, 1, 1, 1)).toEqual(["1 Miembro", "1 Artículo", "1 Tesis", "1 Resumen"]);
-    expect(labels(1, 1, 1, 1, en)).toEqual(["1 Member", "1 Paper", "1 Thesis", "1 Conference abstract"]);
+    expect(labels(1, 1, 1, 1)).toEqual([
+      "1 investigador o estudiante",
+      "1 artículo en revista indexada",
+      "1 tesis sustentada",
+      "1 ponencia en congreso",
+    ]);
+    expect(labels(1, 1, 1, 1, en)).toEqual([
+      "1 researcher or student",
+      "1 paper in an indexed journal",
+      "1 thesis defended",
+      "1 conference talk",
+    ]);
   });
 
   it("names zero and many in the plural", () => {
-    expect(labels(24, 15, 2, 0)).toEqual(["24 Miembros", "15 Artículos", "2 Tesis", "0 Resúmenes"]);
-    expect(labels(24, 15, 2, 0, en)).toEqual(["24 Members", "15 Papers", "2 Theses", "0 Conference abstracts"]);
+    expect(labels(24, 15, 2, 0)).toEqual([
+      "24 investigadores y estudiantes",
+      "15 artículos en revistas indexadas",
+      "2 tesis sustentadas",
+      "0 ponencias en congresos",
+    ]);
+    expect(labels(24, 15, 2, 0, en)).toEqual([
+      "24 researchers and students",
+      "15 papers in indexed journals",
+      "2 theses defended",
+      "0 conference talks",
+    ]);
   });
 
   it("links each publication count to its own tab", () => {

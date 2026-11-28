@@ -12,12 +12,11 @@ import { listPublicNews } from "./news/queries.js";
 import { listProjectsLocalized } from "./project/queries.js";
 import { countPublicationsByKind, listPublications } from "./publication/queries.js";
 
-async function services(locale: Locale): Promise<string[]> {
+async function groupPhoto(locale: Locale): Promise<string | null> {
   const [group] = await listGroupsLocalized(locale);
-  if (!group) return [];
+  if (!group) return null;
   const [about] = await listAboutLocalized(group.id, locale);
-  if (!about) return [];
-  return [...about.servicesContent.introParagraphs, ...about.servicesContent.items];
+  return about?.asset ?? null;
 }
 
 async function ongoingProjects(locale: Locale) {
@@ -29,17 +28,16 @@ async function ongoingProjects(locale: Locale) {
 }
 
 export async function getHome(locale: Locale): Promise<PublicHome> {
-  const [members, publicationCounts, publications, projects, news, researchLines, methods, serviceLines] =
-    await Promise.all([
-      listMembersLocalized(locale),
-      countPublicationsByKind(),
-      listPublications(locale, { limit: HOME_PUBLICATIONS }),
-      ongoingProjects(locale),
-      listPublicNews(locale, { sortBy: "publishedAt", sortOrder: "desc", page: 1, pageSize: HOME_NEWS }),
-      listPublicResearchLines(locale),
-      listPublicMethods(locale),
-      services(locale),
-    ]);
+  const [members, publicationCounts, publications, projects, news, researchLines, methods, photo] = await Promise.all([
+    listMembersLocalized(locale),
+    countPublicationsByKind(),
+    listPublications(locale, { limit: HOME_PUBLICATIONS }),
+    ongoingProjects(locale),
+    listPublicNews(locale, { sortBy: "publishedAt", sortOrder: "desc", page: 1, pageSize: HOME_NEWS }),
+    listPublicResearchLines(locale),
+    listPublicMethods(locale),
+    groupPhoto(locale),
+  ]);
 
   return {
     memberCount: members.length,
@@ -47,8 +45,9 @@ export async function getHome(locale: Locale): Promise<PublicHome> {
     publications,
     ongoingProjects: projects,
     news: news.items,
+    newsCount: news.total,
     researchLines,
     methods,
-    services: serviceLines,
+    groupPhoto: photo,
   };
 }

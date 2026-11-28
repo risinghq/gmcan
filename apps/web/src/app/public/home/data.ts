@@ -4,41 +4,13 @@ import { ApiClient } from "@app/shared/services/api-client";
 import { GroupService } from "@app/shared/services/group.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { SessionService } from "@app/shared/services/session.service";
-import { dateLabel, dateText } from "@app/shared/utils/date";
-import type { PublicHome, PublicNewsListItem, PublicProject } from "@gmcan/contracts/public";
 import { PublicHomeApi } from "@gmcan/contracts/routes";
 import { firstValueFrom } from "rxjs";
 
-import type { HomeCounter, HomeNewsItem, HomeProyecto, HomeViewModel } from "./types";
-
-type CounterLabels = Record<"members" | "articles" | "theses" | "abstracts", Record<"one" | "other", string>>;
-
-export function homeCounters(
-  home: Pick<PublicHome, "memberCount" | "publicationCounts">,
-  language: { locale: string; counters: CounterLabels },
-): HomeCounter[] {
-  const plural = new Intl.PluralRules(language.locale);
-  const counter = (
-    value: number,
-    labels: Record<"one" | "other", string>,
-    link: string,
-    queryParams?: HomeCounter["queryParams"],
-  ): HomeCounter => ({
-    value,
-    label: plural.select(value) === "one" ? labels.one : labels.other,
-    link,
-    queryParams,
-  });
-  const { counters } = language;
-  const counts = home.publicationCounts;
-
-  return [
-    counter(home.memberCount, counters.members, "/members"),
-    counter(counts.journal_article, counters.articles, "/publications"),
-    counter(counts.thesis, counters.theses, "/publications", { type: "thesis" }),
-    counter(counts.conference_paper, counters.abstracts, "/publications", { type: "conference_paper" }),
-  ];
-}
+import { homeCounters } from "./counters";
+import { homeNewsItem } from "./news-item";
+import { projectCard, publicationCard } from "./recent-work";
+import type { HomeViewModel } from "./types";
 
 @Injectable({ providedIn: "root" })
 export class HomeDataService {
@@ -52,35 +24,24 @@ export class HomeDataService {
       firstValueFrom(this.groupService.getGroup()),
       firstValueFrom(this.api.call(PublicHomeApi.endpoints.get)),
     ]);
-    const newsItems = this.enrichNews(home.news);
+    const language = this.session.language();
+    const display = publicationDisplay(this.lookup, language.locale);
+    const publicationTotal = Object.values(home.publicationCounts).reduce((sum, count) => sum + count, 0);
 
     return {
-      info: group,
-      publicaciones: home.publications.map(publicationDisplay(this.lookup, this.session.language().locale)),
-      proyectos: this.enrichProyectos(home.ongoingProjects),
-      newsItems,
-      featuredNews: newsItems[0] ?? null,
-      linesPreview: home.researchLines.slice(0, 3),
-      metodos: home.methods,
-      counters: homeCounters(home, this.session.language()),
-      aboutUs: home.services,
+      summary: group.summary,
+      counters: homeCounters(home, language),
+      researchLines: home.researchLines.slice(0, 3),
+      methods: home.methods,
+      recentWork: [
+        ...home.ongoingProjects.map((project) => projectCard(project, language)),
+        ...home.publications.map((publication) => publicationCard(display(publication), language)),
+      ],
+      publicationTotal,
+      groupPhoto: home.groupPhoto,
+      groupEmail: group.email,
+      news: home.news.map((item) => homeNewsItem(item, language.locale)),
+      newsTotal: home.newsCount,
     };
-  }
-
-  private enrichProyectos(proyectos: PublicProject[]): HomeProyecto[] {
-    const locale = this.session.language().locale;
-    return proyectos.map((proyecto) => ({
-      ...proyecto,
-      fechaI: dateLabel(proyecto.startDate, "MMMM y", locale),
-    }));
-  }
-
-  private enrichNews(newsItems: PublicNewsListItem[]): HomeNewsItem[] {
-    return newsItems.map((newsItem) => ({
-      ...newsItem,
-      publishedAtLabel: dateText(newsItem.publishedAt, "longDate", this.session.language().locale),
-      newsTypeNameLabel: newsItem.newsKindName,
-      authorNameLabel: newsItem.authorName,
-    }));
   }
 }

@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  padding: 72px var(--page-gutter) 40px;
+  background-color: #0b120c;
+  background-image:
+    linear-gradient(90deg, rgba(5, 10, 6, 0.95) 0%, rgba(5, 10, 6, 0.86) 50%, rgba(5, 10, 6, 0.7) 100%),
+    url("./graphene.avif");
+  background-position: center;
+  background-size: cover;
+  color: #ffffff;
+
+  @media (min-width: 961px) {
+    padding-block: 112px 48px;
+  }
+}
+
+.intro {
+  max-width: 600px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+
+  @media (min-width: 961px) {
+    font-size: 58px;
+  }
+}
+
+.lead {
+  margin: 24px 0 32px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.86);
+
+  @media (min-width: 961px) {
+    font-size: 19px;
+  }
+}
+
+.counters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 56px 0 0;
+  padding: 24px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  list-style: none;
+
+  @media (min-width: 961px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 88px;
+  }
+}
+
+.counters a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.counters strong {
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.counters span {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.counters a:hover span,
+.counters a:focus-visible span {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}

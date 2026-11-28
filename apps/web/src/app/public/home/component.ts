@@ -1,71 +1,57 @@
-import { SlicePipe } from "@angular/common";
-import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { MatCard } from "@angular/material/card";
-import { MatProgressBar } from "@angular/material/progress-bar";
-import { ActivatedRoute, RouterLink } from "@angular/router";
-import { IconComponent } from "@app/shared/components/icon/icon.component";
-import { NewsMetaComponent } from "@app/shared/components/news-meta.component";
-import { ProjectItemComponent } from "@app/shared/components/project-item.component";
-import { ProjectMembersComponent } from "@app/shared/components/project-members.component";
-import { PublicationAuthorsComponent } from "@app/shared/components/publication-authors.component";
-import { PublicationItemComponent } from "@app/shared/components/publication-item.component";
-import { createGroup } from "@app/shared/models/group";
-import { SessionService } from "@app/shared/services/session.service";
-import { EmphasisPipe } from "@app/shared/utils/emphasis";
-import { MoneyPipe } from "@app/shared/utils/money";
-import type { PublicGroup } from "@gmcan/contracts/public";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
-import type { HomeCounter, HomeNewsItem, HomeProyecto, HomePublicacion, HomeViewModel } from "./types";
+import { HomeEngagementComponent } from "./sections/engagement.component";
+import { HomeHeroComponent } from "./sections/hero.component";
+import { HomeMethodsComponent } from "./sections/methods.component";
+import { HomeNewsComponent } from "./sections/news.component";
+import { HomeRecentWorkComponent } from "./sections/recent-work.component";
+import { HomeResearchLinesComponent } from "./sections/research-lines.component";
+import type { HomeViewModel } from "./types";
 
 @Component({
   selector: "app-home",
-  templateUrl: "./component.html",
-  styleUrl: "./component.scss",
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    PublicationAuthorsComponent,
-    PublicationItemComponent,
-    ProjectItemComponent,
-    ProjectMembersComponent,
-    RouterLink,
-    MatProgressBar,
-    MatCard,
-    NewsMetaComponent,
-    IconComponent,
-    SlicePipe,
-    EmphasisPipe,
-    MoneyPipe,
+    HomeEngagementComponent,
+    HomeHeroComponent,
+    HomeMethodsComponent,
+    HomeNewsComponent,
+    HomeRecentWorkComponent,
+    HomeResearchLinesComponent,
   ],
+  template: `
+    @let page = home();
+    <app-home-hero [summary]="page.summary" [counters]="page.counters" />
+    <app-home-research-lines [lines]="page.researchLines" />
+    <app-home-methods class="continued" [methods]="page.methods" />
+    <app-home-recent-work class="band" [cards]="page.recentWork" [publicationTotal]="page.publicationTotal" />
+    <app-home-engagement [photo]="page.groupPhoto" [email]="page.groupEmail" />
+    @if (page.news.length) {
+      <app-home-news class="ruled" [items]="page.news" [total]="page.newsTotal" />
+    }
+  `,
+  styles: `
+    :host {
+      display: block;
+      background: #ffffff;
+    }
+
+    .continued {
+      --section-start: 8px;
+    }
+
+    .band {
+      display: block;
+      border-top: 1px solid var(--rule);
+      background: var(--band);
+    }
+
+    .ruled {
+      display: block;
+      border-top: 1px solid var(--rule);
+    }
+  `,
 })
-export default class HomeComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private session = inject(SessionService);
-
-  language: any = {};
-
-  progress = 100;
-  info: PublicGroup = createGroup();
-  counters: HomeCounter[] = [];
-  linesPreview: HomeViewModel["linesPreview"] = [];
-  newsItems: HomeNewsItem[] = [];
-  featuredNews: HomeNewsItem | null = null;
-  aboutUs: string[] = [];
-  metodos: HomeViewModel["metodos"] = [];
-  publicaciones: HomePublicacion[] = [];
-  proyectos: HomeProyecto[] = [];
-
-  ngOnInit(): void {
-    this.language = this.session.language();
-
-    const home = this.route.snapshot.data["home"] as HomeViewModel;
-    this.info = home.info;
-    this.publicaciones = home.publicaciones;
-    this.proyectos = home.proyectos;
-    this.newsItems = home.newsItems;
-    this.featuredNews = home.featuredNews;
-    this.linesPreview = home.linesPreview;
-    this.metodos = home.metodos;
-    this.counters = home.counters;
-    this.aboutUs = home.aboutUs;
-  }
+export default class HomeComponent {
+  readonly home = input.required<HomeViewModel>();
 }
