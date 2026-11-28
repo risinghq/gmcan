@@ -90,13 +90,13 @@ beforeEach(async () => {
 
 describe("public content", () => {
   test("an unknown item is not_found", async () => {
-    await expectError(await send("GET", "/api/methods/999999"), 404, "not_found");
+    await expectError(await send("GET", "/api/events/999999"), 404, "not_found");
     await expectError(await send("GET", "/api/news/no-such-item"), 404, "not_found");
     await expectError(await send("GET", "/api/members/no-such-member"), 404, "not_found");
   });
 
   test("a malformed parameter is invalid_request with the issues in details", async () => {
-    const res = await send("GET", "/api/methods/abc");
+    const res = await send("GET", "/api/events/abc");
     const { error } = (await res.clone().json()) as { error: { details: unknown } };
     expect(Array.isArray(error.details)).toBe(true);
     await expectError(res, 400, "invalid_request");

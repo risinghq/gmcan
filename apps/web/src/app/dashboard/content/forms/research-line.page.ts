@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { ReactiveFormsModule } from "@angular/forms";
+import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { MatOption } from "@angular/material/core";
+import { MatFormField } from "@angular/material/form-field";
+import { MatSelect } from "@angular/material/select";
 import { ImageFieldComponent } from "@app/shared/components/image-field/image-field.component";
 import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
@@ -11,12 +14,13 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
+import type { NamedOption } from "./content.resolvers";
 import { RecordSave } from "./record-save";
 import { requiredText } from "./text-fields";
 
 @Component({
   selector: "app-research-line-page",
-  imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent],
+  imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent, MatFormField, MatOption, MatSelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./content-form.scss",
   template: `
@@ -38,24 +42,41 @@ import { requiredText } from "./text-fields";
                   Nombre de línea <span class="red-text">*</span>
                 </label>
                 <input class="input-category" [id]="locale + '-name'" formControlName="name" />
-                <label class="text-category" [for]="locale + '-description'">Descripción</label>
+                <label class="text-category" [for]="locale + '-description'">
+                  Descripción <span class="red-text">*</span>
+                </label>
                 <textarea
                   class="input-category"
                   [id]="locale + '-description'"
                   formControlName="description"
                 ></textarea>
+                <label class="text-category" [for]="locale + '-systems'">
+                  Sistemas estudiados <span class="red-text">*</span>
+                </label>
+                <input class="input-category" [id]="locale + '-systems'" formControlName="systems" />
               </fieldset>
             }
           </div>
           <app-image-field [current]="item()?.asset ?? null" (picked)="image.set($event)" />
         </div>
       </form>
+      <div class="full-width mt-16">
+        <div class="text-category" id="line-methods-label">Métodos que usa</div>
+        <mat-form-field class="form-field">
+          <mat-select [formControl]="methodIds" multiple aria-labelledby="line-methods-label">
+            @for (method of methods(); track method.id) {
+              <mat-option [value]="method.id">{{ method.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
     </app-content-form>
   `,
 })
 export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminResearchLine | null>(null);
   readonly groupId = input.required<number>();
+  readonly methods = input.required<NamedOption[]>();
 
   private readonly lines = inject(ResearchLinesService);
   private readonly assets = inject(AssetService);
@@ -63,7 +84,8 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
 
   readonly locales = CONTENT_LOCALES;
   readonly label = localeLabel;
-  readonly form = localeForm(() => ({ name: requiredText(), description: requiredText() }));
+  readonly form = localeForm(() => ({ name: requiredText(), description: requiredText(), systems: requiredText() }));
+  readonly methodIds = new FormControl<number[]>([], { nonNullable: true });
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,
   });
@@ -74,12 +96,15 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   ngOnInit(): void {
     const item = this.item();
     this.record = new RecordSave(item?.id ?? null);
-    if (item) this.form.patchValue(item.translations);
+    if (item) {
+      this.form.patchValue(item.translations);
+      this.methodIds.setValue(item.methodIds);
+    }
     this.form.updateValueAndValidity();
   }
 
   isDirty(): boolean {
-    return this.form.dirty || this.image() !== null;
+    return this.form.dirty || this.methodIds.dirty || this.image() !== null;
   }
 
   save(): Promise<void> {
@@ -87,10 +112,10 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
     return this.flow.run(
       this.saving,
       async () => {
-        const translations = this.form.getRawValue();
+        const body = { translations: this.form.getRawValue(), methodIds: this.methodIds.value };
         const id = await this.record.write(
-          () => this.lines.create({ translations, groupId: this.groupId() }),
-          (savedId) => this.lines.update(savedId, { translations }),
+          () => this.lines.create({ ...body, groupId: this.groupId() }),
+          (savedId) => this.lines.update(savedId, body),
         );
         const image = this.image();
         if (image)
@@ -125,6 +150,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
 
   private settle(): void {
     this.form.markAsPristine();
+    this.methodIds.markAsPristine();
     this.image.set(null);
   }
 }

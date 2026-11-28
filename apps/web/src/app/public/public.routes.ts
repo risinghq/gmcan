@@ -13,6 +13,7 @@ import { globalSearchResolver } from "./global-search/resolver";
 import { homeResolver } from "./home/resolver";
 import { projectsResolver } from "./projects/resolver";
 import { publicationResolver } from "./publication/resolver";
+import { researchResolver } from "./research/resolver";
 
 const newsTitle: Derive<string> = (data) => (data["news"] as DetailNewsViewModel).newsItem.title;
 const memberTitle: Derive<string> = (data) => personName((data["profile"] as PublicMemberProfile).member);
@@ -48,14 +49,14 @@ export default [
           },
           {
             path: "about/research-lines",
-            loadComponent: () => import("./about/lines-investigation/component"),
-            resolve: { lineasProyecto: () => inject(AboutDataService).getLines() },
+            loadComponent: () => import("./research/lines/page.component"),
+            resolve: { research: researchResolver },
             title: pageTitle("linesInvestigation"),
           },
           {
             path: "about/methods",
-            loadComponent: () => import("./about/method/component"),
-            resolve: { methods: () => inject(AboutDataService).getMethods() },
+            loadComponent: () => import("./research/methods/page.component"),
+            resolve: { research: researchResolver },
             title: pageTitle("methods"),
           },
           {

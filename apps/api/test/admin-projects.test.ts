@@ -113,9 +113,10 @@ beforeAll(async () => {
   const line = await send("POST", "/admin/research-lines", {
     groupId,
     translations: {
-      es: { name: "Línea", description: "Descripción" },
-      en: { name: "Line", description: "Description" },
+      es: { name: "Línea", description: "Descripción", systems: "Sistemas" },
+      en: { name: "Line", description: "Description", systems: "Systems" },
     },
+    methodIds: [],
   });
   expect(line.status).toBe(201);
   researchLineId = ((await line.json()) as { id: number }).id;

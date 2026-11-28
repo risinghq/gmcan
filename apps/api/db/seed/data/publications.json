@@ -4,6 +4,7 @@
     "kindCode": "conference_paper",
     "doi": null,
     "publishedAt": "2019-11-18",
+    "researchLineIds": [],
     "translations": {
       "es": {
         "title": "Simulación de curvas M(H) mediante la implementación del algoritmo Metropolis-Hastings basado en el método de cadena de Markov Monte Carlo",
@@ -36,6 +37,7 @@
     "kindCode": "journal_article",
     "doi": "10.1016/j.apsusc.2019.04.001",
     "publishedAt": "2019-01-18",
+    "researchLineIds": [],
     "translations": {
       "es": {
         "title": "Formaldehyde trapping by radical initiated reaction on hydrogenated boron nitride",
@@ -72,6 +74,7 @@
     "kindCode": "journal_article",
     "doi": "10.1039/C8CP05592K",
     "publishedAt": "2018-01-18",
+    "researchLineIds": [],
     "translations": {
       "es": {
         "title": "Doping engineering of thermoelectric transport in BNC heteronanotubes",
@@ -111,6 +114,7 @@
     "kindCode": "journal_article",
     "doi": "10.15446/mo.n58.72149",
     "publishedAt": "2019-01-01",
+    "researchLineIds": [],
     "translations": {
       "es": {
         "title": "ANÁLISIS DE LAS PROPIEDADES ÓPTICAS DE TiO2 ANATASE DOPADO CON N y F EN BASE A CÁLCULOS DE PRIMEROS PRINCIPIOS",
@@ -138,6 +142,7 @@
     "kindCode": "journal_article",
     "doi": "10.1016/j.physleta.2018.09.004",
     "publishedAt": "2018-04-02",
+    "researchLineIds": [3],
     "translations": {
       "es": {
         "title": "Ferromagnetic phases due to competing short- and long-range interactions in the spin-5/2 and spin-2 Blume–Capel model",
@@ -174,6 +179,7 @@
     "kindCode": "journal_article",
     "doi": "10.1039/d0nr03815f",
     "publishedAt": "2020-04-01",
+    "researchLineIds": [2],
     "translations": {
       "es": {
         "title": "Structural properties and thermal stability of multi-walled black phosphorene nanotubes and their operation as temperature driven nanorotors",
@@ -210,6 +216,7 @@
     "kindCode": "journal_article",
     "doi": "10.1016/j.matchemphys.2022.125936",
     "publishedAt": "2022-01-15",
+    "researchLineIds": [1],
     "translations": {
       "es": {
         "title": "An atomistic study on the structural and thermodynamic properties of Al–Fe bimetallic nanoparticles during melting and solidification: The role of size and composition",
@@ -249,6 +256,7 @@
     "kindCode": "journal_article",
     "doi": "10.1007/s10751-021-01758-y",
     "publishedAt": "2021-01-10",
+    "researchLineIds": [],
     "translations": {
       "es": {
         "title": "Nanostructured FeNiZrB powders synthesized by high-energy ball milling: structural and hyperfine characterizations",
@@ -297,6 +305,7 @@
     "kindCode": "journal_article",
     "doi": "10.15446/mo.n62.88422",
     "publishedAt": "2021-01-20",
+    "researchLineIds": [2],
     "translations": {
       "es": {
         "title": "Shape and size effects of the pore on the mechanical properties of nanoporous graphene membranes",
@@ -330,6 +339,7 @@
     "kindCode": "journal_article",
     "doi": "10.15381/iigeo.v23i45.18060",
     "publishedAt": "2020-01-20",
+    "researchLineIds": [],
     "translations": {
       "es": {
         "title": "Efectos de la transformación de fases con respecto a la orientación y velocidad en el nanocable de cobre deformados por tracción",
@@ -357,6 +367,7 @@
     "kindCode": "journal_article",
     "doi": "10.1016/j.matchar.2019.01.036",
     "publishedAt": "2019-01-20",
+    "researchLineIds": [],
     "translations": {
       "es": {
         "title": "Fe50Ni50 synthesized by high energy ball milling: A systematic study using X-ray diffraction, EXAFS and Mössbauer methods",
@@ -405,6 +416,7 @@
     "kindCode": "journal_article",
     "doi": "10.1016/j.jmmm.2020.167654",
     "publishedAt": "2021-01-01",
+    "researchLineIds": [3],
     "translations": {
       "es": {
         "title": "Weakly interacting ultra-fine Fe nanoparticles embedded in Yb metallic matrix",
@@ -435,6 +447,7 @@
     "kindCode": "journal_article",
     "doi": "10.1016/j.jmmm.2018.08.072",
     "publishedAt": "2019-01-01",
+    "researchLineIds": [],
     "translations": {
       "es": {
         "title": "Aperiodic exchange modulation effect on the specific heat in the Kondo necklace model",
@@ -471,6 +484,7 @@
     "kindCode": "thesis",
     "doi": null,
     "publishedAt": "2019-07-19",
+    "researchLineIds": [],
     "translations": {
       "es": {
         "title": "Análisis de las propiedades ópticas del TiO2 anatase dopado con N y F, por medio de cálculos DFT",
@@ -498,6 +512,7 @@
     "kindCode": "journal_article",
     "doi": "10.1088/1361-648X/acd31a",
     "publishedAt": "2023-05-15",
+    "researchLineIds": [1],
     "translations": {
       "es": {
         "title": "Influence of shell thickness on the thermal stability and melting-like behavior of Al@ Fe core–shell nanoparticles from atomistic simulations: a structural and dynamic description",
@@ -534,6 +549,7 @@
     "kindCode": "journal_article",
     "doi": "10.1007/s13538-023-01365-y",
     "publishedAt": "2023-10-02",
+    "researchLineIds": [3],
     "translations": {
       "es": {
         "title": "Monte Carlo Study of the Influence of Dipole Interaction and Magnetic Anisotropy in Monodisperse and Nanochains Systems to Improve the Effects of Magnetic Hyperthermia",
@@ -570,6 +586,7 @@
     "kindCode": "thesis",
     "doi": null,
     "publishedAt": "2020-06-23",
+    "researchLineIds": [],
     "translations": {
       "es": {
         "title": "Efectos del dopaje y la temperatura sobre las propiedades térmicas de hetero-estructuras de C/BN y su potencial uso como sensor ambiental del formaldehído",
@@ -597,6 +614,7 @@
     "kindCode": "journal_article",
     "doi": "10.1088/1361-651X/ad332f",
     "publishedAt": "2024-03-04",
+    "researchLineIds": [1],
     "translations": {
       "es": {
         "title": "The composition effect on the structural and thermodynamic properties of Cu–Ag–Au ternary nanoalloys: a study via molecular dynamics approach",

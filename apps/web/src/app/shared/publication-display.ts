@@ -2,7 +2,7 @@ import type { LookupService } from "@app/shared/services/lookup.service";
 import { dateLabel } from "@app/shared/utils/date";
 import type { PublicPublication } from "@gmcan/contracts/public";
 
-export type ListablePublication = Omit<PublicPublication, "createdAt" | "updatedAt">;
+export type ListablePublication = Pick<PublicPublication, "publishedAt" | "kindCode" | "subtype">;
 
 export type PublicationDisplay<T extends ListablePublication = ListablePublication> = T & {
   date: string;

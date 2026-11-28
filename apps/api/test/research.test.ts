@@ -1,0 +1,232 @@
+import { beforeAll, describe, expect, test } from "bun:test";
+
+import type { AdminMethod, AdminPublication, AdminResearchLine } from "@gmcan/contracts/admin";
+import type { PublicResearch } from "@gmcan/contracts/public";
+
+import { app } from "../app.js";
+import { db } from "../db/client.js";
+import { storedPasswordHash } from "./fixtures.js";
+
+const PASSWORD = "correct horse battery";
+const ADMIN = "research.admin@example.test";
+const RESEARCHER = "research.member@example.test";
+const SEEDED_AT = "2026-01-01T00:00:00.000Z";
+
+let admin = "";
+let researcher = "";
+let adminId = 0;
+let groupId = 0;
+let eventId = 0;
+
+async function send(method: string, path: string, body?: unknown, cookie = admin) {
+  return app.request(path, {
+    method,
+    headers: { "content-type": "application/json", cookie },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+async function created(res: Response): Promise<number> {
+  expect(res.status).toBe(201);
+  return ((await res.json()) as { id: number }).id;
+}
+
+async function read<T>(path: string, headers: Record<string, string> = { cookie: admin }): Promise<T> {
+  const res = await app.request(path, { headers });
+  expect(res.status).toBe(200);
+  return (await res.json()) as T;
+}
+
+function createSoftware(es: string, en: string) {
+  return send("POST", "/admin/group/software", {
+    groupId,
+    translations: { es: { name: es, description: es }, en: { name: en, description: en } },
+    moreInfo: null,
+  }).then(created);
+}
+
+function createMethod(name: string, softwareIds: number[]) {
+  return send("POST", "/admin/methods", {
+    groupId,
+    translations: {
+      es: { name, summary: `${name} calcula`, description: `${name} fundamento` },
+      en: { name, summary: `${name} computes`, description: `${name} basis` },
+    },
+    softwareIds,
+  }).then(created);
+}
+
+function createLine(name: string, methodIds: number[]) {
+  return send("POST", "/admin/research-lines", {
+    groupId,
+    translations: {
+      es: { name, description: `${name} descripción`, systems: "Óxidos" },
+      en: { name, description: `${name} description`, systems: "Oxides" },
+    },
+    methodIds,
+  }).then(created);
+}
+
+function createPublication(title: string, researchLineIds: number[]) {
+  return send("POST", "/admin/publications", {
+    publishedAt: "2026-05-01",
+    doi: null,
+    subtype: { kindCode: "conference_paper", conferencePaper: { eventId } },
+    translations: { es: { title, abstract: "Resumen" }, en: { title, abstract: "Abstract" } },
+    authors: [{ kind: "external", externalName: "Ana Torres", authorOrder: 1 }],
+    researchLineIds,
+  }).then(created);
+}
+
+function createProject(code: string, researchLineId: number, endDate: string | null) {
+  return send("POST", "/admin/projects", {
+    code,
+    fundedAmountMinor: 150000,
+    statusCode: "active",
+    startDate: "2026-03-01",
+    endDate,
+    researchLineId,
+    currencyCode: "pen",
+    fundingSourceCode: "vrip",
+    memberIds: [adminId],
+    translations: {
+      es: { title: `Proyecto ${code}`, description: "Descripción" },
+      en: { title: `Project ${code}`, description: "Description" },
+    },
+  }).then(created);
+}
+
+async function insertMember(dni: string, email: string, roleCode: "administrator" | "researcher") {
+  const member = await db
+    .insertInto("member")
+    .values({
+      dni,
+      slug: `m-${dni}`,
+      email,
+      passwordHash: await storedPasswordHash(PASSWORD),
+      firstName: "Research",
+      lastName: roleCode,
+      maternalName: null,
+      birthDate: null,
+      isActive: 1,
+      roleCode,
+      memberTypeCode: "researcher",
+      prefixCode: null,
+      genderCode: null,
+      createdAt: SEEDED_AT,
+      updatedAt: SEEDED_AT,
+    })
+    .executeTakeFirstOrThrow();
+  return Number(member.insertId);
+}
+
+async function login(email: string) {
+  const res = await app.request("/admin/auth/login", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, password: PASSWORD }),
+  });
+  expect(res.status).toBe(200);
+  return res.headers.get("set-cookie")!.split(";")[0]!;
+}
+
+beforeAll(async () => {
+  adminId = await insertMember("40000301", ADMIN, "administrator");
+  await insertMember("40000302", RESEARCHER, "researcher");
+  const group = await db
+    .insertInto("research_group")
+    .values({
+      slug: "research-test",
+      shortName: "RT",
+      fullName: "Research Test",
+      address: "Av. Universitaria 1801",
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
+      createdAt: SEEDED_AT,
+      updatedAt: SEEDED_AT,
+    })
+    .executeTakeFirstOrThrow();
+  groupId = Number(group.insertId);
+  const event = await db.insertInto("event").defaultValues().executeTakeFirstOrThrow();
+  eventId = Number(event.insertId);
+
+  admin = await login(ADMIN);
+  researcher = await login(RESEARCHER);
+});
+
+describe("research", () => {
+  test("links lines, methods, software, publications and ongoing projects", async () => {
+    const vasp = await createSoftware("VASP", "VASP");
+    const dft = await createMethod("DFT", [vasp]);
+    const monteCarlo = await createMethod("Monte Carlo", []);
+    const line = await createLine("Magnetismo", [monteCarlo, dft]);
+    const unlinked = await createLine("Sin vínculos", []);
+    const paper = await createPublication("Espinelas", [line]);
+    await createPublication("Sin línea", []);
+    await createProject("PRJ-RES-1", line, null);
+    await createProject("PRJ-RES-2", line, "2026-06-01");
+
+    const research = await read<PublicResearch>("/api/research", { "accept-language": "en" });
+
+    expect(research.lines.find((entry) => entry.id === line)).toEqual({
+      id: line,
+      name: "Magnetismo",
+      description: "Magnetismo description",
+      systems: "Oxides",
+      asset: null,
+      methods: [
+        { id: dft, name: "DFT" },
+        { id: monteCarlo, name: "Monte Carlo" },
+      ],
+      publications: [expect.objectContaining({ id: paper, title: "Espinelas", kindCode: "conference_paper" })],
+      ongoingProjects: [{ code: "PRJ-RES-1", title: "Project PRJ-RES-1" }],
+    });
+    expect(research.lines.find((entry) => entry.id === unlinked)).toMatchObject({
+      methods: [],
+      publications: [],
+      ongoingProjects: [],
+    });
+    expect(research.methods.find((entry) => entry.id === dft)).toEqual({
+      id: dft,
+      name: "DFT",
+      summary: "DFT computes",
+      description: "DFT basis",
+      asset: null,
+      lines: [{ id: line, name: "Magnetismo" }],
+      software: [{ id: vasp, name: "VASP" }],
+    });
+  });
+
+  test("admin reads back and replaces the links", async () => {
+    const tool = await createSoftware("Quantum ESPRESSO", "Quantum ESPRESSO");
+    const method = await createMethod("Dinámica molecular", [tool]);
+    const line = await createLine("Superficies", [method]);
+    const publication = await createPublication("Adsorción", [line]);
+
+    expect((await read<AdminMethod>(`/admin/methods/${method}`)).softwareIds).toEqual([tool]);
+    expect((await read<AdminResearchLine>(`/admin/research-lines/${line}`)).methodIds).toEqual([method]);
+    expect((await read<AdminPublication>(`/admin/publications/${publication}`)).researchLineIds).toEqual([line]);
+
+    const cleared = await send("PUT", `/admin/research-lines/${line}`, {
+      translations: {
+        es: { name: "Superficies", description: "Uno", systems: "Metales" },
+        en: { name: "Surfaces", description: "One", systems: "Metals" },
+      },
+      methodIds: [],
+    });
+    expect(cleared.status).toBe(200);
+    expect((await read<AdminResearchLine>(`/admin/research-lines/${line}`)).methodIds).toEqual([]);
+
+    expect((await send("DELETE", `/admin/research-lines/${line}`)).status).toBeLessThan(300);
+    expect((await read<AdminPublication>(`/admin/publications/${publication}`)).researchLineIds).toEqual([]);
+  });
+
+  test("a researcher reads the lines to tag a publication but cannot edit them", async () => {
+    const line = await createLine("Catálisis", []);
+
+    expect(
+      (await read<AdminResearchLine[]>("/admin/research-lines", { cookie: researcher })).map((row) => row.id),
+    ).toContain(line);
+    expect((await send("DELETE", `/admin/research-lines/${line}`, undefined, researcher)).status).toBe(403);
+  });
+});

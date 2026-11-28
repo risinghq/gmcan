@@ -36,9 +36,17 @@ export interface SeedGroup {
   assets: Record<"facilities" | "header" | "footer", string>;
 }
 
-export interface SeedTopic {
+export interface SeedResearchLine {
   id: number;
-  translations: Localized<{ name: string; description: string }>;
+  methodIds: number[];
+  translations: Localized<{ name: string; description: string; systems: string }>;
+  photo: string | null;
+}
+
+export interface SeedMethod {
+  id: number;
+  softwareIds: number[];
+  translations: Localized<{ name: string; summary: string; description: string }>;
   photo: string | null;
 }
 
@@ -125,6 +133,7 @@ interface SeedPublicationBase {
   id: number;
   doi: string | null;
   publishedAt: string;
+  researchLineIds: number[];
   translations: Localized<{ title: string; abstract: string }>;
   authors: SeedAuthor[];
   file: string | null;
@@ -143,8 +152,8 @@ function read<T>(name: string): T {
 
 export const seedData = {
   group: read<SeedGroup>("group"),
-  researchLines: read<SeedTopic[]>("research-lines"),
-  methods: read<SeedTopic[]>("methods"),
+  researchLines: read<SeedResearchLine[]>("research-lines"),
+  methods: read<SeedMethod[]>("methods"),
   software: read<SeedSoftware[]>("software"),
   equipment: read<SeedEquipment[]>("equipment"),
   about: read<SeedAbout>("about"),

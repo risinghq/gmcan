@@ -1,31 +1,46 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { MAT_DIALOG_DATA, MatDialogClose } from "@angular/material/dialog";
-
-export interface MethodPreview {
-  name: string;
-  description: string;
-  image: string | null;
-}
+import { MethodEntryComponent } from "@app/public/research/methods/method-entry.component";
+import { IconComponent } from "@app/shared/components/icon/icon.component";
+import type { PublicMethod } from "@gmcan/contracts/public";
 
 @Component({
   selector: "app-method-preview-dialog",
-  imports: [MatDialogClose],
+  imports: [MatDialogClose, IconComponent, MethodEntryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "../../../public/about/method/component.scss",
   template: `
-    <div class="card-methods">
-      <div class="methods-text-div">
-        @if (data.image; as image) {
-          <img class="methods-img" [src]="image" alt="" />
-        }
-        <div class="page-title">{{ data.name }}</div>
-        <div class="page-rule"></div>
-        <div class="page-body" [innerHTML]="data.description"></div>
-      </div>
-    </div>
-    <div class="outside" [mat-dialog-close]="false">X</div>
+    <button type="button" class="close" aria-label="Cerrar vista previa" [mat-dialog-close]="false">
+      <app-icon name="x" />
+    </button>
+    <app-method-entry [method]="method" />
+  `,
+  styles: `
+    :host {
+      position: relative;
+      display: block;
+      padding: 8px 40px 40px;
+    }
+
+    .close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: var(--radius);
+      background: none;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+
+    .close:hover {
+      background: var(--band);
+    }
   `,
 })
 export class MethodPreviewDialog {
-  readonly data = inject<MethodPreview>(MAT_DIALOG_DATA);
+  readonly method = inject<PublicMethod>(MAT_DIALOG_DATA);
 }

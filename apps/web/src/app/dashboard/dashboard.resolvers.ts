@@ -1,6 +1,5 @@
 import { inject } from "@angular/core";
 import { ResolveFn } from "@angular/router";
-import { primaryName } from "@app/shared/forms/locale-form";
 import type { Derive } from "@app/shared/routing/derived-data";
 import { EventService } from "@app/shared/services/event.service";
 import { MemberService } from "@app/shared/services/member.service";
@@ -16,7 +15,7 @@ import type { AdminMember, AdminNews, AdminProject, AdminPublication, AuthorCand
 import type { PublicEvent } from "@gmcan/contracts/public";
 import { map } from "rxjs";
 
-import { byId } from "./content/forms/content.resolvers";
+import { type NamedOption, byId, toOptions } from "./content/forms/content.resolvers";
 
 export type ToolbarBadge = {
   label: string;
@@ -34,15 +33,8 @@ export const authorCandidatesResolver: ResolveFn<AuthorCandidate[]> = () => inje
 
 export const adminEventsResolver: ResolveFn<PublicEvent[]> = () => inject(EventService).listAdmin();
 
-export interface ResearchLineOption {
-  id: number;
-  name: string;
-}
-
-export const adminResearchLinesResolver: ResolveFn<ResearchLineOption[]> = () =>
-  inject(ResearchLinesService)
-    .listAdmin()
-    .pipe(map((lines) => lines.map(({ id, translations }) => ({ id, name: primaryName(translations) }))));
+export const adminResearchLinesResolver: ResolveFn<NamedOption[]> = () =>
+  inject(ResearchLinesService).listAdmin().pipe(map(toOptions));
 
 export const journalItemResolver: ResolveFn<Journal | null> = (route) => {
   const refs = inject(RefService);

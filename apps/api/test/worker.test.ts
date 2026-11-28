@@ -100,9 +100,9 @@ describe("email", () => {
 
 describe("caching", () => {
   test("public reads may be shared and admin reads may not", async () => {
-    const methods = await app.request("/api/methods");
-    expect(methods.status).toBe(200);
-    expect(methods.headers.get("cache-control")).toBe("public, max-age=60");
+    const research = await app.request("/api/research");
+    expect(research.status).toBe(200);
+    expect(research.headers.get("cache-control")).toBe("public, max-age=60");
 
     const admin = await app.request("/admin/account/me");
     expect(admin.status).toBe(401);
@@ -110,7 +110,7 @@ describe("caching", () => {
   });
 
   test("a failed public read is not cacheable", async () => {
-    const res = await app.request("/api/methods/999999");
+    const res = await app.request("/api/events/999999");
     expect(res.status).toBe(404);
     expect(res.headers.get("cache-control")).toBeNull();
   });

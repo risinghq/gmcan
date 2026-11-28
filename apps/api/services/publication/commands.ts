@@ -17,6 +17,7 @@ export async function createPublication(data: PublicationWrite) {
     translationsInsert(publicationId, data.translations),
     subtypeInsert(publicationId, data.subtype),
     authorsInsert(publicationId, data.authors),
+    ...researchLinesInsert(publicationId, data.researchLineIds),
   ]);
   return insertedId(results, 0);
 }
@@ -64,6 +65,15 @@ function authorsInsert(publicationId: PublicationRef, authors: PublicationAuthor
   );
 }
 
+function researchLinesInsert(publicationId: PublicationRef, researchLineIds: number[]) {
+  if (researchLineIds.length === 0) return [];
+  return [
+    db
+      .insertInto("publication_research_line")
+      .values(researchLineIds.map((researchLineId) => ({ publicationId, researchLineId }))),
+  ];
+}
+
 export async function updatePublication(id: number, data: PublicationWrite) {
   await atomic([
     db
@@ -83,12 +93,15 @@ export async function updatePublication(id: number, data: PublicationWrite) {
     translationsInsert(id, data.translations),
     db.deleteFrom("publication_author").where("publicationId", "=", id),
     authorsInsert(id, data.authors),
+    db.deleteFrom("publication_research_line").where("publicationId", "=", id),
+    ...researchLinesInsert(id, data.researchLineIds),
   ]);
 }
 
 export async function deletePublication(id: number) {
   await atomic([
     db.deleteFrom("publication_author").where("publicationId", "=", id),
+    db.deleteFrom("publication_research_line").where("publicationId", "=", id),
     db.deleteFrom("journal_article").where("publicationId", "=", id),
     db.deleteFrom("conference_paper").where("publicationId", "=", id),
     db.deleteFrom("thesis").where("publicationId", "=", id),

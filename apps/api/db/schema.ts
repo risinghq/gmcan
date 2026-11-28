@@ -167,6 +167,7 @@ export interface ResearchLineTranslationTable {
   locale: LocaleCode;
   name: string;
   description: string;
+  systems: string;
 }
 export interface MethodTable {
   id: Generated<number>;
@@ -179,7 +180,20 @@ export interface MethodTranslationTable {
   methodId: number;
   locale: LocaleCode;
   name: string;
+  summary: string;
   description: string;
+}
+export interface ResearchLineMethodTable {
+  researchLineId: number;
+  methodId: number;
+}
+export interface MethodSoftwareTable {
+  methodId: number;
+  softwareId: number;
+}
+export interface PublicationResearchLineTable {
+  publicationId: number;
+  researchLineId: number;
 }
 export interface EquipmentTable {
   id: Generated<number>;
@@ -356,6 +370,9 @@ export interface Database {
   research_line_translation: ResearchLineTranslationTable;
   method: MethodTable;
   method_translation: MethodTranslationTable;
+  research_line_method: ResearchLineMethodTable;
+  method_software: MethodSoftwareTable;
+  publication_research_line: PublicationResearchLineTable;
   equipment: EquipmentTable;
   software: SoftwareTable;
   software_translation: SoftwareTranslationTable;

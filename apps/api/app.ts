@@ -29,11 +29,10 @@ import PublicGroupRoutes from "./routes/public/content/group.js";
 import PublicHomeRoutes from "./routes/public/content/home.js";
 import PublicLookupRoutes from "./routes/public/content/lookup.js";
 import PublicMembersRoutes from "./routes/public/content/members.js";
-import PublicMethodsRoutes from "./routes/public/content/methods.js";
 import PublicNewsRoutes from "./routes/public/content/news.js";
 import PublicProjectsRoutes from "./routes/public/content/projects.js";
 import PublicPublicationsRoutes from "./routes/public/content/publications.js";
-import PublicResearchLinesRoutes from "./routes/public/content/research-lines.js";
+import PublicResearchRoutes from "./routes/public/content/research.js";
 import PublicSearchRoutes from "./routes/public/content/search.js";
 import PublicSitemapRoutes from "./routes/public/content/sitemap.js";
 import PublicSoftwareRoutes from "./routes/public/content/software.js";
@@ -67,8 +66,7 @@ mount(publicContentApi, "/api", [
   PublicMembersRoutes,
   PublicProjectsRoutes,
   PublicEventsRoutes,
-  PublicResearchLinesRoutes,
-  PublicMethodsRoutes,
+  PublicResearchRoutes,
   PublicSoftwareRoutes,
   PublicEquipmentRoutes,
   PublicGroupRoutes,

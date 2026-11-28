@@ -10,7 +10,7 @@ import {
 import { seedEquipment, seedSoftware, seedAbout } from "./seed/infrastructure.js";
 import { seedLocales, seedLookups } from "./seed/lookups.js";
 import { seedMembers } from "./seed/members.js";
-import { seedResearchGroup, seedResearchLines, seedMethods } from "./seed/research.js";
+import { seedResearchGroup, seedResearchLines, seedMethods, seedResearchLinks } from "./seed/research.js";
 
 export async function seed(password: string) {
   await seedLocales();
@@ -28,5 +28,6 @@ export async function seed(password: string) {
   await seedEvents();
   await seedProjects();
   await seedPublications();
+  await seedResearchLinks();
   await seedAssets();
 }

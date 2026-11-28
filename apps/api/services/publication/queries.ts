@@ -16,6 +16,8 @@ import { assetLinks, assetUrl } from "../assets/urls.js";
 
 export interface PublicPublicationFilter {
   id?: number;
+  /** Keeps the publications linked to at least one research line. */
+  onResearchLine?: boolean;
   kindCode?: PublicationKindCode;
   eventId?: number;
   journalId?: number;
@@ -230,6 +232,9 @@ export async function listPublications(
     ]);
 
   if (filter.id) query = query.where("publication.id", "=", filter.id);
+  if (filter.onResearchLine) {
+    query = query.where("publication.id", "in", db.selectFrom("publication_research_line").select("publicationId"));
+  }
   if (filter.kindCode) query = query.where("publication.kindCode", "=", filter.kindCode);
   if (filter.eventId) query = query.where("conference_paper.eventId", "=", filter.eventId);
   if (filter.journalId) query = query.where("journal_article.journalId", "=", filter.journalId);
@@ -407,7 +412,7 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
   const publication = await db.selectFrom("publication").selectAll().where("id", "=", id).executeTakeFirst();
   if (!publication) return null;
 
-  const [translations, subtypes, authors] = await Promise.all([
+  const [translations, subtypes, authors, researchLines] = await Promise.all([
     db
       .selectFrom("publication_translation")
       .select(["locale", "title", "abstract"])
@@ -419,6 +424,12 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
       .select(["authorOrder", "memberId", "externalName"])
       .where("publicationId", "=", id)
       .orderBy("authorOrder")
+      .execute(),
+    db
+      .selectFrom("publication_research_line")
+      .select("researchLineId")
+      .where("publicationId", "=", id)
+      .orderBy("researchLineId")
       .execute(),
   ]);
   const subtype = subtypes.get(id);
@@ -432,6 +443,7 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
     updatedAt: publication.updatedAt,
     subtype,
     authors: authors.map(toAuthorWrite),
+    researchLineIds: researchLines.map((row) => row.researchLineId),
     translations: Object.fromEntries(translations.map((tr) => [tr.locale, { title: tr.title, abstract: tr.abstract }])),
     asset: assetUrl(publication.fileAssetId),
   };

@@ -156,11 +156,20 @@ export const Languages = [
         seeLess: "Ocultar resumen",
       },
     ],
-    linesInvestigationText: [
-      {
-        projects: "Proyectos asociados",
-      },
-    ],
+    researchText: {
+      linesLead:
+        "Líneas unidas por la simulación computacional. Cada una indica los métodos que usa y su producción publicada.",
+      methodsTitle: "Métodos de simulación",
+      methodsLead:
+        "De la escala atómica a la magnética. Para cada método: qué calcula, en qué líneas lo usamos y con qué programas.",
+      methods: "Métodos",
+      systems: "Sistemas estudiados",
+      publications: "Publicaciones de esta línea",
+      ongoingProject: "Proyecto en curso",
+      usedIn: "Lo usamos en",
+      software: "Programas",
+      basis: "Fundamento del método",
+    },
     facilitiesText: [
       {
         title: "Facilidades y recursos",
@@ -359,11 +368,19 @@ export const Languages = [
         seeLess: "See Less",
       },
     ],
-    linesInvestigationText: [
-      {
-        projects: "Associated projects",
-      },
-    ],
+    researchText: {
+      linesLead: "Lines joined by computational simulation. Each lists the methods it uses and its published work.",
+      methodsTitle: "Simulation methods",
+      methodsLead:
+        "From the atomic scale to the magnetic. For each method: what it computes, which lines use it and with which software.",
+      methods: "Methods",
+      systems: "Systems studied",
+      publications: "Publications from this line",
+      ongoingProject: "Ongoing project",
+      usedIn: "Used in",
+      software: "Software",
+      basis: "How the method works",
+    },
     facilitiesText: [
       {
         title: "Facilities and resources",

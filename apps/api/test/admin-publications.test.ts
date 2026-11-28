@@ -37,6 +37,7 @@ function paper(overrides: Partial<PublicationWrite> = {}): PublicationWrite {
       { kind: "registered", memberId: adminId, authorOrder: 1 },
       { kind: "external", externalName: "Ana Torres", authorOrder: 2 },
     ],
+    researchLineIds: [],
     ...overrides,
   };
 }

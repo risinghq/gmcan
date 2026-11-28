@@ -1,42 +1,51 @@
 [
   {
     "id": 1,
+    "methodIds": [1],
     "translations": {
       "es": {
-        "name": "Propiedades Estructurales de Nanopartículas",
-        "description": "Se estudian las diferentes propiedades físicas de las nanopartículas y nanomateriales tanto de sistemas monocomponentes como multicomponentes, prestando especial atención a las propiedades estructurales, térmicas, mecánicas, superficiales , así como las transiciones de fases. Asimismo, evaluamos la estabilidad térmica de estos nanosistemas variando factores como tamaño, composición y patrón de mezcla (orden químico). Además, este tipo de estudios los realizamos mediante el método de simulación de dinámica molecular. Vale mencionar que las aplicaciones de estos sistemas dependen de las propiedades obtenidas."
+        "name": "Propiedades estructurales de nanopartículas",
+        "description": "Estudiamos las propiedades estructurales, térmicas, mecánicas y superficiales de nanopartículas y nanomateriales mono y multicomponentes, con especial atención a las transiciones de fase. Evaluamos su estabilidad térmica variando el tamaño, la composición y el patrón de mezcla (orden químico), mediante simulaciones de dinámica molecular. De estas propiedades dependen sus aplicaciones.",
+        "systems": "Nanoaleaciones Cu–Ag–Au, Al–Fe, core-shell Al@Fe"
       },
       "en": {
-        "name": "Structural Properties of Nanoparticles",
-        "description": "The different physical properties of nanoparticles and nanomaterials of both monocomponent and multicomponent systems are studied, paying special attention to structural, thermal, mechanical and surface properties, as well as phase transitions. Likewise, we evaluate the thermal stability of these nanosystems by varying factors such as size, composition and mixing pattern (chemical order). In addition, we carry out this type of study using the molecular dynamics simulation method. It is worth mentioning that the applications of these systems depend on the properties obtained."
+        "name": "Structural properties of nanoparticles",
+        "description": "We study the structural, thermal, mechanical and surface properties of single- and multi-component nanoparticles and nanomaterials, with particular attention to phase transitions. We evaluate their thermal stability by varying size, composition and mixing pattern (chemical order), using molecular dynamics simulations. Their applications depend on these properties.",
+        "systems": "Cu–Ag–Au and Al–Fe nanoalloys, Al@Fe core-shell"
       }
     },
     "photo": "research-lines/structural-nanoparticles.webp"
   },
   {
     "id": 2,
+    "methodIds": [1, 2],
     "translations": {
       "es": {
-        "name": "Nanosistemas hexagonales tipo-grafeno y tipo-nanotubos de carbono",
-        "description": "En esta línea de investigación estudiamos las propiedades mecánicas y térmicas de nanosistemas hexagonales 2D tipo-grafeno y 1D tipo-nanotubos de carbono (como nitruro de boro, grafano, fosforeno negro, etc). Estos estudios realizamos, por ejemplo, variando la concentración de dopaje o generando defectos estructurales. Por un lado, este tipo de estudios se realizan empleando simulaciones de dinámica molecular. Por otro lado, para el cálculo de propiedades electrónicas y de transporte electrónico de estos nanosistemas hexagonales 2D y 1D realizamos mediante cálculos auto-consistentes DFT. Vale mencionar que las aplicaciones de estos sistemas dependen de las propiedades obtenidas."
+        "name": "Nanosistemas hexagonales tipo grafeno y nanotubos",
+        "description": "Estudiamos las propiedades mecánicas y térmicas de nanosistemas hexagonales 2D tipo grafeno y 1D tipo nanotubos (nitruro de boro, grafano, fosforeno negro), variando la concentración de dopaje o generando defectos estructurales, con dinámica molecular. Las propiedades electrónicas y de transporte las calculamos con DFT autoconsistente.",
+        "systems": "Grafeno nanoporoso, h-BNC, nanotubos de fosforeno negro"
       },
       "en": {
-        "name": "Hexagonal graphene-type and carbon nanotube-type nano-systems",
-        "description": "In this research line, we study the mechanical and thermal properties of 2D graphene-type hexagonal nanosystems and 1D carbon-nanotube type (such as boron nitride, graphane, black phosphorene, etc.). We carry out these studies, for example, by varying the doping concentration or generating structural defects. On the one hand, these types of studies are carried out using molecular dynamics simulations. On the other hand, for the calculation of electronic properties and electronic transport of these 2D and 1D hexagonal nanosystems we performed DFT through self-consistent calculations. It is worth mentioning that the applications of these systems depend on the properties obtained."
+        "name": "Hexagonal graphene-like nanosystems and nanotubes",
+        "description": "We study the mechanical and thermal properties of 2D graphene-like and 1D nanotube-like hexagonal nanosystems (boron nitride, graphane, black phosphorene), varying the doping concentration or introducing structural defects, with molecular dynamics. We compute their electronic and transport properties with self-consistent DFT.",
+        "systems": "Nanoporous graphene, h-BNC, black phosphorene nanotubes"
       }
     },
     "photo": "research-lines/hexagonal-nanosystems.webp"
   },
   {
     "id": 3,
+    "methodIds": [3, 4],
     "translations": {
       "es": {
-        "name": "Nanomagnetismo y aplicaciones de materiales magnéticos",
-        "description": "En esta línea estudiamos las propiedades magnéticas de nanoestructuras magnéticas basadas principalmente en Fe. Sistema de nanopartículas, tipo core-shell, multicapas y aleaciones son estudiadas en función de parámetros controlables como la temperatura y campo magnético aplicado."
+        "name": "Nanomagnetismo y materiales magnéticos",
+        "description": "Estudiamos las propiedades magnéticas de nanoestructuras basadas principalmente en Fe: sistemas de nanopartículas, estructuras core-shell, multicapas y aleaciones, en función de parámetros controlables como la temperatura y el campo magnético aplicado.",
+        "systems": "Nanocadenas de magnetita, nanopartículas de Fe en Yb"
       },
       "en": {
-        "name": "Nanomagnetism and applications of magnetic materials",
-        "description": "In this line, we study the magnetic properties of magnetic nanostructures based mainly on Fe. Nanoparticle system, core-shell type, multilayers and alloys are studied based on controllable parameters such as temperature and applied magnetic field."
+        "name": "Nanomagnetism and magnetic materials",
+        "description": "We study the magnetic properties of mainly Fe-based nanostructures: nanoparticle systems, core-shell structures, multilayers and alloys, as a function of controllable parameters such as temperature and applied magnetic field.",
+        "systems": "Magnetite nanochains, Fe nanoparticles in Yb"
       }
     },
     "photo": "research-lines/nanomagnetism.webp"

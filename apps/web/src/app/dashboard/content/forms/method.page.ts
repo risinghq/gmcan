@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { ReactiveFormsModule } from "@angular/forms";
+import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { MatOption } from "@angular/material/core";
 import { MatDialog } from "@angular/material/dialog";
+import { MatFormField } from "@angular/material/form-field";
+import { MatSelect } from "@angular/material/select";
 import { ImageFieldComponent } from "@app/shared/components/image-field/image-field.component";
 import { RichTextEditorComponent } from "@app/shared/components/rich-text-editor/rich-text-editor.component";
 import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
@@ -9,17 +12,27 @@ import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { AssetService } from "@app/shared/services/asset.service";
 import { MethodsService } from "@app/shared/services/methods.service";
 import type { AdminMethod } from "@gmcan/contracts/admin";
+import type { PublicMethod } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
-import { type MethodPreview, MethodPreviewDialog } from "./method-preview.dialog";
+import type { NamedOption } from "./content.resolvers";
+import { MethodPreviewDialog } from "./method-preview.dialog";
 import { RecordSave } from "./record-save";
 import { requiredText } from "./text-fields";
 
 @Component({
   selector: "app-method-page",
-  imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent, RichTextEditorComponent],
+  imports: [
+    ReactiveFormsModule,
+    ContentFormComponent,
+    ImageFieldComponent,
+    RichTextEditorComponent,
+    MatFormField,
+    MatOption,
+    MatSelect,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./content-form.scss",
   template: `
@@ -40,22 +53,33 @@ import { requiredText } from "./text-fields";
               Nombre del método <span class="red-text">*</span>
             </label>
             <input class="input-category" [id]="locale + '-name'" formControlName="name" />
+            <label class="text-category" [for]="locale + '-summary'"> Resumen <span class="red-text">*</span> </label>
+            <textarea class="input-category" [id]="locale + '-summary'" formControlName="summary"></textarea>
             <div class="field-head">
-              <div class="text-category" [id]="locale + '-description'">
-                Descripción <span class="red-text">*</span>
-              </div>
+              <div class="text-category" [id]="locale + '-description'">Fundamento <span class="red-text">*</span></div>
               <button type="button" class="field-action" (click)="preview(locale)">Vista previa</button>
             </div>
             <app-rich-text-editor formControlName="description" [labelledBy]="locale + '-description'" />
           </fieldset>
         }
       </form>
+      <div class="full-width mt-16">
+        <div class="text-category" id="method-software-label">Programas</div>
+        <mat-form-field class="form-field">
+          <mat-select [formControl]="softwareIds" multiple aria-labelledby="method-software-label">
+            @for (program of software(); track program.id) {
+              <mat-option [value]="program.id">{{ program.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
     </app-content-form>
   `,
 })
 export default class MethodPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminMethod | null>(null);
   readonly groupId = input.required<number>();
+  readonly software = input.required<NamedOption[]>();
 
   private readonly methods = inject(MethodsService);
   private readonly assets = inject(AssetService);
@@ -64,7 +88,8 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
 
   readonly locales = CONTENT_LOCALES;
   readonly label = localeLabel;
-  readonly form = localeForm(() => ({ name: requiredText(), description: requiredText() }));
+  readonly form = localeForm(() => ({ name: requiredText(), summary: requiredText(), description: requiredText() }));
+  readonly softwareIds = new FormControl<number[]>([], { nonNullable: true });
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,
   });
@@ -80,12 +105,15 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   ngOnInit(): void {
     const item = this.item();
     this.record = new RecordSave(item?.id ?? null);
-    if (item) this.form.patchValue(item.translations);
+    if (item) {
+      this.form.patchValue(item.translations);
+      this.softwareIds.setValue(item.softwareIds);
+    }
     this.form.updateValueAndValidity();
   }
 
   isDirty(): boolean {
-    return this.form.dirty || this.image() !== null;
+    return this.form.dirty || this.softwareIds.dirty || this.image() !== null;
   }
 
   pick(file: File): void {
@@ -95,14 +123,17 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
 
   preview(locale: string): void {
     const fields = this.form.getRawValue()[locale];
-    const file = this.image();
-    if (file && !this.imageUrl) this.imageUrl = URL.createObjectURL(file);
-    const data: MethodPreview = {
+    const selected = new Set(this.softwareIds.value);
+    const method: PublicMethod = {
+      id: this.item()?.id ?? 0,
       name: fields?.name ?? "",
+      summary: fields?.summary ?? "",
       description: fields?.description ?? "",
-      image: file ? this.imageUrl : (this.item()?.asset ?? null),
+      asset: this.previewImage(),
+      lines: [],
+      software: this.software().filter((program) => selected.has(program.id)),
     };
-    this.dialog.open(MethodPreviewDialog, { width: "871px", data });
+    this.dialog.open(MethodPreviewDialog, { width: "871px", data: method });
   }
 
   save(): Promise<void> {
@@ -110,10 +141,10 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
     return this.flow.run(
       this.saving,
       async () => {
-        const translations = this.form.getRawValue();
+        const body = { translations: this.form.getRawValue(), softwareIds: this.softwareIds.value };
         const id = await this.record.write(
-          () => this.methods.create({ translations, groupId: this.groupId() }),
-          (savedId) => this.methods.update(savedId, { translations }),
+          () => this.methods.create({ ...body, groupId: this.groupId() }),
+          (savedId) => this.methods.update(savedId, body),
         );
         const image = this.image();
         if (image) await firstValueFrom(this.assets.put({ ownerType: "method", ownerId: id, slot: "photo" }, image));
@@ -139,8 +170,16 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
     );
   }
 
+  private previewImage(): string | null {
+    const file = this.image();
+    if (!file) return this.item()?.asset ?? null;
+    this.imageUrl ??= URL.createObjectURL(file);
+    return this.imageUrl;
+  }
+
   private settle(): void {
     this.form.markAsPristine();
+    this.softwareIds.markAsPristine();
     this.image.set(null);
   }
 

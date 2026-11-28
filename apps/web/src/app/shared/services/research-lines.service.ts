@@ -1,16 +1,12 @@
 import { Injectable, inject } from "@angular/core";
 import type { ResearchLineWrite } from "@gmcan/contracts/admin";
-import { AdminResearchLinesApi, PublicResearchLinesApi } from "@gmcan/contracts/routes";
+import { AdminResearchLinesApi } from "@gmcan/contracts/routes";
 
 import { ApiClient } from "./api-client";
 
 @Injectable({ providedIn: "root" })
 export class ResearchLinesService {
   private api = inject(ApiClient);
-
-  list() {
-    return this.api.call(PublicResearchLinesApi.endpoints.list);
-  }
 
   listAdmin() {
     return this.api.call(AdminResearchLinesApi.endpoints.list);
