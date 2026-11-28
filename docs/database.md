@@ -58,8 +58,8 @@ The migrations insert one row, the content version in `site_state`. The seed
 fills the `locale` table, the lookup tables (genders, prefixes, roles, member,
 publication and news kinds, currencies), the research group, its research lines,
 methods, equipment and software, members, news, journals, universities, events,
-a project and publications, then uploads sample files to R2 and binds them
-([assets](assets.md)).
+a project and publications, then uploads sample files to R2 and points their
+slots at them ([assets](assets.md)).
 
 ```sh
 bun run reset          # the local database and bucket
@@ -88,7 +88,7 @@ table, and the `Database` interface that Kysely uses to type queries. Groups:
 | Content      | `news`, `publication`, `journal_article`, `conference_paper`, `thesis`, `project`, `event`, `journal`, `university`               |
 | Group pages  | `research_group`, `research_line`, `method`, `equipment`, `software`, `about`                                                     |
 | People       | `member`, `session`, `password_reset`, and the links `member_group`, `project_member`, `publication_author`                       |
-| Files        | `asset`, `asset_audit` and one `<owner>_asset` binding table per owner type                                                       |
+| Files        | `asset` and `asset_audit`. An owner points at a file through a `<slot>AssetId` column ([assets](assets.md#owners-and-slots))      |
 | Translations | `<table>_translation` for each table with localized text                                                                          |
 | Search       | `news_fts`, an FTS5 virtual table kept current by triggers. It is not in `schema.ts`; the first migration creates it.             |
 | Site         | `site_state`, one row whose `contentVersion` changes on every admin write ([caching](caching.md#content-version))                 |

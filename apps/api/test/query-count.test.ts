@@ -7,7 +7,7 @@ import { listAdminMembers, searchAuthorPool } from "../services/member.service.j
 import { createNews } from "../services/news.service.js";
 import { countQueries } from "./query-counter.js";
 
-async function insertAsset(owner: { table: "member_asset" | "news_asset"; column: "memberId" | "newsId"; id: number }) {
+async function insertAsset(owner: { table: "member" | "news"; id: number }) {
   const asset = await db
     .insertInto("asset")
     .values({
@@ -25,22 +25,15 @@ async function insertAsset(owner: { table: "member_asset" | "news_asset"; column
     })
     .executeTakeFirstOrThrow();
   await db
-    .insertInto(owner.table)
-    .values({
-      [owner.column]: owner.id,
-      slot: "photo",
-      version: 1,
-      assetId: Number(asset.insertId),
-      actorId: null,
-      reason: "upload",
-      createdAt: "2026-01-01",
-    } as never)
+    .updateTable(owner.table)
+    .set({ photoAssetId: Number(asset.insertId) })
+    .where("id", "=", owner.id)
     .execute();
 }
 
 /* oxlint-disable no-await-in-loop -- foreign-key order and generated IDs require serial writes */
 async function clear() {
-  for (const table of ["session", "news_asset", "member_asset", "news", "asset", "member"] as const) {
+  for (const table of ["session", "news", "member", "asset"] as const) {
     await db.deleteFrom(table).execute();
   }
 }
@@ -76,7 +69,7 @@ async function seed(rows: number) {
         { memberId, locale: "en", bio: "Researcher" },
       ])
       .execute();
-    if (i % 2 === 0) await insertAsset({ table: "member_asset", column: "memberId", id: memberId });
+    if (i % 2 === 0) await insertAsset({ table: "member", id: memberId });
     const newsId = await createNews({
       statusCode: "published",
       publishedAt: "2026-03-01",
@@ -87,7 +80,7 @@ async function seed(rows: number) {
         en: { title: `News ${i}`, summary: "summary", body: "body" },
       },
     });
-    await insertAsset({ table: "news_asset", column: "newsId", id: newsId });
+    await insertAsset({ table: "news", id: newsId });
   }
 }
 

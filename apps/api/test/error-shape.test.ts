@@ -254,10 +254,10 @@ describe("admin assets", () => {
     expect(put.status).toBe(200);
 
     const binding = await db
-      .selectFrom("news_asset")
-      .innerJoin("asset", "asset.id", "news_asset.assetId")
+      .selectFrom("news")
+      .innerJoin("asset", "asset.id", "news.photoAssetId")
       .select(["asset.id", "asset.lifecycleStatus", "asset.sizeBytes"])
-      .where("news_asset.newsId", "=", newsId)
+      .where("news.id", "=", newsId)
       .executeTakeFirstOrThrow();
     expect(binding).toMatchObject({ lifecycleStatus: "active", sizeBytes: 3 });
 
