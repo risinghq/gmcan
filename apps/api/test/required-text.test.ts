@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import { db } from "../db/client.js";
 
@@ -29,11 +29,6 @@ beforeAll(async () => {
     .returning("id")
     .executeTakeFirstOrThrow();
   publicationId = publication.id;
-});
-
-afterAll(async () => {
-  await db.deleteFrom("publication").where("id", "=", publicationId).execute();
-  await db.deleteFrom("research_group").where("id", "=", groupId).execute();
 });
 
 function equipment(fields: { cpu?: string; gpu?: string | null }) {

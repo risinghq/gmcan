@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { db, queryInChunks } from "../db/client.js";
@@ -44,8 +44,6 @@ async function clear() {
     await db.deleteFrom(table).execute();
   }
 }
-
-afterAll(clear);
 
 async function seed(rows: number) {
   await clear();

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import type { AdminPublication, PublicationWrite } from "@gmcan/contracts/admin";
 
@@ -104,18 +104,6 @@ beforeAll(async () => {
   });
   expect(login.status).toBe(200);
   admin = login.headers.get("set-cookie")!.split(";")[0]!;
-});
-
-// Every test file shares one database, and other files clear tables such as event,
-// so remove the rows that hold restrict references before they run.
-afterAll(async () => {
-  const papers = db.selectFrom("conference_paper").select("publicationId").where("eventId", "=", eventId);
-  await db.deleteFrom("publication").where("id", "in", papers).execute();
-  const lines = db.selectFrom("research_line").select("id").where("groupId", "=", groupId);
-  await db.deleteFrom("project").where("researchLineId", "in", lines).execute();
-  await db.deleteFrom("research_group").where("id", "=", groupId).execute();
-  await db.deleteFrom("event").where("id", "=", eventId).execute();
-  await db.deleteFrom("member").where("email", "=", ADMIN).execute();
 });
 
 describe("admin create", () => {

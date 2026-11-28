@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import {
   type AdminNews,
@@ -83,11 +83,6 @@ beforeAll(async () => {
   });
   expect(login.status).toBe(200);
   admin = login.headers.get("set-cookie")!.split(";")[0]!;
-});
-
-afterAll(async () => {
-  await db.deleteFrom("news").where("authorId", "=", authorId).execute();
-  await db.deleteFrom("member").where("email", "=", ADMIN).execute();
 });
 
 describe("admin news", () => {

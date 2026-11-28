@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import type { AdminProject, ProjectTranslation, ProjectWrite } from "@gmcan/contracts/admin";
 
@@ -119,12 +119,6 @@ beforeAll(async () => {
   });
   expect(line.status).toBe(201);
   researchLineId = ((await line.json()) as { id: number }).id;
-});
-
-afterAll(async () => {
-  await db.deleteFrom("project").where("researchLineId", "=", researchLineId).execute();
-  await db.deleteFrom("research_group").where("id", "=", groupId).execute();
-  await db.deleteFrom("member").where("id", "in", [adminId, memberId]).execute();
 });
 
 describe("admin projects", () => {

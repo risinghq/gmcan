@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import type { AdminAbout, AdminGroup, AboutTranslation, GroupTranslation } from "@gmcan/contracts/admin";
 import {
@@ -116,11 +116,6 @@ beforeAll(async () => {
   });
   expect(login.status).toBe(200);
   admin = login.headers.get("set-cookie")!.split(";")[0]!;
-});
-
-afterAll(async () => {
-  await db.deleteFrom("research_group").where("id", "=", groupId).execute();
-  await db.deleteFrom("member").where("email", "=", ADMIN).execute();
 });
 
 describe("admin group", () => {

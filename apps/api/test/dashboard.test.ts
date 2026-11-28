@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { beforeAll, expect, test } from "bun:test";
 
 import { db } from "../db/client.js";
 import { getDashboardSummary } from "../services/dashboard.service.js";
@@ -34,7 +34,6 @@ async function researcherCount() {
 }
 
 beforeAll(() => db.deleteFrom("member").where("email", "in", EMAILS).execute());
-afterAll(() => db.deleteFrom("member").where("email", "in", EMAILS).execute());
 
 test("the dashboard counts active members only", async () => {
   const before = await researcherCount();

@@ -27,7 +27,8 @@
     "migrate": "wrangler d1 migrations apply gmcan --local",
     "migrate:remote": "wrangler d1 migrations apply gmcan --remote",
     "reset": "bun --env-file=../../.env scripts/reset.ts",
-    "reset:remote": "bun --env-file=../../.env scripts/reset.ts --remote"
+    "reset:remote": "bun --env-file=../../.env scripts/reset.ts --remote",
+    "test": "bun test --timeout 60000 --parallel"
   },
   "dependencies": {
     "@gmcan/contracts": "workspace:*",
