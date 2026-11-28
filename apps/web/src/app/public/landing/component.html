@@ -92,7 +92,7 @@
       @if (!inputExpand) {
       <div class="languages">
         <a
-          class="language flex-news"
+          class="language flex-news hit-area"
           [class.active-language]="siteLanguage === 'en'"
           [href]="languageHref('en')"
           hreflang="en"
@@ -101,7 +101,7 @@
           <img class="flag" src="/img/flags/usa.jpg" alt="" />
         </a>
         <a
-          class="language flex-news"
+          class="language flex-news hit-area"
           [class.active-language]="siteLanguage === 'es'"
           [href]="languageHref('es')"
           hreflang="es"
@@ -125,7 +125,7 @@
       </div>
       <button
         type="button"
-        class="search-top-div icon-btn"
+        class="search-top-div icon-btn hit-area"
         [attr.aria-label]="language.searchMobile"
         [attr.aria-expanded]="inputExpand"
         (click)="expandInput()"
@@ -161,7 +161,7 @@
           </div>
           <div class="languages mr-12">
             <a
-              class="language flex-news"
+              class="language flex-news hit-area"
               [class.active-language]="siteLanguage === 'en'"
               [href]="languageHref('en')"
               hreflang="en"
@@ -170,7 +170,7 @@
               <img class="flag" src="/img/flags/usa.jpg" alt="" />
             </a>
             <a
-              class="language flex-news"
+              class="language flex-news hit-area"
               [class.active-language]="siteLanguage === 'es'"
               [href]="languageHref('es')"
               hreflang="es"

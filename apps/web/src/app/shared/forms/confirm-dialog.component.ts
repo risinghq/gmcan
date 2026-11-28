@@ -21,16 +21,20 @@ export interface ConfirmDialogData {
   imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="title-div" mat-dialog-title>
-      <span class="title-mat">{{ data.title }}</span>
-    </div>
+    <h2 class="title-mat" mat-dialog-title>{{ data.title }}</h2>
     <mat-dialog-content class="mat-text-dialog">{{ data.text }}</mat-dialog-content>
     <mat-dialog-actions class="mat-dialog-justify" align="end">
-      <button type="button" class="cancel-button text-link" [mat-dialog-close]="true">{{ data.confirm }}</button>
+      <button type="button" class="text-link tap-target" [mat-dialog-close]="true">{{ data.confirm }}</button>
       <button type="button" class="button" [mat-dialog-close]="false" cdkFocusInitial>
         {{ data.dismiss }}
       </button>
     </mat-dialog-actions>
+  `,
+  styles: `
+    .tap-target {
+      min-width: 44px;
+      min-height: 44px;
+    }
   `,
 })
 export class ConfirmDialogComponent {

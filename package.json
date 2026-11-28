@@ -22,7 +22,7 @@
     "lint": "bun run lint:js && bun run lint:format && bun run secrets",
     "lint:format": "bunx oxfmt --check .",
     "lint:js": "bunx oxlint --deny-warnings .",
-    "styles:classes": "bun scripts/unstyled-classes.ts",
+    "styles:classes": "bun scripts/unstyled-classes.ts && bun scripts/unused-global-classes.ts",
     "secrets": "gitleaks dir --no-banner --redact .",
     "test": "bun run test:api && bun run test:web",
     "test:api": "cd apps/api && bun test --timeout 60000",
