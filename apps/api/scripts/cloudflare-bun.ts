@@ -1,4 +1,4 @@
-// The seed script imports this before the Worker code: it resolves "cloudflare:workers" to
+// The reset script imports this before the Worker code: it resolves "cloudflare:workers" to
 // wrangler's local D1 and R2 emulation. State lives in GMCAN_STATE_DIR, or in .wrangler/state
 // when unset. Tests use the in-process fakes in test/platform.ts instead.
 import { join } from "node:path";
@@ -12,7 +12,6 @@ const OVERRIDABLE = [
   "ASSET_SIGNING_SECRET",
   "EMAIL_FROM",
   "INSTITUTIONAL_EMAIL",
-  "SEED_PASSWORD",
   "SUPPORTED_LOCALES",
   "DEFAULT_LOCALE",
 ] as const;

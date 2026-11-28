@@ -20,7 +20,7 @@ bun run dev
 ```
 
 Open <http://localhost:4200>. Sign in at <http://localhost:4200/login> as
-`admin@gmcan.dev` with the password `bun run setup` printed.
+`admin@gmcan.dev` with the password `password123`, set in `.env`.
 
 ```console
 $ curl -s -H 'Accept-Language: en' 'http://localhost:3000/api/news?pageSize=1'

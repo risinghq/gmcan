@@ -12,7 +12,7 @@ import { seedLocales, seedLookups } from "./seed/lookups.js";
 import { seedMembers } from "./seed/members.js";
 import { seedResearchGroup, seedResearchLines, seedMethods } from "./seed/research.js";
 
-export async function seed() {
+export async function seed(password: string) {
   await seedLocales();
   await seedLookups();
   await seedResearchGroup();
@@ -21,7 +21,7 @@ export async function seed() {
   await seedEquipment();
   await seedSoftware();
   await seedAbout();
-  await seedMembers();
+  await seedMembers(password);
   await seedNews();
   await seedJournals();
   await seedUniversities();
