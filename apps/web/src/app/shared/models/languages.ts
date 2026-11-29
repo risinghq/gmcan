@@ -142,17 +142,8 @@ export const Languages = [
         by: "Por",
       },
     ],
-    detailMemberText: [
-      {
-        back: "Volver",
-        publications: "Publicaciones",
-        preview: "Vista previa",
-        download: "Descargar",
-        abstract: "Resumen",
-        seeMore: "Ver resumen",
-        seeLess: "Ocultar resumen",
-      },
-    ],
+    back: "Volver",
+    profileText: { publications: "Publicaciones", profile: "Perfil" },
     researchText: {
       linesLead:
         "Líneas unidas por la simulación computacional. Cada una indica los métodos que usa y su producción publicada.",
@@ -353,17 +344,8 @@ export const Languages = [
         by: "By",
       },
     ],
-    detailMemberText: [
-      {
-        back: "Back",
-        publications: "Publications",
-        preview: "Preview",
-        download: "Download",
-        abstract: "Abstract",
-        seeMore: "See More",
-        seeLess: "See Less",
-      },
-    ],
+    back: "Back",
+    profileText: { publications: "Publications", profile: "Profile" },
     researchText: {
       linesLead: "Lines joined by computational simulation. Each lists the methods it uses and its published work.",
       methodsTitle: "Simulation methods",

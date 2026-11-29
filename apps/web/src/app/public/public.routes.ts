@@ -3,21 +3,21 @@ import { Routes } from "@angular/router";
 import type { Derive } from "@app/shared/routing/derived-data";
 import { pageTitle } from "@app/shared/routing/page-title";
 import { personName } from "@app/shared/utils/person-name";
-import type { PublicMemberProfile } from "@gmcan/contracts/public";
 
 import { AboutDataService } from "./about/data";
-import { detailMemberResolver } from "./detail-member/resolver";
 import { detailNewsResolver } from "./detail-news/resolver";
 import type { DetailNewsViewModel } from "./detail-news/types";
 import { globalSearchResolver } from "./global-search/resolver";
 import { homeResolver } from "./home/resolver";
+import type { MemberProfile } from "./member/data";
+import { memberProfileResolver } from "./member/resolver";
 import { MembersDataService } from "./members/data";
 import { projectsResolver } from "./projects/resolver";
 import { PublicationsDataService } from "./publications/data";
 import { researchResolver } from "./research/resolver";
 
 const newsTitle: Derive<string> = (data) => (data["news"] as DetailNewsViewModel).newsItem.title;
-const memberTitle: Derive<string> = (data) => personName((data["profile"] as PublicMemberProfile).member);
+const memberTitle: Derive<string> = (data) => personName((data["profile"] as MemberProfile).member);
 const searchTitle: Derive<string> = (_data, route) => route.queryParamMap.get("q") ?? "";
 
 export default [
@@ -93,8 +93,8 @@ export default [
       },
       {
         path: "members/:slug",
-        loadComponent: () => import("./detail-member/component"),
-        resolve: { profile: detailMemberResolver },
+        loadComponent: () => import("./member/page.component"),
+        resolve: { profile: memberProfileResolver },
         data: { pageTitle: memberTitle },
       },
       {
