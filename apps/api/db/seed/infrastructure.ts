@@ -52,9 +52,12 @@ export async function seedAbout() {
       localeRows(about.translations, (locale, text) => ({
         aboutId: about.id,
         locale,
+        lead: text.lead,
         description: text.description,
-        objectivesContent: JSON.stringify(text.objectives),
-        servicesContent: JSON.stringify(text.services),
+        photoCaption: text.photoCaption,
+        objectives: JSON.stringify(text.objectives),
+        servicesLead: text.servicesLead,
+        services: JSON.stringify(text.services),
       })),
     )
     .onConflict((oc) => oc.doNothing())

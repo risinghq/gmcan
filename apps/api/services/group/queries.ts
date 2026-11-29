@@ -1,7 +1,8 @@
 import type { AboutTranslation, AdminAbout, AdminGroup } from "@gmcan/contracts/admin";
-import { AboutSectionSchema, type PublicSoftware } from "@gmcan/contracts/public";
+import { AboutContentSchema, type PublicSoftware } from "@gmcan/contracts/public";
 
 import { db, queryInChunks, readBatch } from "../../db/client.js";
+import type { AboutTranslationTable } from "../../db/schema.js";
 import type { Locale } from "../../lib/public-locale.js";
 import { parseStoredJson } from "../../lib/stored-json.js";
 import { assetUrl } from "../assets/urls.js";
@@ -69,17 +70,16 @@ export async function listGroupsLocalized(locale: Locale) {
   return rows.map((row) => Object.assign(row, { assets: groupAssets(row) }));
 }
 
-interface StoredAboutTranslation {
-  description: string;
-  objectivesContent: string;
-  servicesContent: string;
-}
+type StoredAboutTranslation = Omit<AboutTranslationTable, "aboutId" | "locale">;
 
 function parseAboutTranslation(tr: StoredAboutTranslation, label: string): AboutTranslation {
   return {
+    lead: tr.lead,
     description: tr.description,
-    objectivesContent: parseStoredJson(tr.objectivesContent, AboutSectionSchema, `${label}:objectivesContent`),
-    servicesContent: parseStoredJson(tr.servicesContent, AboutSectionSchema, `${label}:servicesContent`),
+    photoCaption: tr.photoCaption,
+    objectives: parseStoredJson(tr.objectives, AboutContentSchema.shape.objectives, `${label}:objectives`),
+    servicesLead: tr.servicesLead,
+    services: parseStoredJson(tr.services, AboutContentSchema.shape.services, `${label}:services`),
   };
 }
 
@@ -93,9 +93,12 @@ export async function listAboutLocalized(groupId: number, locale: Locale) {
       "about.updatedAt as updatedAt",
       "about.groupId as groupId",
       "about.photoAssetId as photoAssetId",
+      "about_translation.lead as lead",
       "about_translation.description as description",
-      "about_translation.objectivesContent as objectivesContent",
-      "about_translation.servicesContent as servicesContent",
+      "about_translation.photoCaption as photoCaption",
+      "about_translation.objectives as objectives",
+      "about_translation.servicesLead as servicesLead",
+      "about_translation.services as services",
     ])
     .where("about.groupId", "=", groupId)
     .where("about_translation.locale", "=", locale)

@@ -3,10 +3,15 @@ import { z } from "zod";
 import { TextSchema } from "./common.js";
 import { ResearchRefSchema } from "./research.js";
 
-/** A titled block on the about page: lead paragraphs, then a bullet list. */
-export const AboutSectionSchema = z.object({
-  introParagraphs: z.array(TextSchema),
-  items: z.array(TextSchema),
+export const AboutServiceSchema = z.object({ title: TextSchema, description: TextSchema });
+
+export const AboutContentSchema = z.object({
+  lead: TextSchema,
+  description: TextSchema,
+  photoCaption: TextSchema,
+  objectives: z.array(TextSchema),
+  servicesLead: TextSchema,
+  services: z.array(AboutServiceSchema),
 });
 
 export const PublicGroupSchema = z.object({
@@ -25,11 +30,8 @@ export const PublicGroupSchema = z.object({
   updatedAt: z.string(),
 });
 
-export const PublicAboutSchema = z.object({
+export const PublicAboutSchema = AboutContentSchema.extend({
   id: z.number(),
-  description: z.string(),
-  objectivesContent: AboutSectionSchema,
-  servicesContent: AboutSectionSchema,
   asset: z.string().nullable(),
   groupId: z.number(),
   createdAt: z.string(),
@@ -59,7 +61,8 @@ export const PublicEquipmentSchema = z.object({
   updatedAt: z.string(),
 });
 
-export type AboutSection = z.infer<typeof AboutSectionSchema>;
+export type AboutService = z.infer<typeof AboutServiceSchema>;
+export type AboutContent = z.infer<typeof AboutContentSchema>;
 export type PublicGroup = z.infer<typeof PublicGroupSchema>;
 export type PublicAbout = z.infer<typeof PublicAboutSchema>;
 export type PublicSoftware = z.infer<typeof PublicSoftwareSchema>;

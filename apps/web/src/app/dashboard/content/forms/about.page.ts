@@ -9,31 +9,33 @@ import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { AssetService } from "@app/shared/services/asset.service";
 import { GroupService } from "@app/shared/services/group.service";
 import type { AboutTranslation, AdminAbout, Translations } from "@gmcan/contracts/admin";
-import type { AboutSection } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { type AboutPreview, AboutPreviewDialog } from "./about-preview.dialog";
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
+import { ServiceFieldsComponent, serviceList } from "./service-fields.component";
 import { requiredText, textList } from "./text-fields";
 import { TextListComponent } from "./text-list.component";
 
 const EMPTY_ABOUT: AboutTranslation = {
+  lead: "",
   description: "",
-  objectivesContent: { introParagraphs: [], items: [] },
-  servicesContent: { introParagraphs: [], items: [] },
+  photoCaption: "",
+  objectives: [],
+  servicesLead: "",
+  services: [],
 };
-
-function sectionForm(section: AboutSection) {
-  return new FormGroup({ introParagraphs: textList(section.introParagraphs), items: textList(section.items) });
-}
 
 /** The lists vary in length, so each locale's group is built from the saved page rather than patched. */
 function aboutForm(about: AboutTranslation) {
   return new FormGroup({
+    lead: requiredText(about.lead),
     description: requiredText(about.description),
-    objectivesContent: sectionForm(about.objectivesContent),
-    servicesContent: sectionForm(about.servicesContent),
+    photoCaption: requiredText(about.photoCaption),
+    objectives: textList(about.objectives),
+    servicesLead: requiredText(about.servicesLead),
+    services: serviceList(about.services),
   });
 }
 
@@ -41,7 +43,14 @@ type AboutForm = ReturnType<typeof aboutForm>;
 
 @Component({
   selector: "app-about-page",
-  imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent, RichTextEditorComponent, TextListComponent],
+  imports: [
+    ReactiveFormsModule,
+    ContentFormComponent,
+    ImageFieldComponent,
+    RichTextEditorComponent,
+    ServiceFieldsComponent,
+    TextListComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./content-form.scss",
   template: `
@@ -58,6 +67,8 @@ type AboutForm = ReturnType<typeof aboutForm>;
           @let group = form.controls[locale]!;
           <fieldset class="locale-section full-width" [formGroup]="group">
             <legend class="locale-title">{{ label(locale) }}</legend>
+            <label class="text-category" [for]="locale + '-lead'"> Introducción <span class="red-text">*</span> </label>
+            <textarea class="input-category" [id]="locale + '-lead'" formControlName="lead"></textarea>
             <div class="field-head">
               <div class="text-category" [id]="locale + '-description'">
                 Descripción <span class="red-text">*</span>
@@ -65,21 +76,25 @@ type AboutForm = ReturnType<typeof aboutForm>;
               <button type="button" class="field-action" (click)="preview(locale)">Vista previa</button>
             </div>
             <app-rich-text-editor formControlName="description" [labelledBy]="locale + '-description'" />
+            <label class="text-category" [for]="locale + '-caption'">
+              Pie de foto <span class="red-text">*</span>
+            </label>
+            <input class="input-category" [id]="locale + '-caption'" formControlName="photoCaption" />
             <fieldset class="mt-24">
               <legend class="text-category">Objetivos</legend>
-              <app-text-list
-                label="Párrafos introductorios"
-                [list]="group.controls.objectivesContent.controls.introParagraphs"
-              />
-              <app-text-list label="Objetivos" [list]="group.controls.objectivesContent.controls.items" />
+              <app-text-list label="Objetivos" [list]="group.controls.objectives" />
             </fieldset>
             <fieldset class="mt-24">
               <legend class="text-category">Servicios</legend>
-              <app-text-list
-                label="Párrafos introductorios"
-                [list]="group.controls.servicesContent.controls.introParagraphs"
-              />
-              <app-text-list label="Servicios" [list]="group.controls.servicesContent.controls.items" />
+              <label class="text-category" [for]="locale + '-services-lead'">
+                Introducción a los servicios <span class="red-text">*</span>
+              </label>
+              <textarea
+                class="input-category"
+                [id]="locale + '-services-lead'"
+                formControlName="servicesLead"
+              ></textarea>
+              <app-service-fields [list]="group.controls.services" />
             </fieldset>
           </fieldset>
         }
@@ -133,9 +148,9 @@ export default class AboutPage implements OnInit, HasUnsavedChanges {
     if (file && !this.imageUrl) this.imageUrl = URL.createObjectURL(file);
     const data: AboutPreview = {
       about: this.form.getRawValue()[locale] ?? EMPTY_ABOUT,
-      image: file ? this.imageUrl : this.about().asset,
+      photo: file ? this.imageUrl : this.about().asset,
     };
-    this.dialog.open(AboutPreviewDialog, { width: "871px", data });
+    this.dialog.open(AboutPreviewDialog, { width: "920px", maxWidth: "92vw", autoFocus: "dialog", data });
   }
 
   save(): Promise<void> {

@@ -228,9 +228,12 @@ export interface AboutTable {
 export interface AboutTranslationTable {
   aboutId: number;
   locale: LocaleCode;
+  lead: string;
   description: string;
-  objectivesContent: string;
-  servicesContent: string;
+  photoCaption: string;
+  objectives: string;
+  servicesLead: string;
+  services: string;
 }
 
 export interface NewsTable {

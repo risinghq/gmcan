@@ -43,8 +43,8 @@ export default [
         children: [
           {
             path: "about",
-            loadComponent: () => import("./about/about-us/component"),
-            resolve: { aboutus: () => inject(AboutDataService).getAbout() },
+            loadComponent: () => import("./about/about-us/page.component"),
+            resolve: { about: () => inject(AboutDataService).getAbout() },
             title: pageTitle("who"),
           },
           {
