@@ -16,7 +16,7 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { MemberRowComponent } from "@app/shared/components/member-row.component";
 import { NewsItemComponent } from "@app/shared/components/news-item.component";
 import { ProjectItemComponent } from "@app/shared/components/project-item.component";
-import { PublicationItemComponent } from "@app/shared/components/publication-item.component";
+import { PublicationEntryComponent } from "@app/shared/components/publication-entry.component";
 import { SearchBoxComponent } from "@app/shared/components/search-box.component";
 import { publicationDisplay } from "@app/shared/publication-display";
 import { BrowserService } from "@app/shared/services/browser.service";
@@ -43,7 +43,7 @@ const EMPTY: GlobalSearchViewModel = { publications: [], members: [], news: [], 
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     BackLinkComponent,
-    PublicationItemComponent,
+    PublicationEntryComponent,
     SearchBoxComponent,
     ProjectItemComponent,
     BreadcrumbComponent,

@@ -78,6 +78,21 @@ async function authorsByPublicationIds(publicationIds: number[]): Promise<Map<nu
   return authors;
 }
 
+async function researchLineIdsByPublicationIds(publicationIds: number[]): Promise<Map<number, number[]>> {
+  const rows = await queryInChunks(publicationIds, (chunk) =>
+    db
+      .selectFrom("publication_research_line")
+      .select(["publicationId", "researchLineId"])
+      .where("publicationId", "in", chunk)
+      .orderBy("researchLineId")
+      .execute(),
+  );
+
+  const lines = new Map<number, number[]>(publicationIds.map((id) => [id, []]));
+  for (const row of rows) lines.get(row.publicationId)?.push(row.researchLineId);
+  return lines;
+}
+
 async function subtypeByPublicationIds(publicationIds: number[]) {
   const [journalRows, conferenceRows, thesisRows] = await Promise.all([
     queryInChunks(publicationIds, (chunk) =>
@@ -257,7 +272,11 @@ export async function listPublications(
 
   if (publications.length === 0) return [];
   const ids = publications.map((p) => p.id);
-  const [subtypes, authorsById] = await Promise.all([subtypeByPublicationIds(ids), authorsByPublicationIds(ids)]);
+  const [subtypes, authorsById, linesById] = await Promise.all([
+    subtypeByPublicationIds(ids),
+    authorsByPublicationIds(ids),
+    researchLineIdsByPublicationIds(ids),
+  ]);
 
   return publications.map((row) => {
     const subtype = subtypes.get(row.id);
@@ -274,6 +293,7 @@ export async function listPublications(
       updatedAt: row.updatedAt,
       createdAt: row.createdAt,
       subtype,
+      researchLineIds: linesById.get(row.id) ?? [],
       authors: authorsById.get(row.id) ?? [],
     } satisfies PublicPublicationWithAuthors;
   });

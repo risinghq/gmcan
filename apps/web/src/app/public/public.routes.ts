@@ -13,7 +13,7 @@ import { globalSearchResolver } from "./global-search/resolver";
 import { homeResolver } from "./home/resolver";
 import { MembersDataService } from "./members/data";
 import { projectsResolver } from "./projects/resolver";
-import { publicationResolver } from "./publication/resolver";
+import { PublicationsDataService } from "./publications/data";
 import { researchResolver } from "./research/resolver";
 
 const newsTitle: Derive<string> = (data) => (data["news"] as DetailNewsViewModel).newsItem.title;
@@ -32,8 +32,8 @@ export default [
       },
       {
         path: "publications",
-        loadComponent: () => import("./publication/component"),
-        resolve: { publications: publicationResolver },
+        loadComponent: () => import("./publications/page.component"),
+        resolve: { publications: () => inject(PublicationsDataService).load() },
         title: pageTitle("publications"),
       },
       { path: "news", loadComponent: () => import("./main-news/component"), title: pageTitle("news") },

@@ -1,22 +1,20 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { AvatarComponent } from "@app/shared/components/avatar.component";
 import type { PublicationAuthor } from "@gmcan/contracts/public";
 
-/** A publication's authors in order. Registered members link to their profile with `from` as the page to return to. */
 @Component({
   selector: "app-publication-authors",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent, RouterLink],
+  imports: [RouterLink],
   template: `
     <ul>
       @for (author of authors(); track author.authorOrder) {
         <li>
-          @if (author.kind === "registered") {
-            <app-avatar [src]="author.photoUrl" [name]="author.name" />
+          @if (author.kind === "registered" && author.memberId === highlight()) {
+            <b>{{ author.name }}</b>
+          } @else if (author.kind === "registered") {
             <a [routerLink]="['/members', author.memberSlug]">{{ author.name }}</a>
           } @else {
-            <app-avatar [name]="author.name" />
             <span>{{ author.name }}</span>
           }
         </li>
@@ -27,42 +25,43 @@ import type { PublicationAuthor } from "@gmcan/contracts/public";
     :host {
       display: block;
       font-size: 15px;
-      font-weight: 300;
-      line-height: 24px;
-      letter-spacing: 0.3px;
-      color: #000000;
+      line-height: 1.5;
+      color: var(--text-2);
+      text-wrap: pretty;
     }
 
     ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 16px;
+      display: inline;
       margin: 0;
       padding: 0;
       list-style: none;
     }
 
     li {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      display: inline;
     }
 
-    app-avatar {
-      width: 20px;
-      height: 20px;
+    li:not(:last-child)::after {
+      content: ", ";
     }
 
     a {
-      color: inherit;
+      color: var(--green-dark);
       text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
     }
 
-    a:hover {
-      text-decoration: underline;
+    b {
+      font-weight: 600;
+      color: var(--ink);
     }
   `,
 })
 export class PublicationAuthorsComponent {
   readonly authors = input.required<readonly PublicationAuthor[]>();
+  readonly highlight = input<number>();
 }

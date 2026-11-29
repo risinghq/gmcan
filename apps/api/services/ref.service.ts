@@ -17,6 +17,7 @@ export async function getLookupData(locale: Locale) {
     universities,
     journals,
     events,
+    researchLines,
   ] = await readBatch([
     db
       .selectFrom("member_type")
@@ -79,6 +80,15 @@ export async function getLookupData(locale: Locale) {
         "event_translation.city as city",
         "event_translation.country as country",
       ]),
+    db
+      .selectFrom("research_line")
+      .innerJoin("research_line_translation", (join) =>
+        join
+          .onRef("research_line_translation.researchLineId", "=", "research_line.id")
+          .on("research_line_translation.locale", "=", locale),
+      )
+      .select(["research_line.id as id", "research_line_translation.name as name"])
+      .orderBy("research_line.id"),
   ]);
 
   return {
@@ -94,6 +104,7 @@ export async function getLookupData(locale: Locale) {
     universities,
     journals,
     events,
+    researchLines,
   };
 }
 
