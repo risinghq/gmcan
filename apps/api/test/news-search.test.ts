@@ -98,6 +98,10 @@ async function publicIds(q: string | undefined, locale = "es") {
   return res.items.map((item) => item.id);
 }
 
+function publicByKind(query: { q?: string; newsKindCode?: "research" }) {
+  return listPublicNews("es", { sortBy: "publishedAt", sortOrder: "desc", page: 1, pageSize: 10, ...query });
+}
+
 async function adminIds(q: string | undefined, locale = "es") {
   const res = await listAdminNews(locale, { q, sortBy: "publishedAt", sortOrder: "desc", page: 1, pageSize: 50 });
   return res.items.map((item) => item.id);
@@ -190,6 +194,13 @@ describe("news list search", () => {
     });
     expect(published.total).toBe(1);
     expect(published.items.map((i) => i.id)).toEqual([ids.time]);
+  });
+
+  test("counts published news per kind across the search, whatever kind is chosen", async () => {
+    const research = await publicByKind({ newsKindCode: "research" });
+    expect(research.counts).toEqual({ general: 1, research: 1, event: 0 });
+    expect(research.total).toBe(1);
+    expect((await publicByKind({ q: "ana" })).counts).toEqual({ general: 1, research: 0, event: 0 });
   });
 
   test.each(['"', "-", "*", '"-*()', "^:+", "  "])(

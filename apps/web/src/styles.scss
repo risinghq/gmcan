@@ -511,44 +511,9 @@ circle {
   }
 }
 
-.page-card {
-  border-radius: 4px;
-  background-color: #ffffff;
-  padding: 24px 16px 0;
-
-  @media (min-width: 961px) {
-    padding: 40px 40px 0;
-  }
-}
-
-.page-title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: bold;
-  line-height: 1.25;
-  letter-spacing: 0.3px;
-  color: #000000;
-
-  @media (min-width: 961px) {
-    font-size: 30px;
-  }
-}
-
 .not-found {
   text-align: center;
   padding: 24px 8px;
-  color: #000000;
-}
-
-.spinner-pad {
-  padding-top: 64px;
-}
-
-.loading-text {
-  font-style: normal;
-  font-weight: 500;
-  font-size: 15px;
-  letter-spacing: 0.3px;
   color: #000000;
 }
 
@@ -729,16 +694,4 @@ textarea.input-category {
 
 .mr-32 {
   margin-right: 32px;
-}
-
-@media (max-width: 959.98px) {
-  .hide-mobile {
-    display: none !important;
-  }
-}
-
-@media (min-width: 960px) {
-  .hide-desktop {
-    display: none !important;
-  }
 }

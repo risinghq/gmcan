@@ -144,14 +144,8 @@ export const Languages = [
       pdf: "PDF",
     },
     paginationText: { label: "Paginación", previous: "Página anterior", next: "Página siguiente", page: "Página" },
-    newsText: [
-      {
-        newsTitle: "Noticias",
-        categoryTitle: "Categorías",
-        allNews: "Todas",
-        by: "Por",
-      },
-    ],
+    newsListText: { kinds: "Categoría", all: "Todas", empty: "No hay noticias en esta categoría." },
+    newsText: { by: "Por" },
     back: "Volver",
     profileText: { publications: "Publicaciones", profile: "Perfil" },
     researchText: {
@@ -356,14 +350,8 @@ export const Languages = [
       pdf: "PDF",
     },
     paginationText: { label: "Pagination", previous: "Previous page", next: "Next page", page: "Page" },
-    newsText: [
-      {
-        newsTitle: "News",
-        categoryTitle: "Category",
-        allNews: "All",
-        by: "By",
-      },
-    ],
+    newsListText: { kinds: "Category", all: "All", empty: "There is no news in this category." },
+    newsText: { by: "By" },
     back: "Back",
     profileText: { publications: "Publications", profile: "Profile" },
     researchText: {

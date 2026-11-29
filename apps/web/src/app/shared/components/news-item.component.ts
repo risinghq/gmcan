@@ -18,7 +18,7 @@ export type ListedNews = Pick<PublicNewsListItem, "slug" | "title" | "asset" | "
     <div class="text">
       <app-news-meta class="meta" [type]="kind()" [date]="item.publishedAt" [label]="date()" />
       <a class="link stretched-link" [routerLink]="['/news', item.slug]">{{ item.title }}</a>
-      <p class="author">{{ language().newsText[0].by }} {{ item.authorName }}</p>
+      <p class="author">{{ language().newsText.by }} {{ item.authorName }}</p>
     </div>
     @if (item.asset; as asset) {
       <div class="image">
