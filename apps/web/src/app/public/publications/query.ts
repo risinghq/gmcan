@@ -1,3 +1,4 @@
+import { type Paged, pageNumber, paginate } from "@app/shared/utils/paginate";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
 
 export const PUBLICATION_KINDS = [
@@ -33,15 +34,10 @@ interface Filterable {
   authors?: readonly { name: string }[];
 }
 
-export interface PublicationsView<T> {
+export interface PublicationsView<T> extends Paged<T> {
   counts: Record<PublicationKindCode, number>;
   years: string[];
-  items: T[];
   total: number;
-  first: number;
-  last: number;
-  page: number;
-  pages: number;
 }
 
 function positive(value: string | undefined): number | null {
@@ -52,7 +48,7 @@ function positive(value: string | undefined): number | null {
 export function readQuery(raw: RawQuery): PublicationsQuery {
   const type = PUBLICATION_KINDS.find((kind) => kind === raw.type) ?? PUBLICATION_KINDS[0];
   const year = raw.year === OLDER || /^\d{4}$/.test(raw.year ?? "") ? (raw.year ?? null) : null;
-  return { type, q: raw.q?.trim() ?? "", line: positive(raw.line), year, page: positive(raw.page) ?? 1 };
+  return { type, q: raw.q?.trim() ?? "", line: positive(raw.line), year, page: pageNumber(raw.page) };
 }
 
 export function fold(text: string): string {
@@ -100,19 +96,5 @@ export function selectPublications<T extends Filterable>(
       matchesYear(pub, query.year, years),
   );
 
-  const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-  const page = Math.min(query.page, pages);
-  const start = (page - 1) * PAGE_SIZE;
-  const items = matches.slice(start, start + PAGE_SIZE);
-
-  return {
-    counts,
-    years,
-    items,
-    total: matches.length,
-    first: items.length ? start + 1 : 0,
-    last: start + items.length,
-    page,
-    pages,
-  };
+  return { counts, years, total: matches.length, ...paginate(matches, query.page, PAGE_SIZE) };
 }

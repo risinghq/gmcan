@@ -48,7 +48,7 @@
       @let recoverError = fieldError(emailForm, "email");
       <form [formGroup]="emailForm" (ngSubmit)="recover()">
         <button type="button" app-back-link class="recover-back" (click)="change()">
-          {{ language.detailMemberText[0].back }}
+          {{ language.back }}
         </button>
         <h1 class="login-title recover-title">Recuperar contraseña</h1>
         <p class="login-subtitle">
