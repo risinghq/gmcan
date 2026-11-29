@@ -94,13 +94,11 @@ export const Languages = [
         forgot: "¿Olvidaste tu contraseña?",
       },
     ],
-    membersText: [
-      {
-        memberTitle: "Nuestros Miembros",
-        memberText: "Conoce a las increíbles personas que hacen grande al grupo.",
-        seeProfile: "Ver Perfil",
-      },
-    ],
+    membersText: {
+      count: { one: "integrante", other: "investigadores, estudiantes y colaboradores" },
+      thesisHint: "Para proponer un tema de tesis, contacta a un investigador de la línea que te interese.",
+      groups: "Categorías de miembros",
+    },
     projectsText: [
       {
         projectsTitle: "Nuestros Proyectos",
@@ -305,13 +303,11 @@ export const Languages = [
         forgot: "Did you forget your password?",
       },
     ],
-    membersText: [
-      {
-        memberTitle: "Members",
-        memberText: "Meet the people who make our group amazing.",
-        seeProfile: "View profile",
-      },
-    ],
+    membersText: {
+      count: { one: "member", other: "researchers, students and collaborators" },
+      thesisHint: "To propose a thesis topic, contact a researcher in the line that interests you.",
+      groups: "Member categories",
+    },
     projectsText: [
       {
         projectsTitle: "Projects",

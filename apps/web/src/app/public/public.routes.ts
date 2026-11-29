@@ -11,6 +11,7 @@ import { detailNewsResolver } from "./detail-news/resolver";
 import type { DetailNewsViewModel } from "./detail-news/types";
 import { globalSearchResolver } from "./global-search/resolver";
 import { homeResolver } from "./home/resolver";
+import { MembersDataService } from "./members/data";
 import { projectsResolver } from "./projects/resolver";
 import { publicationResolver } from "./publication/resolver";
 import { researchResolver } from "./research/resolver";
@@ -36,7 +37,12 @@ export default [
         title: pageTitle("publications"),
       },
       { path: "news", loadComponent: () => import("./main-news/component"), title: pageTitle("news") },
-      { path: "members", loadComponent: () => import("./members/component"), title: pageTitle("members") },
+      {
+        path: "members",
+        loadComponent: () => import("./members/page.component"),
+        resolve: { groups: () => inject(MembersDataService).load() },
+        title: pageTitle("members"),
+      },
       {
         path: "",
         loadComponent: () => import("./section/section-layout.component"),
