@@ -14,7 +14,7 @@ function failInvariant(message: string, details?: unknown): never {
 export class AboutDataService {
   private readonly groupService = inject(GroupService);
 
-  async getGroup(): Promise<PublicGroup> {
+  private async getGroup(): Promise<PublicGroup> {
     return firstValueFrom(this.groupService.getGroup());
   }
 
@@ -29,7 +29,6 @@ export class AboutDataService {
 
   async getFacilities(): Promise<FacilitiesData> {
     const group = await this.getGroup();
-    if (!group.assets.facilities) failInvariant("Facilities asset is required", { groupId: group.id });
     const [equipment, software] = await Promise.all([
       firstValueFrom(this.groupService.listPublicEquipment(group.id)),
       firstValueFrom(this.groupService.listPublicSoftware(group.id)),

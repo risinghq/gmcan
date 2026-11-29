@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { MatDialog } from "@angular/material/dialog";
 import { ImageFieldComponent } from "@app/shared/components/image-field/image-field.component";
-import { RichTextEditorComponent } from "@app/shared/components/rich-text-editor/rich-text-editor.component";
 import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { GroupService } from "@app/shared/services/group.service";
@@ -12,14 +10,13 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
-import { type FutureWorkPreview, FutureWorkPreviewDialog } from "./future-work-preview.dialog";
 import { requiredText } from "./text-fields";
 
 type GroupSlot = AssetSlot<"research_group">;
 
 @Component({
   selector: "app-group-page",
-  imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent, RichTextEditorComponent],
+  imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./content-form.scss",
   template: `
@@ -44,11 +41,6 @@ type GroupSlot = AssetSlot<"research_group">;
             [current]="group().assets.footer"
             (picked)="pick('footer', $event)"
           />
-          <app-image-field
-            label="Imagen del laboratorio"
-            [current]="group().assets.facilities"
-            (picked)="pick('facilities', $event)"
-          />
         </div>
         <div class="flex-news">
           <div class="full-width mb-24 mr-32">
@@ -67,13 +59,8 @@ type GroupSlot = AssetSlot<"research_group">;
               Presentación del grupo <span class="red-text">*</span>
             </label>
             <textarea class="input-category" [id]="locale + '-summary'" formControlName="summary"></textarea>
-            <label class="text-category" [for]="locale + '-facilities'">Facilidades y recursos</label>
+            <label class="text-category" [for]="locale + '-facilities'">Instalaciones y recursos</label>
             <textarea class="input-category" [id]="locale + '-facilities'" formControlName="facilities"></textarea>
-            <div class="field-head">
-              <div class="text-category" [id]="locale + '-future-work'">Trabajos futuros</div>
-              <button type="button" class="field-action" (click)="preview(locale)">Vista previa</button>
-            </div>
-            <app-rich-text-editor formControlName="futureWork" [labelledBy]="locale + '-future-work'" />
             <label class="text-category" [for]="locale + '-publications'">Sección Publicaciones</label>
             <textarea
               class="input-category"
@@ -93,7 +80,6 @@ export default class GroupPage implements OnInit, HasUnsavedChanges {
 
   private readonly groups = inject(GroupService);
   private readonly flow = inject(ContentFormFlow);
-  private readonly dialog = inject(MatDialog);
 
   readonly locales = CONTENT_LOCALES;
   readonly label = localeLabel;
@@ -103,7 +89,6 @@ export default class GroupPage implements OnInit, HasUnsavedChanges {
     translations: localeForm(() => ({
       summary: requiredText(),
       facilities: requiredText(),
-      futureWork: requiredText(),
       publicationsSection: requiredText(),
       projectsSection: requiredText(),
     })),
@@ -126,11 +111,6 @@ export default class GroupPage implements OnInit, HasUnsavedChanges {
 
   pick(slot: GroupSlot, file: File): void {
     this.images.set(slot, file);
-  }
-
-  preview(locale: string): void {
-    const data: FutureWorkPreview = { futureWork: this.form.getRawValue().translations[locale]?.futureWork ?? "" };
-    this.dialog.open(FutureWorkPreviewDialog, { width: "871px", data });
   }
 
   save(): Promise<void> {

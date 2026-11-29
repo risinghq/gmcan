@@ -16,7 +16,6 @@ export const SLOTS: { [T in AssetOwnerType]: SlotPolicy<T> } = {
   research_line: { photo: { column: "photoAssetId", kind: "image" } },
   publication: { file: { column: "fileAssetId", kind: "document" } },
   research_group: {
-    facilities: { column: "facilitiesAssetId", kind: "image" },
     header: { column: "headerAssetId", kind: "brandImage" },
     footer: { column: "footerAssetId", kind: "brandImage" },
   },

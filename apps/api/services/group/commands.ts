@@ -18,7 +18,6 @@ export async function updateGroup(id: number, data: GroupWrite): Promise<boolean
         locale,
         summary: tr.summary,
         facilities: tr.facilities,
-        futureWork: tr.futureWork,
         publicationsSection: tr.publicationsSection,
         projectsSection: tr.projectsSection,
       })),

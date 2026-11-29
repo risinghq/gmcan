@@ -6,12 +6,14 @@
       "es": {
         "name": "Propiedades estructurales de nanopartículas",
         "description": "Estudiamos las propiedades estructurales, térmicas, mecánicas y superficiales de nanopartículas y nanomateriales mono y multicomponentes, con especial atención a las transiciones de fase. Evaluamos su estabilidad térmica variando el tamaño, la composición y el patrón de mezcla (orden químico), mediante simulaciones de dinámica molecular. De estas propiedades dependen sus aplicaciones.",
-        "systems": "Nanoaleaciones Cu–Ag–Au, Al–Fe, core-shell Al@Fe"
+        "systems": "Nanoaleaciones Cu–Ag–Au, Al–Fe, core-shell Al@Fe",
+        "thesisTopics": []
       },
       "en": {
         "name": "Structural properties of nanoparticles",
         "description": "We study the structural, thermal, mechanical and surface properties of single- and multi-component nanoparticles and nanomaterials, with particular attention to phase transitions. We evaluate their thermal stability by varying size, composition and mixing pattern (chemical order), using molecular dynamics simulations. Their applications depend on these properties.",
-        "systems": "Cu–Ag–Au and Al–Fe nanoalloys, Al@Fe core-shell"
+        "systems": "Cu–Ag–Au and Al–Fe nanoalloys, Al@Fe core-shell",
+        "thesisTopics": []
       }
     },
     "photo": "research-lines/structural-nanoparticles.webp"
@@ -23,12 +25,26 @@
       "es": {
         "name": "Nanosistemas hexagonales tipo grafeno y nanotubos",
         "description": "Estudiamos las propiedades mecánicas y térmicas de nanosistemas hexagonales 2D tipo grafeno y 1D tipo nanotubos (nitruro de boro, grafano, fosforeno negro), variando la concentración de dopaje o generando defectos estructurales, con dinámica molecular. Las propiedades electrónicas y de transporte las calculamos con DFT autoconsistente.",
-        "systems": "Grafeno nanoporoso, h-BNC, nanotubos de fosforeno negro"
+        "systems": "Grafeno nanoporoso, h-BNC, nanotubos de fosforeno negro",
+        "thesisTopics": [
+          "Influencia de dopantes sobre las propiedades mecánicas y electrónicas de nanocintas de grafeno (GNR).",
+          "Propiedades mecánicas de nanohojas de grafeno monocapa con nanoporos funcionalizados de igual tamaño, distribuidos de forma aleatoria y ordenada.",
+          "Propiedades mecánicas de nanohojas de grafeno multicapa con nanoporos funcionalizados.",
+          "Transporte de agua a través de membranas de grafeno multicapa nanoporoso.",
+          "Condiciones óptimas para generar nanoporos por bombardeo con átomos e iones energéticos, simulado con dinámica molecular."
+        ]
       },
       "en": {
         "name": "Hexagonal graphene-like nanosystems and nanotubes",
         "description": "We study the mechanical and thermal properties of 2D graphene-like and 1D nanotube-like hexagonal nanosystems (boron nitride, graphane, black phosphorene), varying the doping concentration or introducing structural defects, with molecular dynamics. We compute their electronic and transport properties with self-consistent DFT.",
-        "systems": "Nanoporous graphene, h-BNC, black phosphorene nanotubes"
+        "systems": "Nanoporous graphene, h-BNC, black phosphorene nanotubes",
+        "thesisTopics": [
+          "Influence of dopants on the mechanical and electronic properties of graphene nanoribbons (GNR).",
+          "Mechanical properties of monolayer graphene nanosheets with functionalized nanopores of equal size, in random and ordered arrangements.",
+          "Mechanical properties of multilayer graphene nanosheets with functionalized nanopores.",
+          "Water transport through nanoporous multilayer graphene membranes.",
+          "Optimal conditions for creating nanopores by bombardment with energetic atoms and ions, simulated with molecular dynamics."
+        ]
       }
     },
     "photo": "research-lines/hexagonal-nanosystems.webp"
@@ -40,12 +56,30 @@
       "es": {
         "name": "Nanomagnetismo y materiales magnéticos",
         "description": "Estudiamos las propiedades magnéticas de nanoestructuras basadas principalmente en Fe: sistemas de nanopartículas, estructuras core-shell, multicapas y aleaciones, en función de parámetros controlables como la temperatura y el campo magnético aplicado.",
-        "systems": "Nanocadenas de magnetita, nanopartículas de Fe en Yb"
+        "systems": "Nanocadenas de magnetita, nanopartículas de Fe en Yb",
+        "thesisTopics": [
+          "Efecto del tamaño y la forma de las nanopartículas sobre sus propiedades magnéticas (Tc, Hc).",
+          "Efecto de la anisotropía superficial sobre las propiedades magnéticas.",
+          "Procesos de relajación en sistemas superparamagnéticos (SPM).",
+          "Nanopartículas magnéticas inmersas en metales no magnéticos.",
+          "Propiedades de multicapas metal magnético / tierra rara.",
+          "Propiedades superferromagnéticas de sistemas bidimensionales.",
+          "Formación de skyrmions magnéticos mediante simulación atomística."
+        ]
       },
       "en": {
         "name": "Nanomagnetism and magnetic materials",
         "description": "We study the magnetic properties of mainly Fe-based nanostructures: nanoparticle systems, core-shell structures, multilayers and alloys, as a function of controllable parameters such as temperature and applied magnetic field.",
-        "systems": "Magnetite nanochains, Fe nanoparticles in Yb"
+        "systems": "Magnetite nanochains, Fe nanoparticles in Yb",
+        "thesisTopics": [
+          "Effect of nanoparticle size and shape on magnetic properties (Tc, Hc).",
+          "Effect of surface anisotropy on magnetic properties.",
+          "Relaxation processes in superparamagnetic (SPM) systems.",
+          "Magnetic nanoparticles embedded in non-magnetic metals.",
+          "Properties of magnetic metal / rare-earth multilayers.",
+          "Superferromagnetic properties of two-dimensional systems.",
+          "Formation of magnetic skyrmions by atomistic simulation."
+        ]
       }
     },
     "photo": "research-lines/nanomagnetism.webp"

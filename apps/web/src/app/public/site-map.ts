@@ -34,7 +34,7 @@ export const RESEARCH_SECTION: SiteSection = {
     { path: "/about/research-lines", label: "linesInvestigation" },
     { path: "/about/methods", label: "methods" },
     { path: "/projects", label: "projects" },
-    { path: "/about/future-work", label: "futureWorks" },
+    { path: "/about/future-work", label: "thesisTopics" },
   ],
 };
 

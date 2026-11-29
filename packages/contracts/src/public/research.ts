@@ -20,6 +20,7 @@ export const PublicResearchLineSchema = z.object({
   name: z.string(),
   description: z.string(),
   systems: z.string(),
+  thesisTopics: z.array(z.string()),
   asset: z.string().nullable(),
   methods: z.array(ResearchRefSchema),
   publications: z.array(ResearchPublicationSchema),

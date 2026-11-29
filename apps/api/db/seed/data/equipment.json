@@ -2,129 +2,129 @@
   {
     "id": 1,
     "name": "ThinkStation P500",
-    "cpu": "Xeon E5-2698, 18 cores/36 threads",
-    "gpu": "Quadro K6000, 384 bits, 12GB, 2880 cudas",
+    "cpu": "Xeon E5-2698 · 18 / 36",
+    "gpu": "Quadro K6000 · 12 GB",
     "ram": "256 GB ECC",
-    "storage": "512GB SSD + 4TB 7200 rpm"
+    "storage": "512 GB SSD + 4 TB"
   },
   {
     "id": 2,
     "name": "ThinkStation P700",
-    "cpu": "2 x Xeon E5-2690, 24 cores/48 threads",
-    "gpu": "Quadro P5000, 256 bits, 16GB, 2560 cudas",
+    "cpu": "2 × Xeon E5-2690 · 24 / 48",
+    "gpu": "Quadro P5000 · 16 GB",
     "ram": "128 GB ECC",
-    "storage": "512GB SSD + 4TB 7200 rpm"
+    "storage": "512 GB SSD + 4 TB"
   },
   {
     "id": 3,
-    "name": "WorkStation Z640",
-    "cpu": "Xeon E5-2690, 12 cores/24 threads",
-    "gpu": "Quadro P5000, 256 bits, 16GB, 2560 cudas",
+    "name": "HP Z640",
+    "cpu": "Xeon E5-2690 · 12 / 24",
+    "gpu": "Quadro P5000 · 16 GB",
     "ram": "128 GB ECC",
-    "storage": "1TB SSD + 4TB 7200 rpm"
+    "storage": "1 TB SSD + 4 TB"
   },
   {
     "id": 4,
-    "name": "WorkStation Precision 7920",
-    "cpu": "Xeon Silver 4114, 10 cores/20 threads",
-    "gpu": "Quadro P6000, 384 bits, 24GB, 3840 cudas",
-    "ram": "128 GB 2666 ECC",
-    "storage": "512GB SSD + 2TB 7200 rpm"
+    "name": "Dell Precision 7920",
+    "cpu": "Xeon Silver 4114 · 10 / 20",
+    "gpu": "Quadro P6000 · 24 GB",
+    "ram": "128 GB ECC",
+    "storage": "512 GB SSD + 2 TB"
   },
   {
     "id": 5,
-    "name": "WorkStation HP Z8",
-    "cpu": "1 x Xeon Silver 4114, 10 cores/20 threads",
-    "gpu": "NVIDIA Quadro P5000, 256 bits, 16GB, 2560 cudas",
+    "name": "HP Z8",
+    "cpu": "Xeon Silver 4114 · 10 / 20",
+    "gpu": "Quadro P5000 · 16 GB",
     "ram": "128 GB ECC",
-    "storage": "512GB SSD + 2TB 7200 rpm"
+    "storage": "512 GB SSD + 2 TB"
   },
   {
     "id": 6,
-    "name": "ThinkStation P920 (Lenovo)",
-    "cpu": "2 x Xeon Gold 5118, 24 cores/48 threads",
-    "gpu": "NVIDIA Quadro P6000, 384 bits, 24GB, 3840 cudas",
+    "name": "ThinkStation P920",
+    "cpu": "2 × Xeon Gold 5118 · 24 / 48",
+    "gpu": "Quadro P6000 · 24 GB",
     "ram": "128 GB ECC",
-    "storage": "512GB SSD M2 + 477 GB"
+    "storage": "512 GB SSD + 477 GB"
   },
   {
     "id": 7,
-    "name": "ThinkStation P920 (Lenovo)",
-    "cpu": "2 x Xeon Gold 5120, 28 cores/56 threads",
-    "gpu": "NVIDIA Quadro P5000, 256 bits, 16GB, 2560 cudas",
+    "name": "ThinkStation P920",
+    "cpu": "2 × Xeon Gold 5120 · 28 / 56",
+    "gpu": "Quadro P5000 · 16 GB",
     "ram": "96 GB ECC",
-    "storage": "512GB SSD + 476.9 GB"
+    "storage": "512 GB SSD + 477 GB"
   },
   {
     "id": 8,
-    "name": "ThinkStation P920 (Lenovo)",
-    "cpu": "2 x Xeon Gold 5118, 24 cores/48 threads",
-    "gpu": "NVIDIA Quadro P5000, 256 bits, 16GB, 2560 cudas",
+    "name": "ThinkStation P920",
+    "cpu": "2 × Xeon Gold 5118 · 24 / 48",
+    "gpu": "Quadro P5000 · 16 GB",
     "ram": "32 GB ECC",
-    "storage": "512GB SSD + 2TB 7200 rpm"
+    "storage": "512 GB SSD + 2 TB"
   },
   {
     "id": 9,
-    "name": "ThinkStation P920 (Lenovo)",
-    "cpu": "2 x Xeon Gold 5118, 24 cores/48 threads",
-    "gpu": "NVIDIA Quadro P5000, 256 bits, 16GB, 2560 cudas",
+    "name": "ThinkStation P920",
+    "cpu": "2 × Xeon Gold 5118 · 24 / 48",
+    "gpu": "Quadro P5000 · 16 GB",
     "ram": "64 GB ECC",
-    "storage": "512GB SSD + 2TB 7200 rpm"
+    "storage": "512 GB SSD + 2 TB"
   },
   {
     "id": 10,
-    "name": "Servidor HP Proliant ML110",
-    "cpu": "Gen10 Xeon Bronze 3204, 1.90GHz",
-    "gpu": null,
-    "ram": "16 GB",
-    "storage": "4TB"
+    "name": "ThinkStation P920",
+    "cpu": "2 × Xeon Gold 6132 · 28 / 56",
+    "gpu": "Quadro P5000 · 16 GB",
+    "ram": "64 GB ECC",
+    "storage": "512 GB SSD + 477 GB"
   },
   {
     "id": 11,
-    "name": "Servidor Dell Poweredge T40",
-    "cpu": "Xeon 2224G, 3.50GHz",
+    "name": "ThinkStation P330",
+    "cpu": "Xeon E-2224G · 4 / 4",
     "gpu": null,
-    "ram": "8 GB",
-    "storage": "1TB"
+    "ram": "16 GB",
+    "storage": "1 TB"
   },
   {
     "id": 12,
-    "name": "Thinkstation P330 (Lenovo)",
-    "cpu": "Xeon E-2224G",
+    "name": "Dell Precision T7820",
+    "cpu": "2 × Xeon Silver 4214R · 24 / 48",
     "gpu": null,
-    "ram": "16 GB",
-    "storage": "1TB"
+    "ram": "192 GB ECC",
+    "storage": "512 GB SSD + 2 TB"
   },
   {
     "id": 13,
-    "name": "ThinkStation P920 (Lenovo)",
-    "cpu": "2 x Xeon Gold 6132, 28 cores/56 threads",
-    "gpu": "NVIDIA Quadro P5000, 256 bits, 16GB, 2560 cudas",
-    "ram": "64 GB ECC DDR4 2933MHz/2666MHz",
-    "storage": "512GB SSD + 476.9 GB"
+    "name": "Dell Vostro 3710",
+    "cpu": "Core i7-12700 · 12 / 20",
+    "gpu": null,
+    "ram": "16 GB",
+    "storage": "512 GB SSD"
   },
   {
     "id": 14,
-    "name": "Servidor HP Proliant ML350",
-    "cpu": "Xeon Gold 5118, 2.30GHz, 12 cores/24 threads",
+    "name": "Servidor HP ProLiant ML350",
+    "cpu": "Xeon Gold 5118 · 12 / 24",
     "gpu": null,
     "ram": "32 GB ECC",
     "storage": "960 GB SSD"
   },
   {
     "id": 15,
-    "name": "PC DELL VOSTRO 3710",
-    "cpu": "Intel Core i7-12700, 3.6/4.9 GHz, 12 cores",
+    "name": "Servidor HP ProLiant ML110",
+    "cpu": "Xeon Bronze 3204 · 6 / 6",
     "gpu": null,
-    "ram": "16 GB DDR4-3200 MHz",
-    "storage": "512GB SSD M.2 PCIe"
+    "ram": "16 GB",
+    "storage": "4 TB"
   },
   {
     "id": 16,
-    "name": "PC DELL PRECISION T7820",
-    "cpu": "2 x Intel Xeon Silver 4214R, 2.4/3.5 GHz, 24 cores",
+    "name": "Servidor Dell PowerEdge T40",
+    "cpu": "Xeon E-2224G · 4 / 4",
     "gpu": null,
-    "ram": "192 GB DDR4-2933 MHz ECC",
-    "storage": "512GB M.2 PCIe + 2TB HDD"
+    "ram": "8 GB",
+    "storage": "1 TB"
   }
 ]

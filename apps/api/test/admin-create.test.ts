@@ -54,8 +54,8 @@ function researchLineBody(lineGroupId: number) {
   return {
     groupId: lineGroupId,
     translations: {
-      es: { name: "Visión", description: "Percepción", systems: "Cámaras" },
-      en: { name: "Vision", description: "Perception", systems: "Cameras" },
+      es: { name: "Visión", description: "Percepción", systems: "Cámaras", thesisTopics: [] },
+      en: { name: "Vision", description: "Perception", systems: "Cameras", thesisTopics: [] },
     },
     methodIds: [],
   };
@@ -256,8 +256,8 @@ describe("admin update", () => {
 
     const res = await send("PUT", `/admin/research-lines/${id}`, {
       translations: {
-        es: { name: "Robótica", description: "Brazos", systems: "Aleaciones" },
-        en: { name: "Robotics", description: "Arms", systems: "Alloys" },
+        es: { name: "Robótica", description: "Brazos", systems: "Aleaciones", thesisTopics: [] },
+        en: { name: "Robotics", description: "Arms", systems: "Alloys", thesisTopics: [] },
       },
       methodIds: [],
     });
@@ -265,8 +265,8 @@ describe("admin update", () => {
 
     const line = await read<AdminResearchLine>(`/admin/research-lines/${id}`);
     expect(line.translations).toEqual({
-      es: { name: "Robótica", description: "Brazos", systems: "Aleaciones" },
-      en: { name: "Robotics", description: "Arms", systems: "Alloys" },
+      es: { name: "Robótica", description: "Brazos", systems: "Aleaciones", thesisTopics: [] },
+      en: { name: "Robotics", description: "Arms", systems: "Alloys", thesisTopics: [] },
     });
   });
 

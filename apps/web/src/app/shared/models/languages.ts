@@ -34,7 +34,7 @@ export const Languages = [
     linesInvestigation: "Líneas de investigación",
     methods: "Métodos",
     resources: "Instalaciones y recursos",
-    futureWorks: "Temas de tesis abiertos",
+    thesisTopics: "Temas de tesis abiertos",
     search: "Buscar noticias, miembros, publicaciones y proyectos",
     searchMobile: "Buscar",
     menu: "Menú",
@@ -170,21 +170,23 @@ export const Languages = [
       software: "Programas",
       basis: "Fundamento del método",
     },
-    facilitiesText: [
-      {
-        title: "Facilidades y recursos",
-        subtitle: "Nuestras herramientas",
-        equipment: "Equipos instalados",
-        software: "Software",
-        moreInfo: "Más Información",
-      },
-    ],
-    worksText: [
-      {
-        title: "Trabajos futuros",
-        subtitle: "Potenciales temas de tesis",
-      },
-    ],
+    facilitiesText: {
+      equipment: "Equipos de cómputo",
+      machineCount: "estaciones de trabajo y servidores.",
+      machine: "Equipo",
+      cpu: "Procesador (núcleos / hilos)",
+      ram: "RAM",
+      gpu: "GPU",
+      storage: "Almacenamiento",
+      software: "Programas",
+    },
+    thesisText: {
+      lead: "Temas disponibles para tesis de pregrado y posgrado. Si uno te interesa, escríbenos indicando el tema y tu nivel de estudios.",
+      topic: "tema",
+      topics: "temas",
+      closing: "¿Te interesa un tema? Indica cuál en el formulario y te responderá un investigador de esa línea.",
+      action: "Ir al formulario de contacto",
+    },
     joinUsText: [
       {
         back: "Volver",
@@ -246,7 +248,7 @@ export const Languages = [
     linesInvestigation: "Research lines",
     methods: "Methods",
     resources: "Facilities and resources",
-    futureWorks: "Open thesis topics",
+    thesisTopics: "Open thesis topics",
     search: "Search publications, projects, members, and news",
     searchMobile: "Search",
     menu: "Menu",
@@ -381,21 +383,23 @@ export const Languages = [
       software: "Software",
       basis: "How the method works",
     },
-    facilitiesText: [
-      {
-        title: "Facilities and resources",
-        subtitle: "Our tools",
-        equipment: "Electronic equipment",
-        software: "Software",
-        moreInfo: "More Info",
-      },
-    ],
-    worksText: [
-      {
-        title: "Future work",
-        subtitle: "Potential thesis topics",
-      },
-    ],
+    facilitiesText: {
+      equipment: "Computing equipment",
+      machineCount: "workstations and servers.",
+      machine: "Machine",
+      cpu: "Processor (cores / threads)",
+      ram: "RAM",
+      gpu: "GPU",
+      storage: "Storage",
+      software: "Software",
+    },
+    thesisText: {
+      lead: "Topics open for undergraduate and graduate theses. If one interests you, write to us with the topic and your level of study.",
+      topic: "topic",
+      topics: "topics",
+      closing: "Interested in a topic? Name it in the form and a researcher from that line will reply.",
+      action: "Go to the contact form",
+    },
     joinUsText: [
       {
         back: "Back",

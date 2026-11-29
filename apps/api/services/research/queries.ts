@@ -5,6 +5,7 @@ import { db, queryInChunks } from "../../db/client.js";
 import type { MethodRow, ResearchLineRow } from "../../db/schema.js";
 import type { Locale } from "../../lib/public-locale.js";
 import { assetUrl } from "../assets/urls.js";
+import { parseThesisTopics } from "./thesis-topics.js";
 
 function topic({ photoAssetId, ...row }: Omit<PublicGroupTopic, "asset"> & { photoAssetId: number | null }) {
   return { ...row, asset: assetUrl(photoAssetId) } satisfies PublicGroupTopic;
@@ -70,7 +71,7 @@ export async function toAdminResearchLineViews(rows: ResearchLineRow[]): Promise
     queryInChunks(ids, (chunk) =>
       db
         .selectFrom("research_line_translation")
-        .select(["researchLineId", "locale", "name", "description", "systems"])
+        .select(["researchLineId", "locale", "name", "description", "systems", "thesisTopics"])
         .where("researchLineId", "in", chunk)
         .execute(),
     ),
@@ -93,7 +94,15 @@ export async function toAdminResearchLineViews(rows: ResearchLineRow[]): Promise
     translations: Object.fromEntries(
       translations
         .filter((tr) => tr.researchLineId === row.id)
-        .map((tr) => [tr.locale, { name: tr.name, description: tr.description, systems: tr.systems }]),
+        .map((tr) => [
+          tr.locale,
+          {
+            name: tr.name,
+            description: tr.description,
+            systems: tr.systems,
+            thesisTopics: parseThesisTopics(tr.thesisTopics, `research_line:${row.id}:${tr.locale}`),
+          },
+        ]),
     ),
   }));
 }

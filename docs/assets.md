@@ -14,15 +14,15 @@ nullable `<slot>AssetId` column on the owner's table, such as
 the file kind each accepts are in
 [`services/assets/policy.ts`](../apps/api/services/assets/policy.ts).
 
-| Owner type       | Slots                            | File kind                                                        |
-| ---------------- | -------------------------------- | ---------------------------------------------------------------- |
-| `member`         | `photo`                          | image                                                            |
-| `news`           | `photo`                          | image                                                            |
-| `method`         | `photo`                          | image                                                            |
-| `research_line`  | `photo`                          | image                                                            |
-| `about`          | `photo`                          | image                                                            |
-| `publication`    | `file`                           | document                                                         |
-| `research_group` | `facilities`, `header`, `footer` | `facilities` is an image; `header` and `footer` are brand images |
+| Owner type       | Slots              | File kind    |
+| ---------------- | ------------------ | ------------ |
+| `member`         | `photo`            | image        |
+| `news`           | `photo`            | image        |
+| `method`         | `photo`            | image        |
+| `research_line`  | `photo`            | image        |
+| `about`          | `photo`            | image        |
+| `publication`    | `file`             | document     |
+| `research_group` | `header`, `footer` | brand images |
 
 Allowed extensions per kind, checked on the uploaded file's name
 ([`lib/upload.ts`](../apps/api/lib/upload.ts)):
