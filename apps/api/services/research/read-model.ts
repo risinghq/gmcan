@@ -4,6 +4,7 @@ import { db, readBatch } from "../../db/client.js";
 import type { Locale } from "../../lib/public-locale.js";
 import { assetUrl } from "../assets/urls.js";
 import { listPublications } from "../publication/queries.js";
+import { parseThesisTopics } from "./thesis-topics.js";
 
 function readResearchRows(locale: Locale) {
   return readBatch([
@@ -16,6 +17,7 @@ function readResearchRows(locale: Locale) {
         "research_line_translation.name as name",
         "research_line_translation.description as description",
         "research_line_translation.systems as systems",
+        "research_line_translation.thesisTopics as thesisTopics",
       ])
       .where("research_line_translation.locale", "=", locale)
       .orderBy("research_line.id"),
@@ -82,6 +84,7 @@ export async function getPublicResearch(locale: Locale): Promise<PublicResearch>
         name: line.name,
         description: line.description,
         systems: line.systems,
+        thesisTopics: parseThesisTopics(line.thesisTopics, `research_line:${line.id}:${locale}`),
         asset: assetUrl(line.photoAssetId),
         methods: lineMethods
           .filter((link) => link.researchLineId === line.id)

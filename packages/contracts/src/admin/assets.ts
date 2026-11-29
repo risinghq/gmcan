@@ -7,7 +7,7 @@ export const ASSET_SLOTS = {
   method: ["photo"],
   research_line: ["photo"],
   publication: ["file"],
-  research_group: ["facilities", "header", "footer"],
+  research_group: ["header", "footer"],
   about: ["photo"],
 } as const;
 

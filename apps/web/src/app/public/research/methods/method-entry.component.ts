@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { RouterLink } from "@angular/router";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { SessionService } from "@app/shared/services/session.service";
 import type { PublicMethod } from "@gmcan/contracts/public";
@@ -6,7 +7,7 @@ import type { PublicMethod } from "@gmcan/contracts/public";
 @Component({
   selector: "app-method-entry",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent],
+  imports: [IconComponent, RouterLink],
   host: { "[id]": "'method-' + method().id" },
   template: `
     @let text = language().researchText;
@@ -19,15 +20,21 @@ import type { PublicMethod } from "@gmcan/contracts/public";
     <div class="body">
       <h2>{{ entry.name }}</h2>
       <p class="summary">{{ entry.summary }}</p>
-      @if (lineNames() || softwareNames()) {
+      @if (lineNames() || entry.software.length > 0) {
         <dl>
           @if (lineNames()) {
             <dt>{{ text.usedIn }}</dt>
             <dd>{{ lineNames() }}</dd>
           }
-          @if (softwareNames()) {
+          @if (entry.software.length > 0) {
             <dt>{{ text.software }}</dt>
-            <dd>{{ softwareNames() }}</dd>
+            <dd>
+              @for (program of entry.software; track program.id) {
+                <a routerLink="/about/facilities" [fragment]="'program-' + program.id">{{ program.name }}</a>{{
+                  $last ? "" : ","
+                }}
+              }
+            </dd>
           }
         </dl>
       }
@@ -106,6 +113,12 @@ import type { PublicMethod } from "@gmcan/contracts/public";
       color: var(--ink);
     }
 
+    dd a {
+      color: var(--green);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     details {
       margin-top: 20px;
       border-block: 1px solid var(--rule);
@@ -165,10 +178,5 @@ export class MethodEntryComponent {
     this.method()
       .lines.map((line) => line.name)
       .join(" · "),
-  );
-  protected readonly softwareNames = computed(() =>
-    this.method()
-      .software.map((software) => software.name)
-      .join(", "),
   );
 }

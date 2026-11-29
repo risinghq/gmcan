@@ -1,6 +1,7 @@
 import { TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
 import type { PublicMethod } from "@gmcan/contracts/public";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { MethodEntryComponent } from "./method-entry.component";
 
@@ -29,6 +30,8 @@ function render(method: Partial<PublicMethod>) {
 }
 
 describe("MethodEntryComponent", () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+
   it("anchors the entry so a line can link to the method", () => {
     expect(render({}).host.id).toBe("method-7");
   });
@@ -46,6 +49,10 @@ describe("MethodEntryComponent", () => {
     });
 
     expect(view.facts).toEqual(["Lo usamos en: Magnetismo · Superficies", "Programas: VASP, Quantum ESPRESSO"]);
+    expect([...view.host.querySelectorAll("dd a")].map((link) => link.getAttribute("href"))).toEqual([
+      "/about/facilities#program-3",
+      "/about/facilities#program-4",
+    ]);
   });
 
   it("leaves out the facts list when nothing links to the method", () => {

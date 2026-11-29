@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 
 import type { AdminMethod, AdminPublication, AdminResearchLine } from "@gmcan/contracts/admin";
-import type { PublicResearch } from "@gmcan/contracts/public";
+import type { PublicResearch, PublicSoftware } from "@gmcan/contracts/public";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
@@ -56,12 +56,12 @@ function createMethod(name: string, softwareIds: number[]) {
   }).then(created);
 }
 
-function createLine(name: string, methodIds: number[]) {
+function createLine(name: string, methodIds: number[], topics: { es: string[]; en: string[] } = { es: [], en: [] }) {
   return send("POST", "/admin/research-lines", {
     groupId,
     translations: {
-      es: { name, description: `${name} descripción`, systems: "Óxidos" },
-      en: { name, description: `${name} description`, systems: "Oxides" },
+      es: { name, description: `${name} descripción`, systems: "Óxidos", thesisTopics: topics.es },
+      en: { name, description: `${name} description`, systems: "Oxides", thesisTopics: topics.en },
     },
     methodIds,
   }).then(created);
@@ -173,6 +173,7 @@ describe("research", () => {
       name: "Magnetismo",
       description: "Magnetismo description",
       systems: "Oxides",
+      thesisTopics: [],
       asset: null,
       methods: [
         { id: dft, name: "DFT" },
@@ -197,6 +198,57 @@ describe("research", () => {
     });
   });
 
+  test("lists each line's open thesis topics in the reader's language, in order", async () => {
+    const line = await createLine("Grafeno", [], {
+      es: ["Nanoporos en grafeno", "Transporte de agua"],
+      en: ["Nanopores in graphene", "Water transport"],
+    });
+
+    const es = await read<PublicResearch>("/api/research", { "accept-language": "es" });
+    const en = await read<PublicResearch>("/api/research", { "accept-language": "en" });
+
+    expect(es.lines.find((entry) => entry.id === line)?.thesisTopics).toEqual([
+      "Nanoporos en grafeno",
+      "Transporte de agua",
+    ]);
+    expect(en.lines.find((entry) => entry.id === line)?.thesisTopics).toEqual([
+      "Nanopores in graphene",
+      "Water transport",
+    ]);
+    expect((await read<AdminResearchLine>(`/admin/research-lines/${line}`)).translations.en?.thesisTopics).toEqual([
+      "Nanopores in graphene",
+      "Water transport",
+    ]);
+  });
+
+  test("refuses a blank thesis topic", async () => {
+    const res = await send("POST", "/admin/research-lines", {
+      groupId,
+      translations: {
+        es: { name: "Vacío", description: "Uno", systems: "Óxidos", thesisTopics: ["  "] },
+        en: { name: "Empty", description: "One", systems: "Oxides", thesisTopics: [] },
+      },
+      methodIds: [],
+    });
+
+    expect(res.status).toBe(400);
+  });
+
+  test("names the methods that run on each program", async () => {
+    const lammps = await createSoftware("LAMMPS", "LAMMPS");
+    const unused = await createSoftware("OVITO", "OVITO");
+    const md = await createMethod("Dinámica molecular clásica", [lammps]);
+    const anneal = await createMethod("Recocido simulado", [lammps]);
+
+    const software = await read<PublicSoftware[]>(`/api/group/${groupId}/software`, { "accept-language": "es" });
+
+    expect(software.find((program) => program.id === lammps)?.methods).toEqual([
+      { id: md, name: "Dinámica molecular clásica" },
+      { id: anneal, name: "Recocido simulado" },
+    ]);
+    expect(software.find((program) => program.id === unused)?.methods).toEqual([]);
+  });
+
   test("admin reads back and replaces the links", async () => {
     const tool = await createSoftware("Quantum ESPRESSO", "Quantum ESPRESSO");
     const method = await createMethod("Dinámica molecular", [tool]);
@@ -209,8 +261,8 @@ describe("research", () => {
 
     const cleared = await send("PUT", `/admin/research-lines/${line}`, {
       translations: {
-        es: { name: "Superficies", description: "Uno", systems: "Metales" },
-        en: { name: "Surfaces", description: "One", systems: "Metals" },
+        es: { name: "Superficies", description: "Uno", systems: "Metales", thesisTopics: [] },
+        en: { name: "Surfaces", description: "One", systems: "Metals", thesisTopics: [] },
       },
       methodIds: [],
     });

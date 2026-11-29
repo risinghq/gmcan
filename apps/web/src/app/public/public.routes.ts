@@ -61,15 +61,15 @@ export default [
           },
           {
             path: "about/facilities",
-            loadComponent: () => import("./about/facilities/component"),
+            loadComponent: () => import("./about/facilities/page.component"),
             resolve: { facilities: () => inject(AboutDataService).getFacilities() },
             title: pageTitle("resources"),
           },
           {
             path: "about/future-work",
-            loadComponent: () => import("./about/works/component"),
-            resolve: { group: () => inject(AboutDataService).getGroup() },
-            title: pageTitle("futureWorks"),
+            loadComponent: () => import("./research/thesis-topics/page.component"),
+            resolve: { research: researchResolver },
+            title: pageTitle("thesisTopics"),
           },
           {
             path: "projects",

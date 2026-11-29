@@ -1,26 +1,15 @@
 import type { AboutTranslation, AdminAbout, AdminGroup } from "@gmcan/contracts/admin";
-import { AboutSectionSchema } from "@gmcan/contracts/public";
-import type { z } from "zod";
+import { AboutSectionSchema, type PublicSoftware } from "@gmcan/contracts/public";
 
-import { db, queryInChunks } from "../../db/client.js";
-import { AppError } from "../../lib/errors/app-error.js";
+import { db, queryInChunks, readBatch } from "../../db/client.js";
 import type { Locale } from "../../lib/public-locale.js";
+import { parseStoredJson } from "../../lib/stored-json.js";
 import { assetUrl } from "../assets/urls.js";
 
-/** Stored JSON that is absent or malformed is a data fault, not a client error. */
-function parseStoredJson<T>(raw: string, schema: z.ZodType<T>, field: string): T {
-  try {
-    return schema.parse(JSON.parse(raw));
-  } catch {
-    throw new AppError("internal_error", "Malformed stored content", 500, { field });
-  }
-}
-
-type GroupAssetIds = { facilitiesAssetId: number | null; headerAssetId: number | null; footerAssetId: number | null };
+type GroupAssetIds = { headerAssetId: number | null; footerAssetId: number | null };
 
 function groupAssets(row: GroupAssetIds): AdminGroup["assets"] {
   return {
-    facilities: assetUrl(row.facilitiesAssetId),
     header: assetUrl(row.headerAssetId),
     footer: assetUrl(row.footerAssetId),
   };
@@ -47,7 +36,6 @@ export async function listAdminGroups(): Promise<AdminGroup[]> {
           {
             summary: tr.summary,
             facilities: tr.facilities,
-            futureWork: tr.futureWork,
             publicationsSection: tr.publicationsSection,
             projectsSection: tr.projectsSection,
           },
@@ -71,10 +59,8 @@ export async function listGroupsLocalized(locale: Locale) {
       "research_group.updatedAt as updatedAt",
       "research_group_translation.summary as summary",
       "research_group_translation.facilities as facilities",
-      "research_group_translation.futureWork as futureWork",
       "research_group_translation.publicationsSection as publicationsSection",
       "research_group_translation.projectsSection as projectsSection",
-      "research_group.facilitiesAssetId as facilitiesAssetId",
       "research_group.headerAssetId as headerAssetId",
       "research_group.footerAssetId as footerAssetId",
     ])
@@ -152,8 +138,8 @@ export async function listSoftware(groupId?: number) {
   return query.execute();
 }
 
-export async function listSoftwareLocalized(locale: Locale, groupId?: number) {
-  let query = db
+export async function listSoftwareLocalized(locale: Locale, groupId?: number): Promise<PublicSoftware[]> {
+  let software = db
     .selectFrom("software")
     .innerJoin("software_translation", "software_translation.softwareId", "software.id")
     .select([
@@ -165,9 +151,27 @@ export async function listSoftwareLocalized(locale: Locale, groupId?: number) {
       "software_translation.name as name",
       "software_translation.description as description",
     ])
-    .where("software_translation.locale", "=", locale);
-  if (groupId !== undefined) query = query.where("software.groupId", "=", groupId);
-  return query.execute();
+    .where("software_translation.locale", "=", locale)
+    .orderBy("software.id");
+  if (groupId !== undefined) software = software.where("software.groupId", "=", groupId);
+  const [rows, methods] = await readBatch([
+    software,
+    db
+      .selectFrom("method_software")
+      .innerJoin("method_translation", "method_translation.methodId", "method_software.methodId")
+      .select([
+        "method_software.softwareId as softwareId",
+        "method_software.methodId as id",
+        "method_translation.name as name",
+      ])
+      .where("method_translation.locale", "=", locale)
+      .orderBy("method_software.methodId"),
+  ]);
+  return rows.map((row) =>
+    Object.assign({}, row, {
+      methods: methods.filter((method) => method.softwareId === row.id).map(({ id, name }) => ({ id, name })),
+    }),
+  );
 }
 
 export async function getSoftware(id: number) {

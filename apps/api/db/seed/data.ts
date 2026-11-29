@@ -29,17 +29,16 @@ export interface SeedGroup {
   translations: Localized<{
     summary: string;
     facilities: string;
-    futureWork: string;
     publicationsSection: string;
     projectsSection: string;
   }>;
-  assets: Record<"facilities" | "header" | "footer", string>;
+  assets: Record<"header" | "footer", string>;
 }
 
 export interface SeedResearchLine {
   id: number;
   methodIds: number[];
-  translations: Localized<{ name: string; description: string; systems: string }>;
+  translations: Localized<{ name: string; description: string; systems: string; thesisTopics: string[] }>;
   photo: string | null;
 }
 

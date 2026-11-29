@@ -14,7 +14,7 @@ type PageName =
   | "linesInvestigation"
   | "methods"
   | "resources"
-  | "futureWorks";
+  | "thesisTopics";
 
 export function pageTitle(page: PageName): ResolveFn<string> {
   return () => inject(SessionService).language()[page];

@@ -16,11 +16,20 @@ import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
 import type { NamedOption } from "./content.resolvers";
 import { RecordSave } from "./record-save";
-import { requiredText } from "./text-fields";
+import { requiredText, textList } from "./text-fields";
+import { TextListComponent } from "./text-list.component";
 
 @Component({
   selector: "app-research-line-page",
-  imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent, MatFormField, MatOption, MatSelect],
+  imports: [
+    ReactiveFormsModule,
+    ContentFormComponent,
+    ImageFieldComponent,
+    MatFormField,
+    MatOption,
+    MatSelect,
+    TextListComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./content-form.scss",
   template: `
@@ -54,6 +63,7 @@ import { requiredText } from "./text-fields";
                   Sistemas estudiados <span class="red-text">*</span>
                 </label>
                 <input class="input-category" [id]="locale + '-systems'" formControlName="systems" />
+                <app-text-list label="Temas de tesis abiertos" [list]="topics(locale)" />
               </fieldset>
             }
           </div>
@@ -84,7 +94,12 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
 
   readonly locales = CONTENT_LOCALES;
   readonly label = localeLabel;
-  readonly form = localeForm(() => ({ name: requiredText(), description: requiredText(), systems: requiredText() }));
+  readonly form = localeForm(() => ({
+    name: requiredText(),
+    description: requiredText(),
+    systems: requiredText(),
+    thesisTopics: textList([]),
+  }));
   readonly methodIds = new FormControl<number[]>([], { nonNullable: true });
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,
@@ -97,10 +112,18 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
     const item = this.item();
     this.record = new RecordSave(item?.id ?? null);
     if (item) {
+      for (const locale of CONTENT_LOCALES) {
+        const topics = textList(item.translations[locale]?.thesisTopics ?? []);
+        this.form.controls[locale]?.setControl("thesisTopics", topics, { emitEvent: false });
+      }
       this.form.patchValue(item.translations);
       this.methodIds.setValue(item.methodIds);
     }
     this.form.updateValueAndValidity();
+  }
+
+  topics(locale: string) {
+    return this.form.controls[locale]!.controls.thesisTopics;
   }
 
   isDirty(): boolean {

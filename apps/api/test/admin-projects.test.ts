@@ -113,8 +113,8 @@ beforeAll(async () => {
   const line = await send("POST", "/admin/research-lines", {
     groupId,
     translations: {
-      es: { name: "Línea", description: "Descripción", systems: "Sistemas" },
-      en: { name: "Line", description: "Description", systems: "Systems" },
+      es: { name: "Línea", description: "Descripción", systems: "Sistemas", thesisTopics: [] },
+      en: { name: "Line", description: "Description", systems: "Systems", thesisTopics: [] },
     },
     methodIds: [],
   });

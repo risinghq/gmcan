@@ -13,6 +13,7 @@ function lineTranslationsInsert(researchLineId: RowRef, translations: ResearchLi
       name: tr.name,
       description: tr.description,
       systems: tr.systems,
+      thesisTopics: JSON.stringify(tr.thesisTopics),
     })),
   );
 }

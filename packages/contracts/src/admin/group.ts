@@ -7,7 +7,6 @@ import { translationsOf } from "./content.js";
 export const GroupTranslationSchema = z.object({
   summary: TextSchema,
   facilities: TextSchema,
-  futureWork: TextSchema,
   publicationsSection: TextSchema,
   projectsSection: TextSchema,
 });
@@ -35,7 +34,6 @@ export const AboutWriteSchema = z.object({ translations: translationsOf(AboutTra
 export type AboutWrite = z.infer<typeof AboutWriteSchema>;
 
 export const GroupAssetsSchema = z.object({
-  facilities: z.string().nullable(),
   header: z.string().nullable(),
   footer: z.string().nullable(),
 });

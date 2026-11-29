@@ -54,7 +54,6 @@ function groupText(summary: string): GroupTranslation {
   return {
     summary,
     facilities: `${summary} labs`,
-    futureWork: `<p>${summary} next</p>`,
     publicationsSection: `${summary} papers`,
     projectsSection: `${summary} projects`,
   };
@@ -152,7 +151,7 @@ describe("admin group", () => {
     };
     const blankSection = {
       ...body,
-      translations: { ...body.translations, es: { ...groupText("Grupo"), futureWork: "  " } },
+      translations: { ...body.translations, es: { ...groupText("Grupo"), facilities: "  " } },
     };
 
     const bad = [blankSection, { ...body, phone: " " }, { ...body, email: "lab" }];

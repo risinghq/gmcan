@@ -103,7 +103,6 @@ export interface ResearchGroupTable {
   address: string;
   email: string;
   phone: string;
-  facilitiesAssetId: AssetRef;
   headerAssetId: AssetRef;
   footerAssetId: AssetRef;
   createdAt: DateString;
@@ -114,7 +113,6 @@ export interface ResearchGroupTranslationTable {
   locale: LocaleCode;
   summary: string;
   facilities: string;
-  futureWork: string;
   publicationsSection: string;
   projectsSection: string;
 }
@@ -168,6 +166,7 @@ export interface ResearchLineTranslationTable {
   name: string;
   description: string;
   systems: string;
+  thesisTopics: string;
 }
 export interface MethodTable {
   id: Generated<number>;

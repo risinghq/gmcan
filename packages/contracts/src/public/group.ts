@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { TextSchema } from "./common.js";
+import { ResearchRefSchema } from "./research.js";
 
 /** A titled block on the about page: lead paragraphs, then a bullet list. */
 export const AboutSectionSchema = z.object({
@@ -16,9 +17,8 @@ export const PublicGroupSchema = z.object({
   phone: z.string(),
   name: z.string(),
   fullName: z.string(),
-  assets: z.object({ facilities: z.string().nullable(), header: z.string().nullable(), footer: z.string().nullable() }),
+  assets: z.object({ header: z.string().nullable(), footer: z.string().nullable() }),
   facilities: z.string(),
-  futureWork: z.string(),
   publicationsSection: z.string(),
   projectsSection: z.string(),
   createdAt: z.string(),
@@ -41,6 +41,7 @@ export const PublicSoftwareSchema = z.object({
   name: z.string(),
   description: z.string(),
   moreInfo: z.string().nullable(),
+  methods: z.array(ResearchRefSchema),
   groupId: z.number(),
   createdAt: z.string(),
   updatedAt: z.string(),

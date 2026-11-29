@@ -17,6 +17,7 @@ export const ResearchLineTranslationSchema = z.object({
   name: TextSchema,
   description: TextSchema,
   systems: TextSchema,
+  thesisTopics: z.array(TextSchema),
 });
 export type ResearchLineTranslation = z.infer<typeof ResearchLineTranslationSchema>;
 
@@ -79,7 +80,9 @@ function adminContentView<T extends z.ZodType>(translation: T) {
 
 const NamedTextSchema = z.object({ name: z.string(), description: z.string() });
 
-export const AdminResearchLineSchema = adminContentView(NamedTextSchema.extend({ systems: z.string() })).extend({
+export const AdminResearchLineSchema = adminContentView(
+  NamedTextSchema.extend({ systems: z.string(), thesisTopics: z.array(z.string()) }),
+).extend({
   asset: z.string().nullable(),
   methodIds: z.array(z.number()),
 });

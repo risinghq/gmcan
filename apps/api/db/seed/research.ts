@@ -43,7 +43,12 @@ export async function seedResearchLines() {
     .insertInto("research_line_translation")
     .values(
       lines.flatMap((line) =>
-        localeRows(line.translations, (locale, text) => ({ researchLineId: line.id, locale, ...text })),
+        localeRows(line.translations, (locale, { thesisTopics, ...text }) => ({
+          researchLineId: line.id,
+          locale,
+          ...text,
+          thesisTopics: JSON.stringify(thesisTopics),
+        })),
       ),
     )
     .onConflict((oc) => oc.doNothing())
