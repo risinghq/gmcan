@@ -12,7 +12,7 @@ import { homeResolver } from "./home/resolver";
 import type { MemberProfile } from "./member/data";
 import { memberProfileResolver } from "./member/resolver";
 import { MembersDataService } from "./members/data";
-import { projectsResolver } from "./projects/resolver";
+import { ProjectsDataService } from "./projects/data";
 import { PublicationsDataService } from "./publications/data";
 import { researchResolver } from "./research/resolver";
 
@@ -79,8 +79,8 @@ export default [
           },
           {
             path: "projects",
-            loadComponent: () => import("./projects/component"),
-            resolve: { projects: projectsResolver },
+            loadComponent: () => import("./projects/page.component"),
+            resolve: { projects: () => inject(ProjectsDataService).load() },
             title: pageTitle("projects"),
           },
         ],

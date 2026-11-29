@@ -117,6 +117,16 @@ export const Languages = [
         results: "No se encontraron resultados",
       },
     ],
+    projectText: {
+      status: "Estado del proyecto",
+      tabs: { active: "En ejecución", finished: "Concluidos" },
+      since: "desde",
+      line: "Línea",
+      funding: "Financiamiento",
+      team: "Equipo",
+      summary: "Resumen del proyecto",
+      empty: { active: "No hay proyectos en ejecución.", finished: "Aún no hay proyectos concluidos." },
+    },
     publicationsText: {
       kinds: "Tipo de publicación",
       tabs: { journal_article: "Artículos", thesis: "Tesis", conference_paper: "Ponencias en congresos" },
@@ -319,6 +329,16 @@ export const Languages = [
         results: "No results found",
       },
     ],
+    projectText: {
+      status: "Project status",
+      tabs: { active: "Ongoing", finished: "Finished" },
+      since: "since",
+      line: "Line",
+      funding: "Funding",
+      team: "Team",
+      summary: "Project summary",
+      empty: { active: "No ongoing projects.", finished: "No finished projects yet." },
+    },
     publicationsText: {
       kinds: "Publication type",
       tabs: { journal_article: "Articles", thesis: "Theses", conference_paper: "Conference papers" },
