@@ -6,7 +6,7 @@ import { BackLinkComponent } from "@app/shared/components/back-link.component";
 import { BreadcrumbComponent, type Crumb } from "@app/shared/components/breadcrumb.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import NewsComponent from "@app/shared/components/news/news.component";
-import { PublicationItemComponent } from "@app/shared/components/publication-item.component";
+import { PublicationEntryComponent } from "@app/shared/components/publication-entry.component";
 import { publicationDisplay } from "@app/shared/publication-display";
 import { BrowserService } from "@app/shared/services/browser.service";
 import { GLOBAL } from "@app/shared/services/global";
@@ -39,7 +39,7 @@ type MemberDisplay = PublicMember & { name: string; tipoMiembro: string };
     NgbPaginationNumber,
     NgbPaginationNext,
     NewsComponent,
-    PublicationItemComponent,
+    PublicationEntryComponent,
     RouterLink,
     SlicePipe,
   ],

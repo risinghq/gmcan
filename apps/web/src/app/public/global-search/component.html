@@ -35,7 +35,7 @@
           <div class="collapse" [class.show]="publicationExpanded()" id="collapsePublication">
             @for ( publicacion of publicaciones() | slice: (page1() - 1) * pageSize : (page1() - 1) * pageSize +
             pageSize; track publicacion.id) {
-            <app-publication-item [publication]="publicacion" />
+            <app-publication-entry [publication]="publicacion" [level]="3" withKind />
             } @if (publicaciones().length > 5) {
             <ngb-pagination
               [(page)]="page1"

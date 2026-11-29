@@ -6,44 +6,37 @@ import { describe, expect, it } from "vitest";
 import { PublicationAuthorsComponent } from "./publication-authors.component";
 
 const AUTHORS: PublicationAuthor[] = [
-  {
-    kind: "registered",
-    authorOrder: 1,
-    memberId: 4,
-    memberSlug: "justo-rojas",
-    name: "Justo Rojas Tapia",
-    photoUrl: null,
-  },
+  { kind: "registered", authorOrder: 1, memberId: 4, memberSlug: "justo-rojas", name: "Justo Rojas", photoUrl: null },
   { kind: "external", authorOrder: 2, name: "Ana Torres" },
+  { kind: "registered", authorOrder: 3, memberId: 9, memberSlug: "rosa-cuba", name: "Rosa Cuba", photoUrl: null },
 ];
 
-async function render() {
+async function render(highlight?: number): Promise<HTMLElement> {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(PublicationAuthorsComponent);
   fixture.componentRef.setInput("authors", AUTHORS);
+  fixture.componentRef.setInput("highlight", highlight);
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
 }
 
 describe("PublicationAuthorsComponent", () => {
-  it("lists every author in order without separator punctuation", async () => {
-    const element = await render();
+  it("lists every author in order", async () => {
+    const names = [...(await render()).querySelectorAll("li")].map((item) => item.textContent?.trim());
 
-    const names = [...element.querySelectorAll("li > :last-child")].map((item) => item.textContent);
-    expect(names).toEqual(["Justo Rojas Tapia", "Ana Torres"]);
+    expect(names).toEqual(["Justo Rojas", "Ana Torres", "Rosa Cuba"]);
   });
 
-  it("links a registered member to their profile with the page to return to", async () => {
-    const element = await render();
+  it("links members to their profiles and leaves external authors as text", async () => {
+    const links = [...(await render()).querySelectorAll("a")].map((link) => link.getAttribute("href"));
 
-    const links = element.querySelectorAll("a");
-    expect(links).toHaveLength(1);
-    expect(links[0].getAttribute("href")).toBe("/members/justo-rojas");
+    expect(links).toEqual(["/members/justo-rojas", "/members/rosa-cuba"]);
   });
 
-  it("gives every author an avatar", async () => {
-    const element = await render();
+  it("marks the highlighted member in bold instead of linking back to them", async () => {
+    const element = await render(9);
 
-    expect(element.querySelectorAll("li app-avatar")).toHaveLength(2);
+    expect(element.querySelector("b")?.textContent).toBe("Rosa Cuba");
+    expect([...element.querySelectorAll("a")].map((link) => link.textContent)).toEqual(["Justo Rojas"]);
   });
 });

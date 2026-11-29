@@ -15,6 +15,7 @@ export const LookupDataSchema = z.object({
   universities: z.array(z.object({ id: z.number(), name: z.string() })),
   journals: z.array(z.object({ id: z.number(), name: z.string() })),
   events: z.array(PublicEventSchema),
+  researchLines: z.array(z.object({ id: z.number(), name: z.string() })),
   locales: z.object({ supported: z.array(z.string()), default: z.string() }),
 });
 

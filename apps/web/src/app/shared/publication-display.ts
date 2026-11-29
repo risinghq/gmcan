@@ -2,13 +2,15 @@ import type { LookupService } from "@app/shared/services/lookup.service";
 import { dateLabel } from "@app/shared/utils/date";
 import type { PublicPublication } from "@gmcan/contracts/public";
 
-export type ListablePublication = Pick<PublicPublication, "publishedAt" | "kindCode" | "subtype">;
+export type ListablePublication = Pick<PublicPublication, "publishedAt" | "kindCode" | "subtype"> &
+  Partial<Pick<PublicPublication, "researchLineIds">>;
 
 export type PublicationDisplay<T extends ListablePublication = ListablePublication> = T & {
   date: string;
   kindLabel: string;
   venue: string | null;
   place: string | null;
+  lines: string[];
 };
 
 /** Builds a mapper that resolves a publication's lookup ids into the labels a listing shows. */
@@ -18,9 +20,14 @@ export function publicationDisplay(lookup: LookupService, locale: string) {
   const journals = new Map(lookup.journals().map((journal) => [journal.id, journal.name]));
   const universities = new Map(lookup.universities().map((university) => [university.id, university.name]));
   const events = new Map(lookup.events().map((event) => [event.id, event]));
+  const lines = new Map(lookup.researchLines().map((line) => [line.id, line.name]));
 
   return <T extends ListablePublication>(pub: T): PublicationDisplay<T> => {
-    const base = { date: dateLabel(pub.publishedAt, "MMMM y", locale), place: null };
+    const base = {
+      date: dateLabel(pub.publishedAt, "MMMM y", locale),
+      place: null,
+      lines: (pub.researchLineIds ?? []).flatMap((id) => lines.get(id) ?? []),
+    };
     const kindLabel = kinds.get(pub.kindCode) ?? "";
     const subtype = pub.subtype;
 

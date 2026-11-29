@@ -35,6 +35,7 @@ export class LookupService {
       universities: [],
       journals: [],
       events: [],
+      researchLines: [],
       locales: { supported: ["es", "en"], default: "es" },
     };
   }
@@ -73,6 +74,10 @@ export class LookupService {
 
   prefixes() {
     return this.data().prefixes;
+  }
+
+  researchLines() {
+    return this.data().researchLines;
   }
 
   /** A member's public name. The "bach" prefix prints nothing. */

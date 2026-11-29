@@ -24,6 +24,7 @@ function article(id: number, title: string): Publication {
     publishedAt: "2024-03-15",
     kindCode: "journal_article",
     subtype: { kindCode: "journal_article", journalArticle: { journalId: 7, issue: 12 } },
+    researchLineIds: [],
     authors: [{ kind: "external", authorOrder: 1, name: "Ana Torres" }],
   };
 }
@@ -89,6 +90,7 @@ describe("GlobalSearchComponent", () => {
       .flush({
         publicationKinds: [{ code: "journal_article", name: "Artículo" }],
         thesisKinds: [{ code: "phd", name: "Tesis doctoral" }],
+        researchLines: [],
         journals: [{ id: 7, name: "Nano Letters" }],
         universities: [{ id: 3, name: "UNI" }],
         events: [],
@@ -116,7 +118,7 @@ describe("GlobalSearchComponent", () => {
 
   it("shows the not-found message when a search matches nothing", () => {
     expect(page().querySelector(".not-found")).not.toBeNull();
-    expect(page().querySelector("app-publication-item")).toBeNull();
+    expect(page().querySelector("app-publication-entry")).toBeNull();
   });
 
   it("shows only the groups that matched, across the full width when one column is empty", async () => {
@@ -130,11 +132,11 @@ describe("GlobalSearchComponent", () => {
   it("names each publication's kind, journal and date from the lookup data", async () => {
     await search("nano", { ...EMPTY, publications: [article(1, "Nanotubes"), thesis(2, "Nanowires")] });
 
-    expect(texts("app-publication-item .title")).toEqual(["Nanotubes", "Nanowires"]);
-    expect(texts(".publication-kind")).toEqual(["Artículo", "Tesis doctoral"]);
-    expect(texts("app-publication-item .meta")[0]).toContain("Nano Letters Vol. 12");
-    expect(texts("app-publication-item .meta")[1]).toContain("UNI");
-    expect(texts("app-publication-item .meta")[0]).toContain("Marzo 2024");
+    expect(texts("app-publication-entry h3")).toEqual(["Nanotubes", "Nanowires"]);
+    expect(texts("app-publication-entry .meta span:nth-child(2)")).toEqual(["Artículo", "Tesis doctoral"]);
+    expect(texts("app-publication-entry .meta")[0]).toContain("Nano Letters Vol. 12");
+    expect(texts("app-publication-entry .meta")[1]).toContain("UNI");
+    expect(texts("app-publication-entry .meta")[0]).toContain("Marzo 2024");
     expect(page().querySelector(".not-found")).toBeNull();
   });
 
@@ -158,20 +160,20 @@ describe("GlobalSearchComponent", () => {
     await search("nano", { ...EMPTY, publications: [article(1, "Nanotubes")] });
     await search("graphene", { ...EMPTY, publications: [article(3, "Graphene sheets")] });
 
-    expect(texts("app-publication-item .title")).toEqual(["Graphene sheets"]);
+    expect(texts("app-publication-entry h3")).toEqual(["Graphene sheets"]);
     expect(page().querySelector<HTMLInputElement>("[role=search] input")?.value).toBe("graphene");
   });
 
   it("pages publications five at a time and starts a new search on the first page", async () => {
     const many = Array.from({ length: 7 }, (_, index) => article(index + 1, `Paper ${index + 1}`));
     await search("paper", { ...EMPTY, publications: many });
-    expect(texts("app-publication-item .title")).toHaveLength(5);
+    expect(texts("app-publication-entry h3")).toHaveLength(5);
 
     page().querySelector<HTMLAnchorElement>("#publications-list ngb-pagination li:nth-last-child(2) a")?.click();
     await fixture.whenStable();
-    expect(texts("app-publication-item .title")).toEqual(["Paper 6", "Paper 7"]);
+    expect(texts("app-publication-entry h3")).toEqual(["Paper 6", "Paper 7"]);
 
     await search("paper", { ...EMPTY, publications: many.slice(0, 6) });
-    expect(texts("app-publication-item .title")).toEqual(["Paper 1", "Paper 2", "Paper 3", "Paper 4", "Paper 5"]);
+    expect(texts("app-publication-entry h3")).toEqual(["Paper 1", "Paper 2", "Paper 3", "Paper 4", "Paper 5"]);
   });
 });

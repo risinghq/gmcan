@@ -42,6 +42,7 @@ export const PublicPublicationSchema = z.object({
   publishedAt: z.string(),
   kindCode: PublicationKindCodeSchema,
   subtype: PublicationSubtypeSchema,
+  researchLineIds: z.array(z.number()),
   updatedAt: z.string().nullable(),
   createdAt: z.string().nullable(),
 });
