@@ -80,15 +80,12 @@ export const Languages = [
       },
       allNews: "Todas las noticias",
     },
-    aboutText: [
-      {
-        aboutUs: "Sobre Nosotros",
-        ourObjectives: "Nuestros objetivos",
-        ourObjectivesQuestion: "¿Qué hacemos?",
-        ourServices: "Servicios",
-        ourServicesQuestion: "¿Qué ofrecemos?",
-      },
-    ],
+    aboutText: {
+      objectives: "Objetivos",
+      services: "Servicios",
+      askService: "Consultar por un servicio",
+      serviceSubject: "Consulta sobre servicios",
+    },
     loginText: [
       {
         email: "Correo electrónico",
@@ -294,15 +291,12 @@ export const Languages = [
       },
       allNews: "All news",
     },
-    aboutText: [
-      {
-        aboutUs: "About Us",
-        ourObjectives: "Our objectives",
-        ourObjectivesQuestion: "What do we do?",
-        ourServices: "Services",
-        ourServicesQuestion: "What do we offer?",
-      },
-    ],
+    aboutText: {
+      objectives: "Objectives",
+      services: "Services",
+      askService: "Ask about a service",
+      serviceSubject: "Service enquiry",
+    },
     loginText: [
       {
         email: "Email",

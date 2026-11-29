@@ -1,59 +1,62 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { MAT_DIALOG_DATA, MatDialogClose } from "@angular/material/dialog";
-import { EmphasisPipe } from "@app/shared/utils/emphasis";
+import AboutPageComponent from "@app/public/about/about-us/page.component";
+import type { AboutView } from "@app/public/about/data";
+import { GroupService } from "@app/shared/services/group.service";
 import type { AboutTranslation } from "@gmcan/contracts/admin";
+import { map } from "rxjs";
 
 export interface AboutPreview {
   about: AboutTranslation;
-  image: string | null;
+  photo: string | null;
 }
 
 @Component({
   selector: "app-about-preview-dialog",
-  imports: [MatDialogClose, EmphasisPipe],
+  imports: [AboutPageComponent, MatDialogClose],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "../../../public/about/about-us/component.scss",
   template: `
-    <div class="card-about scroll">
-      @if (data.image) {
-        <img class="about-img" [src]="data.image" alt="" />
-      }
-      <div class="about-text-div">
-        <div class="page-title">¿Quiénes somos?</div>
-        <div class="page-rule"></div>
-        <div class="page-body" [innerHTML]="data.about.description"></div>
-        @for (section of sections; track section.title) {
-          <div class="page-title about-section">{{ section.title }}</div>
-          <p class="page-subtitle">{{ section.question }}</p>
-          <div class="page-rule"></div>
-          <div class="page-body">
-            @for (paragraph of data.about[section.key].introParagraphs; track $index) {
-              <p>{{ paragraph }}</p>
-            }
-            <ul>
-              @for (item of data.about[section.key].items; track $index) {
-                <li>
-                  @for (part of item | emphasis; track $index) {
-                    @if (part.strong) {
-                      <strong>{{ part.text }}</strong>
-                    } @else {
-                      {{ part.text }}
-                    }
-                  }
-                </li>
-              }
-            </ul>
-          </div>
-        }
-      </div>
+    <header>
+      <span>Vista previa</span>
+      <button type="button" class="button" [mat-dialog-close]="false">Cerrar</button>
+    </header>
+    <div class="preview">
+      <app-about-page [about]="view()" />
     </div>
-    <div class="outside" [mat-dialog-close]="false">X</div>
+  `,
+  styles: `
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 32px;
+      border-bottom: 1px solid var(--rule);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .preview {
+      max-height: 78vh;
+      overflow-y: auto;
+      padding: 32px;
+    }
   `,
 })
 export class AboutPreviewDialog {
-  readonly data = inject<AboutPreview>(MAT_DIALOG_DATA);
-  readonly sections = [
-    { key: "objectivesContent", title: "Nuestros Objetivos", question: "¿Qué objetivos tenemos?" },
-    { key: "servicesContent", title: "Nuestros Servicios", question: "¿Qué servicios ofrecemos?" },
-  ] as const;
+  private readonly data = inject<AboutPreview>(MAT_DIALOG_DATA);
+  private readonly email = toSignal(
+    inject(GroupService)
+      .getGroup()
+      .pipe(map((group) => group.email)),
+    {
+      initialValue: "",
+    },
+  );
+
+  protected readonly view = computed<AboutView>(() => ({
+    ...this.data.about,
+    photo: this.data.photo,
+    email: this.email(),
+  }));
 }

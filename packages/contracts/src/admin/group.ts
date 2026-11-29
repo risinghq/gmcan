@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { TextSchema } from "../public/common.js";
-import { AboutSectionSchema } from "../public/group.js";
+import { AboutContentSchema } from "../public/group.js";
 import { translationsOf } from "./content.js";
 
 export const GroupTranslationSchema = z.object({
@@ -18,11 +18,7 @@ export const GroupFieldsSchema = z.object({
 });
 export type GroupFields = z.infer<typeof GroupFieldsSchema>;
 
-export const AboutTranslationSchema = z.object({
-  description: TextSchema,
-  objectivesContent: AboutSectionSchema,
-  servicesContent: AboutSectionSchema,
-});
+export const AboutTranslationSchema = AboutContentSchema;
 export type AboutTranslation = z.infer<typeof AboutTranslationSchema>;
 
 /** A write replaces every field and translation of the group. */

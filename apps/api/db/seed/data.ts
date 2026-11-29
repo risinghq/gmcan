@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import type { AboutContent } from "@gmcan/contracts/public";
+
 import type {
   CurrencyCode,
   FundingSourceCode,
@@ -66,11 +68,7 @@ export interface SeedEquipment {
 
 export interface SeedAbout {
   id: number;
-  translations: Localized<{
-    description: string;
-    objectives: { introParagraphs: string[]; items: string[] };
-    services: { introParagraphs: string[]; items: string[] };
-  }>;
+  translations: Localized<AboutContent>;
   photo: string | null;
 }
 

@@ -209,16 +209,19 @@ describe("admin group content", () => {
       .values({
         aboutId,
         locale: "es",
+        lead: "l",
         description: "d",
-        objectivesContent: "{}",
-        servicesContent: "{}",
+        photoCaption: "c",
+        objectives: "{}",
+        servicesLead: "s",
+        services: "[]",
       })
       .execute();
 
     const res = await send("GET", `/admin/group/${groupId}/about`, undefined, cookie);
     const body = (await res.clone().json()) as { error: { details: unknown } };
     await expectError(res, 500, "internal_error");
-    expect(body.error.details).toEqual({ field: `about:${aboutId}:es:objectivesContent` });
+    expect(body.error.details).toEqual({ field: `about:${aboutId}:es:objectives` });
 
     await db.deleteFrom("research_group").where("id", "=", groupId).execute();
   });

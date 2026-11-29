@@ -61,9 +61,12 @@ function groupText(summary: string): GroupTranslation {
 
 function aboutText(description: string): AboutTranslation {
   return {
+    lead: `${description} lead`,
     description,
-    objectivesContent: { introParagraphs: [`${description} aims`], items: ["one", "two"] },
-    servicesContent: { introParagraphs: [], items: [`${description} service`] },
+    photoCaption: `${description} caption`,
+    objectives: ["one", "two"],
+    servicesLead: `${description} services`,
+    services: [{ title: `${description} service`, description: "Simulation" }],
   };
 }
 
@@ -243,6 +246,16 @@ describe("admin about", () => {
   test("refuses an about page with an empty description", async () => {
     const res = await send("PUT", `/admin/group/about/${aboutId}`, {
       translations: { es: aboutText("Nosotros"), en: { ...aboutText("About"), description: "" } },
+    });
+    expect(res.status).toBe(400);
+  });
+
+  test("refuses a service with a blank title", async () => {
+    const res = await send("PUT", `/admin/group/about/${aboutId}`, {
+      translations: {
+        es: aboutText("Nosotros"),
+        en: { ...aboutText("About"), services: [{ title: "  ", description: "Simulation" }] },
+      },
     });
     expect(res.status).toBe(400);
   });

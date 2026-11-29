@@ -381,6 +381,11 @@ circle {
   }
 }
 
+.button-outline {
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+
 .button-inverse {
   border-color: #ffffff;
   background: #ffffff;
@@ -546,46 +551,6 @@ circle {
 
   @media (min-width: 961px) {
     font-size: 30px;
-  }
-}
-
-.page-subtitle {
-  margin: 4px 0 0;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: 0.3px;
-  color: var(--text-3);
-
-  @media (min-width: 961px) {
-    font-size: 20px;
-  }
-}
-
-.page-rule {
-  width: 40px;
-  height: 2px;
-  margin: 12px 0 16px;
-  background-color: var(--green-dark);
-
-  @media (min-width: 961px) {
-    margin: 22px 0 16px;
-  }
-}
-
-.page-body {
-  font-size: 15px;
-  font-weight: 300;
-  line-height: 1.6;
-  letter-spacing: 0.3px;
-  color: #000000;
-
-  @media (min-width: 961px) {
-    font-size: 16px;
-  }
-
-  > :last-child {
-    margin-bottom: 0;
   }
 }
 

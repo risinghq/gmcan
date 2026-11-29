@@ -37,9 +37,12 @@ export async function updateAbout(id: number, data: AboutWrite): Promise<boolean
       Object.entries(data.translations).map(([locale, tr]) => ({
         aboutId: id,
         locale,
+        lead: tr.lead,
         description: tr.description,
-        objectivesContent: JSON.stringify(tr.objectivesContent),
-        servicesContent: JSON.stringify(tr.servicesContent),
+        photoCaption: tr.photoCaption,
+        objectives: JSON.stringify(tr.objectives),
+        servicesLead: tr.servicesLead,
+        services: JSON.stringify(tr.services),
       })),
     ),
   ]);
