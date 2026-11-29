@@ -66,15 +66,15 @@ export async function seedLookups() {
       {
         memberTypeCode: MemberType.PHD_STUDENT,
         locale: "es",
-        name: "Estudiantes de Doctorado",
-        nameSingular: "Estudiante de Doctorado",
+        name: "Estudiantes de doctorado",
+        nameSingular: "Estudiante de doctorado",
       },
       { memberTypeCode: MemberType.PHD_STUDENT, locale: "en", name: "PhD Students", nameSingular: "PhD Student" },
       {
         memberTypeCode: MemberType.MASTER_STUDENT,
         locale: "es",
-        name: "Estudiantes de Maestría",
-        nameSingular: "Estudiante de Maestría",
+        name: "Estudiantes de maestría",
+        nameSingular: "Estudiante de maestría",
       },
       {
         memberTypeCode: MemberType.MASTER_STUDENT,
@@ -85,8 +85,8 @@ export async function seedLookups() {
       {
         memberTypeCode: MemberType.UNDERGRADUATE_STUDENT,
         locale: "es",
-        name: "Estudiantes de Pregrado",
-        nameSingular: "Estudiante de Pregrado",
+        name: "Estudiantes de pregrado",
+        nameSingular: "Estudiante de pregrado",
       },
       {
         memberTypeCode: MemberType.UNDERGRADUATE_STUDENT,
