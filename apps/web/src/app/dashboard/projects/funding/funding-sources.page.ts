@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import {
   MatTable,
   MatColumnDef,
@@ -15,6 +16,7 @@ import { EmptyListComponent } from "@app/shared/components/empty-list.component"
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { LookupService } from "@app/shared/services/lookup.service";
+import { ProjectService } from "@app/shared/services/project.service";
 
 import { projectTabs } from "../project-tabs";
 
@@ -41,7 +43,11 @@ import { projectTabs } from "../project-tabs";
 export default class FundingSourcesPage {
   private readonly lookup = inject(LookupService);
 
-  protected readonly tabs = projectTabs("funding");
+  private readonly projects = toSignal(inject(ProjectService).listAdminProjects(), { initialValue: [] });
+
+  protected readonly tabs = computed(() =>
+    projectTabs("funding", this.projects(), this.lookup.fundingSources().length),
+  );
   protected readonly columns = ["name"];
   protected readonly search = signal("");
   protected readonly sources = computed(() => {

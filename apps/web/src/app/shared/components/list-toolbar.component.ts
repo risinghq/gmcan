@@ -30,6 +30,7 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
     .search {
       display: flex;
       flex: 1 1 12rem;
+      min-height: 44px;
       align-items: center;
       margin: 0;
       padding: 3px 24px 3px 16px;

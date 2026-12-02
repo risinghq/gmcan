@@ -197,8 +197,8 @@ mat-spinner {
   margin: 72px 32px 8px 8px;
 }
 
-.list-card .mat-mdc-tab-body-content {
-  padding-top: 24px;
+.list-card > app-tab-links {
+  margin-bottom: 24px;
 }
 
 .mat-mdc-table th {

@@ -1,5 +1,5 @@
 <div class="list-card">
-  <app-tab-links label="Proyectos" [tabs]="tabs" />
+  <app-tab-links label="Proyectos" [tabs]="tabs()" />
   <app-list-toolbar label="Buscar fuente por nombre" (search)="filter($event)" />
   @if (sources().length > 0) {
   <table mat-table [dataSource]="sources()">

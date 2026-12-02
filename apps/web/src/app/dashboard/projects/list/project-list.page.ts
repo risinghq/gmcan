@@ -28,6 +28,7 @@ import { EmptyListComponent } from "@app/shared/components/empty-list.component"
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { LookupService } from "@app/shared/services/lookup.service";
 import { ProjectService } from "@app/shared/services/project.service";
 import { ListTable } from "@app/shared/tables/list-table";
 import { dateLabel } from "@app/shared/utils/date";
@@ -72,7 +73,11 @@ export default class ProjectListPage implements AfterViewInit {
   protected readonly current = computed(() => projectStatus(this.status()));
   private readonly projects = toSignal(inject(ProjectService).listAdminProjects(), { initialValue: [] });
 
-  protected readonly tabs = computed(() => projectTabs(this.current()));
+  private readonly lookup = inject(LookupService);
+
+  protected readonly tabs = computed(() =>
+    projectTabs(this.current(), this.projects(), this.lookup.fundingSources().length),
+  );
   protected readonly emptyLabel = computed(() => EMPTY_LABELS[this.current()]);
 
   protected readonly displayedColumns = ["titulo", "primerAutor", "fechaInicio", "codigo"];
