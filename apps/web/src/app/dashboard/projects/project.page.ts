@@ -25,7 +25,7 @@ import { ContentFormComponent } from "../content/forms/content-form.component";
 import type { NamedOption } from "../content/forms/content.resolvers";
 import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
-import { isOngoing, projectListPath } from "./project-status";
+import { isOngoing, projectListUrl, projectStatusOf } from "./project-status";
 
 function projectForm() {
   return new FormGroup({
@@ -227,7 +227,7 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
   });
   readonly status = computed<ProjectStatusCode>(() => this.item()?.statusCode ?? "active");
   readonly concluded = computed(() => !isOngoing(this.status()));
-  readonly listPath = computed(() => projectListPath(this.status()));
+  readonly listPath = computed(() => projectListUrl(projectStatusOf(this.status())));
   readonly saving = signal(false);
   private record = new RecordSave(null);
 
@@ -299,7 +299,7 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
       },
       success,
       "No se pudo guardar el proyecto",
-      projectListPath(statusCode),
+      projectListUrl(projectStatusOf(statusCode)),
     );
   }
 }

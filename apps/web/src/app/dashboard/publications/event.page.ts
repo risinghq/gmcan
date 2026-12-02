@@ -11,8 +11,9 @@ import { ContentFormFlow } from "../content/forms/content-form-flow";
 import { ContentFormComponent } from "../content/forms/content-form.component";
 import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
+import { LIST } from "../paths";
 
-const EVENT_LIST = "/dashboard/eventos";
+const EVENT_LIST = LIST.abstracts;
 
 function toTranslations(value: Translations<EventTranslation>): Translations<EventTranslation> {
   return Object.fromEntries(
@@ -30,7 +31,7 @@ function toTranslations(value: Translations<EventTranslation>): Translations<Eve
   styleUrl: "../content/forms/content-form.scss",
   template: `
     <app-content-form
-      backTo="/dashboard/eventos"
+      [backTo]="list"
       [saveLabel]="item() ? 'Actualizar evento' : 'Guardar evento'"
       [deleteLabel]="item() ? 'Eliminar evento' : null"
       [canSave]="valid() && !saving()"
@@ -63,6 +64,7 @@ function toTranslations(value: Translations<EventTranslation>): Translations<Eve
   `,
 })
 export default class EventPage implements OnInit, HasUnsavedChanges {
+  protected readonly list = EVENT_LIST;
   readonly item = input<AdminEvent | null>(null);
 
   private readonly events = inject(EventService);

@@ -12,6 +12,8 @@ import { ArcElement, type ChartDataset, type ChartOptions, PieController, Toolti
 import { BaseChartDirective, provideCharts } from "ng2-charts";
 import { EMPTY } from "rxjs";
 
+import { LIST } from "../paths";
+
 const PALETTE = [
   "rgba(13,56,0,1)",
   "rgba(0,107,46,1)",
@@ -31,42 +33,42 @@ interface Action {
 
 const ACTIONS: Action[] = [
   {
-    path: "/dashboard/news",
+    path: LIST.news,
     icon: "news",
     title: "Gestionar noticias",
     text: "Puedes crear, editar o eliminar una noticia.",
     capability: "news.write",
   },
   {
-    path: "/dashboard/miembros-activos",
+    path: LIST.members,
     icon: "users",
     title: "Gestionar miembros del grupo",
     text: "Puedes crear, editar o eliminar a un miembro del grupo.",
     capability: "members.read",
   },
   {
-    path: "/dashboard/articulos",
+    path: LIST.articles,
     icon: "article",
     title: "Gestionar publicaciones",
     text: "Puedes crear, editar o eliminar una publicación del grupo.",
     capability: "publications.write",
   },
   {
-    path: "/dashboard/proyectos-ejecucion",
+    path: LIST.projects,
     icon: "briefcase",
     title: "Gestionar proyectos",
     text: "Puedes crear, editar o eliminar un proyecto del grupo.",
     capability: "projects.write",
   },
   {
-    path: "/dashboard/contenidos",
+    path: LIST.content,
     icon: "file-description",
     title: "Gestionar contenidos",
     text: "Puedes modificar algunos contenidos de la plataforma.",
     capability: "content.write",
   },
   {
-    path: "/dashboard/perfil",
+    path: LIST.profile,
     icon: "user",
     title: "Gestionar perfil",
     text: "Puedes actualizar tu información personal.",

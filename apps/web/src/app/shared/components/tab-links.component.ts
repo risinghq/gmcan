@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { type Params, RouterLink } from "@angular/router";
 
+/** A tab is either a filter on the current page (`queryParams`) or another page (`path`). */
 export interface TabLink {
   label: string;
-  queryParams: Params;
+  path?: string;
+  queryParams?: Params;
   current: boolean;
 }
 
@@ -15,9 +17,9 @@ export interface TabLink {
     <nav [attr.aria-label]="label()">
       @for (tab of tabs(); track tab.label) {
         <a
-          [routerLink]="[]"
+          [routerLink]="tab.path ?? []"
           [queryParams]="tab.queryParams"
-          queryParamsHandling="merge"
+          [queryParamsHandling]="tab.path ? '' : 'merge'"
           [attr.aria-current]="tab.current ? 'page' : null"
           >{{ tab.label }}</a
         >

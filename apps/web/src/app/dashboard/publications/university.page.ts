@@ -11,8 +11,9 @@ import { ContentFormFlow } from "../content/forms/content-form-flow";
 import { ContentFormComponent } from "../content/forms/content-form.component";
 import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
+import { LIST } from "../paths";
 
-const UNIVERSITY_LIST = "/dashboard/tesis";
+const UNIVERSITY_LIST = LIST.theses;
 
 @Component({
   selector: "app-university-page",
@@ -21,7 +22,7 @@ const UNIVERSITY_LIST = "/dashboard/tesis";
   styleUrl: "../content/forms/content-form.scss",
   template: `
     <app-content-form
-      backTo="/dashboard/tesis"
+      [backTo]="list"
       [saveLabel]="item() ? 'Actualizar universidad' : 'Guardar universidad'"
       [deleteLabel]="item() ? 'Eliminar universidad' : null"
       [canSave]="valid() && !saving()"
@@ -44,6 +45,7 @@ const UNIVERSITY_LIST = "/dashboard/tesis";
   `,
 })
 export default class UniversityPage implements OnInit, HasUnsavedChanges {
+  protected readonly list = UNIVERSITY_LIST;
   readonly item = input<AdminUniversity | null>(null);
 
   private readonly refs = inject(RefService);

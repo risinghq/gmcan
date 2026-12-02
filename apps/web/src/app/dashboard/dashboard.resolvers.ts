@@ -71,12 +71,7 @@ export const newsToolbarBadge: Derive<ToolbarBadge> = (data) =>
     ? { label: "Noticia Publicada", tone: "published" }
     : { label: "Borrador", tone: "draft" };
 
-export const memberEditTitle: Derive<string> = (data, route) => {
-  const member = data["item"] as AdminMember;
-  const isFormer = route.queryParamMap.get("returnTo") === "miembros-antiguos";
-  const section = isFormer ? "Miembros antiguos" : "Miembros activos";
-  return `${section} - ${personName(member)}`;
-};
+export const memberEditTitle: Derive<string> = (data) => `Miembros - ${personName(data["item"] as AdminMember)}`;
 
 export const projectEditTitle: Derive<string> = (data) =>
   `Proyectos - ${(data["item"] as AdminProject).translations["es"]?.title ?? ""}`;

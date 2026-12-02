@@ -10,8 +10,9 @@ import { ContentFormFlow } from "../content/forms/content-form-flow";
 import { ContentFormComponent } from "../content/forms/content-form.component";
 import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
+import { LIST } from "../paths";
 
-const JOURNAL_LIST = "/dashboard/articulos";
+const JOURNAL_LIST = LIST.articles;
 
 @Component({
   selector: "app-journal-page",
@@ -20,7 +21,7 @@ const JOURNAL_LIST = "/dashboard/articulos";
   styleUrl: "../content/forms/content-form.scss",
   template: `
     <app-content-form
-      backTo="/dashboard/articulos"
+      [backTo]="list"
       [saveLabel]="item() ? 'Actualizar revista' : 'Guardar revista'"
       [deleteLabel]="item() ? 'Eliminar revista' : null"
       [canSave]="valid() && !saving()"
@@ -38,6 +39,7 @@ const JOURNAL_LIST = "/dashboard/articulos";
   `,
 })
 export default class JournalPage implements OnInit, HasUnsavedChanges {
+  protected readonly list = JOURNAL_LIST;
   readonly item = input<Journal | null>(null);
 
   private readonly refs = inject(RefService);

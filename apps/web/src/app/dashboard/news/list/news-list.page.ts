@@ -26,6 +26,8 @@ import { PAGE_SIZE } from "@app/shared/tables/list-table";
 import { dateText } from "@app/shared/utils/date";
 import type { AdminNewsListItem, AdminNewsSortBy } from "@gmcan/contracts/admin";
 
+import { LIST, item, newItem } from "../../paths";
+
 const STATUS_TONES: Record<AdminNewsListItem["statusCode"], StatusTone> = {
   published: "ready",
   draft: "draft",
@@ -51,8 +53,8 @@ interface NewsListItem {
 
 @Component({
   selector: "app-news-list",
-  templateUrl: "./noticias.component.html",
-  styleUrl: "./noticias.component.scss",
+  templateUrl: "./news-list.page.html",
+  styleUrl: "./news-list.page.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ListToolbarComponent,
@@ -76,7 +78,7 @@ interface NewsListItem {
     MatPaginator,
   ],
 })
-export default class NewsListComponent implements OnInit {
+export default class NewsListPage implements OnInit {
   private readonly newsService = inject(NewsService);
   private readonly lookup = inject(LookupService);
   private readonly router = inject(Router);
@@ -121,7 +123,7 @@ export default class NewsListComponent implements OnInit {
         pageSize: this.pageSize,
       })
       .subscribe((response) => {
-        this.items.set(response.items.map((item) => this.mapNewsItem(item)));
+        this.items.set(response.items.map((news) => this.mapNewsItem(news)));
         this.total.set(response.total);
       });
   }
@@ -183,11 +185,11 @@ export default class NewsListComponent implements OnInit {
   }
 
   addNews(): void {
-    this.router.navigate(["dashboard/add-news"]);
+    this.router.navigateByUrl(newItem(LIST.news));
   }
 
   editNews(id: number): void {
-    this.router.navigate(["dashboard/edit-news/" + id]);
+    this.router.navigateByUrl(item(LIST.news, id));
   }
 
   changedTab(event: number): void {

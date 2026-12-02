@@ -1,6 +1,6 @@
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from "@angular/material/form-field";
 import { MAT_PAGINATOR_DEFAULT_OPTIONS, MatPaginatorIntl } from "@angular/material/paginator";
-import { Routes } from "@angular/router";
+import { Route, Routes } from "@angular/router";
 import {
   adminAboutResolver,
   adminGroupResolver,
@@ -33,7 +33,68 @@ import {
 import { SpanishPaginatorIntl } from "@app/dashboard/shell/paginator-intl";
 import { adminCanActivateChildGuard, adminCanMatchGuard } from "@app/shared/guards/admin-auth.guard";
 import { canDeactivateGuard } from "@app/shared/guards/deactivate.guard";
+import type { Derive } from "@app/shared/routing/derived-data";
 import { PAGINATOR_DEFAULTS } from "@app/shared/tables/list-table";
+import type { PublicationKindCode } from "@gmcan/contracts/public";
+
+import { LIST } from "./paths";
+
+const ROOT = LIST.home.length + 1;
+
+/** A child route path for a LIST entry, relative to the dashboard. */
+function at(list: string, suffix = ""): string {
+  return list.slice(ROOT) + suffix;
+}
+
+type EditRoute = Pick<Route, "title" | "data">;
+
+/** The add and edit routes of one form. The edit route's data is merged over the shared data. */
+function form(list: string, route: Omit<Route, "path">, add: string, edit: EditRoute): Routes {
+  const shared = { ...route, canDeactivate: [canDeactivateGuard] };
+  return [
+    { ...shared, path: at(list, "/new"), title: add },
+    { ...shared, path: at(list, "/:id"), title: edit.title, data: { ...route.data, ...edit.data } },
+  ];
+}
+
+function pageTitle(derive: Derive<string>): EditRoute {
+  return { data: { pageTitle: derive } };
+}
+
+const PUBLICATION_RESOLVE = {
+  item: publicationItemResolver,
+  authorCandidates: authorCandidatesResolver,
+  researchLines: adminResearchLinesResolver,
+};
+
+function publicationForms(list: string, kind: PublicationKindCode, section: string, noun: string): Routes {
+  const resolve =
+    kind === "conference_paper" ? { ...PUBLICATION_RESOLVE, events: adminEventsResolver } : PUBLICATION_RESOLVE;
+  return form(
+    list,
+    { loadComponent: () => import("./publications/publication.page"), resolve, data: { kind, list } },
+    `${section} - Agregar ${noun}`,
+    pageTitle(publicationEditTitle(section)),
+  );
+}
+
+function myPublications(list: string, kind: PublicationKindCode, title: string, noun: string): Routes {
+  return [
+    {
+      path: at(list),
+      loadComponent: () => import("./publications/mine/my-publications.page"),
+      data: { kind, list },
+      title,
+    },
+    ...publicationForms(list, kind, title, noun),
+  ];
+}
+
+const PROJECT_RESOLVE = {
+  item: projectItemResolver,
+  members: adminMembersResolver,
+  researchLines: adminResearchLinesResolver,
+};
 
 export default [
   {
@@ -49,295 +110,137 @@ export default [
     ],
     children: [
       { path: "", loadComponent: () => import("./home/dashboard.component"), title: "Dashboard" },
-      {
-        path: "miembros-activos",
-        loadComponent: () => import("./members/list/miembros.component"),
-        title: "Miembros activos",
-      },
-      {
-        path: "miembros-antiguos",
-        loadComponent: () => import("./members/list/miembros.component"),
-        title: "Miembros antiguos",
-      },
-      {
-        path: "add-member",
-        loadComponent: () => import("./members/member.page"),
-        title: "Miembros activos - Agregar miembro",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "edit-member/:id",
-        loadComponent: () => import("./members/member.page"),
-        resolve: { item: memberResolver },
-        data: { pageTitle: memberEditTitle },
-        canDeactivate: [canDeactivateGuard],
-      },
-      { path: "publicaciones", redirectTo: "articulos" },
-      {
-        path: "proyectos-ejecucion",
-        loadComponent: () => import("./projects/list/proyectos.component"),
-        title: "Proyectos en ejecución",
-      },
-      {
-        path: "proyectos-concluidos",
-        loadComponent: () => import("./projects/list/proyectos.component"),
-        title: "Proyectos concluidos",
-      },
-      {
-        path: "add-project",
-        loadComponent: () => import("./projects/project.page"),
-        resolve: {
-          item: projectItemResolver,
-          members: adminMembersResolver,
-          researchLines: adminResearchLinesResolver,
+
+      { path: at(LIST.news), loadComponent: () => import("./news/list/news-list.page"), title: "Noticias" },
+      ...form(
+        LIST.news,
+        {
+          loadComponent: () => import("./news/news.page"),
+          resolve: { item: newsItemResolver, authors: adminMembersResolver },
         },
-        title: "Proyectos - Agregar proyecto",
-        canDeactivate: [canDeactivateGuard],
-      },
+        "Noticias - Agregar noticia",
+        { title: "Noticias - Editar noticia", data: { toolbarBadge: newsToolbarBadge } },
+      ),
+
+      { path: at(LIST.members), loadComponent: () => import("./members/list/member-list.page"), title: "Miembros" },
+      ...form(
+        LIST.members,
+        { loadComponent: () => import("./members/member.page"), resolve: { item: memberResolver } },
+        "Miembros - Agregar miembro",
+        pageTitle(memberEditTitle),
+      ),
+
+      { path: at(LIST.projects), loadComponent: () => import("./projects/list/project-list.page"), title: "Proyectos" },
       {
-        path: "edit-project/:id",
-        loadComponent: () => import("./projects/project.page"),
-        resolve: {
-          item: projectItemResolver,
-          members: adminMembersResolver,
-          researchLines: adminResearchLinesResolver,
-        },
-        data: { pageTitle: projectEditTitle },
-        canDeactivate: [canDeactivateGuard],
+        path: at(LIST.fundingSources),
+        loadComponent: () => import("./projects/funding/funding-sources.page"),
+        title: "Proyectos - Fuentes de financiamiento",
       },
-      { path: "news", loadComponent: () => import("./news/list/noticias.component"), title: "Noticias" },
+      ...form(
+        LIST.projects,
+        { loadComponent: () => import("./projects/project.page"), resolve: PROJECT_RESOLVE },
+        "Proyectos - Agregar proyecto",
+        pageTitle(projectEditTitle),
+      ),
+
       {
-        path: "add-news",
-        loadComponent: () => import("./news/news.page"),
-        resolve: { item: newsItemResolver, authors: adminMembersResolver },
-        title: "Noticias - Agregar noticia",
-        canDeactivate: [canDeactivateGuard],
+        path: at(LIST.articles),
+        loadComponent: () => import("./publications/lists/article-list.page"),
+        title: "Artículos",
       },
+      ...form(
+        LIST.journals,
+        { loadComponent: () => import("./publications/journal.page"), resolve: { item: journalItemResolver } },
+        "Artículos - Agregar revista",
+        { title: "Artículos - Editar revista" },
+      ),
+      ...publicationForms(LIST.articles, "journal_article", "Artículos", "artículo"),
+
+      { path: at(LIST.theses), loadComponent: () => import("./publications/lists/thesis-list.page"), title: "Tesis" },
+      ...form(
+        LIST.universities,
+        { loadComponent: () => import("./publications/university.page"), resolve: { item: universityItemResolver } },
+        "Tesis - Agregar universidad",
+        { title: "Tesis - Editar universidad" },
+      ),
+      ...publicationForms(LIST.theses, "thesis", "Tesis", "tesis"),
+
       {
-        path: "edit-news/:id",
-        loadComponent: () => import("./news/news.page"),
-        resolve: { item: newsItemResolver, authors: adminMembersResolver },
-        data: { toolbarBadge: newsToolbarBadge },
-        title: "Noticias - Editar noticia",
-        canDeactivate: [canDeactivateGuard],
+        path: at(LIST.abstracts),
+        loadComponent: () => import("./publications/lists/abstract-list.page"),
+        title: "Resúmenes en eventos",
       },
+      ...form(
+        LIST.events,
+        { loadComponent: () => import("./publications/event.page"), resolve: { item: eventItemResolver } },
+        "Resúmenes - Agregar evento",
+        { title: "Resúmenes - Editar evento" },
+      ),
+      ...publicationForms(LIST.abstracts, "conference_paper", "Resúmenes", "resumen"),
+
       {
-        path: "perfil",
+        path: at(LIST.profile),
         loadComponent: () => import("./profile/profile.page"),
         resolve: { item: ownProfileResolver },
         title: "Mi perfil",
         canDeactivate: [canDeactivateGuard],
       },
-      { path: "contenidos", loadComponent: () => import("./content/list/contenidos/page"), title: "Contenidos" },
+      ...myPublications(LIST.myArticles, "journal_article", "Mis artículos", "artículo"),
+      ...myPublications(LIST.myTheses, "thesis", "Mis tesis", "tesis"),
+      ...myPublications(LIST.myAbstracts, "conference_paper", "Mis resúmenes en eventos", "resumen"),
+
+      { path: at(LIST.content), loadComponent: () => import("./content/list/content-list.page"), title: "Contenidos" },
       {
-        path: "edit-grupo",
+        path: at(LIST.content, "/group"),
         loadComponent: () => import("./content/forms/group.page"),
         resolve: { group: adminGroupResolver },
         title: "Contenidos - Editar grupo",
         canDeactivate: [canDeactivateGuard],
       },
       {
-        path: "edit-quienes-somos",
+        path: at(LIST.content, "/about"),
         loadComponent: () => import("./content/forms/about.page"),
         resolve: { about: adminAboutResolver },
         title: "Contenidos - Editar ¿Quiénes somos?",
         canDeactivate: [canDeactivateGuard],
       },
-      {
-        path: "add-linea",
-        loadComponent: () => import("./content/forms/research-line.page"),
-        resolve: { item: researchLineItemResolver, groupId: contentGroupIdResolver, methods: methodOptionsResolver },
-        title: "Contenidos - Agregar línea",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "edit-linea/:id",
-        loadComponent: () => import("./content/forms/research-line.page"),
-        resolve: { item: researchLineItemResolver, groupId: contentGroupIdResolver, methods: methodOptionsResolver },
-        title: "Contenidos - Editar línea",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "add-method",
-        loadComponent: () => import("./content/forms/method.page"),
-        resolve: { item: methodItemResolver, groupId: contentGroupIdResolver, software: softwareOptionsResolver },
-        title: "Contenidos - Agregar método",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "edit-method/:id",
-        loadComponent: () => import("./content/forms/method.page"),
-        resolve: { item: methodItemResolver, groupId: contentGroupIdResolver, software: softwareOptionsResolver },
-        title: "Contenidos - Editar método",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "add-equipo",
-        loadComponent: () => import("./content/forms/equipment.page"),
-        resolve: { item: equipmentItemResolver, groupId: contentGroupIdResolver },
-        title: "Contenidos - Agregar equipo",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "edit-equipo/:id",
-        loadComponent: () => import("./content/forms/equipment.page"),
-        resolve: { item: equipmentItemResolver, groupId: contentGroupIdResolver },
-        title: "Contenidos - Editar equipo",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "add-software",
-        loadComponent: () => import("./content/forms/software.page"),
-        resolve: { item: softwareItemResolver, groupId: contentGroupIdResolver },
-        title: "Contenidos - Agregar software",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "edit-software/:id",
-        loadComponent: () => import("./content/forms/software.page"),
-        resolve: { item: softwareItemResolver, groupId: contentGroupIdResolver },
-        title: "Contenidos - Editar software",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "articulos",
-        loadComponent: () => import("./publications/articles-list/articulos.component"),
-        title: "Artículos",
-      },
-      {
-        path: "add-article",
-        loadComponent: () => import("./publications/publication.page"),
-        resolve: {
-          item: publicationItemResolver,
-          authorCandidates: authorCandidatesResolver,
-          researchLines: adminResearchLinesResolver,
+      ...form(
+        LIST.researchLines,
+        {
+          loadComponent: () => import("./content/forms/research-line.page"),
+          resolve: { item: researchLineItemResolver, groupId: contentGroupIdResolver, methods: methodOptionsResolver },
         },
-        data: { kind: "journal_article" },
-        title: "Artículos - Agregar artículo",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "edit-article/:id",
-        loadComponent: () => import("./publications/publication.page"),
-        resolve: {
-          item: publicationItemResolver,
-          authorCandidates: authorCandidatesResolver,
-          researchLines: adminResearchLinesResolver,
+        "Contenidos - Agregar línea",
+        { title: "Contenidos - Editar línea" },
+      ),
+      ...form(
+        LIST.methods,
+        {
+          loadComponent: () => import("./content/forms/method.page"),
+          resolve: { item: methodItemResolver, groupId: contentGroupIdResolver, software: softwareOptionsResolver },
         },
-        data: { kind: "journal_article", pageTitle: publicationEditTitle("Artículos") },
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "add-revista",
-        loadComponent: () => import("./publications/journal.page"),
-        resolve: { item: journalItemResolver },
-        title: "Artículos - Agregar revista",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "edit-revista/:id",
-        loadComponent: () => import("./publications/journal.page"),
-        resolve: { item: journalItemResolver },
-        title: "Artículos - Editar revista",
-        canDeactivate: [canDeactivateGuard],
-      },
-      { path: "tesis", loadComponent: () => import("./publications/tesis-list/tesis.component"), title: "Tesis" },
-      {
-        path: "add-thesis",
-        loadComponent: () => import("./publications/publication.page"),
-        resolve: {
-          item: publicationItemResolver,
-          authorCandidates: authorCandidatesResolver,
-          researchLines: adminResearchLinesResolver,
+        "Contenidos - Agregar método",
+        { title: "Contenidos - Editar método" },
+      ),
+      ...form(
+        LIST.equipment,
+        {
+          loadComponent: () => import("./content/forms/equipment.page"),
+          resolve: { item: equipmentItemResolver, groupId: contentGroupIdResolver },
         },
-        data: { kind: "thesis" },
-        title: "Tesis - Agregar tesis",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "edit-thesis/:id",
-        loadComponent: () => import("./publications/publication.page"),
-        resolve: {
-          item: publicationItemResolver,
-          authorCandidates: authorCandidatesResolver,
-          researchLines: adminResearchLinesResolver,
+        "Contenidos - Agregar equipo",
+        { title: "Contenidos - Editar equipo" },
+      ),
+      ...form(
+        LIST.software,
+        {
+          loadComponent: () => import("./content/forms/software.page"),
+          resolve: { item: softwareItemResolver, groupId: contentGroupIdResolver },
         },
-        data: { kind: "thesis", pageTitle: publicationEditTitle("Tesis") },
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "add-universidad",
-        loadComponent: () => import("./publications/university.page"),
-        resolve: { item: universityItemResolver },
-        title: "Tesis - Agregar universidad",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "edit-universidad/:id",
-        loadComponent: () => import("./publications/university.page"),
-        resolve: { item: universityItemResolver },
-        title: "Tesis - Editar universidad",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "eventos",
-        loadComponent: () => import("./events/list/eventos.component"),
-        title: "Resúmenes en eventos",
-      },
-      {
-        path: "add-resumen",
-        loadComponent: () => import("./publications/publication.page"),
-        resolve: {
-          item: publicationItemResolver,
-          events: adminEventsResolver,
-          authorCandidates: authorCandidatesResolver,
-          researchLines: adminResearchLinesResolver,
-        },
-        data: { kind: "conference_paper" },
-        title: "Resúmenes - Agregar resumen",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "edit-resumen/:id",
-        loadComponent: () => import("./publications/publication.page"),
-        resolve: {
-          item: publicationItemResolver,
-          events: adminEventsResolver,
-          authorCandidates: authorCandidatesResolver,
-          researchLines: adminResearchLinesResolver,
-        },
-        data: { kind: "conference_paper", pageTitle: publicationEditTitle("Resúmenes") },
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "add-evento",
-        loadComponent: () => import("./events/event.page"),
-        resolve: { item: eventItemResolver },
-        title: "Resúmenes - Agregar evento",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "edit-evento/:id",
-        loadComponent: () => import("./events/event.page"),
-        resolve: { item: eventItemResolver },
-        title: "Resúmenes - Editar evento",
-        canDeactivate: [canDeactivateGuard],
-      },
-      {
-        path: "my-articles",
-        loadComponent: () => import("./publications/my-articles/my-article.component"),
-        title: "Mis artículos",
-      },
-      {
-        path: "my-thesis",
-        loadComponent: () => import("./publications/my-thesis/my-thesis.component"),
-        title: "Mis tesis",
-      },
-      {
-        path: "my-abstracts",
-        loadComponent: () => import("./publications/my-resumenes/my-resumenes.component"),
-        title: "Mis resúmenes en eventos",
-      },
+        "Contenidos - Agregar software",
+        { title: "Contenidos - Editar software" },
+      ),
+
       {
         path: "**",
         loadComponent: () => import("@app/shared/not-found/not-found.component"),
