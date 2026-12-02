@@ -69,13 +69,18 @@ to bottom:
 | Routes     | [`routes/`](../apps/api/routes)         | One handler per endpoint of a contracts table                    |
 | Services   | [`services/`](../apps/api/services)     | Reads and writes: an aggregate's `queries.ts` and `commands.ts`  |
 | Database   | [`db/`](../apps/api/db)                 | Kysely client on D1, schema types, seed, shared column lists     |
+| Library    | [`lib/`](../apps/api/lib)               | Pure helpers: binding, validation, slugs, HTML, mail, uploads    |
 
 The layers are strict: a route calls services, and a service calls `db/`. A
 route never imports `db/`. The `no-restricted-imports` override for
 `apps/api/routes/**` in [`.oxlintrc.json`](../.oxlintrc.json) fails the lint on
 such an import; a type-only import is allowed. Each service owns every query of
-its aggregate. Another service that needs one of them calls the owning service,
-as search calls `newsSearchFilter` from the news service.
+its aggregate in its own folder, such as
+[`services/news/`](../apps/api/services/news). Another service that needs one of
+them calls the owning service, as search calls `newsSearchFilter` from the news
+service. A file at the top of `services/` is a read that spans aggregates (the
+home page, search, sitemap, dashboard counts, content version) or a helper that
+several aggregates share (slugs, application mail). `lib/` imports no `db/`.
 
 ### Route tree
 
@@ -163,7 +168,8 @@ any other import.
 | [`public/`](../apps/web/src/app/public)                             | Public pages, routed at the root (`/`, `/news`, …)                         |
 | [`public/components/`](../apps/web/src/app/public/components)       | UI that only public pages render: headers, pagination, publication entries |
 | [`public/services/`](../apps/web/src/app/public/services)           | Public-only API reads: research and search                                 |
-| [`dashboard/`](../apps/web/src/app/dashboard)                       | Dashboard pages, routed under `/dashboard`                                 |
+| [`dashboard/`](../apps/web/src/app/dashboard)                       | Dashboard pages, routed under `/dashboard`, one folder per section         |
+| [`dashboard/content/`](../apps/web/src/app/dashboard/content)       | Group content: group, about, research lines, methods, equipment, software  |
 | [`dashboard/forms/`](../apps/web/src/app/dashboard/forms)           | The form shell, save flow, locale form and unsaved-changes guard data      |
 | [`dashboard/lists/`](../apps/web/src/app/dashboard/lists)           | The list table and name list                                               |
 | [`dashboard/components/`](../apps/web/src/app/dashboard/components) | Dashboard-only UI: image field, rich text editor, toolbars, chips          |
@@ -173,6 +179,25 @@ any other import.
 | [`shared/services/`](../apps/web/src/app/shared/services)           | `ApiClient`, the services more than one area calls, session and authz      |
 | [`shared/components/`](../apps/web/src/app/shared/components)       | UI more than one area renders: avatar, icon, logo, tab links               |
 | [`shared/routing/`](../apps/web/src/app/shared/routing)             | Page title strategy and route-derived data                                 |
+| [`shared/utils/`](../apps/web/src/app/shared/utils)                 | Pure formatting: dates, money, person names                                |
+| [`shared/models/`](../apps/web/src/app/shared/models)               | Site languages and the empty group record                                  |
+
+### A dashboard form
+
+An edit screen is split in three files, each with one job:
+
+| File                                                                                 | Owns                                                                    |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| [`dashboard.resolvers.ts`](../apps/web/src/app/dashboard/dashboard.resolvers.ts)     | Loading the record and the options before the page renders              |
+| [`projects/project-form.ts`](../apps/web/src/app/dashboard/projects/project-form.ts) | The `FormGroup`, the record-to-form mapper and the form-to-write mapper |
+| [`projects/project.page.ts`](../apps/web/src/app/dashboard/projects/project.page.ts) | The template, confirm dialogs and service calls                         |
+
+The members, news and publications sections follow the same shape. The mappers
+are pure, so their specs build the real form and check the write it produces
+([`publication-form.spec.ts`](../apps/web/src/app/dashboard/publications/publication-form.spec.ts)).
+[`dashboard/forms/`](../apps/web/src/app/dashboard/forms) holds what every edit
+screen shares: the form shell, the save flow, the locale form and the
+unsaved-changes guard.
 
 ### Rendering without zone.js
 
