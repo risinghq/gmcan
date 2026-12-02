@@ -7,12 +7,10 @@ import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular
 import { MatFormField, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatSelect } from "@angular/material/select";
-import { ActivatedRoute } from "@angular/router";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
-import { type ReturnTarget, resolveReturnTo } from "@app/shared/routing/return-to";
 import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";
@@ -36,14 +34,12 @@ import { optionalText, requiredText } from "../content/forms/text-fields";
 
 interface KindCopy {
   noun: string;
-  /** The admin list, then the member's own list. An unknown `returnTo` goes to the member's list. */
-  lists: [ReturnTarget, ReturnTarget];
 }
 
 const KINDS: Record<PublicationKindCode, KindCopy> = {
-  journal_article: { noun: "artículo", lists: ["articulos", "my-articles"] },
-  thesis: { noun: "tesis", lists: ["tesis", "my-thesis"] },
-  conference_paper: { noun: "resumen", lists: ["eventos", "my-abstracts"] },
+  journal_article: { noun: "artículo" },
+  thesis: { noun: "tesis" },
+  conference_paper: { noun: "resumen" },
 };
 
 const MAX_CANDIDATES = 20;
@@ -174,7 +170,7 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
   styleUrls: ["../content/forms/content-form.scss", "./publication.page.scss"],
   template: `
     <app-content-form
-      [backTo]="listPath()"
+      [backTo]="list()"
       [saveLabel]="item() ? 'Actualizar información' : 'Guardar ' + copy().noun"
       [deleteLabel]="item() ? 'Eliminar ' + copy().noun : null"
       [canSave]="valid() && !saving()"
@@ -391,6 +387,8 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
 })
 export default class PublicationPage implements OnInit, HasUnsavedChanges {
   readonly kind = input.required<PublicationKindCode>();
+  /** The list the form was opened from: the kind's admin list or the member's own. */
+  readonly list = input.required<string>();
   readonly item = input<AdminPublication | null>(null);
   readonly authorCandidates = input.required<AuthorCandidate[]>();
   readonly events = input<PublicEvent[]>([]);
@@ -399,7 +397,6 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
   private readonly publications = inject(PublicationService);
   private readonly assets = inject(AssetService);
   private readonly flow = inject(ContentFormFlow);
-  private readonly route = inject(ActivatedRoute);
   readonly lookup = inject(LookupService);
 
   readonly locales = CONTENT_LOCALES;
@@ -409,10 +406,6 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
     initialValue: false,
   });
   readonly copy = computed(() => KINDS[this.kind()]);
-  readonly listPath = computed(() => {
-    const [adminList, ownList] = this.copy().lists;
-    return `/dashboard/${resolveReturnTo(this.route, [adminList, ownList], ownList)}`;
-  });
   readonly saving = signal(false);
   readonly file = signal<File | null>(null);
   private record = new RecordSave(null);
@@ -507,7 +500,7 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
       },
       this.item() ? "Publicación actualizada" : "Publicación agregada",
       "No se pudo guardar la publicación",
-      this.listPath(),
+      this.list(),
     );
   }
 
@@ -526,7 +519,7 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
       },
       "Publicación eliminada",
       "No se pudo eliminar la publicación",
-      this.listPath(),
+      this.list(),
     );
   }
 }

@@ -18,10 +18,10 @@ describe("visibleNav", () => {
   it("shows a member without capabilities only the dashboard and their own profile", () => {
     expect(paths([])).toEqual([
       "/dashboard",
-      "/dashboard/perfil",
-      "/dashboard/my-articles",
-      "/dashboard/my-thesis",
-      "/dashboard/my-abstracts",
+      "/dashboard/profile",
+      "/dashboard/me/articles",
+      "/dashboard/me/theses",
+      "/dashboard/me/abstracts",
     ]);
   });
 
@@ -30,8 +30,14 @@ describe("visibleNav", () => {
   });
 
   it("adds a section when the member gains its capability", () => {
-    expect(titles(["projects.write"])).toEqual([undefined, "Proyectos", "Mi perfil"]);
-    expect(paths(["projects.write"])).toContain("/dashboard/proyectos-concluidos");
+    expect(titles(["publications.write"])).toEqual([undefined, "Publicaciones", "Mi perfil"]);
+    expect(paths(["projects.write"])).toContain("/dashboard/projects");
+  });
+
+  it("links members and projects once, whatever their status", () => {
+    const all = paths(["members.read", "projects.write"]);
+    expect(all.filter((path) => path.startsWith("/dashboard/members"))).toEqual(["/dashboard/members"]);
+    expect(all.filter((path) => path.startsWith("/dashboard/projects"))).toEqual(["/dashboard/projects"]);
   });
 
   it("shows every link to a member with every capability", () => {

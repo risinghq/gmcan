@@ -9,14 +9,14 @@
         <td mat-cell *matCellDef="let row">
           <button type="button" class="row-action">{{ row.title }}</button>
           @if (row.doi) {
-            <a
-              class="doi-link"
-              href="https://doi.org/{{ row.doi }}"
-              target="_blank"
-              rel="noopener"
-              (click)="$event.stopPropagation()"
-              >{{ row.doi }}</a
-            >
+          <a
+            class="doi-link"
+            href="https://doi.org/{{ row.doi }}"
+            target="_blank"
+            rel="noopener"
+            (click)="$event.stopPropagation()"
+            >{{ row.doi }}</a
+          >
           }
         </td>
       </ng-container>
@@ -24,18 +24,15 @@
       <ng-container matColumnDef="primerAutor">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Primer autor</th>
         <td mat-cell *matCellDef="let row">
-          @if (row.authors && row.authors.length != 0) {
-            @let principal = row.authors[0];
-            <app-person [name]="principal.name" [src]="principal.photoUrl" />
+          @if (row.authors && row.authors.length != 0) { @let principal = row.authors[0];
+          <app-person [name]="principal.name" [src]="principal.photoUrl" />
           }
         </td>
       </ng-container>
 
       <ng-container matColumnDef="publicacion">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Publicación</th>
-        <td mat-cell *matCellDef="let row">
-          {{ row.fecha }}
-        </td>
+        <td mat-cell *matCellDef="let row">{{ row.fecha }}</td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
@@ -49,7 +46,7 @@
 
     <mat-paginator [hidden]="!articles.paged()" #articlesPaginator />
     @if (articles.notFound()) {
-      <app-empty-list [searching]="articles.searching()">Todavía no hay artículos.</app-empty-list>
+    <app-empty-list [searching]="articles.searching()">Todavía no hay artículos.</app-empty-list>
     }
   </mat-tab>
   <mat-tab label="Revistas">
@@ -75,7 +72,7 @@
 
     <mat-paginator [hidden]="!journals.paged()" #journalsPaginator />
     @if (journals.notFound()) {
-      <app-empty-list [searching]="journals.searching()">Todavía no hay revistas.</app-empty-list>
+    <app-empty-list [searching]="journals.searching()">Todavía no hay revistas.</app-empty-list>
     }
   </mat-tab>
 </mat-tab-group>

@@ -1,0 +1,16 @@
+<div class="list-card">
+  <app-tab-links label="Proyectos" [tabs]="tabs" />
+  <app-list-toolbar label="Buscar fuente por nombre" (search)="filter($event)" />
+  @if (sources().length > 0) {
+  <table mat-table [dataSource]="sources()">
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  </table>
+  } @else {
+  <app-empty-list [searching]="search() !== ''">Todavía no hay fuentes de financiamiento.</app-empty-list>
+  }
+</div>

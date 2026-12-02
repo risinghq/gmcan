@@ -1,4 +1,14 @@
-import { type AfterViewInit, ChangeDetectionStrategy, Component, inject, viewChild } from "@angular/core";
+import {
+  type AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  viewChild,
+} from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { MatDialog } from "@angular/material/dialog";
 import { MatPaginator } from "@angular/material/paginator";
 import { MatSort, MatSortHeader } from "@angular/material/sort";
@@ -14,11 +24,12 @@ import {
   MatRowDef,
   MatRow,
 } from "@angular/material/table";
-import { ActivatedRoute, Router } from "@angular/router";
+import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
 import { StatusChipComponent } from "@app/shared/components/status-chip.component";
+import { type TabLink, TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { PublishabilityDialogComponent } from "@app/shared/member-publishability/dialog.component";
 import { publishabilityStatus } from "@app/shared/member-publishability/utils";
 import { MemberService } from "@app/shared/services/member.service";
@@ -26,16 +37,23 @@ import { ListTable } from "@app/shared/tables/list-table";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 
+import { LIST, item, newItem } from "../../paths";
+import { MEMBER_STATUSES, type MemberStatus, memberStatus, memberStatusOf } from "../member-status";
+
+const TAB_LABELS: Record<MemberStatus, string> = { active: "Activos", former: "Antiguos" };
+const EMPTY_LABELS: Record<MemberStatus, string> = { active: "activos", former: "antiguos" };
+
 @Component({
-  selector: "app-miembros",
-  templateUrl: "./miembros.component.html",
-  styleUrl: "./miembros.component.scss",
+  selector: "app-member-list",
+  templateUrl: "./member-list.page.html",
+  styleUrl: "./member-list.page.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ListToolbarComponent,
     StatusChipComponent,
     EmptyListComponent,
     PersonComponent,
+    TabLinksComponent,
     MatTable,
     MatSort,
     MatColumnDef,
@@ -51,19 +69,36 @@ import type { AdminMemberListItem } from "@gmcan/contracts/admin";
     MatPaginator,
   ],
 })
-export default class MiembrosComponent implements AfterViewInit {
-  private readonly memberService = inject(MemberService);
+export default class MemberListPage implements AfterViewInit {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
 
-  /** The same component lists former members on the other route. */
-  private readonly active = (inject(ActivatedRoute).snapshot.routeConfig?.path ?? "").includes("activos");
-  readonly canAdd = this.active;
+  readonly status = input<string>();
 
-  readonly fullName = personName;
+  protected readonly current = computed(() => memberStatus(this.status()));
+  private readonly members = toSignal(inject(MemberService).listAdminMembers(), { initialValue: [] });
+
+  protected readonly tabs = computed((): TabLink[] =>
+    MEMBER_STATUSES.map((status) => ({
+      label: `${TAB_LABELS[status]} (${this.inStatus(status).length})`,
+      queryParams: { status: status === "active" ? null : status },
+      current: status === this.current(),
+    })),
+  );
+
+  protected readonly emptyLabel = computed(() => EMPTY_LABELS[this.current()]);
+
   /** Former members never reach the public site, so their publication state says nothing. */
-  readonly displayedColumns = ["name", "memberTypeName", "prefixName", ...(this.active ? ["publishability"] : [])];
-  readonly table = new ListTable<AdminMemberListItem>({
+  protected readonly displayedColumns = computed(() => [
+    "name",
+    "memberTypeName",
+    "prefixName",
+    ...(this.current() === "active" ? ["publishability"] : []),
+  ]);
+
+  protected readonly fullName = personName;
+  protected readonly publishabilityStatus = publishabilityStatus;
+  protected readonly table = new ListTable<AdminMemberListItem>({
     search: (row) => [row.firstName, row.lastName, row.maternalName, row.memberTypeName, row.prefixName, row.email],
     sort: { name: personName },
   });
@@ -71,28 +106,22 @@ export default class MiembrosComponent implements AfterViewInit {
   private readonly matSort = viewChild.required(MatSort);
 
   constructor() {
-    const isActive = this.active ? 1 : 0;
-    this.memberService
-      .listAdminMembers()
-      .subscribe((rows) => this.table.show(rows.filter((member) => member.isActive === isActive)));
+    effect(() => this.table.show(this.inStatus(this.current())));
   }
 
   ngAfterViewInit(): void {
     this.table.attach(this.matSort(), this.paginator());
   }
 
-  addMember(): void {
-    this.router.navigate(["dashboard/add-member"]);
+  protected addMember(): void {
+    this.router.navigateByUrl(newItem(LIST.members));
   }
 
-  editMember(id: number): void {
-    const returnTo = this.active ? "miembros-activos" : "miembros-antiguos";
-    this.router.navigate(["dashboard/edit-member/" + id], { queryParams: { returnTo } });
+  protected editMember(id: number): void {
+    this.router.navigateByUrl(item(LIST.members, id));
   }
 
-  readonly publishabilityStatus = publishabilityStatus;
-
-  openPublishability(row: AdminMemberListItem, event: Event): void {
+  protected openPublishability(row: AdminMemberListItem, event: Event): void {
     event.stopPropagation();
     this.dialog.open(PublishabilityDialogComponent, {
       width: "560px",
@@ -101,5 +130,9 @@ export default class MiembrosComponent implements AfterViewInit {
         publishability: row.publishability,
       },
     });
+  }
+
+  private inStatus(status: MemberStatus): AdminMemberListItem[] {
+    return this.members().filter((member) => memberStatusOf(member.isActive) === status);
   }
 }

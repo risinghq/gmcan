@@ -6,10 +6,7 @@ export interface ContentRow {
 }
 
 export class ContentTable extends ListTable<ContentRow> {
-  constructor(
-    readonly addRoute: string,
-    readonly editRoute: string,
-  ) {
+  constructor(readonly list: string) {
     super({ sort: byName });
   }
 

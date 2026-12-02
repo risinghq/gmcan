@@ -37,9 +37,10 @@ import { ContentFormFlow } from "../content/forms/content-form-flow";
 import { ContentFormComponent } from "../content/forms/content-form.component";
 import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
+import { LIST } from "../paths";
 import { NewsPreviewDialog } from "./news-preview.dialog";
 
-const NEWS_LIST = "/dashboard/news";
+const NEWS_LIST = LIST.news;
 
 function newsForm() {
   return new FormGroup({
@@ -81,7 +82,7 @@ function toNewsWrite(value: NewsFormValue, statusCode: NewsStatusCode): NewsWrit
   styleUrls: ["../content/forms/content-form.scss", "./news.page.scss"],
   template: `
     <app-content-form
-      backTo="/dashboard/news"
+      [backTo]="list"
       note="Campos obligatorios para la publicación de la noticia"
       [saveLabel]="published() ? 'Actualizar noticia' : 'Publicar noticia'"
       [deleteLabel]="item() ? 'Eliminar noticia' : null"
@@ -176,6 +177,7 @@ function toNewsWrite(value: NewsFormValue, statusCode: NewsStatusCode): NewsWrit
   `,
 })
 export default class NewsPage implements OnInit, HasUnsavedChanges {
+  protected readonly list = NEWS_LIST;
   readonly item = input<AdminNews | null>(null);
   readonly authors = input.required<AdminMemberListItem[]>();
 

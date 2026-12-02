@@ -29,7 +29,8 @@ import { personName } from "@app/shared/utils/person-name";
 import type { PublicGroup } from "@gmcan/contracts/public";
 import { filter, map } from "rxjs";
 
-import { DASHBOARD_NAV, visibleNav } from "./nav";
+import { LIST } from "../paths";
+import { DASHBOARD_NAV, activeMatch, visibleNav } from "./nav";
 
 @Component({
   selector: "app-log-home",
@@ -74,6 +75,8 @@ export default class LogHomeComponent implements OnInit {
   public url: string;
   readonly grupoinfo = this.uiState.groupInfo;
   readonly nav = computed(() => visibleNav(DASHBOARD_NAV, (capability) => this.authz.can(capability)));
+  protected readonly activeMatch = activeMatch;
+  protected readonly profilePath = LIST.profile;
 
   readonly dashboardTitle = signal("Dashboard");
   readonly toolbarBadge = signal<ToolbarBadge | null>(null);

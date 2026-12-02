@@ -3,10 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
-  signal,
+  input,
   viewChild,
 } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { MatPaginator } from "@angular/material/paginator";
 import { MatSort, MatSortHeader } from "@angular/material/sort";
 import {
@@ -21,31 +23,32 @@ import {
   MatRowDef,
   MatRow,
 } from "@angular/material/table";
-import { MatTabGroup, MatTab } from "@angular/material/tabs";
-import { ActivatedRoute, Router } from "@angular/router";
+import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
-import { LookupService } from "@app/shared/services/lookup.service";
+import { TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { ProjectService } from "@app/shared/services/project.service";
-import { TabStateService } from "@app/shared/services/tab-state.service";
 import { ListTable } from "@app/shared/tables/list-table";
 import { dateLabel } from "@app/shared/utils/date";
 import type { AdminProjectListItem } from "@gmcan/contracts/admin";
 
-import { isOngoing } from "../project-status";
+import { LIST, item, newItem } from "../../paths";
+import { type ProjectStatus, projectStatus, projectStatusOf } from "../project-status";
+import { projectTabs } from "../project-tabs";
+
+const EMPTY_LABELS: Record<ProjectStatus, string> = { active: "en ejecución", finished: "concluidos" };
 
 @Component({
-  selector: "app-proyectos",
-  templateUrl: "./proyectos.component.html",
-  styleUrl: "./proyectos.component.scss",
+  selector: "app-project-list",
+  templateUrl: "./project-list.page.html",
+  styleUrl: "./project-list.page.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ListToolbarComponent,
     EmptyListComponent,
     PersonComponent,
-    MatTabGroup,
-    MatTab,
+    TabLinksComponent,
     MatTable,
     MatSort,
     MatColumnDef,
@@ -61,18 +64,19 @@ import { isOngoing } from "../project-status";
     MatPaginator,
   ],
 })
-export default class ProyectosComponent implements AfterViewInit {
+export default class ProjectListPage implements AfterViewInit {
   private readonly router = inject(Router);
-  private readonly projectService = inject(ProjectService);
-  private readonly lookup = inject(LookupService);
-  private readonly tabState = inject(TabStateService);
 
-  /** Only the ongoing list edits funding sources. The other route lists concluded projects. */
-  readonly ongoing = (inject(ActivatedRoute).snapshot.routeConfig?.path ?? "").includes("ejecucion");
+  readonly status = input<string>();
 
-  readonly displayedColumns = ["titulo", "primerAutor", "fechaInicio", "codigo"];
-  readonly displayedColumns2 = ["nombre"];
-  readonly table = new ListTable<AdminProjectListItem>({
+  protected readonly current = computed(() => projectStatus(this.status()));
+  private readonly projects = toSignal(inject(ProjectService).listAdminProjects(), { initialValue: [] });
+
+  protected readonly tabs = computed(() => projectTabs(this.current()));
+  protected readonly emptyLabel = computed(() => EMPTY_LABELS[this.current()]);
+
+  protected readonly displayedColumns = ["titulo", "primerAutor", "fechaInicio", "codigo"];
+  protected readonly table = new ListTable<AdminProjectListItem>({
     search: (row) => [
       row.title,
       dateLabel(row.startDate, "MMMM y", "es"),
@@ -86,41 +90,26 @@ export default class ProyectosComponent implements AfterViewInit {
       codigo: (row) => row.code,
     },
   });
-  selectedTab = this.tabState.projectTab();
   protected readonly monthYear = (value: string | null) => dateLabel(value, "MMMM y", "es");
 
   private readonly paginator = viewChild.required(MatPaginator);
   private readonly matSort = viewChild.required(MatSort);
 
-  protected readonly fundingSearch = signal("");
-  readonly filteredFundingSources = computed(() => {
-    const search = this.fundingSearch();
-    return this.lookup.fundingSources().filter((source) => source.name.toLowerCase().includes(search));
-  });
-
   constructor() {
-    this.projectService
-      .listAdminProjects()
-      .subscribe((rows) => this.table.show(rows.filter((item) => isOngoing(item.statusCode) === this.ongoing)));
+    effect(() =>
+      this.table.show(this.projects().filter((project) => projectStatusOf(project.statusCode) === this.current())),
+    );
   }
 
   ngAfterViewInit(): void {
     this.table.attach(this.matSort(), this.paginator());
   }
 
-  onFundingSearch(text: string): void {
-    this.fundingSearch.set(text.trim().toLowerCase());
+  protected addProject(): void {
+    this.router.navigateByUrl(newItem(LIST.projects));
   }
 
-  changedTab(event: number): void {
-    this.tabState.projectTab.set(event);
-  }
-
-  addProject(): void {
-    this.router.navigate(["dashboard/add-project"]);
-  }
-
-  editProject(id: number): void {
-    this.router.navigate(["dashboard/edit-project/" + id]);
+  protected editProject(id: number): void {
+    this.router.navigateByUrl(item(LIST.projects, id));
   }
 }

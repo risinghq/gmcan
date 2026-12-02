@@ -26,9 +26,11 @@ import { dateLabel } from "@app/shared/utils/date";
 import type { AdminPublicationListItem } from "@gmcan/contracts/admin";
 import type { PublicEvent } from "@gmcan/contracts/public";
 
+import { LIST, item, newItem } from "../../paths";
+
 @Component({
-  selector: "app-eventos",
-  templateUrl: "./eventos.component.html",
+  selector: "app-abstract-list",
+  templateUrl: "./abstract-list.page.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ListToolbarComponent,
@@ -51,7 +53,7 @@ import type { PublicEvent } from "@gmcan/contracts/public";
     MatPaginator,
   ],
 })
-export default class EventosComponent implements AfterViewInit {
+export default class AbstractListPage implements AfterViewInit {
   private readonly eventService = inject(EventService);
   private readonly router = inject(Router);
   private readonly publicationService = inject(PublicationService);
@@ -96,18 +98,18 @@ export default class EventosComponent implements AfterViewInit {
   }
 
   addResumen(): void {
-    this.router.navigate(["dashboard/add-resumen"], { queryParams: { returnTo: "eventos" } });
+    this.router.navigateByUrl(newItem(LIST.abstracts));
   }
 
   editResumen(id: number): void {
-    this.router.navigate(["dashboard/edit-resumen/" + id], { queryParams: { returnTo: "eventos" } });
+    this.router.navigateByUrl(item(LIST.abstracts, id));
   }
 
   addEvento(): void {
-    this.router.navigate(["dashboard/add-evento"]);
+    this.router.navigateByUrl(newItem(LIST.events));
   }
 
   editEvento(id: number): void {
-    this.router.navigate(["dashboard/edit-evento/" + id]);
+    this.router.navigateByUrl(item(LIST.events, id));
   }
 }

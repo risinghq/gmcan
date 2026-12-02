@@ -17,6 +17,7 @@ import { Router, RouterLink } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 
+import { item, newItem } from "../../paths";
 import { ContentTable } from "./table";
 
 @Component({
@@ -43,7 +44,7 @@ import { ContentTable } from "./table";
   template: `
     @let list = table();
     <app-list-toolbar [label]="searchLabel()" (search)="list.filter($event)">
-      <a class="center button" [routerLink]="list.addRoute">
+      <a class="center button" [routerLink]="newItem(list.list)">
         {{ addLabel() }}
       </a>
     </app-list-toolbar>
@@ -79,7 +80,9 @@ export class ContentTableComponent implements AfterViewInit {
     this.table().attach(this.tableSort(), this.paginator());
   }
 
+  protected readonly newItem = newItem;
+
   edit(id: number): void {
-    this.router.navigate([this.table().editRoute, id]);
+    this.router.navigateByUrl(item(this.table().list, id));
   }
 }

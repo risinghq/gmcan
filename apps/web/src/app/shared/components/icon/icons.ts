@@ -15,12 +15,9 @@ import chartBar from "@tabler/icons/outline/chart-bar.svg";
 import chevronDown from "@tabler/icons/outline/chevron-down.svg";
 import chevronLeft from "@tabler/icons/outline/chevron-left.svg";
 import chevronRight from "@tabler/icons/outline/chevron-right.svg";
-import circleCheck from "@tabler/icons/outline/circle-check.svg";
-import clockEdit from "@tabler/icons/outline/clock-edit.svg";
 import externalLink from "@tabler/icons/outline/external-link.svg";
 import fileDescription from "@tabler/icons/outline/file-description.svg";
 import fileTypePdf from "@tabler/icons/outline/file-type-pdf.svg";
-import history from "@tabler/icons/outline/history.svg";
 import layoutDashboard from "@tabler/icons/outline/layout-dashboard.svg";
 import menu from "@tabler/icons/outline/menu-2.svg";
 import news from "@tabler/icons/outline/news.svg";
@@ -47,12 +44,9 @@ export const ICONS = {
   "chevron-down": chevronDown,
   "chevron-left": chevronLeft,
   "chevron-right": chevronRight,
-  "circle-check": circleCheck,
-  "clock-edit": clockEdit,
   "external-link": externalLink,
   "file-description": fileDescription,
   "file-type-pdf": fileTypePdf,
-  history,
   "layout-dashboard": layoutDashboard,
   mail: mailFilled,
   "map-pin": mapPinFilled,

@@ -21,15 +21,16 @@ import { ListToolbarComponent } from "@app/shared/components/list-toolbar.compon
 import { PersonComponent } from "@app/shared/components/person.component";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";
+import { RefService, type UniversityItem } from "@app/shared/services/ref.service";
 import { TabStateService } from "@app/shared/services/tab-state.service";
 import { ListTable, byName } from "@app/shared/tables/list-table";
-import type { Journal } from "@gmcan/contracts/admin";
 
+import { LIST, item, newItem } from "../../paths";
 import { type PublicationRow, publicationRows, publicationSearchText, publicationSort } from "../publication-row";
 
 @Component({
-  selector: "app-articulos",
-  templateUrl: "./articulos.component.html",
+  selector: "app-thesis-list",
+  templateUrl: "./thesis-list.page.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ListToolbarComponent,
@@ -52,55 +53,53 @@ import { type PublicationRow, publicationRows, publicationSearchText, publicatio
     MatPaginator,
   ],
 })
-export default class ArticulosComponent implements AfterViewInit {
+export default class ThesisListPage implements AfterViewInit {
   private readonly router = inject(Router);
   private readonly lookup = inject(LookupService);
   private readonly tabState = inject(TabStateService);
+  private readonly refService = inject(RefService);
 
-  readonly displayedColumns = ["titulo", "primerAutor", "publicacion"];
+  readonly displayedColumns = ["titulo", "tipo", "autores", "universidad", "publicacion"];
   readonly displayedColumns2 = ["nombre"];
-  readonly articles = new ListTable<PublicationRow>({ search: publicationSearchText, sort: publicationSort });
-  readonly journals = new ListTable<Journal>({ sort: byName });
-  selectedTab = this.tabState.articleTab();
-  private readonly publications = toSignal(
-    inject(PublicationService).listPublications({ kindCode: "journal_article" }),
-    {
-      initialValue: [],
-    },
-  );
+  readonly theses = new ListTable<PublicationRow>({ search: publicationSearchText, sort: publicationSort });
+  readonly universities = new ListTable<UniversityItem>({ sort: byName });
+  selectedTab = this.tabState.thesisTab();
+  private readonly publications = toSignal(inject(PublicationService).listPublications({ kindCode: "thesis" }), {
+    initialValue: [],
+  });
 
-  private readonly articlesSort = viewChild.required("articlesSort", { read: MatSort });
-  private readonly articlesPaginator = viewChild.required("articlesPaginator", { read: MatPaginator });
-  private readonly journalsSort = viewChild.required("journalsSort", { read: MatSort });
-  private readonly journalsPaginator = viewChild.required("journalsPaginator", { read: MatPaginator });
+  private readonly thesesSort = viewChild.required("thesesSort", { read: MatSort });
+  private readonly thesesPaginator = viewChild.required("thesesPaginator", { read: MatPaginator });
+  private readonly universitiesSort = viewChild.required("universitiesSort", { read: MatSort });
+  private readonly universitiesPaginator = viewChild.required("universitiesPaginator", { read: MatPaginator });
 
   constructor() {
-    effect(() => this.articles.show(publicationRows(this.publications(), this.lookup)));
-    effect(() => this.journals.show(this.lookup.journals()));
+    effect(() => this.theses.show(publicationRows(this.publications(), this.lookup)));
+    this.refService.listUniversities().subscribe((rows) => this.universities.show(rows));
   }
 
   ngAfterViewInit(): void {
-    this.articles.attach(this.articlesSort(), this.articlesPaginator());
-    this.journals.attach(this.journalsSort(), this.journalsPaginator());
+    this.theses.attach(this.thesesSort(), this.thesesPaginator());
+    this.universities.attach(this.universitiesSort(), this.universitiesPaginator());
   }
 
   changedTab(event: number): void {
-    this.tabState.articleTab.set(event);
+    this.tabState.thesisTab.set(event);
   }
 
-  addRevista(): void {
-    this.router.navigate(["dashboard/add-revista"]);
+  addThesis(): void {
+    this.router.navigateByUrl(newItem(LIST.theses));
   }
 
-  editRevista(id: number): void {
-    this.router.navigate(["dashboard/edit-revista/" + id]);
+  editThesis(id: number): void {
+    this.router.navigateByUrl(item(LIST.theses, id));
   }
 
-  addArticle(): void {
-    this.router.navigate(["dashboard/add-article/"], { queryParams: { returnTo: "articulos" } });
+  addUniversidad(): void {
+    this.router.navigateByUrl(newItem(LIST.universities));
   }
 
-  editArticulo(id: number): void {
-    this.router.navigate(["dashboard/edit-article/" + id], { queryParams: { returnTo: "articulos" } });
+  editUniversidad(id: number): void {
+    this.router.navigateByUrl(item(LIST.universities, id));
   }
 }

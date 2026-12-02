@@ -5,6 +5,7 @@ import { MethodsService } from "@app/shared/services/methods.service";
 import { ResearchLinesService } from "@app/shared/services/research-lines.service";
 import { TabStateService } from "@app/shared/services/tab-state.service";
 
+import { LIST } from "../../paths";
 import { ContentTable } from "./table";
 
 /** A stored tab index past this one falls back to it. */
@@ -19,10 +20,10 @@ export class ContenidosState {
 
   selectedTab = 0;
 
-  readonly lines = new ContentTable("/dashboard/add-linea", "/dashboard/edit-linea");
-  readonly methods = new ContentTable("/dashboard/add-method", "/dashboard/edit-method");
-  readonly equipment = new ContentTable("/dashboard/add-equipo", "/dashboard/edit-equipo");
-  readonly software = new ContentTable("/dashboard/add-software", "/dashboard/edit-software");
+  readonly lines = new ContentTable(LIST.researchLines);
+  readonly methods = new ContentTable(LIST.methods);
+  readonly equipment = new ContentTable(LIST.equipment);
+  readonly software = new ContentTable(LIST.software);
 
   init(): void {
     this.selectedTab = Math.min(this.tabState.contenidosTab(), LAST_TAB);

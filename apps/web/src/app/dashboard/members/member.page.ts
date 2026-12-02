@@ -27,6 +27,7 @@ import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
 import { MemberFieldsComponent } from "./member-fields.component";
 import { profileForm, profileValue, toProfileWrite } from "./member-form";
+import { memberListUrl, memberStatusOf } from "./member-status";
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const { password, confirmPassword } = group.value as { password?: string; confirmPassword?: string };
@@ -63,10 +64,6 @@ function toMemberWrite(value: MemberFormValue): MemberWrite {
     roleCode: value.roleCode,
     isActive: value.isActive,
   };
-}
-
-function listPath(isActive: 0 | 1): string {
-  return isActive ? "/dashboard/miembros-activos" : "/dashboard/miembros-antiguos";
 }
 
 @Component({
@@ -177,7 +174,6 @@ function listPath(isActive: 0 | 1): string {
 })
 export default class MemberPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminMember | null>(null);
-  readonly returnTo = input<string>();
 
   private readonly members = inject(MemberService);
   private readonly assets = inject(AssetService);
@@ -189,9 +185,7 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,
   });
-  readonly backTo = computed(() =>
-    this.returnTo() === "miembros-antiguos" ? listPath(0) : listPath(this.item()?.isActive ?? 1),
-  );
+  readonly backTo = computed(() => memberListUrl(memberStatusOf(this.item()?.isActive ?? 1)));
   readonly image = signal<File | null>(null);
   readonly emailTaken = signal(false);
   readonly saving = signal(false);
@@ -229,7 +223,7 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
       },
       this.item() ? "Miembro actualizado" : "Miembro registrado",
       "No se pudo guardar el miembro",
-      listPath(body.isActive),
+      memberListUrl(memberStatusOf(body.isActive)),
     );
   }
 

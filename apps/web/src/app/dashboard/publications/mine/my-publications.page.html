@@ -1,0 +1,70 @@
+@let text = copy();
+<div class="list-card">
+  <app-list-toolbar [label]="text.search" (search)="table.filter($event)">
+    <button type="button" class="center button" (click)="add()">{{ text.add }}</button>
+  </app-list-toolbar>
+  <table mat-table [dataSource]="table.dataSource" [hidden]="table.notFound()" matSort>
+    <ng-container matColumnDef="titulo">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>
+      <td mat-cell *matCellDef="let row">
+        <button type="button" class="row-action">{{ row.title }}</button>
+        @if (row.doi) {
+        <a
+          class="doi-link"
+          href="https://doi.org/{{ row.doi }}"
+          target="_blank"
+          rel="noopener"
+          (click)="$event.stopPropagation()"
+          >{{ row.doi }}</a
+        >
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="primerAutor">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Primer autor</th>
+      <td mat-cell *matCellDef="let row">
+        @if (row.authors.length) { @let principal = row.authors[0];
+        <app-person [name]="principal.name" [src]="principal.photoUrl" />
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="autores">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Autor(es)</th>
+      <td mat-cell *matCellDef="let row">
+        @for (author of row.authors; track $index) {
+        <app-person [name]="author.name" [src]="author.photoUrl" />
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="tipo">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</th>
+      <td mat-cell *matCellDef="let row">{{ row.thesisTypeName }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="universidad">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Universidad</th>
+      <td mat-cell *matCellDef="let row">{{ row.universityName }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="evento">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Evento</th>
+      <td mat-cell *matCellDef="let row">{{ row.eventName }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="publicacion">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Publicación</th>
+      <td mat-cell *matCellDef="let row">{{ row.fecha }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="text.columns"></tr>
+    <tr mat-row class="clickable-row" *matRowDef="let row; columns: text.columns" (click)="edit(row.id)"></tr>
+  </table>
+
+  <mat-paginator [hidden]="!table.paged()" />
+  @if (table.notFound()) {
+  <app-empty-list [searching]="table.searching()">{{ text.empty }}</app-empty-list>
+  }
+</div>

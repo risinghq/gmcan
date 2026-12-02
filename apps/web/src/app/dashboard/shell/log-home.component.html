@@ -15,7 +15,7 @@
             [routerLink]="link.path"
             routerLinkActive="active"
             #active="routerLinkActive"
-            [routerLinkActiveOptions]="{ exact: true }"
+            [routerLinkActiveOptions]="activeMatch(link.path)"
             [activated]="active.isActive"
             (click)="wide() || drawer.close()"
           >
@@ -73,7 +73,7 @@
           </button>
           <mat-menu #menu="matMenu" [overlapTrigger]="false">
             <span (mouseleave)="menuTrigger.closeMenu()">
-              <a mat-menu-item [disableRipple]="true" routerLink="/dashboard/perfil">Mi información</a>
+              <a mat-menu-item [disableRipple]="true" [routerLink]="profilePath">Mi información</a>
               <button mat-menu-item type="button" [disableRipple]="true" (click)="openDialogLogOff()">
                 Cerrar Sesión
               </button>
