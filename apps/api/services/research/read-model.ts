@@ -1,7 +1,7 @@
 import type { PublicResearch, ResearchPublication, ResearchRef } from "@gmcan/contracts/public";
 
 import { db, readBatch } from "../../db/client.js";
-import type { Locale } from "../../lib/public-locale.js";
+import type { Locale } from "../../lib/locales.js";
 import { assetUrl } from "../assets/urls.js";
 import { listPublications } from "../publication/queries.js";
 import { parseThesisTopics } from "./thesis-topics.js";

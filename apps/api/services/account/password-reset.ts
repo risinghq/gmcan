@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 
 import { sql } from "kysely";
 
-import { getFrontendUrl } from "../config.js";
-import { atomic, db } from "../db/client.js";
-import { escapeHtml } from "../lib/html.js";
-import type { Mail } from "../lib/mail.js";
-import { passwordChangeQueries } from "./member/commands.js";
-import { getMemberByEmail } from "./member/queries.js";
+import { getFrontendUrl } from "../../config.js";
+import { atomic, db } from "../../db/client.js";
+import { escapeHtml } from "../../lib/html.js";
+import type { Mail } from "../../lib/mail.js";
+import { passwordChangeQueries } from "../member/commands.js";
+import { getMemberByEmail } from "../member/queries.js";
 
 const RESET_LIFETIME_MS = 24 * 60 * 60 * 1000;
 

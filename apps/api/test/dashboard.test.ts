@@ -1,7 +1,7 @@
 import { beforeAll, expect, test } from "bun:test";
 
 import { db } from "../db/client.js";
-import { getDashboardSummary } from "../services/dashboard.service.js";
+import { getDashboardSummary } from "../services/dashboard.js";
 
 const EMAILS = ["dashboard.active@example.test", "dashboard.inactive@example.test"];
 

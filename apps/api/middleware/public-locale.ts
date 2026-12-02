@@ -1,7 +1,6 @@
 import type { Context, Next } from "hono";
 
-import { DEFAULT_LOCALE, normalizeLocale } from "../lib/locales.js";
-import type { Locale } from "../lib/public-locale.js";
+import { DEFAULT_LOCALE, normalizeLocale, type Locale } from "../lib/locales.js";
 
 declare module "hono" {
   interface ContextVariableMap {

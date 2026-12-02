@@ -4,7 +4,7 @@ import { routes } from "../../lib/bind.js";
 import { unauthorized } from "../../lib/errors/app-error.js";
 import { verifyPassword } from "../../lib/password.js";
 import { createSession, destroySession } from "../../middleware/session.js";
-import { getAccountView } from "../../services/account.service.js";
+import { getAccountView } from "../../services/account/queries.js";
 import { getMemberByEmail } from "../../services/member/queries.js";
 
 export default routes(AdminAuthApi, {

@@ -1,7 +1,5 @@
-import type { UniversityTranslations } from "@gmcan/contracts/admin";
-
-import { atomic, db, insertedId, lastInsertId, readBatch } from "../db/client.js";
-import { type Locale } from "../lib/public-locale.js";
+import { db, readBatch } from "../../db/client.js";
+import type { Locale } from "../../lib/locales.js";
 
 export async function getLookupData(locale: Locale) {
   const [
@@ -106,86 +104,4 @@ export async function getLookupData(locale: Locale) {
     events,
     researchLines,
   };
-}
-
-export interface JournalInput {
-  name: string;
-}
-
-export async function listJournals() {
-  return db.selectFrom("journal").selectAll().execute();
-}
-
-export async function getJournal(id: number) {
-  return db.selectFrom("journal").selectAll().where("id", "=", id).executeTakeFirst();
-}
-
-export async function createJournal(data: JournalInput) {
-  const result = await db.insertInto("journal").values(data).executeTakeFirstOrThrow();
-  return Number(result.insertId);
-}
-
-export async function updateJournal(id: number, data: JournalInput) {
-  await db.updateTable("journal").set(data).where("id", "=", id).execute();
-}
-
-export async function deleteJournal(id: number) {
-  await db.deleteFrom("journal").where("id", "=", id).execute();
-}
-
-export async function listUniversityTranslations() {
-  const rows = await db
-    .selectFrom("university")
-    .innerJoin("university_translation", "university_translation.universityId", "university.id")
-    .select(["university.id as id", "university_translation.locale as locale", "university_translation.name as name"])
-    .execute();
-  const byId = new Map<number, Record<string, { name: string }>>();
-  for (const row of rows) {
-    const current = byId.get(row.id) ?? {};
-    current[row.locale] = { name: row.name };
-    byId.set(row.id, current);
-  }
-  return Array.from(byId.entries()).map(([id, translations]) => ({ id, translations }));
-}
-
-/** The university with its translations keyed by locale, or undefined when no university has this id. */
-export async function getUniversityTranslations(id: number) {
-  const row = await db.selectFrom("university").select("id").where("id", "=", id).executeTakeFirst();
-  if (!row) return undefined;
-  const translations = await db
-    .selectFrom("university_translation")
-    .select(["locale", "name"])
-    .where("universityId", "=", id)
-    .execute();
-  return { id, translations: Object.fromEntries(translations.map((tr) => [tr.locale, { name: tr.name }])) };
-}
-
-export async function createUniversity(translations: UniversityTranslations) {
-  const results = await atomic([
-    db.insertInto("university").defaultValues(),
-    db.insertInto("university_translation").values(
-      Object.entries(translations).map(([locale, payload]) => ({
-        universityId: lastInsertId("university"),
-        locale,
-        name: payload.name,
-      })),
-    ),
-  ]);
-  return insertedId(results, 0);
-}
-
-export async function updateUniversity(id: number, translations: UniversityTranslations) {
-  await db.selectFrom("university").select("id").where("id", "=", id).executeTakeFirstOrThrow();
-  await atomic([
-    db.deleteFrom("university_translation").where("universityId", "=", id),
-    db
-      .insertInto("university_translation")
-      .values(
-        Object.entries(translations).map(([locale, payload]) => ({ universityId: id, locale, name: payload.name })),
-      ),
-  ]);
-}
-
-export async function deleteUniversity(id: number) {
-  await db.deleteFrom("university").where("id", "=", id).execute();
 }

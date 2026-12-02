@@ -4,7 +4,7 @@ import { getCookie } from "hono/cookie";
 import { routes } from "../../lib/bind.js";
 import { found } from "../../lib/errors/app-error.js";
 import { OK } from "../../lib/respond.js";
-import { getAccountView } from "../../services/account.service.js";
+import { getAccountView } from "../../services/account/queries.js";
 import { putAsset } from "../../services/assets/service.js";
 import { updateMemberProfile, updatePassword } from "../../services/member/commands.js";
 import { getAdminMember, getMemberPublishability } from "../../services/member/queries.js";

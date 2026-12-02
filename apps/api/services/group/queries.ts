@@ -3,7 +3,7 @@ import { AboutContentSchema, type PublicSoftware } from "@gmcan/contracts/public
 
 import { db, queryInChunks, readBatch } from "../../db/client.js";
 import type { AboutTranslationTable } from "../../db/schema.js";
-import type { Locale } from "../../lib/public-locale.js";
+import type { Locale } from "../../lib/locales.js";
 import { parseStoredJson } from "../../lib/stored-json.js";
 import { assetUrl } from "../assets/urls.js";
 

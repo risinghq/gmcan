@@ -1,4 +1,3 @@
-import { CreatedSchema, OkStatusSchema } from "@gmcan/contracts/public";
 import type { Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { JSONValue } from "hono/utils/types";
@@ -14,11 +13,3 @@ export function respond<S extends z.ZodType>(c: Context, schema: S, body: z.inpu
 }
 
 export const OK = { status: 1 } as const;
-
-export function ok(c: Context) {
-  return respond(c, OkStatusSchema, OK);
-}
-
-export function created(c: Context, id: number) {
-  return respond(c, CreatedSchema, { id }, 201);
-}

@@ -4,12 +4,12 @@ import { routes } from "../../../lib/bind.js";
 import { badRequest } from "../../../lib/errors/app-error.js";
 import { institutionalAddress, type Mailer, resendMailer } from "../../../lib/mail.js";
 import { OK } from "../../../lib/respond.js";
-import { applicationMail } from "../../../services/application-mail.js";
 import {
   findMemberByResetToken,
   resetPasswordWithToken,
   sendPasswordReset,
-} from "../../../services/password-reset.service.js";
+} from "../../../services/account/password-reset.js";
+import { applicationMail } from "../../../services/application-mail.js";
 
 export function emailRoutes(mailer: Mailer = resendMailer) {
   return routes(EmailApi, {

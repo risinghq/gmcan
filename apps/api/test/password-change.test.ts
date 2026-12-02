@@ -4,7 +4,7 @@ import { errorOf } from "@gmcan/contracts/error";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { issueResetToken } from "../services/password-reset.service.js";
+import { issueResetToken } from "../services/account/password-reset.js";
 import { storedPasswordHash } from "./fixtures.js";
 
 const PASSWORD = "correct horse battery";

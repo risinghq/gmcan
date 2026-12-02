@@ -115,9 +115,6 @@ tables themselves are created by the SQL files in
 so multi-statement writes run as one `atomic()` batch
 ([database](database.md#transactions)).
 
-[`db/projections.ts`](../apps/api/db/projections.ts) holds the column list of
-the `member` table that keeps `passwordHash` out of responses (`MEMBER_NAME`).
-
 News search is an FTS5 table with triggers, created by the first migration and
 queried from [`services/news/queries.ts`](../apps/api/services/news/queries.ts).
 Migrations and seeding are in [database](database.md).

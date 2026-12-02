@@ -3,7 +3,7 @@ import type { RawBuilder } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
 import { defaultLocaleValue } from "../../lib/locales.js";
-import { newSlug } from "../slug.service.js";
+import { newSlug } from "../slug.js";
 
 function toNewsRow(data: NewsWrite) {
   return {

@@ -3,7 +3,7 @@ import type { PublicGroupTopic } from "@gmcan/contracts/public";
 
 import { db, queryInChunks } from "../../db/client.js";
 import type { MethodRow, ResearchLineRow } from "../../db/schema.js";
-import type { Locale } from "../../lib/public-locale.js";
+import type { Locale } from "../../lib/locales.js";
 import { assetUrl } from "../assets/urls.js";
 import { parseThesisTopics } from "./thesis-topics.js";
 

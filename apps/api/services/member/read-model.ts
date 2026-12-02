@@ -1,8 +1,8 @@
 import type { MemberPublishability } from "@gmcan/contracts/admin";
 
-import { db } from "../db/client.js";
-import type { RoleCode } from "../db/schema.js";
-import type { Locale } from "../lib/public-locale.js";
+import { db } from "../../db/client.js";
+import type { RoleCode } from "../../db/schema.js";
+import type { Locale } from "../../lib/locales.js";
 
 interface PublishFields {
   dni: string;

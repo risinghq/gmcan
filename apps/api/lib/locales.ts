@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import { env } from "../config/env.js";
 
 function parseConfiguredLocales(raw: string | undefined): string[] {
@@ -21,22 +19,14 @@ export const DEFAULT_LOCALE =
     ? configuredDefault
     : (SUPPORTED_LOCALES[0] ?? "es");
 
-export const LocaleCodeSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .refine((value) => SUPPORTED_LOCALES.includes(value), {
-    message: `Unsupported locale. Supported locales: ${SUPPORTED_LOCALES.join(", ")}`,
-  });
+export type Locale = string;
+export type LocalizedMap<T> = Record<Locale, T>;
 
-export type LocaleCode = string;
-export type LocalizedMap<T> = Record<LocaleCode, T>;
-
-export function isSupportedLocale(locale: string): boolean {
+function isSupportedLocale(locale: string): boolean {
   return SUPPORTED_LOCALES.includes(locale.toLowerCase());
 }
 
-export function normalizeLocale(locale: string | undefined | null): LocaleCode {
+export function normalizeLocale(locale: string | undefined | null): Locale {
   const normalized = (locale ?? "").trim().toLowerCase();
   if (isSupportedLocale(normalized)) return normalized;
   return DEFAULT_LOCALE;

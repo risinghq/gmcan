@@ -6,7 +6,7 @@ import { db } from "../db/client.js";
 import { sweepExpiredSessions } from "../middleware/session.js";
 import { createNews, deleteNews, updateNews } from "../services/news/commands.js";
 import { listAdminNews, listPublicNews } from "../services/news/queries.js";
-import { globalSearch } from "../services/search.service.js";
+import { globalSearch } from "../services/search.js";
 
 type NewsInput = Parameters<typeof createNews>[0];
 

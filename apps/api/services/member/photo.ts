@@ -1,4 +1,4 @@
-import { assetUrl } from "./assets/urls.js";
+import { assetUrl } from "../assets/urls.js";
 
 export function memberFullName(input: { firstName: string; lastName: string; maternalName: string | null }): string {
   return [input.firstName, input.lastName, input.maternalName].filter(Boolean).join(" ").trim();

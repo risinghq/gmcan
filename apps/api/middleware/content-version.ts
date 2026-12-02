@@ -1,6 +1,6 @@
 import type { Context, Next } from "hono";
 
-import { bumpContentVersion } from "../services/content-version.service.js";
+import { bumpContentVersion } from "../services/content-version.js";
 
 /** Any successful admin write may change what the public site shows. */
 export async function bumpContentVersionOnWrite(c: Context, next: Next) {
