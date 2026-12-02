@@ -31,6 +31,22 @@
       }
     },
     {
+      "files": ["apps/api/services/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["hono", "hono/*"],
+                "message": "Services return data. Build the HTTP response in the route."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["apps/web/src/**"],
       "rules": {
         "no-restricted-imports": [

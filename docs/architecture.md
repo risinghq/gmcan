@@ -74,8 +74,9 @@ to bottom:
 The layers are strict: a route calls services, and a service calls `db/`. A
 route never imports `db/`. The `no-restricted-imports` override for
 `apps/api/routes/**` in [`.oxlintrc.json`](../.oxlintrc.json) fails the lint on
-such an import; a type-only import is allowed. Each service owns every query of
-its aggregate in its own folder, such as
+such an import; a type-only import is allowed. A service returns data and
+imports no `hono`; the `apps/api/services/**` override fails the lint on it.
+Each service owns every query of its aggregate in its own folder, such as
 [`services/news/`](../apps/api/services/news). Another service that needs one of
 them calls the owning service, as search calls `newsSearchFilter` from the news
 service. A file at the top of `services/` is a read that spans aggregates (the

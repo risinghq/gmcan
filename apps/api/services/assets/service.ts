@@ -1,19 +1,13 @@
-import type { Context } from "hono";
 import type { Compilable } from "kysely";
 
 import { atomic, db, lastInsertId } from "../../db/client.js";
 import { badRequest, notFound } from "../../lib/errors/app-error.js";
-import { normalizeAssetKey, saveUploadedFile, serveAsset, sha256Buffer } from "../../lib/upload.js";
+import { extensionOf, normalizeAssetKey, saveUploadedFile, sha256Buffer } from "../../lib/upload.js";
 import { getSlotAssetId, requireSlot, setSlotAsset } from "./repo.js";
 import type { AssetDeleteRequest, AssetWriteRequest } from "./types.js";
 
 function nowIso(): string {
   return new Date().toISOString();
-}
-
-function extensionFromName(fileName: string): string {
-  const idx = fileName.lastIndexOf(".");
-  return idx === -1 ? "" : fileName.slice(idx + 1).toLowerCase();
 }
 
 function retire(assetId: number, action: "replace" | "soft_delete", actorId: number | null): Compilable[] {
@@ -35,7 +29,7 @@ export async function putAsset(input: AssetWriteRequest): Promise<void> {
     db.insertInto("asset").values({
       storageKey,
       mimeDetected: input.file.type || "application/octet-stream",
-      ext: extensionFromName(input.file.name),
+      ext: extensionOf(input.file.name),
       sizeBytes: buffer.byteLength,
       sha256: sha256Buffer(buffer),
       createdAt: nowIso(),
@@ -68,11 +62,7 @@ export async function deleteCurrentAsset(input: AssetDeleteRequest): Promise<voi
   ]);
 }
 
-export async function serveAssetById(
-  c: Context,
-  assetId: number,
-  options: { asAttachment: boolean },
-): Promise<Response> {
+export async function liveAssetKey(assetId: number): Promise<string> {
   const row = await db
     .selectFrom("asset")
     .select("storageKey")
@@ -83,5 +73,5 @@ export async function serveAssetById(
 
   const key = normalizeAssetKey(row.storageKey);
   if (!key) throw badRequest("Invalid asset key");
-  return serveAsset(c, { assetKey: key, asAttachment: options.asAttachment });
+  return key;
 }
