@@ -1,7 +1,7 @@
 import { Injectable, inject } from "@angular/core";
-import { publicationDisplay } from "@app/shared/publication-display";
+import { publicationDisplay } from "@app/public/components/publication-display";
+import { ResearchService } from "@app/public/services/research.service";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { ResearchService } from "@app/shared/services/research.service";
 import { SessionService } from "@app/shared/services/session.service";
 import { firstValueFrom } from "rxjs";
 

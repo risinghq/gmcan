@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 import type { Params } from "@angular/router";
-import { publicationDisplay, publicationLink } from "@app/shared/publication-display";
+import { publicationDisplay, publicationLink } from "@app/public/components/publication-display";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { SessionService } from "@app/shared/services/session.service";
 import { dateText } from "@app/shared/utils/date";

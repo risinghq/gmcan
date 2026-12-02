@@ -1,4 +1,4 @@
-import type { WorkCard } from "@app/shared/components/work-card.component";
+import type { WorkCard } from "@app/public/components/work-card.component";
 import type { PublicGroupTopic, PublicationKindCode } from "@gmcan/contracts/public";
 
 export type HomeCounter = {

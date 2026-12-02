@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
+import { primaryName } from "@app/dashboard/forms/locale-form";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
-import { primaryName } from "@app/shared/forms/locale-form";
 import { map } from "rxjs";
 
 import { NameListComponent } from "../../lists/name-list.component";

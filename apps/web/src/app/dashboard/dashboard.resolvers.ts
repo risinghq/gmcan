@@ -1,21 +1,26 @@
 import { inject } from "@angular/core";
-import { ResolveFn } from "@angular/router";
+import type { ActivatedRouteSnapshot, ResolveFn } from "@angular/router";
+import { type NamedOption, toOptions } from "@app/dashboard/forms/named-option";
+import { EventService } from "@app/dashboard/services/event.service";
+import { RefService } from "@app/dashboard/services/ref.service";
+import { ResearchLinesService } from "@app/dashboard/services/research-lines.service";
 import type { Derive } from "@app/shared/routing/derived-data";
-import { EventService } from "@app/shared/services/event.service";
 import { MemberService } from "@app/shared/services/member.service";
 import { NewsService } from "@app/shared/services/news.service";
 import { ProjectService } from "@app/shared/services/project.service";
 import { PublicationService } from "@app/shared/services/publication.service";
-import { RefService } from "@app/shared/services/ref.service";
-import { ResearchLinesService } from "@app/shared/services/research-lines.service";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminEvent, AdminUniversity, Journal } from "@gmcan/contracts/admin";
 import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 import type { AdminMember, AdminNews, AdminProject, AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
 import type { PublicEvent } from "@gmcan/contracts/public";
-import { map } from "rxjs";
+import { type Observable, map, of } from "rxjs";
 
-import { type NamedOption, byId, toOptions } from "./content/forms/content.resolvers";
+/** Returns null on the add route, which has no `:id`. */
+export function byId<T>(route: ActivatedRouteSnapshot, load: (id: number) => Observable<T>): Observable<T | null> {
+  const id = route.paramMap.get("id");
+  return id === null ? of(null) : load(Number(id));
+}
 
 export type ToolbarBadge = {
   label: string;

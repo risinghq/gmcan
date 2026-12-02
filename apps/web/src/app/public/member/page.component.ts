@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
-import { BreadcrumbComponent } from "@app/shared/components/breadcrumb.component";
+import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
+import { pageNumber } from "@app/public/paginate";
 import { GLOBAL } from "@app/shared/services/global";
 import { SeoService } from "@app/shared/services/seo.service";
 import { SessionService } from "@app/shared/services/session.service";
-import { pageNumber } from "@app/shared/utils/paginate";
 import { personName } from "@app/shared/utils/person-name";
 
 import type { MemberProfile } from "./data";

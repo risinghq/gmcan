@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
+import { RefService } from "@app/dashboard/services/ref.service";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
-import { RefService } from "@app/shared/services/ref.service";
 
 import { NameListComponent } from "../../lists/name-list.component";
 import { SECTIONS, sectionTabs } from "../../lists/section-tabs";

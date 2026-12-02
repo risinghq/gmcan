@@ -1,6 +1,6 @@
-import type { WorkCard } from "@app/shared/components/work-card.component";
+import { type PublicationDisplay, publicationLink } from "@app/public/components/publication-display";
+import type { WorkCard } from "@app/public/components/work-card.component";
 import type { Language } from "@app/shared/models/languages";
-import { type PublicationDisplay, publicationLink } from "@app/shared/publication-display";
 import { dateText } from "@app/shared/utils/date";
 import type { PublicProject, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
 
@@ -8,7 +8,7 @@ const LISTED_PEOPLE = 5;
 
 type Labels = Pick<Language, "locale" | "homePage">;
 
-export function peopleLine(names: string[], labels: Labels): string {
+function peopleLine(names: string[], labels: Labels): string {
   const listed = names.slice(0, LISTED_PEOPLE).join(", ");
   const hidden = names.length - LISTED_PEOPLE;
   if (hidden <= 0) return listed;

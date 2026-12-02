@@ -9,9 +9,9 @@ import {
   output,
   signal,
 } from "@angular/core";
+import { IconComponent } from "@app/shared/components/icon/icon.component";
 
-import { type ImageFormat, shrinkImage } from "../../utils/shrink-image";
-import { IconComponent } from "../icon/icon.component";
+import { type ImageFormat, shrinkImage } from "./shrink-image";
 
 @Component({
   selector: "app-image-field",

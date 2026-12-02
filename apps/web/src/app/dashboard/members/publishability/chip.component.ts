@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { MatDialog } from "@angular/material/dialog";
+import { MemberService } from "@app/shared/services/member.service";
 
-import { StatusChipComponent } from "../components/status-chip.component";
-import { MemberService } from "../services/member.service";
+import { StatusChipComponent } from "../../components/status-chip.component";
 import { PublishabilityDialogComponent } from "./dialog.component";
 import { publishabilityStatus } from "./utils";
 

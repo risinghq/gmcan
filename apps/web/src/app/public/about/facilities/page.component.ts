@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import type { FacilitiesData } from "@app/public/about/data";
-import { PageHeaderComponent } from "@app/shared/components/page-header.component";
+import { PageHeaderComponent } from "@app/public/components/page-header.component";
 import { SessionService } from "@app/shared/services/session.service";
 
 import { EquipmentTableComponent } from "./equipment-table.component";

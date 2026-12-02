@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { FormArray, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import type { AboutService } from "@gmcan/contracts/public";
 
-import { requiredText } from "./text-fields";
+import { requiredText } from "../../forms/text-fields";
 
-export function serviceForm(service: AboutService = { title: "", description: "" }) {
+function serviceForm(service: AboutService = { title: "", description: "" }) {
   return new FormGroup({ title: requiredText(service.title), description: requiredText(service.description) });
 }
 
@@ -18,7 +18,7 @@ export function serviceList(services: readonly AboutService[]): FormArray<Servic
   selector: "app-service-fields",
   imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "./content-form.scss",
+  styleUrl: "../../forms/content-form.scss",
   template: `
     @for (service of list().controls; track service; let i = $index) {
       <fieldset class="flex-news mb-12" [formGroup]="service">

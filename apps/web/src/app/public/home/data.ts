@@ -1,5 +1,5 @@
 import { Injectable, inject } from "@angular/core";
-import { publicationDisplay } from "@app/shared/publication-display";
+import { publicationDisplay } from "@app/public/components/publication-display";
 import { ApiClient } from "@app/shared/services/api-client";
 import { GroupService } from "@app/shared/services/group.service";
 import { LookupService } from "@app/shared/services/lookup.service";

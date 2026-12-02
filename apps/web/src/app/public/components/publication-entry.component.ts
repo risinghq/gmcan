@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from "@angular/common";
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
-import { PublicationAuthorsComponent } from "@app/shared/components/publication-authors.component";
-import { type PublicationDisplay, publicationLink } from "@app/shared/publication-display";
+import { PublicationAuthorsComponent } from "@app/public/components/publication-authors.component";
+import { type PublicationDisplay, publicationLink } from "@app/public/components/publication-display";
 import { SessionService } from "@app/shared/services/session.service";
 import type { PublicationAuthor, PublicPublication } from "@gmcan/contracts/public";
 

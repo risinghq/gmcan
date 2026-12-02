@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
-import { RefService } from "@app/shared/services/ref.service";
+import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { RefService } from "@app/dashboard/services/ref.service";
 import type { AdminUniversity } from "@gmcan/contracts/admin";
 import { firstValueFrom, map } from "rxjs";
 
-import { ContentFormFlow } from "../content/forms/content-form-flow";
-import { ContentFormComponent } from "../content/forms/content-form.component";
-import { RecordSave } from "../content/forms/record-save";
-import { requiredText } from "../content/forms/text-fields";
+import { ContentFormFlow } from "../forms/content-form-flow";
+import { ContentFormComponent } from "../forms/content-form.component";
+import { RecordSave } from "../forms/record-save";
+import { requiredText } from "../forms/text-fields";
 import { LIST } from "../paths";
 
 const UNIVERSITY_LIST = LIST.universities;
@@ -19,7 +19,7 @@ const UNIVERSITY_LIST = LIST.universities;
   selector: "app-university-page",
   imports: [ReactiveFormsModule, ContentFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "../content/forms/content-form.scss",
+  styleUrl: "../forms/content-form.scss",
   template: `
     <app-content-form
       [backTo]="list"

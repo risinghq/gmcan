@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
-import { MemberRowComponent } from "@app/shared/components/member-row.component";
+import { MemberRowComponent } from "@app/public/components/member-row.component";
 
 import type { MemberGroup } from "./data";
 

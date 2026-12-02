@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { TopicGlyphComponent } from "@app/shared/components/topic-glyph.component";
+import { TopicGlyphComponent } from "@app/public/components/topic-glyph.component";
 import { SessionService } from "@app/shared/services/session.service";
 import type { PublicGroupTopic } from "@gmcan/contracts/public";
 

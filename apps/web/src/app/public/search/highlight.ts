@@ -1,10 +1,8 @@
+import { fold } from "@app/public/fold";
+
 export interface TextPart {
   text: string;
   match: boolean;
-}
-
-function fold(value: string): string {
-  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
 /** Splits text around every match of the query, ignoring case and accents. */

@@ -4,22 +4,22 @@ import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { MatOption } from "@angular/material/core";
 import { MatFormField } from "@angular/material/form-field";
 import { MatSelect } from "@angular/material/select";
-import { ImageFieldComponent } from "@app/shared/components/image-field/image-field.component";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
+import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
+import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import type { NamedOption } from "@app/dashboard/forms/named-option";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { ResearchLinesService } from "@app/dashboard/services/research-lines.service";
 import { AssetService } from "@app/shared/services/asset.service";
-import { ResearchLinesService } from "@app/shared/services/research-lines.service";
 import type { AdminResearchLine } from "@gmcan/contracts/admin";
 import type { LineGlyph } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
+import { ContentFormFlow } from "../../forms/content-form-flow";
+import { ContentFormComponent } from "../../forms/content-form.component";
+import { RecordSave } from "../../forms/record-save";
+import { requiredText, textList } from "../../forms/text-fields";
 import { LIST } from "../../paths";
-import { ContentFormFlow } from "./content-form-flow";
-import { ContentFormComponent } from "./content-form.component";
-import type { NamedOption } from "./content.resolvers";
 import { LINE_GLYPH_OPTIONS } from "./glyph-options";
-import { RecordSave } from "./record-save";
-import { requiredText, textList } from "./text-fields";
 import { TextListComponent } from "./text-list.component";
 
 const RESEARCH_LINE_LIST = LIST.researchLines;
@@ -36,7 +36,7 @@ const RESEARCH_LINE_LIST = LIST.researchLines;
     TextListComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "./content-form.scss",
+  styleUrl: "../../forms/content-form.scss",
   template: `
     <app-content-form
       [backTo]="list"

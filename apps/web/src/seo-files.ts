@@ -49,7 +49,7 @@ function urlEntry(origin: string, path: string, updatedAt?: string): string {
 }
 
 /** Lists each public page in both languages, with the alternates crawlers use to pair them. */
-export function sitemapXml(origin: string, entries: Sitemap): string {
+function sitemapXml(origin: string, entries: Sitemap): string {
   const urls = [
     ...STATIC_PATHS.map((path) => urlEntry(origin, path)),
     ...entries.news.map((item) => urlEntry(origin, `/news/${item.slug}`, item.updatedAt)),

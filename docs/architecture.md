@@ -22,8 +22,8 @@ A visitor opens `/en/projects`:
    ([`edge-cache.ts`](../apps/web/src/edge-cache.ts), [caching](caching.md)).
 3. On a miss, Angular renders the page on the server
    ([`app.routes.server.ts`](../apps/web/src/app/app.routes.server.ts)). The
-   page's route resolver
-   ([`projects/resolver.ts`](../apps/web/src/app/public/projects/resolver.ts))
+   route's resolver calls `ProjectsDataService`
+   ([`projects/data.ts`](../apps/web/src/app/public/projects/data.ts)), which
    calls `GET /api/projects`, which `server.ts` sends straight to the API Worker
    through the `API` service binding.
 4. In the API, [`app.ts`](../apps/api/app.ts) picks the locale, the route
@@ -152,15 +152,27 @@ An Angular application with standalone components, zoneless change detection and
 lazy-loaded routes. Source is in [`apps/web/src/app`](../apps/web/src/app), with
 the `@app/*` path alias.
 
-| Directory                                                 | Owns                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------ |
-| [`public/`](../apps/web/src/app/public)                   | Public pages, routed at the root (`/`, `/news`, …)           |
-| [`dashboard/`](../apps/web/src/app/dashboard)             | Dashboard pages, routed under `/dashboard`                   |
-| [`auth/`](../apps/web/src/app/auth)                       | Login and password reset pages                               |
-| [`shared/services/`](../apps/web/src/app/shared/services) | `ApiClient`, one service per API resource, session and authz |
-| [`shared/models/`](../apps/web/src/app/shared/models)     | Client-side types for API payloads                           |
-| [`shared/guards/`](../apps/web/src/app/shared/guards)     | Dashboard route guards                                       |
-| [`shared/routing/`](../apps/web/src/app/shared/routing)   | Page title strategy and route-derived data                   |
+`shared/` imports from no area. `public/` and `auth/` import from `shared/` and
+themselves. `dashboard/` may also import from `public/`, so a preview renders
+the real public component.
+[`scripts/area-imports.ts`](../scripts/area-imports.ts) fails `bun run lint` on
+any other import.
+
+| Directory                                                           | Owns                                                                       |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [`public/`](../apps/web/src/app/public)                             | Public pages, routed at the root (`/`, `/news`, …)                         |
+| [`public/components/`](../apps/web/src/app/public/components)       | UI that only public pages render: headers, pagination, publication entries |
+| [`public/services/`](../apps/web/src/app/public/services)           | Public-only API reads: research and search                                 |
+| [`dashboard/`](../apps/web/src/app/dashboard)                       | Dashboard pages, routed under `/dashboard`                                 |
+| [`dashboard/forms/`](../apps/web/src/app/dashboard/forms)           | The form shell, save flow, locale form and unsaved-changes guard data      |
+| [`dashboard/lists/`](../apps/web/src/app/dashboard/lists)           | The list table and name list                                               |
+| [`dashboard/components/`](../apps/web/src/app/dashboard/components) | Dashboard-only UI: image field, rich text editor, toolbars, chips          |
+| [`dashboard/services/`](../apps/web/src/app/dashboard/services)     | Admin-only API calls: events, methods, research lines, references          |
+| [`dashboard/guards/`](../apps/web/src/app/dashboard/guards)         | Dashboard route guards                                                     |
+| [`auth/`](../apps/web/src/app/auth)                                 | Login and password reset pages                                             |
+| [`shared/services/`](../apps/web/src/app/shared/services)           | `ApiClient`, the services more than one area calls, session and authz      |
+| [`shared/components/`](../apps/web/src/app/shared/components)       | UI more than one area renders: avatar, icon, logo, tab links               |
+| [`shared/routing/`](../apps/web/src/app/shared/routing)             | Page title strategy and route-derived data                                 |
 
 ### Rendering without zone.js
 

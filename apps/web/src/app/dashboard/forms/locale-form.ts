@@ -1,7 +1,6 @@
 import { type AbstractControl, FormGroup } from "@angular/forms";
+import { Languages } from "@app/shared/models/languages";
 import type { Translations } from "@gmcan/contracts/admin";
-
-import { Languages } from "../models/languages";
 
 /** The locales an admin write must cover. The API rejects a write that misses one of its SUPPORTED_LOCALES. */
 export const CONTENT_LOCALES: readonly string[] = Languages.map((language) => language.locale);

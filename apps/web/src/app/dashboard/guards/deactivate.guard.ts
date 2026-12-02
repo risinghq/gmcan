@@ -1,10 +1,10 @@
 import { inject } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { CanDeactivateFn } from "@angular/router";
+import { UiStateService } from "@app/shared/services/ui-state.service";
 
 import { confirmAction } from "../forms/confirm-dialog.component";
-import { HasUnsavedChanges } from "../models/unsaved-changes";
-import { UiStateService } from "../services/ui-state.service";
+import { HasUnsavedChanges } from "../forms/unsaved-changes";
 
 export const canDeactivateGuard: CanDeactivateFn<HasUnsavedChanges> = (component) => {
   const uiState = inject(UiStateService);

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
-import { BreadcrumbComponent } from "@app/shared/components/breadcrumb.component";
-import { PageHeaderComponent } from "@app/shared/components/page-header.component";
+import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
+import { PageHeaderComponent } from "@app/public/components/page-header.component";
 import { SessionService } from "@app/shared/services/session.service";
 
 import type { MemberGroup } from "./data";

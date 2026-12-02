@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
-import type { ListedPublication } from "@app/shared/components/publication-entry.component";
-import { publicationDisplay } from "@app/shared/publication-display";
+import { publicationDisplay } from "@app/public/components/publication-display";
+import type { ListedPublication } from "@app/public/components/publication-entry.component";
 import { GroupService } from "@app/shared/services/group.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";

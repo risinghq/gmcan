@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { type FormArray, type FormControl, ReactiveFormsModule } from "@angular/forms";
 
-import { requiredText } from "./text-fields";
+import { requiredText } from "../../forms/text-fields";
 
 @Component({
   selector: "app-text-list",
   imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "./content-form.scss",
+  styleUrl: "../../forms/content-form.scss",
   template: `
     <div class="mb-12">{{ label() }}</div>
     @for (control of list().controls; track control; let i = $index) {

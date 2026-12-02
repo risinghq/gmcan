@@ -7,9 +7,10 @@ import { MatDialog } from "@angular/material/dialog";
 import { MatFormField, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatSelect } from "@angular/material/select";
-import { confirmAction } from "@app/shared/forms/confirm-dialog.component";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
+import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
+import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import type { NamedOption } from "@app/dashboard/forms/named-option";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { ProjectService } from "@app/shared/services/project.service";
 import { parseLocalDate, toIsoDate } from "@app/shared/utils/date";
@@ -20,11 +21,10 @@ import type { AdminProject, ProjectWrite } from "@gmcan/contracts/admin";
 import type { CurrencyCode, FundingSourceCode, ProjectStatusCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
-import { ContentFormFlow } from "../content/forms/content-form-flow";
-import { ContentFormComponent } from "../content/forms/content-form.component";
-import type { NamedOption } from "../content/forms/content.resolvers";
-import { RecordSave } from "../content/forms/record-save";
-import { requiredText } from "../content/forms/text-fields";
+import { ContentFormFlow } from "../forms/content-form-flow";
+import { ContentFormComponent } from "../forms/content-form.component";
+import { RecordSave } from "../forms/record-save";
+import { requiredText } from "../forms/text-fields";
 import { isOngoing, projectListUrl, projectStatusOf } from "./project-status";
 
 function projectForm() {
@@ -82,7 +82,7 @@ function toProjectWrite(value: ProjectFormValue, statusCode: ProjectStatusCode):
   ],
   providers: [provideNativeDateAdapter()],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ["../content/forms/content-form.scss", "./project.page.scss"],
+  styleUrls: ["../forms/content-form.scss", "./project.page.scss"],
   template: `
     <app-content-form
       [backTo]="listPath()"

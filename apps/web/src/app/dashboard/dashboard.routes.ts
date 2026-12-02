@@ -11,7 +11,7 @@ import {
   researchLineItemResolver,
   softwareItemResolver,
   softwareOptionsResolver,
-} from "@app/dashboard/content/forms/content.resolvers";
+} from "@app/dashboard/content/content.resolvers";
 import {
   adminEventsResolver,
   adminMembersResolver,
@@ -30,11 +30,11 @@ import {
   publicationItemResolver,
   universityItemResolver,
 } from "@app/dashboard/dashboard.resolvers";
+import { adminCanActivateChildGuard, adminCanMatchGuard } from "@app/dashboard/guards/admin-auth.guard";
+import { canDeactivateGuard } from "@app/dashboard/guards/deactivate.guard";
+import { PAGINATOR_DEFAULTS } from "@app/dashboard/lists/list-table";
 import { SpanishPaginatorIntl } from "@app/dashboard/shell/paginator-intl";
-import { adminCanActivateChildGuard, adminCanMatchGuard } from "@app/shared/guards/admin-auth.guard";
-import { canDeactivateGuard } from "@app/shared/guards/deactivate.guard";
 import type { Derive } from "@app/shared/routing/derived-data";
-import { PAGINATOR_DEFAULTS } from "@app/shared/tables/list-table";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
 
 import { LIST } from "./paths";

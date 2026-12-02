@@ -3,7 +3,7 @@ import { TestBed } from "@angular/core/testing";
 import { FormArray, type FormControl } from "@angular/forms";
 import { describe, expect, it } from "vitest";
 
-import { requiredText } from "./text-fields";
+import { requiredText } from "../../forms/text-fields";
 import { TextListComponent } from "./text-list.component";
 
 @Component({

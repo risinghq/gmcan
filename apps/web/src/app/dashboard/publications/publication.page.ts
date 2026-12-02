@@ -7,10 +7,11 @@ import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular
 import { MatFormField, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatSelect } from "@angular/material/select";
+import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import type { NamedOption } from "@app/dashboard/forms/named-option";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";
@@ -26,11 +27,10 @@ import type { PublicEvent } from "@gmcan/contracts/public";
 import { DoiSchema, LinkSchema, type PublicationKindCode, type ThesisKindCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
-import { ContentFormFlow } from "../content/forms/content-form-flow";
-import { ContentFormComponent } from "../content/forms/content-form.component";
-import type { NamedOption } from "../content/forms/content.resolvers";
-import { RecordSave } from "../content/forms/record-save";
-import { optionalText, requiredText } from "../content/forms/text-fields";
+import { ContentFormFlow } from "../forms/content-form-flow";
+import { ContentFormComponent } from "../forms/content-form.component";
+import { RecordSave } from "../forms/record-save";
+import { optionalText, requiredText } from "../forms/text-fields";
 
 interface KindCopy {
   noun: string;
@@ -167,7 +167,7 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
   ],
   providers: [provideNativeDateAdapter()],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ["../content/forms/content-form.scss", "./publication.page.scss"],
+  styleUrls: ["../forms/content-form.scss", "./publication.page.scss"],
   template: `
     <app-content-form
       [backTo]="list()"

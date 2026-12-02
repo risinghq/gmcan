@@ -1,10 +1,10 @@
 import { Injectable, inject } from "@angular/core";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { JournalWrite, UniversityWrite } from "@gmcan/contracts/admin";
 import { AdminJournalsApi, AdminUniversitiesApi } from "@gmcan/contracts/routes";
 import { map } from "rxjs";
 
 import { primaryName } from "../forms/locale-form";
-import { ApiClient } from "./api-client";
 
 export interface UniversityItem {
   id: number;

@@ -6,7 +6,7 @@ interface ShareLink {
   href: string;
 }
 
-export function shareLinks(url: string, title: string): ShareLink[] {
+function shareLinks(url: string, title: string): ShareLink[] {
   const u = encodeURIComponent(url);
   const t = encodeURIComponent(title);
 

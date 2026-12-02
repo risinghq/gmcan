@@ -17,9 +17,9 @@ import {
   type ValidationErrors,
   Validators,
 } from "@angular/forms";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { PublishabilityChipComponent } from "@app/dashboard/members/publishability/chip.component";
 import { toNavigationAppError } from "@app/shared/errors/app-error";
-import { PublishabilityChipComponent } from "@app/shared/member-publishability/chip.component";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { AuthService } from "@app/shared/services/auth.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { MemberService } from "@app/shared/services/member.service";
@@ -27,7 +27,7 @@ import type { AdminMember } from "@gmcan/contracts/admin";
 import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
 import { firstValueFrom, map } from "rxjs";
 
-import { ContentFormFlow } from "../content/forms/content-form-flow";
+import { ContentFormFlow } from "../forms/content-form-flow";
 import { MemberFieldsComponent } from "../members/member-fields.component";
 import { profileForm, profileValue, toProfileWrite } from "../members/member-form";
 
@@ -53,7 +53,7 @@ function passwordForm() {
   selector: "app-profile-page",
   imports: [ReactiveFormsModule, MemberFieldsComponent, PublishabilityChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "../content/forms/content-form.scss",
+  styleUrl: "../forms/content-form.scss",
   template: `
     <div class="pad">
       <div class="add-box">

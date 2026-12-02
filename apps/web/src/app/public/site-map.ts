@@ -19,7 +19,7 @@ export interface SiteSection {
 
 export type NavItem = SiteLink | SiteSection;
 
-export const ABOUT_SECTION: SiteSection = {
+const ABOUT_SECTION: SiteSection = {
   label: "aboutUs",
   links: [
     { path: "/about", label: "who", exact: true },
@@ -28,7 +28,7 @@ export const ABOUT_SECTION: SiteSection = {
   ],
 };
 
-export const RESEARCH_SECTION: SiteSection = {
+const RESEARCH_SECTION: SiteSection = {
   label: "research",
   links: [
     { path: "/about/research-lines", label: "linesInvestigation" },

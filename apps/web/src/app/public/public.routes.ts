@@ -1,8 +1,8 @@
 import { inject } from "@angular/core";
 import { type ActivatedRouteSnapshot, Routes } from "@angular/router";
+import { slugParam } from "@app/public/slug-param";
 import type { Derive } from "@app/shared/routing/derived-data";
 import { pageTitle } from "@app/shared/routing/page-title";
-import { slugParam } from "@app/shared/routing/slug-param";
 import { personName } from "@app/shared/utils/person-name";
 
 import { AboutDataService } from "./about/data";

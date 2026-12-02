@@ -11,8 +11,8 @@ import {
   MatRowDef,
   MatTable,
 } from "@angular/material/table";
-import { EmptyListComponent } from "@app/shared/components/empty-list.component";
-import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
+import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
+import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { LookupService } from "@app/shared/services/lookup.service";
 

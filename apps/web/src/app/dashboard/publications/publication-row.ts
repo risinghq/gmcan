@@ -1,5 +1,5 @@
+import type { SortValues } from "@app/dashboard/lists/list-table";
 import type { LookupService } from "@app/shared/services/lookup.service";
-import type { SortValues } from "@app/shared/tables/list-table";
 import { dateLabel } from "@app/shared/utils/date";
 import type { PublicPublicationWithAuthors } from "@gmcan/contracts/public";
 

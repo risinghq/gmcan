@@ -33,7 +33,7 @@ const canvasCodec: ImageCodec = {
 };
 
 /** The size that fits within maxEdge on both sides, keeping the aspect ratio. */
-export function fitWithin(width: number, height: number, maxEdge: number): { width: number; height: number } {
+function fitWithin(width: number, height: number, maxEdge: number): { width: number; height: number } {
   const scale = Math.min(1, maxEdge / Math.max(width, height));
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
 }
