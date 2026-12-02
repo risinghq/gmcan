@@ -39,6 +39,8 @@ export const PublicPublicationSchema = z.object({
   asset: AssetLinksSchema.nullable(),
   abstract: z.string(),
   doi: z.string().nullable(),
+  /** The record in a repository, for a work without a DOI. */
+  url: z.string().nullable(),
   publishedAt: z.string(),
   kindCode: PublicationKindCodeSchema,
   subtype: PublicationSubtypeSchema,

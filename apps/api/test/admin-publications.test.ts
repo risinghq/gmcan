@@ -28,6 +28,7 @@ function paper(overrides: Partial<PublicationWrite> = {}): PublicationWrite {
   return {
     publishedAt: "2026-05-01",
     doi: "10.1000/paper",
+    url: null,
     subtype: { kindCode: "conference_paper", conferencePaper: { eventId } },
     translations: {
       es: { title: "Ponencia", abstract: "Resumen" },
@@ -106,6 +107,19 @@ describe("admin publications", () => {
     const publication = await read(id);
     expect(publication.subtype).toEqual(subtype);
     expect(publication.doi).toBeNull();
+  });
+
+  test("a work without a DOI keeps its repository link, public and admin", async () => {
+    const url = "https://hdl.handle.net/20.500.12672/12312";
+    const id = await create(paper({ doi: null, url }));
+
+    expect((await read(id)).url).toBe(url);
+    const res = await app.request(`/api/publications/${id}`);
+    expect(((await res.json()) as { url: string | null }).url).toBe(url);
+  });
+
+  test("refuses a repository link that is not http", async () => {
+    expect((await send("POST", "/admin/publications", paper({ url: "ftp://example.test/x" }))).status).toBe(400);
   });
 
   test("an update replaces the translations, subtype and byline", async () => {

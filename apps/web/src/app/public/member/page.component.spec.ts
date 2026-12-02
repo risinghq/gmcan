@@ -14,6 +14,7 @@ function listing(id: number): ListedPublication {
     asset: null,
     abstract: "",
     doi: null,
+    url: null,
     publishedAt: "2020-01-01",
     kindCode: "journal_article",
     subtype: { kindCode: "journal_article", journalArticle: { journalId: 1, issue: 1 } },

@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   DateSchema,
   DoiSchema,
+  LinkSchema,
   PublicationKindCodeSchema,
   TextSchema,
   ThesisKindCodeSchema,
@@ -62,6 +63,7 @@ export type PublicationSubtypeWrite = z.infer<typeof PublicationSubtypeWriteSche
 
 export const PublicationWriteFieldsSchema = z.object({
   doi: DoiSchema.nullable(),
+  url: LinkSchema.nullable(),
   publishedAt: DateSchema,
   subtype: PublicationSubtypeWriteSchema,
   /** The whole byline. A write replaces the stored authors. */

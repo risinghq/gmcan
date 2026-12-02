@@ -50,3 +50,8 @@ export function publicationDisplay(lookup: LookupService, locale: string) {
     return { ...pub, ...base, kindLabel, venue: event?.name ?? null, place };
   };
 }
+
+/** The page that holds the work itself: its DOI, else its repository record. */
+export function publicationLink(pub: Pick<PublicPublication, "doi" | "url">): string | null {
+  return pub.doi ? `https://doi.org/${pub.doi}` : pub.url;
+}

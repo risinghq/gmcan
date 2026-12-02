@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from "@angular/common";
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { PublicationAuthorsComponent } from "@app/shared/components/publication-authors.component";
-import type { PublicationDisplay } from "@app/shared/publication-display";
+import { type PublicationDisplay, publicationLink } from "@app/shared/publication-display";
 import { SessionService } from "@app/shared/services/session.service";
 import type { PublicationAuthor, PublicPublication } from "@gmcan/contracts/public";
 
@@ -45,13 +45,15 @@ export type ListedPublication = PublicationDisplay<
       <app-publication-authors [authors]="pub.authors ?? []" [highlight]="highlight()" />
     }
 
-    @if (pub.lines.length || pub.doi || pdf()) {
+    @if (pub.lines.length || pub.doi || pub.url || pdf()) {
       <div class="facts">
         @for (line of pub.lines; track line) {
           <span class="tag">{{ line }}</span>
         }
         @if (pub.doi) {
           <a class="doi" [href]="'https://doi.org/' + pub.doi" target="_blank" rel="noopener">doi:{{ pub.doi }}</a>
+        } @else if (pub.url) {
+          <a [href]="pub.url" target="_blank" rel="noopener">{{ text().record }}</a>
         }
         @if (pdf(); as pdf) {
           <a [href]="pdf" target="_blank" rel="noopener">{{ text().pdf }}</a>
@@ -190,7 +192,6 @@ export class PublicationEntryComponent {
     return pub.kindCode === "conference_paper" ? null : (pub.asset?.inline ?? null);
   });
   protected readonly href = computed(() => {
-    const doi = this.publication().doi;
-    return doi ? `https://doi.org/${doi}` : this.pdf();
+    return publicationLink(this.publication()) ?? this.pdf();
   });
 }

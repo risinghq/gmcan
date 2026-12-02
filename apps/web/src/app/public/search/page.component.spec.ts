@@ -22,6 +22,7 @@ function publication(id: number, title: string, doi: string | null): Publication
     asset: null,
     abstract: "",
     doi,
+    url: null,
     publishedAt: "2021-05-01",
     kindCode: "journal_article",
     subtype: { kindCode: "journal_article", journalArticle: { journalId: 1, issue: 62 } },

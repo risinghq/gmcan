@@ -20,6 +20,7 @@ function publication(id: number, publishedAt: string, researchLineIds: number[])
     asset: null,
     abstract: "",
     doi: null,
+    url: null,
     publishedAt,
     kindCode: "journal_article",
     subtype: { kindCode: "journal_article", journalArticle: { journalId: 1, issue: 4 } },

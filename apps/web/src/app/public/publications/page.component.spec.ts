@@ -15,6 +15,7 @@ function listing(id: number, year: number, kindCode: PublicationListing["kindCod
     asset: null,
     abstract: "",
     doi: null,
+    url: null,
     publishedAt: `${year}-05-01`,
     kindCode,
     subtype: { kindCode: "journal_article", journalArticle: { journalId: 1, issue: 1 } },

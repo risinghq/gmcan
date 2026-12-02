@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 import type { Params } from "@angular/router";
-import { publicationDisplay } from "@app/shared/publication-display";
+import { publicationDisplay, publicationLink } from "@app/shared/publication-display";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { SessionService } from "@app/shared/services/session.service";
 import { dateText } from "@app/shared/utils/date";
@@ -44,7 +44,7 @@ export class SearchHits {
     return items.map((item) => {
       const pub = display(item);
       const file = pub.kindCode === "conference_paper" ? null : pub.asset?.inline;
-      const href = pub.doi ? `https://doi.org/${pub.doi}` : file;
+      const href = publicationLink(pub) ?? file;
 
       return {
         key: `publication-${pub.id}`,

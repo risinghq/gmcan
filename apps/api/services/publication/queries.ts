@@ -240,6 +240,7 @@ export async function listPublications(
       "publication_translation.title as title",
       "publication_translation.abstract as abstract",
       "publication.doi as doi",
+      "publication.url as url",
       "publication.publishedAt as publishedAt",
       "publication.updatedAt as updatedAt",
       "publication.createdAt as createdAt",
@@ -289,6 +290,7 @@ export async function listPublications(
       asset: assetLinks(row.fileAssetId),
       abstract: row.abstract,
       doi: row.doi,
+      url: row.url,
       publishedAt: row.publishedAt,
       updatedAt: row.updatedAt,
       createdAt: row.createdAt,
@@ -458,6 +460,7 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
   return {
     id: publication.id,
     doi: publication.doi,
+    url: publication.url,
     publishedAt: publication.publishedAt,
     createdAt: publication.createdAt,
     updatedAt: publication.updatedAt,

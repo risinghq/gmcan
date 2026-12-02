@@ -43,6 +43,7 @@ function publicationBody(title: string): PublicationWrite {
   return {
     publishedAt: "2026-05-01",
     doi: null,
+    url: null,
     subtype: { kindCode: "conference_paper", conferencePaper: { eventId } },
     translations: { es: { title, abstract: "Resumen" }, en: { title, abstract: "Abstract" } },
     authors: [{ kind: "external", externalName: "Ana Torres", authorOrder: 1 }],
