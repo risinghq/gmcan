@@ -13,7 +13,7 @@ import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
 import { LIST } from "../paths";
 
-const EVENT_LIST = LIST.abstracts;
+const EVENT_LIST = LIST.events;
 
 function toTranslations(value: Translations<EventTranslation>): Translations<EventTranslation> {
   return Object.fromEntries(

@@ -12,7 +12,7 @@ import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
 import { LIST } from "../paths";
 
-const JOURNAL_LIST = LIST.articles;
+const JOURNAL_LIST = LIST.journals;
 
 @Component({
   selector: "app-journal-page",

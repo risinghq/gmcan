@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { Router, RouterLink } from "@angular/router";
 import { BackLinkComponent } from "@app/shared/components/back-link.component";
 
-import { LIST } from "../../paths";
-
 @Component({
   selector: "app-content-form",
   imports: [BackLinkComponent, RouterLink],
@@ -38,7 +36,7 @@ export class ContentFormComponent {
   private readonly router = inject(Router);
 
   /** A URL, so a list's filter in the query string survives the way back. */
-  readonly backTo = input<string>(LIST.content);
+  readonly backTo = input.required<string>();
   protected readonly backUrl = computed(() => this.router.parseUrl(this.backTo()));
   readonly note = input("Campos obligatorios");
   readonly saveLabel = input.required<string>();

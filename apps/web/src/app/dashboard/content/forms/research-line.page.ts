@@ -13,6 +13,7 @@ import type { AdminResearchLine } from "@gmcan/contracts/admin";
 import type { LineGlyph } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
+import { LIST } from "../../paths";
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
 import type { NamedOption } from "./content.resolvers";
@@ -20,6 +21,8 @@ import { LINE_GLYPH_OPTIONS } from "./glyph-options";
 import { RecordSave } from "./record-save";
 import { requiredText, textList } from "./text-fields";
 import { TextListComponent } from "./text-list.component";
+
+const RESEARCH_LINE_LIST = LIST.researchLines;
 
 @Component({
   selector: "app-research-line-page",
@@ -36,6 +39,7 @@ import { TextListComponent } from "./text-list.component";
   styleUrl: "./content-form.scss",
   template: `
     <app-content-form
+      [backTo]="list"
       [saveLabel]="item() ? 'Guardar cambios' : 'Guardar línea'"
       [deleteLabel]="item() ? 'Eliminar línea' : null"
       [canSave]="valid() && !saving()"
@@ -104,6 +108,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   private readonly lines = inject(ResearchLinesService);
   private readonly assets = inject(AssetService);
   private readonly flow = inject(ContentFormFlow);
+  protected readonly list = RESEARCH_LINE_LIST;
 
   readonly locales = CONTENT_LOCALES;
   readonly label = localeLabel;
@@ -167,6 +172,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
       },
       editing ? "Línea de investigación actualizada" : "Línea de investigación agregada",
       "No se pudo guardar la línea de investigación",
+      RESEARCH_LINE_LIST,
     );
   }
 
@@ -188,6 +194,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
       },
       "Línea de investigación eliminada",
       "No se pudo eliminar la línea de investigación",
+      RESEARCH_LINE_LIST,
     );
   }
 

@@ -8,10 +8,13 @@ import type { AdminSoftware } from "@gmcan/contracts/admin";
 import { LinkSchema } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
+import { LIST } from "../../paths";
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
 import { RecordSave } from "./record-save";
 import { optionalText, requiredText } from "./text-fields";
+
+const SOFTWARE_LIST = LIST.software;
 
 @Component({
   selector: "app-software-page",
@@ -20,6 +23,7 @@ import { optionalText, requiredText } from "./text-fields";
   styleUrl: "./content-form.scss",
   template: `
     <app-content-form
+      [backTo]="list"
       [saveLabel]="item() ? 'Guardar cambios' : 'Guardar software'"
       [deleteLabel]="item() ? 'Eliminar software' : null"
       [canSave]="valid() && !saving()"
@@ -60,6 +64,7 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
 
   private readonly group = inject(GroupService);
   private readonly flow = inject(ContentFormFlow);
+  protected readonly list = SOFTWARE_LIST;
 
   readonly locales = CONTENT_LOCALES;
   readonly label = localeLabel;
@@ -101,6 +106,7 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
       },
       editing ? "Software actualizado" : "Software agregado",
       "No se pudo guardar el software",
+      SOFTWARE_LIST,
     );
   }
 
@@ -117,6 +123,7 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
       },
       "Software eliminado",
       "No se pudo eliminar el software",
+      SOFTWARE_LIST,
     );
   }
 
