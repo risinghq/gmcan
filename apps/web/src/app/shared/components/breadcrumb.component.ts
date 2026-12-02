@@ -16,7 +16,7 @@ export interface Crumb {
       <ol>
         @for (crumb of crumbs(); track $index; let last = $last) {
           <li>
-            @if (crumb.link && !last) {
+            @if (crumb.link) {
               <a [routerLink]="crumb.link">{{ crumb.label }}</a>
             } @else {
               <span [attr.aria-current]="last ? 'page' : null">{{ crumb.label }}</span>

@@ -14,7 +14,7 @@ export const Languages = [
     projects: "Proyectos",
     publications: "Publicaciones",
     news: "Noticias",
-    moreNews: "Más Noticias",
+    moreNews: "Más noticias",
     join: "Investiga con nosotros",
     login: "Acceso miembros",
     contactUs: "Contacto",
@@ -40,8 +40,6 @@ export const Languages = [
     menu: "Menú",
     close: "Cerrar",
     loading: "Cargando",
-    detailNews: "Detalle de noticia",
-    shareOn: "Compartir en",
     results: "Resultados de búsqueda",
     noResults: "No se encontraron resultados",
     counters: {
@@ -145,7 +143,7 @@ export const Languages = [
     },
     paginationText: { label: "Paginación", previous: "Página anterior", next: "Página siguiente", page: "Página" },
     newsListText: { kinds: "Categoría", all: "Todas", empty: "No hay noticias en esta categoría." },
-    newsText: { by: "Por" },
+    newsText: { by: "Por", share: "Compartir" },
     back: "Volver",
     profileText: { publications: "Publicaciones", profile: "Perfil" },
     researchText: {
@@ -220,7 +218,7 @@ export const Languages = [
     projects: "Projects",
     publications: "Publications",
     news: "News",
-    moreNews: "More News",
+    moreNews: "More news",
     join: "Work with us",
     login: "Member sign-in",
     contactUs: "Contact",
@@ -246,8 +244,6 @@ export const Languages = [
     menu: "Menu",
     close: "Close",
     loading: "Loading",
-    detailNews: "News detail",
-    shareOn: "Share on",
     results: "Search results",
     noResults: "No results found",
     counters: {
@@ -351,7 +347,7 @@ export const Languages = [
     },
     paginationText: { label: "Pagination", previous: "Previous page", next: "Next page", page: "Page" },
     newsListText: { kinds: "Category", all: "All", empty: "There is no news in this category." },
-    newsText: { by: "By" },
+    newsText: { by: "By", share: "Share" },
     back: "Back",
     profileText: { publications: "Publications", profile: "Profile" },
     researchText: {

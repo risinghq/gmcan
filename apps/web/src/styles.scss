@@ -517,25 +517,6 @@ circle {
   color: #000000;
 }
 
-.scroll {
-  height: 80vh;
-  overflow: scroll;
-}
-
-.outside {
-  position: absolute;
-  top: 32px;
-  right: -94px;
-  font-size: 100px;
-  font-weight: 500;
-  line-height: 0.2;
-  letter-spacing: 0.3px;
-  color: #ffffff;
-  background: unset;
-  border: unset;
-  outline: unset;
-}
-
 .list-card {
   display: block;
   margin: 32px;

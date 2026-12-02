@@ -16,6 +16,7 @@ import { MatDialog } from "@angular/material/dialog";
 import { MatFormField, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatSelect } from "@angular/material/select";
+import type { ArticleContent } from "@app/public/news-article/article.component";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { ImageFieldComponent } from "@app/shared/components/image-field/image-field.component";
 import { RichTextEditorComponent } from "@app/shared/components/rich-text-editor/rich-text-editor.component";
@@ -36,7 +37,7 @@ import { ContentFormFlow } from "../content/forms/content-form-flow";
 import { ContentFormComponent } from "../content/forms/content-form.component";
 import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
-import { type NewsPreview, NewsPreviewDialog } from "./news-preview.dialog";
+import { NewsPreviewDialog } from "./news-preview.dialog";
 
 const NEWS_LIST = "/dashboard/news";
 
@@ -234,16 +235,18 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
     const author = this.authors().find((member) => member.id === value.authorId);
     const file = this.image();
     if (file && !this.imageUrl) this.imageUrl = URL.createObjectURL(file);
-    const data: NewsPreview = {
+    const data: ArticleContent = {
       title: fields?.title ?? "",
       summary: fields?.summary ?? "",
       body: fields?.body ?? "",
-      image: file ? this.imageUrl : (this.item()?.asset ?? null),
-      kindName: this.kinds().find((kind) => kind.code === value.newsKindCode)?.name ?? null,
-      author: author ? { name: personName(author), photoUrl: author.photoUrl } : null,
-      publishedAt: value.publishedAt,
+      asset: file ? this.imageUrl : (this.item()?.asset ?? null),
+      publishedAt: toIsoDate(value.publishedAt ?? new Date()),
+      newsKindName: this.kinds().find((kind) => kind.code === value.newsKindCode)?.name ?? "",
+      authorName: author ? personName(author) : "",
+      authorSlug: "",
+      authorPhotoUrl: author?.photoUrl ?? null,
     };
-    this.dialog.open(NewsPreviewDialog, { width: "871px", data });
+    this.dialog.open(NewsPreviewDialog, { width: "920px", maxWidth: "92vw", autoFocus: "dialog", data });
   }
 
   async publish(): Promise<void> {

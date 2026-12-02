@@ -2,23 +2,23 @@ import { inject } from "@angular/core";
 import { type ActivatedRouteSnapshot, Routes } from "@angular/router";
 import type { Derive } from "@app/shared/routing/derived-data";
 import { pageTitle } from "@app/shared/routing/page-title";
+import { slugParam } from "@app/shared/routing/slug-param";
 import { personName } from "@app/shared/utils/person-name";
 
 import { AboutDataService } from "./about/data";
-import { detailNewsResolver } from "./detail-news/resolver";
-import type { DetailNewsViewModel } from "./detail-news/types";
 import { globalSearchResolver } from "./global-search/resolver";
 import { homeResolver } from "./home/resolver";
 import type { MemberProfile } from "./member/data";
 import { memberProfileResolver } from "./member/resolver";
 import { MembersDataService } from "./members/data";
+import { type NewsArticle, NewsArticleService } from "./news-article/data";
 import { NewsListingService } from "./news/data";
 import { readNewsQuery } from "./news/query";
 import { ProjectsDataService } from "./projects/data";
 import { PublicationsDataService } from "./publications/data";
 import { researchResolver } from "./research/resolver";
 
-const newsTitle: Derive<string> = (data) => (data["news"] as DetailNewsViewModel).newsItem.title;
+const newsTitle: Derive<string> = (data) => (data["news"] as NewsArticle).item.title;
 const memberTitle: Derive<string> = (data) => personName((data["profile"] as MemberProfile).member);
 const searchTitle: Derive<string> = (_data, route) => route.queryParamMap.get("q") ?? "";
 
@@ -97,8 +97,8 @@ export default [
       },
       {
         path: "news/:slug",
-        loadComponent: () => import("./detail-news/component"),
-        resolve: { news: detailNewsResolver },
+        loadComponent: () => import("./news-article/page.component"),
+        resolve: { news: (route: ActivatedRouteSnapshot) => inject(NewsArticleService).load(slugParam(route)) },
         data: { pageTitle: newsTitle },
       },
       {

@@ -8,10 +8,6 @@ import arrowRight from "@tabler/icons/outline/arrow-right.svg";
 import arrowUp from "@tabler/icons/outline/arrow-up.svg";
 import article from "@tabler/icons/outline/article.svg";
 import book from "@tabler/icons/outline/book.svg";
-import brandFacebook from "@tabler/icons/outline/brand-facebook.svg";
-import brandLinkedin from "@tabler/icons/outline/brand-linkedin.svg";
-import brandWhatsapp from "@tabler/icons/outline/brand-whatsapp.svg";
-import brandX from "@tabler/icons/outline/brand-x.svg";
 import briefcase from "@tabler/icons/outline/briefcase.svg";
 import bulb from "@tabler/icons/outline/bulb.svg";
 import calendarEvent from "@tabler/icons/outline/calendar-event.svg";
@@ -42,10 +38,6 @@ export const ICONS = {
   "arrow-up": arrowUp,
   article,
   book,
-  "brand-facebook": brandFacebook,
-  "brand-linkedin": brandLinkedin,
-  "brand-whatsapp": brandWhatsapp,
-  "brand-x": brandX,
   briefcase,
   bulb,
   "calendar-event": calendarEvent,
