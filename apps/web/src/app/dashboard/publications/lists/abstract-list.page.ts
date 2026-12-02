@@ -13,19 +13,17 @@ import {
   MatRowDef,
   MatRow,
 } from "@angular/material/table";
-import { MatTabGroup, MatTab } from "@angular/material/tabs";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
-import { EventService } from "@app/shared/services/event.service";
+import { TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { PublicationService } from "@app/shared/services/publication.service";
-import { TabStateService } from "@app/shared/services/tab-state.service";
-import { ListTable, byName } from "@app/shared/tables/list-table";
+import { ListTable } from "@app/shared/tables/list-table";
 import { dateLabel } from "@app/shared/utils/date";
 import type { AdminPublicationListItem } from "@gmcan/contracts/admin";
-import type { PublicEvent } from "@gmcan/contracts/public";
 
+import { SECTIONS, sectionTabs } from "../../lists/section-tabs";
 import { LIST, item, newItem } from "../../paths";
 
 @Component({
@@ -36,8 +34,7 @@ import { LIST, item, newItem } from "../../paths";
     ListToolbarComponent,
     EmptyListComponent,
     PersonComponent,
-    MatTabGroup,
-    MatTab,
+    TabLinksComponent,
     MatTable,
     MatSort,
     MatColumnDef,
@@ -54,13 +51,10 @@ import { LIST, item, newItem } from "../../paths";
   ],
 })
 export default class AbstractListPage implements AfterViewInit {
-  private readonly eventService = inject(EventService);
   private readonly router = inject(Router);
-  private readonly publicationService = inject(PublicationService);
-  private readonly tabState = inject(TabStateService);
 
+  protected readonly tabs = sectionTabs(SECTIONS.abstracts, LIST.abstracts);
   readonly displayedColumns = ["titulo", "primerAutor", "presentacion", "evento"];
-  readonly displayedColumns2 = ["nombre", "pais", "ciudad"];
   readonly abstracts = new ListTable<AdminPublicationListItem>({
     search: (row) => [row.title, row.firstAuthorName, dateLabel(row.publishedAt, "MMMM y", "es"), row.eventName],
     sort: {
@@ -70,31 +64,19 @@ export default class AbstractListPage implements AfterViewInit {
       evento: (row) => row.eventName,
     },
   });
-  readonly events = new ListTable<PublicEvent>({
-    sort: { ...byName, pais: (row) => row.country, ciudad: (row) => row.city },
-  });
-  selectedTab = this.tabState.resumenTab();
   protected readonly monthYear = (value: string | null) => dateLabel(value, "MMMM y", "es");
 
   private readonly abstractsSort = viewChild.required("abstractsSort", { read: MatSort });
   private readonly abstractsPaginator = viewChild.required("abstractsPaginator", { read: MatPaginator });
-  private readonly eventsSort = viewChild.required("eventsSort", { read: MatSort });
-  private readonly eventsPaginator = viewChild.required("eventsPaginator", { read: MatPaginator });
 
   constructor() {
-    this.publicationService
+    inject(PublicationService)
       .listAdminPublications({ kindCode: "conference_paper" })
       .subscribe((rows) => this.abstracts.show(rows));
-    this.eventService.listAdmin().subscribe((rows) => this.events.show(rows));
   }
 
   ngAfterViewInit(): void {
     this.abstracts.attach(this.abstractsSort(), this.abstractsPaginator());
-    this.events.attach(this.eventsSort(), this.eventsPaginator());
-  }
-
-  changedTab(event: number): void {
-    this.tabState.resumenTab.set(event);
   }
 
   addResumen(): void {
@@ -103,13 +85,5 @@ export default class AbstractListPage implements AfterViewInit {
 
   editResumen(id: number): void {
     this.router.navigateByUrl(item(LIST.abstracts, id));
-  }
-
-  addEvento(): void {
-    this.router.navigateByUrl(newItem(LIST.events));
-  }
-
-  editEvento(id: number): void {
-    this.router.navigateByUrl(item(LIST.events, id));
   }
 }

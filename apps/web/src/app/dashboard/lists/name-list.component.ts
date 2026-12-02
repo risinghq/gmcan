@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, inject, input, viewChild } from "@angular/core";
+import { AfterViewInit, ChangeDetectionStrategy, Component, effect, inject, input, viewChild } from "@angular/core";
 import { MatPaginator } from "@angular/material/paginator";
 import { MatSort, MatSortHeader } from "@angular/material/sort";
 import {
@@ -16,12 +16,18 @@ import {
 import { Router, RouterLink } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
+import { ListTable, byName } from "@app/shared/tables/list-table";
 
-import { item, newItem } from "../../paths";
-import { ContentTable } from "./table";
+import { item, newItem } from "../paths";
 
+export interface NameRow {
+  id: number;
+  name: string;
+}
+
+/** A searchable list of named records whose forms live at `<list>/new` and `<list>/:id`. */
 @Component({
-  selector: "app-content-table",
+  selector: "app-name-list",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EmptyListComponent,
@@ -42,13 +48,10 @@ import { ContentTable } from "./table";
     RouterLink,
   ],
   template: `
-    @let list = table();
-    <app-list-toolbar [label]="searchLabel()" (search)="list.filter($event)">
-      <a class="center button" [routerLink]="newItem(list.list)">
-        {{ addLabel() }}
-      </a>
+    <app-list-toolbar [label]="searchLabel()" (search)="table.filter($event)">
+      <a class="center button" [routerLink]="newItem(list())">{{ addLabel() }}</a>
     </app-list-toolbar>
-    <table mat-table [dataSource]="list.dataSource" [hidden]="list.notFound()" matSort>
+    <table mat-table [dataSource]="table.dataSource" [hidden]="table.notFound()" matSort>
       <ng-container matColumnDef="nombre">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
         <td mat-cell *matCellDef="let row">
@@ -58,31 +61,37 @@ import { ContentTable } from "./table";
       <tr mat-header-row *matHeaderRowDef="columns"></tr>
       <tr mat-row class="clickable-row" *matRowDef="let row; columns: columns" (click)="edit(row.id)"></tr>
     </table>
-    <mat-paginator [hidden]="!list.paged()" />
-    @if (list.notFound()) {
-      <app-empty-list [searching]="list.searching()">{{ emptyLabel() }}</app-empty-list>
+    <mat-paginator [hidden]="!table.paged()" />
+    @if (rows() && table.notFound()) {
+      <app-empty-list [searching]="table.searching()">{{ emptyLabel() }}</app-empty-list>
     }
   `,
 })
-export class ContentTableComponent implements AfterViewInit {
+export class NameListComponent implements AfterViewInit {
   private readonly router = inject(Router);
 
-  readonly table = input.required<ContentTable>();
+  readonly list = input.required<string>();
+  /** Null while the rows load, so the empty state waits for them. */
+  readonly rows = input.required<NameRow[] | null>();
   readonly searchLabel = input.required<string>();
   readonly addLabel = input.required<string>();
   readonly emptyLabel = input.required<string>();
 
-  readonly columns = ["nombre"];
-  private readonly tableSort = viewChild.required(MatSort);
+  protected readonly columns = ["nombre"];
+  protected readonly table = new ListTable<NameRow>({ sort: byName });
+  protected readonly newItem = newItem;
+  private readonly matSort = viewChild.required(MatSort);
   private readonly paginator = viewChild.required(MatPaginator);
 
-  ngAfterViewInit(): void {
-    this.table().attach(this.tableSort(), this.paginator());
+  constructor() {
+    effect(() => this.table.show((this.rows() ?? []).toSorted((a, b) => a.name.localeCompare(b.name))));
   }
 
-  protected readonly newItem = newItem;
+  ngAfterViewInit(): void {
+    this.table.attach(this.matSort(), this.paginator());
+  }
 
-  edit(id: number): void {
-    this.router.navigateByUrl(item(this.table().list, id));
+  protected edit(id: number): void {
+    this.router.navigateByUrl(item(this.list(), id));
   }
 }

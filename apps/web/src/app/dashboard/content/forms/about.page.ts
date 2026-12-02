@@ -11,6 +11,7 @@ import { GroupService } from "@app/shared/services/group.service";
 import type { AboutTranslation, AdminAbout, Translations } from "@gmcan/contracts/admin";
 import { firstValueFrom, map } from "rxjs";
 
+import { LIST } from "../../paths";
 import { type AboutPreview, AboutPreviewDialog } from "./about-preview.dialog";
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
@@ -55,6 +56,7 @@ type AboutForm = ReturnType<typeof aboutForm>;
   styleUrl: "./content-form.scss",
   template: `
     <app-content-form
+      [backTo]="list"
       saveLabel="Guardar cambios"
       [deleteLabel]="null"
       [canSave]="valid() && !saving()"
@@ -108,6 +110,7 @@ export default class AboutPage implements OnInit, HasUnsavedChanges {
   private readonly groups = inject(GroupService);
   private readonly assets = inject(AssetService);
   private readonly flow = inject(ContentFormFlow);
+  protected readonly list = LIST.content;
   private readonly dialog = inject(MatDialog);
 
   readonly locales = CONTENT_LOCALES;
@@ -167,6 +170,7 @@ export default class AboutPage implements OnInit, HasUnsavedChanges {
       },
       "Quiénes somos actualizado",
       "No se pudo guardar Quiénes somos",
+      LIST.content,
     );
   }
 

@@ -4,6 +4,7 @@ const ROOT = "/dashboard";
 export const LIST = {
   home: ROOT,
   news: `${ROOT}/news`,
+  newsCategories: `${ROOT}/news/categories`,
   members: `${ROOT}/members`,
   projects: `${ROOT}/projects`,
   fundingSources: `${ROOT}/projects/funding`,

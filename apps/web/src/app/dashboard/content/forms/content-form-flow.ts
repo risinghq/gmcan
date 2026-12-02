@@ -5,8 +5,6 @@ import { Router } from "@angular/router";
 import { toNavigationAppError } from "@app/shared/errors/app-error";
 import { confirmAction } from "@app/shared/forms/confirm-dialog.component";
 
-import { LIST } from "../../paths";
-
 @Injectable({ providedIn: "root" })
 export class ContentFormFlow {
   private readonly router = inject(Router);
@@ -23,7 +21,7 @@ export class ContentFormFlow {
     work: () => Promise<unknown>,
     success: string,
     failure: string,
-    returnTo: string = LIST.content,
+    returnTo: string,
   ): Promise<void> {
     busy.set(true);
     try {

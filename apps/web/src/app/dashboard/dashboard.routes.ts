@@ -112,6 +112,11 @@ export default [
       { path: "", loadComponent: () => import("./home/dashboard.component"), title: "Dashboard" },
 
       { path: at(LIST.news), loadComponent: () => import("./news/list/news-list.page"), title: "Noticias" },
+      {
+        path: at(LIST.newsCategories),
+        loadComponent: () => import("./news/list/news-categories.page"),
+        title: "Noticias - Categorías",
+      },
       ...form(
         LIST.news,
         {
@@ -148,6 +153,11 @@ export default [
         loadComponent: () => import("./publications/lists/article-list.page"),
         title: "Artículos",
       },
+      {
+        path: at(LIST.journals),
+        loadComponent: () => import("./publications/lists/journal-list.page"),
+        title: "Artículos - Revistas",
+      },
       ...form(
         LIST.journals,
         { loadComponent: () => import("./publications/journal.page"), resolve: { item: journalItemResolver } },
@@ -157,6 +167,11 @@ export default [
       ...publicationForms(LIST.articles, "journal_article", "Artículos", "artículo"),
 
       { path: at(LIST.theses), loadComponent: () => import("./publications/lists/thesis-list.page"), title: "Tesis" },
+      {
+        path: at(LIST.universities),
+        loadComponent: () => import("./publications/lists/university-list.page"),
+        title: "Tesis - Universidades",
+      },
       ...form(
         LIST.universities,
         { loadComponent: () => import("./publications/university.page"), resolve: { item: universityItemResolver } },
@@ -169,6 +184,11 @@ export default [
         path: at(LIST.abstracts),
         loadComponent: () => import("./publications/lists/abstract-list.page"),
         title: "Resúmenes en eventos",
+      },
+      {
+        path: at(LIST.events),
+        loadComponent: () => import("./publications/lists/event-list.page"),
+        title: "Resúmenes - Eventos",
       },
       ...form(
         LIST.events,
@@ -189,7 +209,27 @@ export default [
       ...myPublications(LIST.myTheses, "thesis", "Mis tesis", "tesis"),
       ...myPublications(LIST.myAbstracts, "conference_paper", "Mis resúmenes en eventos", "resumen"),
 
-      { path: at(LIST.content), loadComponent: () => import("./content/list/content-list.page"), title: "Contenidos" },
+      { path: at(LIST.content), loadComponent: () => import("./content/lists/group-info.page"), title: "Contenidos" },
+      {
+        path: at(LIST.researchLines),
+        loadComponent: () => import("./content/lists/research-line-list.page"),
+        title: "Contenidos - Líneas de investigación",
+      },
+      {
+        path: at(LIST.methods),
+        loadComponent: () => import("./content/lists/method-list.page"),
+        title: "Contenidos - Métodos",
+      },
+      {
+        path: at(LIST.equipment),
+        loadComponent: () => import("./content/lists/equipment-list.page"),
+        title: "Contenidos - Equipos",
+      },
+      {
+        path: at(LIST.software),
+        loadComponent: () => import("./content/lists/software-list.page"),
+        title: "Contenidos - Software",
+      },
       {
         path: at(LIST.content, "/group"),
         loadComponent: () => import("./content/forms/group.page"),

@@ -14,17 +14,16 @@ import {
   MatRowDef,
   MatRow,
 } from "@angular/material/table";
-import { MatTabGroup, MatTab } from "@angular/material/tabs";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
+import { TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";
-import { TabStateService } from "@app/shared/services/tab-state.service";
-import { ListTable, byName } from "@app/shared/tables/list-table";
-import type { Journal } from "@gmcan/contracts/admin";
+import { ListTable } from "@app/shared/tables/list-table";
 
+import { SECTIONS, sectionTabs } from "../../lists/section-tabs";
 import { LIST, item, newItem } from "../../paths";
 import { type PublicationRow, publicationRows, publicationSearchText, publicationSort } from "../publication-row";
 
@@ -36,8 +35,7 @@ import { type PublicationRow, publicationRows, publicationSearchText, publicatio
     ListToolbarComponent,
     EmptyListComponent,
     PersonComponent,
-    MatTabGroup,
-    MatTab,
+    TabLinksComponent,
     MatTable,
     MatSort,
     MatColumnDef,
@@ -56,45 +54,24 @@ import { type PublicationRow, publicationRows, publicationSearchText, publicatio
 export default class ArticleListPage implements AfterViewInit {
   private readonly router = inject(Router);
   private readonly lookup = inject(LookupService);
-  private readonly tabState = inject(TabStateService);
 
+  protected readonly tabs = sectionTabs(SECTIONS.articles, LIST.articles);
   readonly displayedColumns = ["titulo", "primerAutor", "publicacion"];
-  readonly displayedColumns2 = ["nombre"];
   readonly articles = new ListTable<PublicationRow>({ search: publicationSearchText, sort: publicationSort });
-  readonly journals = new ListTable<Journal>({ sort: byName });
-  selectedTab = this.tabState.articleTab();
   private readonly publications = toSignal(
     inject(PublicationService).listPublications({ kindCode: "journal_article" }),
-    {
-      initialValue: [],
-    },
+    { initialValue: [] },
   );
 
   private readonly articlesSort = viewChild.required("articlesSort", { read: MatSort });
   private readonly articlesPaginator = viewChild.required("articlesPaginator", { read: MatPaginator });
-  private readonly journalsSort = viewChild.required("journalsSort", { read: MatSort });
-  private readonly journalsPaginator = viewChild.required("journalsPaginator", { read: MatPaginator });
 
   constructor() {
     effect(() => this.articles.show(publicationRows(this.publications(), this.lookup)));
-    effect(() => this.journals.show(this.lookup.journals()));
   }
 
   ngAfterViewInit(): void {
     this.articles.attach(this.articlesSort(), this.articlesPaginator());
-    this.journals.attach(this.journalsSort(), this.journalsPaginator());
-  }
-
-  changedTab(event: number): void {
-    this.tabState.articleTab.set(event);
-  }
-
-  addRevista(): void {
-    this.router.navigateByUrl(newItem(LIST.journals));
-  }
-
-  editRevista(id: number): void {
-    this.router.navigateByUrl(item(LIST.journals, id));
   }
 
   addArticle(): void {

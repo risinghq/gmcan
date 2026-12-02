@@ -15,6 +15,7 @@ import type { AdminMethod } from "@gmcan/contracts/admin";
 import type { MethodGlyph, PublicMethod } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
+import { LIST } from "../../paths";
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
 import type { NamedOption } from "./content.resolvers";
@@ -22,6 +23,8 @@ import { METHOD_GLYPH_OPTIONS } from "./glyph-options";
 import { MethodPreviewDialog } from "./method-preview.dialog";
 import { RecordSave } from "./record-save";
 import { requiredText } from "./text-fields";
+
+const METHOD_LIST = LIST.methods;
 
 @Component({
   selector: "app-method-page",
@@ -38,6 +41,7 @@ import { requiredText } from "./text-fields";
   styleUrl: "./content-form.scss",
   template: `
     <app-content-form
+      [backTo]="list"
       [saveLabel]="item() ? 'Guardar cambios' : 'Guardar método'"
       [deleteLabel]="item() ? 'Eliminar método' : null"
       [canSave]="valid() && !saving()"
@@ -96,6 +100,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   private readonly methods = inject(MethodsService);
   private readonly assets = inject(AssetService);
   private readonly flow = inject(ContentFormFlow);
+  protected readonly list = METHOD_LIST;
   private readonly dialog = inject(MatDialog);
 
   readonly locales = CONTENT_LOCALES;
@@ -172,6 +177,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
       },
       editing ? "Método actualizado" : "Método agregado",
       "No se pudo guardar el método",
+      METHOD_LIST,
     );
   }
 
@@ -187,6 +193,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
       },
       "Método eliminado",
       "No se pudo eliminar el método",
+      METHOD_LIST,
     );
   }
 

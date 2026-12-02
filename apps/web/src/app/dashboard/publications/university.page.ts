@@ -13,7 +13,7 @@ import { RecordSave } from "../content/forms/record-save";
 import { requiredText } from "../content/forms/text-fields";
 import { LIST } from "../paths";
 
-const UNIVERSITY_LIST = LIST.theses;
+const UNIVERSITY_LIST = LIST.universities;
 
 @Component({
   selector: "app-university-page",

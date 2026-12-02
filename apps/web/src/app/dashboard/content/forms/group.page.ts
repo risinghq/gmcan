@@ -8,6 +8,7 @@ import { GroupService } from "@app/shared/services/group.service";
 import type { AdminGroup, AssetSlot } from "@gmcan/contracts/admin";
 import { firstValueFrom, map } from "rxjs";
 
+import { LIST } from "../../paths";
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
 import { requiredText } from "./text-fields";
@@ -21,6 +22,7 @@ type GroupSlot = AssetSlot<"research_group">;
   styleUrl: "./content-form.scss",
   template: `
     <app-content-form
+      [backTo]="list"
       saveLabel="Guardar cambios"
       [deleteLabel]="null"
       [canSave]="valid() && !saving()"
@@ -80,6 +82,7 @@ export default class GroupPage implements OnInit, HasUnsavedChanges {
 
   private readonly groups = inject(GroupService);
   private readonly flow = inject(ContentFormFlow);
+  protected readonly list = LIST.content;
 
   readonly locales = CONTENT_LOCALES;
   readonly label = localeLabel;
@@ -129,6 +132,7 @@ export default class GroupPage implements OnInit, HasUnsavedChanges {
       },
       "Grupo actualizado",
       "No se pudo guardar el grupo",
+      LIST.content,
     );
   }
 }

@@ -6,10 +6,13 @@ import { GroupService } from "@app/shared/services/group.service";
 import type { AdminEquipment } from "@gmcan/contracts/admin";
 import { firstValueFrom, map } from "rxjs";
 
+import { LIST } from "../../paths";
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
 import { RecordSave } from "./record-save";
 import { optionalText, requiredText } from "./text-fields";
+
+const EQUIPMENT_LIST = LIST.equipment;
 
 /** Equipment specs are model names and sizes, the same in every language, so equipment has no translations. */
 @Component({
@@ -19,6 +22,7 @@ import { optionalText, requiredText } from "./text-fields";
   styleUrl: "./content-form.scss",
   template: `
     <app-content-form
+      [backTo]="list"
       [saveLabel]="item() ? 'Guardar cambios' : 'Guardar equipo'"
       [deleteLabel]="item() ? 'Eliminar equipo' : null"
       [canSave]="valid() && !saving()"
@@ -63,6 +67,7 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
 
   private readonly group = inject(GroupService);
   private readonly flow = inject(ContentFormFlow);
+  protected readonly list = EQUIPMENT_LIST;
 
   readonly form = new FormGroup({
     name: requiredText(),
@@ -111,6 +116,7 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
       },
       editing ? "Equipo actualizado" : "Equipo agregado",
       "No se pudo guardar el equipo",
+      EQUIPMENT_LIST,
     );
   }
 
@@ -126,6 +132,7 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
       },
       "Equipo eliminado",
       "No se pudo eliminar el equipo",
+      EQUIPMENT_LIST,
     );
   }
 }

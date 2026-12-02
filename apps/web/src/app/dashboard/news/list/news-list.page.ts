@@ -13,19 +13,19 @@ import {
   MatRowDef,
   MatRow,
 } from "@angular/material/table";
-import { MatTabGroup, MatTab } from "@angular/material/tabs";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/shared/components/empty-list.component";
 import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
 import { PersonComponent } from "@app/shared/components/person.component";
 import { StatusChipComponent, type StatusTone } from "@app/shared/components/status-chip.component";
+import { TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { NewsService } from "@app/shared/services/news.service";
-import { TabStateService } from "@app/shared/services/tab-state.service";
 import { PAGE_SIZE } from "@app/shared/tables/list-table";
 import { dateText } from "@app/shared/utils/date";
 import type { AdminNewsListItem, AdminNewsSortBy } from "@gmcan/contracts/admin";
 
+import { SECTIONS, sectionTabs } from "../../lists/section-tabs";
 import { LIST, item, newItem } from "../../paths";
 
 const STATUS_TONES: Record<AdminNewsListItem["statusCode"], StatusTone> = {
@@ -61,8 +61,7 @@ interface NewsListItem {
     StatusChipComponent,
     EmptyListComponent,
     PersonComponent,
-    MatTabGroup,
-    MatTab,
+    TabLinksComponent,
     MatTable,
     MatSort,
     MatColumnDef,
@@ -82,11 +81,9 @@ export default class NewsListPage implements OnInit {
   private readonly newsService = inject(NewsService);
   private readonly lookup = inject(LookupService);
   private readonly router = inject(Router);
-  private readonly tabState = inject(TabStateService);
 
+  protected readonly tabs = sectionTabs(SECTIONS.news, LIST.news);
   displayedColumns: string[] = ["title", "publishedAtLabel", "categoryName", "authorName", "status"];
-  displayedColumns2: string[] = ["name"];
-  selectedTab = 0;
 
   readonly items = signal<NewsListItem[] | null>(null);
   readonly total = signal(0);
@@ -104,11 +101,6 @@ export default class NewsListPage implements OnInit {
   }
 
   readonly newsTypes = computed(() => this.lookup.newsKinds());
-  protected readonly categorySearch = signal("");
-  readonly filteredNewsTypes = computed(() => {
-    const search = this.categorySearch();
-    return this.newsTypes().filter((x) => x.name.toLowerCase().includes(search));
-  });
 
   private loadNews(): void {
     this.newsService
@@ -180,10 +172,6 @@ export default class NewsListPage implements OnInit {
     this.loadNews();
   }
 
-  onCategorySearch(text: string): void {
-    this.categorySearch.set(text.trim().toLowerCase());
-  }
-
   addNews(): void {
     this.router.navigateByUrl(newItem(LIST.news));
   }
@@ -192,12 +180,7 @@ export default class NewsListPage implements OnInit {
     this.router.navigateByUrl(item(LIST.news, id));
   }
 
-  changedTab(event: number): void {
-    this.tabState.newsTab.set(event);
-  }
-
   ngOnInit(): void {
-    this.selectedTab = this.tabState.newsTab();
     this.loadNews();
   }
 }
