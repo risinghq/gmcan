@@ -6,7 +6,6 @@ import { slugParam } from "@app/shared/routing/slug-param";
 import { personName } from "@app/shared/utils/person-name";
 
 import { AboutDataService } from "./about/data";
-import { globalSearchResolver } from "./global-search/resolver";
 import { homeResolver } from "./home/resolver";
 import type { MemberProfile } from "./member/data";
 import { memberProfileResolver } from "./member/resolver";
@@ -17,6 +16,7 @@ import { readNewsQuery } from "./news/query";
 import { ProjectsDataService } from "./projects/data";
 import { PublicationsDataService } from "./publications/data";
 import { researchResolver } from "./research/resolver";
+import { SearchPageService } from "./search/data";
 
 const newsTitle: Derive<string> = (data) => (data["news"] as NewsArticle).item.title;
 const memberTitle: Derive<string> = (data) => personName((data["profile"] as MemberProfile).member);
@@ -109,9 +109,11 @@ export default [
       },
       {
         path: "search",
-        loadComponent: () => import("./global-search/component"),
-        resolve: { search: globalSearchResolver },
-        runGuardsAndResolvers: "paramsOrQueryParamsChange",
+        loadComponent: () => import("./search/page.component"),
+        resolve: {
+          search: (route: ActivatedRouteSnapshot) => inject(SearchPageService).load(route.queryParamMap.get("q") ?? ""),
+        },
+        runGuardsAndResolvers: (from, to) => from.queryParamMap.get("q") !== to.queryParamMap.get("q"),
         data: { pageTitle: searchTitle },
       },
       { path: "join-us", loadComponent: () => import("./join-us/component"), title: pageTitle("join") },

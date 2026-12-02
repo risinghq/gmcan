@@ -1,13 +1,5 @@
 @import "bootstrap/scss/functions";
 $headings-margin-bottom: 0;
-$pagination-padding-y: 0;
-$pagination-padding-x: 0;
-$pagination-font-size: 20px;
-$pagination-color: var(--text-3);
-$pagination-hover-color: #000000;
-$pagination-active-color: #ffffff;
-$pagination-active-bg: #000000;
-$pagination-active-border-color: #e5e5e5;
 @import "bootstrap/scss/variables";
 @import "bootstrap/scss/variables-dark";
 @import "bootstrap/scss/maps";
@@ -21,7 +13,6 @@ $pagination-active-border-color: #e5e5e5;
 @import "bootstrap/scss/containers";
 @import "bootstrap/scss/grid";
 @import "bootstrap/scss/transitions";
-@import "bootstrap/scss/pagination";
 
 @import "bootstrap/scss/helpers";
 @import "bootstrap/scss/utilities/api";
