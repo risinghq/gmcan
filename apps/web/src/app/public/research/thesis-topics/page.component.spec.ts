@@ -12,6 +12,7 @@ const LINE: ResearchLineView = {
   systems: "Grafeno",
   thesisTopics: ["Nanoporos en grafeno", "Transporte de agua en nanotubos"],
   asset: null,
+  glyph: null,
   methods: [],
   publications: [],
   ongoingProjects: [],

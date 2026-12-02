@@ -116,6 +116,7 @@ beforeAll(async () => {
       es: { name: "Línea", description: "Descripción", systems: "Sistemas", thesisTopics: [] },
       en: { name: "Line", description: "Description", systems: "Systems", thesisTopics: [] },
     },
+    glyph: null,
     methodIds: [],
   });
   expect(line.status).toBe(201);

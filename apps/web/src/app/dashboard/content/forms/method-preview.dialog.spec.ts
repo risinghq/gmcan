@@ -15,6 +15,7 @@ const DRAFT: PublicMethod = {
   summary: "Simulación de trayectorias atómicas.",
   description: "<p>Fundamento</p>",
   asset: null,
+  glyph: null,
   lines: [],
   software: [{ id: 1, name: "GROMACS" }],
 };

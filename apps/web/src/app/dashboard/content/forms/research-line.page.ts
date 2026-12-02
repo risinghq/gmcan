@@ -10,11 +10,13 @@ import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { AssetService } from "@app/shared/services/asset.service";
 import { ResearchLinesService } from "@app/shared/services/research-lines.service";
 import type { AdminResearchLine } from "@gmcan/contracts/admin";
+import type { LineGlyph } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
 import type { NamedOption } from "./content.resolvers";
+import { LINE_GLYPH_OPTIONS } from "./glyph-options";
 import { RecordSave } from "./record-save";
 import { requiredText, textList } from "./text-fields";
 import { TextListComponent } from "./text-list.component";
@@ -80,6 +82,17 @@ import { TextListComponent } from "./text-list.component";
           </mat-select>
         </mat-form-field>
       </div>
+      <div class="full-width mt-16">
+        <div class="text-category" id="line-glyph-label">Figura</div>
+        <mat-form-field class="form-field">
+          <mat-select [formControl]="glyph" aria-labelledby="line-glyph-label">
+            <mat-option [value]="null">Sin figura</mat-option>
+            @for (option of glyphOptions; track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
     </app-content-form>
   `,
 })
@@ -101,6 +114,8 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
     thesisTopics: textList([]),
   }));
   readonly methodIds = new FormControl<number[]>([], { nonNullable: true });
+  readonly glyph = new FormControl<LineGlyph | null>(null);
+  readonly glyphOptions = LINE_GLYPH_OPTIONS;
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,
   });
@@ -118,6 +133,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
       }
       this.form.patchValue(item.translations);
       this.methodIds.setValue(item.methodIds);
+      this.glyph.setValue(item.glyph);
     }
     this.form.updateValueAndValidity();
   }
@@ -127,7 +143,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   }
 
   isDirty(): boolean {
-    return this.form.dirty || this.methodIds.dirty || this.image() !== null;
+    return this.form.dirty || this.methodIds.dirty || this.glyph.dirty || this.image() !== null;
   }
 
   save(): Promise<void> {
@@ -135,7 +151,11 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
     return this.flow.run(
       this.saving,
       async () => {
-        const body = { translations: this.form.getRawValue(), methodIds: this.methodIds.value };
+        const body = {
+          translations: this.form.getRawValue(),
+          glyph: this.glyph.value,
+          methodIds: this.methodIds.value,
+        };
         const id = await this.record.write(
           () => this.lines.create({ ...body, groupId: this.groupId() }),
           (savedId) => this.lines.update(savedId, body),
@@ -174,6 +194,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   private settle(): void {
     this.form.markAsPristine();
     this.methodIds.markAsPristine();
+    this.glyph.markAsPristine();
     this.image.set(null);
   }
 }

@@ -27,8 +27,14 @@ export async function seedResearchGroup() {
     .execute();
 }
 
-function topicRows(topics: { id: number }[]) {
-  return topics.map((topic) => ({ id: topic.id, groupId: seedData.group.id, createdAt: today, updatedAt: today }));
+function topicRows<Glyph>(topics: { id: number; glyph: Glyph | null }[]) {
+  return topics.map((topic) => ({
+    id: topic.id,
+    groupId: seedData.group.id,
+    glyph: topic.glyph,
+    createdAt: today,
+    updatedAt: today,
+  }));
 }
 
 export async function seedResearchLines() {

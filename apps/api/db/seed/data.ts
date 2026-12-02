@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import type { AboutContent } from "@gmcan/contracts/public";
+import type { AboutContent, LineGlyph, MethodGlyph } from "@gmcan/contracts/public";
 
 import type {
   CurrencyCode,
@@ -42,6 +42,7 @@ export interface SeedResearchLine {
   methodIds: number[];
   translations: Localized<{ name: string; description: string; systems: string; thesisTopics: string[] }>;
   photo: string | null;
+  glyph: LineGlyph | null;
 }
 
 export interface SeedMethod {
@@ -49,6 +50,7 @@ export interface SeedMethod {
   softwareIds: number[];
   translations: Localized<{ name: string; summary: string; description: string }>;
   photo: string | null;
+  glyph: MethodGlyph | null;
 }
 
 export interface SeedSoftware {

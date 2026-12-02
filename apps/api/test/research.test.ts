@@ -45,15 +45,20 @@ function createSoftware(es: string, en: string) {
   }).then(created);
 }
 
-function createMethod(name: string, softwareIds: number[]) {
-  return send("POST", "/admin/methods", {
+function methodWrite(name: string, softwareIds: number[], glyph: string | null = null) {
+  return {
     groupId,
     translations: {
       es: { name, summary: `${name} calcula`, description: `${name} fundamento` },
       en: { name, summary: `${name} computes`, description: `${name} basis` },
     },
+    glyph,
     softwareIds,
-  }).then(created);
+  };
+}
+
+function createMethod(name: string, softwareIds: number[], glyph: string | null = null) {
+  return send("POST", "/admin/methods", methodWrite(name, softwareIds, glyph)).then(created);
 }
 
 function createLine(name: string, methodIds: number[], topics: { es: string[]; en: string[] } = { es: [], en: [] }) {
@@ -63,6 +68,7 @@ function createLine(name: string, methodIds: number[], topics: { es: string[]; e
       es: { name, description: `${name} descripción`, systems: "Óxidos", thesisTopics: topics.es },
       en: { name, description: `${name} description`, systems: "Oxides", thesisTopics: topics.en },
     },
+    glyph: null,
     methodIds,
   }).then(created);
 }
@@ -176,6 +182,7 @@ describe("research", () => {
       systems: "Oxides",
       thesisTopics: [],
       asset: null,
+      glyph: null,
       methods: [
         { id: dft, name: "DFT" },
         { id: monteCarlo, name: "Monte Carlo" },
@@ -194,6 +201,7 @@ describe("research", () => {
       summary: "DFT computes",
       description: "DFT basis",
       asset: null,
+      glyph: null,
       lines: [{ id: line, name: "Magnetismo" }],
       software: [{ id: vasp, name: "VASP" }],
     });
@@ -229,10 +237,21 @@ describe("research", () => {
         es: { name: "Vacío", description: "Uno", systems: "Óxidos", thesisTopics: ["  "] },
         en: { name: "Empty", description: "One", systems: "Oxides", thesisTopics: [] },
       },
+      glyph: null,
       methodIds: [],
     });
 
     expect(res.status).toBe(400);
+  });
+
+  test("draws the figure a method names, and refuses one meant for a line", async () => {
+    const method = await createMethod("Monte Carlo cinético", [], "monte-carlo");
+
+    const research = await read<PublicResearch>("/api/research", { "accept-language": "es" });
+    expect(research.methods.find((entry) => entry.id === method)?.glyph).toBe("monte-carlo");
+    expect((await read<AdminMethod>(`/admin/methods/${method}`)).glyph).toBe("monte-carlo");
+
+    expect((await send("POST", "/admin/methods", methodWrite("Hexágonos", [], "hexagonal"))).status).toBe(400);
   });
 
   test("names the methods that run on each program", async () => {
@@ -265,6 +284,7 @@ describe("research", () => {
         es: { name: "Superficies", description: "Uno", systems: "Metales", thesisTopics: [] },
         en: { name: "Surfaces", description: "One", systems: "Metals", thesisTopics: [] },
       },
+      glyph: null,
       methodIds: [],
     });
     expect(cleared.status).toBe(200);

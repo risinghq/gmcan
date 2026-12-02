@@ -3,12 +3,14 @@ import { z } from "zod";
 import { PublicNewsListItemSchema } from "./news.js";
 import { PublicProjectSchema } from "./project.js";
 import { PublicationCountsSchema, PublicPublicationWithAuthorsSchema } from "./publication.js";
+import { TopicGlyphSchema } from "./research.js";
 
 export const PublicGroupTopicSchema = z.object({
   id: z.number(),
   name: z.string(),
   description: z.string(),
   asset: z.string().nullable(),
+  glyph: TopicGlyphSchema.nullable(),
   groupId: z.number(),
   createdAt: z.string(),
   updatedAt: z.string(),

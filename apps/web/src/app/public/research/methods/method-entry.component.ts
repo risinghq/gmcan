@@ -1,19 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
+import { TopicGlyphComponent } from "@app/shared/components/topic-glyph.component";
 import { SessionService } from "@app/shared/services/session.service";
 import type { PublicMethod } from "@gmcan/contracts/public";
 
 @Component({
   selector: "app-method-entry",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, RouterLink],
+  imports: [IconComponent, RouterLink, TopicGlyphComponent],
   host: { "[id]": "'method-' + method().id" },
   template: `
     @let text = language().researchText;
     @let entry = method();
     <div class="figure">
-      @if (entry.asset) {
+      @if (entry.glyph) {
+        <app-topic-glyph [glyph]="entry.glyph" />
+      } @else if (entry.asset) {
         <img [src]="entry.asset" alt="" loading="lazy" />
       }
     </div>
@@ -70,6 +73,11 @@ import type { PublicMethod } from "@gmcan/contracts/public";
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    app-topic-glyph {
+      width: 160px;
+      height: 94px;
     }
 
     .body {

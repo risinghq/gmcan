@@ -12,12 +12,13 @@ import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { AssetService } from "@app/shared/services/asset.service";
 import { MethodsService } from "@app/shared/services/methods.service";
 import type { AdminMethod } from "@gmcan/contracts/admin";
-import type { PublicMethod } from "@gmcan/contracts/public";
+import type { MethodGlyph, PublicMethod } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "./content-form-flow";
 import { ContentFormComponent } from "./content-form.component";
 import type { NamedOption } from "./content.resolvers";
+import { METHOD_GLYPH_OPTIONS } from "./glyph-options";
 import { MethodPreviewDialog } from "./method-preview.dialog";
 import { RecordSave } from "./record-save";
 import { requiredText } from "./text-fields";
@@ -73,6 +74,17 @@ import { requiredText } from "./text-fields";
           </mat-select>
         </mat-form-field>
       </div>
+      <div class="full-width mt-16">
+        <div class="text-category" id="method-glyph-label">Figura</div>
+        <mat-form-field class="form-field">
+          <mat-select [formControl]="glyph" aria-labelledby="method-glyph-label">
+            <mat-option [value]="null">Sin figura</mat-option>
+            @for (option of glyphOptions; track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
     </app-content-form>
   `,
 })
@@ -90,6 +102,8 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   readonly label = localeLabel;
   readonly form = localeForm(() => ({ name: requiredText(), summary: requiredText(), description: requiredText() }));
   readonly softwareIds = new FormControl<number[]>([], { nonNullable: true });
+  readonly glyph = new FormControl<MethodGlyph | null>(null);
+  readonly glyphOptions = METHOD_GLYPH_OPTIONS;
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,
   });
@@ -108,12 +122,13 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
     if (item) {
       this.form.patchValue(item.translations);
       this.softwareIds.setValue(item.softwareIds);
+      this.glyph.setValue(item.glyph);
     }
     this.form.updateValueAndValidity();
   }
 
   isDirty(): boolean {
-    return this.form.dirty || this.softwareIds.dirty || this.image() !== null;
+    return this.form.dirty || this.softwareIds.dirty || this.glyph.dirty || this.image() !== null;
   }
 
   pick(file: File): void {
@@ -130,6 +145,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
       summary: fields?.summary ?? "",
       description: fields?.description ?? "",
       asset: this.previewImage(),
+      glyph: this.glyph.value,
       lines: [],
       software: this.software().filter((program) => selected.has(program.id)),
     };
@@ -141,7 +157,11 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
     return this.flow.run(
       this.saving,
       async () => {
-        const body = { translations: this.form.getRawValue(), softwareIds: this.softwareIds.value };
+        const body = {
+          translations: this.form.getRawValue(),
+          glyph: this.glyph.value,
+          softwareIds: this.softwareIds.value,
+        };
         const id = await this.record.write(
           () => this.methods.create({ ...body, groupId: this.groupId() }),
           (savedId) => this.methods.update(savedId, body),
@@ -180,6 +200,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   private settle(): void {
     this.form.markAsPristine();
     this.softwareIds.markAsPristine();
+    this.glyph.markAsPristine();
     this.image.set(null);
   }
 

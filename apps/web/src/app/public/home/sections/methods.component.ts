@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { TopicGlyphComponent } from "@app/shared/components/topic-glyph.component";
 import { SessionService } from "@app/shared/services/session.service";
 import type { PublicGroupTopic } from "@gmcan/contracts/public";
 
@@ -8,14 +9,16 @@ import { HomeSectionComponent } from "./home-section.component";
 @Component({
   selector: "app-home-methods",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HomeSectionComponent, RouterLink],
+  imports: [HomeSectionComponent, RouterLink, TopicGlyphComponent],
   template: `
     <app-home-section [heading]="heading()" headingId="home-methods">
       <ul class="card-grid">
         @for (method of methods(); track method.id) {
           <li class="surface-card">
             <div class="banner">
-              @if (method.asset) {
+              @if (method.glyph) {
+                <app-topic-glyph [glyph]="method.glyph" />
+              } @else if (method.asset) {
                 <img [src]="method.asset" alt="" loading="lazy" />
               }
             </div>
@@ -30,10 +33,21 @@ import { HomeSectionComponent } from "./home-section.component";
   `,
   styles: `
     .banner {
+      display: grid;
+      place-items: center;
       height: 104px;
       overflow: hidden;
       border-radius: var(--radius);
       background: var(--green-faint);
+    }
+
+    .banner:has(app-topic-glyph) {
+      background: var(--band);
+    }
+
+    app-topic-glyph {
+      width: 120px;
+      height: 70px;
     }
 
     .banner img {

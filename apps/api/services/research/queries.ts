@@ -37,6 +37,7 @@ export async function listResearchLineTopics(locale: Locale): Promise<PublicGrou
       "research_line.createdAt as createdAt",
       "research_line.updatedAt as updatedAt",
       "research_line.photoAssetId as photoAssetId",
+      "research_line.glyph as glyph",
       "research_line_translation.name as name",
       "research_line_translation.description as description",
     ])
@@ -56,6 +57,7 @@ export async function listMethodTopics(locale: Locale): Promise<PublicGroupTopic
       "method.createdAt as createdAt",
       "method.updatedAt as updatedAt",
       "method.photoAssetId as photoAssetId",
+      "method.glyph as glyph",
       "method_translation.name as name",
       "method_translation.description as description",
     ])
@@ -88,6 +90,7 @@ export async function toAdminResearchLineViews(rows: ResearchLineRow[]): Promise
     id: row.id,
     groupId: row.groupId,
     asset: assetUrl(row.photoAssetId),
+    glyph: row.glyph,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     methodIds: links.filter((link) => link.researchLineId === row.id).map((link) => link.methodId),
@@ -130,6 +133,7 @@ export async function toAdminMethodViews(rows: MethodRow[]): Promise<AdminMethod
     id: row.id,
     groupId: row.groupId,
     asset: assetUrl(row.photoAssetId),
+    glyph: row.glyph,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     softwareIds: links.filter((link) => link.methodId === row.id).map((link) => link.softwareId),

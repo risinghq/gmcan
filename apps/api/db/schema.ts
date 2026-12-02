@@ -1,3 +1,4 @@
+import type { LineGlyph, MethodGlyph } from "@gmcan/contracts/public";
 import type { ColumnType, Generated, Selectable } from "kysely";
 
 export type DateString = string;
@@ -157,6 +158,7 @@ export interface ResearchLineTable {
   id: Generated<number>;
   groupId: number;
   photoAssetId: AssetRef;
+  glyph: LineGlyph | null;
   createdAt: DateString;
   updatedAt: DateString;
 }
@@ -172,6 +174,7 @@ export interface MethodTable {
   id: Generated<number>;
   groupId: number;
   photoAssetId: AssetRef;
+  glyph: MethodGlyph | null;
   createdAt: DateString;
   updatedAt: DateString;
 }

@@ -44,7 +44,7 @@ export async function createResearchLine(data: InGroup<ResearchLineWrite>) {
   const now = new Date().toISOString();
   const researchLineId = lastInsertId("research_line");
   const results = await atomic([
-    db.insertInto("research_line").values({ groupId: data.groupId, createdAt: now, updatedAt: now }),
+    db.insertInto("research_line").values({ groupId: data.groupId, glyph: data.glyph, createdAt: now, updatedAt: now }),
     lineTranslationsInsert(researchLineId, data.translations),
     ...lineMethodsInsert(researchLineId, data.methodIds),
   ]);
@@ -53,7 +53,10 @@ export async function createResearchLine(data: InGroup<ResearchLineWrite>) {
 
 export async function updateResearchLine(id: number, data: ResearchLineWrite) {
   await atomic([
-    db.updateTable("research_line").set({ updatedAt: new Date().toISOString() }).where("id", "=", id),
+    db
+      .updateTable("research_line")
+      .set({ glyph: data.glyph, updatedAt: new Date().toISOString() })
+      .where("id", "=", id),
     db.deleteFrom("research_line_translation").where("researchLineId", "=", id),
     lineTranslationsInsert(id, data.translations),
     db.deleteFrom("research_line_method").where("researchLineId", "=", id),
@@ -69,7 +72,7 @@ export async function createMethod(data: InGroup<MethodWrite>) {
   const now = new Date().toISOString();
   const methodId = lastInsertId("method");
   const results = await atomic([
-    db.insertInto("method").values({ groupId: data.groupId, createdAt: now, updatedAt: now }),
+    db.insertInto("method").values({ groupId: data.groupId, glyph: data.glyph, createdAt: now, updatedAt: now }),
     methodTranslationsInsert(methodId, data.translations),
     ...methodSoftwareInsert(methodId, data.softwareIds),
   ]);
@@ -78,7 +81,7 @@ export async function createMethod(data: InGroup<MethodWrite>) {
 
 export async function updateMethod(id: number, data: MethodWrite) {
   await atomic([
-    db.updateTable("method").set({ updatedAt: new Date().toISOString() }).where("id", "=", id),
+    db.updateTable("method").set({ glyph: data.glyph, updatedAt: new Date().toISOString() }).where("id", "=", id),
     db.deleteFrom("method_translation").where("methodId", "=", id),
     methodTranslationsInsert(id, data.translations),
     db.deleteFrom("method_software").where("methodId", "=", id),
