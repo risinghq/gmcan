@@ -15,7 +15,7 @@ import { MatMenuTrigger, MatMenu, MatMenuItem } from "@angular/material/menu";
 import { MatDrawerContainer, MatDrawer } from "@angular/material/sidenav";
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
 import { NavigationEnd } from "@angular/router";
-import type { ToolbarBadge } from "@app/dashboard/dashboard.resolvers";
+import type { ToolbarBadge } from "@app/dashboard/dashboard.route-data";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
