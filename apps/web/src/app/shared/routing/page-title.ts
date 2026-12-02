@@ -10,6 +10,8 @@ type PageName =
   | "publications"
   | "news"
   | "join"
+  | "login"
+  | "resetPassword"
   | "who"
   | "linesInvestigation"
   | "methods"
