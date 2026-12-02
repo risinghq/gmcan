@@ -1,33 +1,38 @@
-import { LOCALE_ID } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { MAT_DIALOG_DATA } from "@angular/material/dialog";
+import { provideRouter } from "@angular/router";
+import type { ArticleContent } from "@app/public/news-article/article.component";
 import { describe, expect, it } from "vitest";
 
-import { type NewsPreview, NewsPreviewDialog } from "./news-preview.dialog";
+import { NewsPreviewDialog } from "./news-preview.dialog";
 
-const PREVIEW: NewsPreview = {
+const PREVIEW: ArticleContent = {
   title: "Integración de Dinámica Molecular",
-  summary: "",
-  body: "",
-  image: null,
-  kindName: "Evento",
-  author: null,
-  publishedAt: new Date(2024, 5, 11),
+  summary: "Una charla abierta.",
+  body: "<p>Cuerpo</p>",
+  asset: null,
+  publishedAt: "2024-06-11",
+  newsKindName: "Eventos",
+  authorName: "Justo Rojas",
+  authorSlug: "",
+  authorPhotoUrl: null,
 };
 
 describe("NewsPreviewDialog", () => {
-  it("dates the preview in Spanish whatever the build locale", async () => {
+  it("shows the draft as the public article, without share links", async () => {
     TestBed.configureTestingModule({
-      providers: [
-        { provide: LOCALE_ID, useValue: "en-US" },
-        { provide: MAT_DIALOG_DATA, useValue: PREVIEW },
-      ],
+      providers: [provideRouter([]), { provide: MAT_DIALOG_DATA, useValue: PREVIEW }],
     });
     const fixture = TestBed.createComponent(NewsPreviewDialog);
     await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
 
-    const time: HTMLTimeElement = fixture.nativeElement.querySelector("time");
-    expect(time.textContent).toContain("11 de junio de 2024");
-    expect(time.getAttribute("datetime")).toBe("2024-06-11");
+    expect(element.querySelector("h1")?.textContent).toBe("Integración de Dinámica Molecular");
+    expect(element.querySelector(".meta")?.textContent?.replace(/\s+/g, " ").trim()).toBe(
+      "Eventos · 11 de junio de 2024",
+    );
+    expect(element.querySelector(".author p")?.textContent?.replace(/\s+/g, " ").trim()).toBe("Por Justo Rojas");
+    expect(element.querySelector("app-news-share")).toBeNull();
+    expect(element.querySelector("header button")?.textContent).toBe("Cerrar");
   });
 });
