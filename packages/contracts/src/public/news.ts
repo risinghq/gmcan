@@ -29,6 +29,7 @@ export const PublicNewsListItemSchema = z.object({
 export const PublicNewsListResponseSchema = z.object({
   items: z.array(PublicNewsListItemSchema),
   total: z.number(),
+  counts: z.record(NewsKindCodeSchema, z.number()),
   page: z.number(),
   pageSize: z.number(),
 });

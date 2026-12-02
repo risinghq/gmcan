@@ -1,5 +1,5 @@
 import type { AdminNewsListItem, AdminNewsListQuery, AdminNewsListResponse } from "@gmcan/contracts/admin";
-import type { PublicNewsListQuery } from "@gmcan/contracts/public";
+import { NewsKindCodeSchema, type NewsKindCode, type PublicNewsListQuery } from "@gmcan/contracts/public";
 import { sql } from "kysely";
 
 import { db } from "../../db/client.js";
@@ -46,10 +46,21 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
     )
     .where("news.statusCode", "=", "published");
 
-  if (query.newsKindCode !== undefined) base = base.where("news.newsKindCode", "=", query.newsKindCode);
-
   const search = newsSearchFilter(locale, query.q ?? "");
   if (search) base = base.where(search);
+
+  const kindRows = await base
+    .select(({ fn }) => ["news.newsKindCode as newsKindCode", fn.count<number>("news.id").as("count")])
+    .groupBy("news.newsKindCode")
+    .execute();
+  const counts = Object.fromEntries(
+    NewsKindCodeSchema.options.map((code) => [
+      code,
+      Number(kindRows.find((row) => row.newsKindCode === code)?.count ?? 0),
+    ]),
+  ) as Record<NewsKindCode, number>;
+
+  if (query.newsKindCode !== undefined) base = base.where("news.newsKindCode", "=", query.newsKindCode);
 
   const totalRow = await base.select(({ fn }) => fn.count<number>("news.id").as("count")).executeTakeFirstOrThrow();
 
@@ -96,6 +107,7 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
       };
     }),
     total: Number(totalRow.count),
+    counts,
     page: query.page,
     pageSize: query.pageSize,
   };

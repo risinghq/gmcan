@@ -1,5 +1,5 @@
 import { inject } from "@angular/core";
-import { Routes } from "@angular/router";
+import { type ActivatedRouteSnapshot, Routes } from "@angular/router";
 import type { Derive } from "@app/shared/routing/derived-data";
 import { pageTitle } from "@app/shared/routing/page-title";
 import { personName } from "@app/shared/utils/person-name";
@@ -12,6 +12,8 @@ import { homeResolver } from "./home/resolver";
 import type { MemberProfile } from "./member/data";
 import { memberProfileResolver } from "./member/resolver";
 import { MembersDataService } from "./members/data";
+import { NewsListingService } from "./news/data";
+import { readNewsQuery } from "./news/query";
 import { ProjectsDataService } from "./projects/data";
 import { PublicationsDataService } from "./publications/data";
 import { researchResolver } from "./research/resolver";
@@ -36,7 +38,15 @@ export default [
         resolve: { publications: () => inject(PublicationsDataService).load() },
         title: pageTitle("publications"),
       },
-      { path: "news", loadComponent: () => import("./main-news/component"), title: pageTitle("news") },
+      {
+        path: "news",
+        loadComponent: () => import("./news/page.component"),
+        resolve: {
+          news: (route: ActivatedRouteSnapshot) => inject(NewsListingService).load(readNewsQuery(route.queryParamMap)),
+        },
+        runGuardsAndResolvers: "paramsOrQueryParamsChange",
+        title: pageTitle("news"),
+      },
       {
         path: "members",
         loadComponent: () => import("./members/page.component"),

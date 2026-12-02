@@ -22,7 +22,7 @@ import { HomeSectionComponent } from "./home-section.component";
             <h3>
               <a class="stretched-link" [routerLink]="['/news', item.slug]">{{ item.title }}</a>
             </h3>
-            <p class="author">{{ text.newsText[0].by }} {{ item.author }}</p>
+            <p class="author">{{ text.newsText.by }} {{ item.author }}</p>
           </li>
         }
       </ul>
