@@ -116,7 +116,7 @@ export default [
         runGuardsAndResolvers: (from, to) => from.queryParamMap.get("q") !== to.queryParamMap.get("q"),
         data: { pageTitle: searchTitle },
       },
-      { path: "join-us", loadComponent: () => import("./join-us/component"), title: pageTitle("join") },
+      { path: "join-us", loadComponent: () => import("./join-us/page.component"), title: pageTitle("join") },
       {
         path: "**",
         loadComponent: () => import("@app/shared/not-found/not-found.component"),
