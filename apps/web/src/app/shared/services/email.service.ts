@@ -1,20 +1,14 @@
 import { Injectable, inject } from "@angular/core";
+import type { ContactRequest } from "@gmcan/contracts/public";
 import { EmailApi } from "@gmcan/contracts/routes";
 
 import { ApiClient } from "./api-client";
-
-export interface MembershipApplication {
-  name: string;
-  reason: string;
-  email: string;
-  phone: string;
-}
 
 @Injectable({ providedIn: "root" })
 export class EmailService {
   private api = inject(ApiClient);
 
-  sendMembershipApplication(body: MembershipApplication) {
+  sendApplication(body: ContactRequest) {
     return this.api.call(EmailApi.endpoints.contact, { body });
   }
 

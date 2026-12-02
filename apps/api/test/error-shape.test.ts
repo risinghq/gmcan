@@ -124,10 +124,13 @@ describe("public email", () => {
 
   test("unconfigured email is upstream_failure 503", async () => {
     const res = await send("POST", "/api/email/contact", {
+      profile: "researcher",
       name: "Ana",
-      reason: "Quiero unirme",
       email: "ana@example.test",
       phone: "999",
+      affiliation: "UNI",
+      researchLine: null,
+      message: "Quiero colaborar",
     });
     await expectError(res, 503, "upstream_failure");
   });

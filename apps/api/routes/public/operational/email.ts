@@ -2,9 +2,9 @@ import { EmailApi } from "@gmcan/contracts/api";
 
 import { routes } from "../../../lib/bind.js";
 import { badRequest } from "../../../lib/errors/app-error.js";
-import { escapeHtml } from "../../../lib/html.js";
 import { institutionalAddress, type Mailer, resendMailer } from "../../../lib/mail.js";
 import { OK } from "../../../lib/respond.js";
+import { applicationMail } from "../../../services/application-mail.js";
 import {
   findMemberByResetToken,
   resetPasswordWithToken,
@@ -13,21 +13,8 @@ import {
 
 export function emailRoutes(mailer: Mailer = resendMailer) {
   return routes(EmailApi, {
-    contact: async (_c, { body: { name, reason, email, phone } }) => {
-      await mailer.send({
-        to: [institutionalAddress()],
-        subject: `GMCAN Membership Request - ${name.replace(/[\r\n]+/g, " ")}`,
-        html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Membership Request</h2>
-        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-        <p><strong>Motivation:</strong></p>
-        <div style="background-color: white; padding: 15px; border-left: 4px solid #007bff;">${escapeHtml(reason)}</div>
-        <p><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>
-        <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
-      </div>
-    `,
-      });
+    contact: async (_c, { body }) => {
+      await mailer.send(applicationMail(body, institutionalAddress()));
       return OK;
     },
 
