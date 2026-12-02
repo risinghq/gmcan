@@ -19,17 +19,19 @@ import {
   authorCandidatesResolver,
   eventItemResolver,
   journalItemResolver,
-  memberEditTitle,
   memberResolver,
   ownProfileResolver,
   newsItemResolver,
-  newsToolbarBadge,
-  projectEditTitle,
   projectItemResolver,
-  publicationEditTitle,
   publicationItemResolver,
   universityItemResolver,
 } from "@app/dashboard/dashboard.resolvers";
+import {
+  memberEditTitle,
+  newsToolbarBadge,
+  projectEditTitle,
+  publicationEditTitle,
+} from "@app/dashboard/dashboard.route-data";
 import { adminCanActivateChildGuard, adminCanMatchGuard } from "@app/dashboard/guards/admin-auth.guard";
 import { canDeactivateGuard } from "@app/dashboard/guards/deactivate.guard";
 import { PAGINATOR_DEFAULTS } from "@app/dashboard/lists/list-table";
