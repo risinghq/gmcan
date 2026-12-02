@@ -14,6 +14,7 @@ function readResearchRows(locale: Locale) {
       .select([
         "research_line.id as id",
         "research_line.photoAssetId as photoAssetId",
+        "research_line.glyph as glyph",
         "research_line_translation.name as name",
         "research_line_translation.description as description",
         "research_line_translation.systems as systems",
@@ -27,6 +28,7 @@ function readResearchRows(locale: Locale) {
       .select([
         "method.id as id",
         "method.photoAssetId as photoAssetId",
+        "method.glyph as glyph",
         "method_translation.name as name",
         "method_translation.summary as summary",
         "method_translation.description as description",
@@ -86,6 +88,7 @@ export async function getPublicResearch(locale: Locale): Promise<PublicResearch>
         systems: line.systems,
         thesisTopics: parseThesisTopics(line.thesisTopics, `research_line:${line.id}:${locale}`),
         asset: assetUrl(line.photoAssetId),
+        glyph: line.glyph,
         methods: lineMethods
           .filter((link) => link.researchLineId === line.id)
           .flatMap((link) => methodRefs.get(link.methodId) ?? [])
@@ -104,6 +107,7 @@ export async function getPublicResearch(locale: Locale): Promise<PublicResearch>
       summary: method.summary,
       description: method.description,
       asset: assetUrl(method.photoAssetId),
+      glyph: method.glyph,
       lines: lineMethods
         .filter((link) => link.methodId === method.id)
         .flatMap((link) => lineRefs.get(link.researchLineId) ?? [])

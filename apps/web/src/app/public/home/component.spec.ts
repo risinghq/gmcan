@@ -11,6 +11,7 @@ const topic = (id: number, name: string) => ({
   name,
   description: `<p>${name} description</p>`,
   asset: null,
+  glyph: null,
   groupId: 1,
   createdAt: "2024-01-01",
   updatedAt: "2024-01-01",

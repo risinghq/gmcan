@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { TopicGlyphComponent } from "@app/shared/components/topic-glyph.component";
 import { SessionService } from "@app/shared/services/session.service";
 
 import type { ResearchLineView } from "../types";
@@ -7,14 +8,16 @@ import type { ResearchLineView } from "../types";
 @Component({
   selector: "app-line-entry",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, TopicGlyphComponent],
   template: `
     @let text = language().researchText;
     @let entry = line();
     <article [attr.aria-labelledby]="'line-' + entry.id">
       <header>
         <div class="tile">
-          @if (entry.asset) {
+          @if (entry.glyph) {
+            <app-topic-glyph [glyph]="entry.glyph" />
+          } @else if (entry.asset) {
             <img [src]="entry.asset" alt="" width="56" height="56" loading="lazy" />
           }
         </div>
@@ -87,6 +90,12 @@ import type { ResearchLineView } from "../types";
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    app-topic-glyph {
+      width: 40px;
+      height: 40px;
+      margin: 8px;
     }
 
     h2 {

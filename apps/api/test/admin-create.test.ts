@@ -58,6 +58,7 @@ function researchLineBody(lineGroupId: number) {
       es: { name: "Visión", description: "Percepción", systems: "Cámaras", thesisTopics: [] },
       en: { name: "Vision", description: "Perception", systems: "Cameras", thesisTopics: [] },
     },
+    glyph: null,
     methodIds: [],
   };
 }
@@ -125,6 +126,7 @@ describe("admin create", () => {
           es: { name: "Método", summary: "Breve", description: "Uno" },
           en: { name: "Method", summary: "Brief", description: "One" },
         },
+        glyph: null,
         softwareIds: [],
       }),
     );
@@ -260,6 +262,7 @@ describe("admin update", () => {
         es: { name: "Robótica", description: "Brazos", systems: "Aleaciones", thesisTopics: [] },
         en: { name: "Robotics", description: "Arms", systems: "Alloys", thesisTopics: [] },
       },
+      glyph: null,
       methodIds: [],
     });
     expect(res.status).toBe(200);

@@ -11,6 +11,7 @@ const DFT: PublicMethod = {
   summary: "Calcula la estructura electrónica.",
   description: "<p>Teoría del funcional de la densidad.</p>",
   asset: null,
+  glyph: null,
   lines: [],
   software: [],
 };
@@ -53,6 +54,21 @@ describe("MethodEntryComponent", () => {
       "/about/facilities#program-3",
       "/about/facilities#program-4",
     ]);
+  });
+
+  it("draws the method's figure in place of a photo", () => {
+    const figure = render({ glyph: "monte-carlo", asset: "/assets/monte-carlo.webp" }).host.querySelector(".figure")!;
+
+    expect(figure.querySelector("img")).toBeNull();
+    expect(figure.querySelector("svg")?.getAttribute("viewBox")).toBe("0 0 96 56");
+    expect(figure.querySelectorAll("circle.solid")).toHaveLength(13);
+  });
+
+  it("shows the photo when the method has no figure", () => {
+    const figure = render({ asset: "/assets/monte-carlo.webp" }).host.querySelector(".figure")!;
+
+    expect(figure.querySelector("svg")).toBeNull();
+    expect(figure.querySelector("img")?.getAttribute("src")).toBe("/assets/monte-carlo.webp");
   });
 
   it("leaves out the facts list when nothing links to the method", () => {

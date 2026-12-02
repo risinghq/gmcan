@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { TopicGlyphComponent } from "@app/shared/components/topic-glyph.component";
 import { SessionService } from "@app/shared/services/session.service";
 import type { PublicGroupTopic } from "@gmcan/contracts/public";
 
@@ -8,14 +9,16 @@ import { HomeSectionComponent } from "./home-section.component";
 @Component({
   selector: "app-home-research-lines",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HomeSectionComponent, RouterLink],
+  imports: [HomeSectionComponent, RouterLink, TopicGlyphComponent],
   template: `
     <app-home-section [heading]="heading()" headingId="home-lines">
       <ul class="card-grid">
         @for (line of lines(); track line.id) {
           <li class="surface-card">
             <div class="tile">
-              @if (line.asset) {
+              @if (line.glyph) {
+                <app-topic-glyph [glyph]="line.glyph" />
+              } @else if (line.asset) {
                 <img [src]="line.asset" alt="" width="72" height="72" loading="lazy" />
               }
             </div>
@@ -37,7 +40,12 @@ import { HomeSectionComponent } from "./home-section.component";
       background: var(--green-faint);
     }
 
-    .tile img {
+    app-topic-glyph {
+      padding: 12px;
+    }
+
+    .tile img,
+    app-topic-glyph {
       display: block;
       width: 100%;
       height: 100%;

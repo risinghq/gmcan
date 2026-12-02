@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { LinkSchema, TextSchema } from "../public/common.js";
 import { PublicEquipmentSchema } from "../public/group.js";
+import { LineGlyphSchema, MethodGlyphSchema } from "../public/research.js";
 
 /**
  * A write carries one entry per supported locale, keyed by locale. The API checks the keys against
@@ -53,10 +54,12 @@ const LinkedIdsSchema = z.array(z.number().int().positive());
 
 export const ResearchLineWriteSchema = z.object({
   translations: translationsOf(ResearchLineTranslationSchema),
+  glyph: LineGlyphSchema.nullable(),
   methodIds: LinkedIdsSchema,
 });
 export const MethodWriteSchema = z.object({
   translations: translationsOf(MethodTranslationSchema),
+  glyph: MethodGlyphSchema.nullable(),
   softwareIds: LinkedIdsSchema,
 });
 export const SoftwareWriteSchema = z.object({
@@ -84,10 +87,12 @@ export const AdminResearchLineSchema = adminContentView(
   NamedTextSchema.extend({ systems: z.string(), thesisTopics: z.array(z.string()) }),
 ).extend({
   asset: z.string().nullable(),
+  glyph: LineGlyphSchema.nullable(),
   methodIds: z.array(z.number()),
 });
 export const AdminMethodSchema = adminContentView(NamedTextSchema.extend({ summary: z.string() })).extend({
   asset: z.string().nullable(),
+  glyph: MethodGlyphSchema.nullable(),
   softwareIds: z.array(z.number()),
 });
 export const AdminSoftwareSchema = adminContentView(NamedTextSchema).extend({ moreInfo: z.string().nullable() });

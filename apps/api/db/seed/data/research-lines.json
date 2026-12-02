@@ -16,7 +16,8 @@
         "thesisTopics": []
       }
     },
-    "photo": "research-lines/structural-nanoparticles.webp"
+    "photo": "research-lines/structural-nanoparticles.webp",
+    "glyph": "nanoparticles"
   },
   {
     "id": 2,
@@ -47,7 +48,8 @@
         ]
       }
     },
-    "photo": "research-lines/hexagonal-nanosystems.webp"
+    "photo": "research-lines/hexagonal-nanosystems.webp",
+    "glyph": "hexagonal"
   },
   {
     "id": 3,
@@ -82,6 +84,7 @@
         ]
       }
     },
-    "photo": "research-lines/nanomagnetism.webp"
+    "photo": "research-lines/nanomagnetism.webp",
+    "glyph": "magnetism"
   }
 ]
