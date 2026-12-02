@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, type OnInit, computed, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatOption, provideNativeDateAdapter } from "@angular/material/core";
 import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular/material/datepicker";
 import { MatDialog } from "@angular/material/dialog";
@@ -8,63 +8,22 @@ import { MatFormField, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatSelect } from "@angular/material/select";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { ProjectService } from "@app/shared/services/project.service";
-import { parseLocalDate, toIsoDate } from "@app/shared/utils/date";
-import { toMinorUnits } from "@app/shared/utils/money";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminMemberListItem } from "@gmcan/contracts/admin";
-import type { AdminProject, ProjectWrite } from "@gmcan/contracts/admin";
-import type { CurrencyCode, FundingSourceCode, ProjectStatusCode } from "@gmcan/contracts/public";
+import type { AdminProject } from "@gmcan/contracts/admin";
+import type { ProjectStatusCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
 import { RecordSave } from "../forms/record-save";
-import { requiredText } from "../forms/text-fields";
+import { projectForm, projectValue, toProjectWrite } from "./project-form";
 import { isOngoing, projectListUrl, projectStatusOf } from "./project-status";
-
-function projectForm() {
-  return new FormGroup({
-    code: requiredText(),
-    researchLineId: new FormControl<number | null>(null, Validators.required),
-    memberIds: new FormControl<number[]>([], { nonNullable: true, validators: Validators.required }),
-    fundingSourceCode: new FormControl<FundingSourceCode | null>(null, Validators.required),
-    currencyCode: new FormControl<CurrencyCode | null>(null, Validators.required),
-    fundedAmount: new FormControl<number | null>(null, [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]),
-    startDate: new FormControl<Date | null>(null, Validators.required),
-    endDate: new FormControl<Date | null>(null),
-    translations: localeForm(() => ({ title: requiredText(), description: requiredText() })),
-  });
-}
-
-type ProjectFormValue = ReturnType<ReturnType<typeof projectForm>["getRawValue"]>;
-
-/**
- * The required validators guarantee the shared fields. A concluded project without an end date
- * ends today. An ongoing project has none.
- */
-function toProjectWrite(value: ProjectFormValue, statusCode: ProjectStatusCode): ProjectWrite {
-  const { code, researchLineId, memberIds, fundingSourceCode, currencyCode, fundedAmount, startDate, endDate } = value;
-  if (researchLineId === null || !fundingSourceCode || !currencyCode || fundedAmount === null || !startDate) {
-    throw new Error("The project form is incomplete");
-  }
-  return {
-    code,
-    researchLineId,
-    memberIds,
-    fundingSourceCode,
-    currencyCode,
-    fundedAmountMinor: toMinorUnits(Number(fundedAmount)),
-    statusCode,
-    startDate: toIsoDate(startDate),
-    endDate: isOngoing(statusCode) ? null : toIsoDate(endDate ?? new Date()),
-    translations: value.translations,
-  };
-}
 
 @Component({
   selector: "app-project-page",
@@ -235,12 +194,7 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
     const item = this.item();
     this.record = new RecordSave(item?.id ?? null);
     if (item) {
-      this.form.patchValue({
-        ...item,
-        fundedAmount: item.fundedAmountMinor / 100,
-        startDate: parseLocalDate(item.startDate) ?? null,
-        endDate: item.endDate ? (parseLocalDate(item.endDate) ?? null) : null,
-      });
+      this.form.patchValue(projectValue(item));
       if (this.concluded()) this.form.controls.endDate.addValidators(Validators.required);
     }
     this.form.updateValueAndValidity();

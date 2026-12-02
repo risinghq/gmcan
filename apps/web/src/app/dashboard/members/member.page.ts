@@ -1,13 +1,6 @@
 import { ChangeDetectionStrategy, Component, type OnInit, computed, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import {
-  type AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  type ValidationErrors,
-  Validators,
-} from "@angular/forms";
+import { ReactiveFormsModule } from "@angular/forms";
 import { MatOption } from "@angular/material/core";
 import { MatFormField } from "@angular/material/form-field";
 import { MatSelect } from "@angular/material/select";
@@ -16,55 +9,16 @@ import { PublishabilityChipComponent } from "@app/dashboard/members/publishabili
 import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { MemberService } from "@app/shared/services/member.service";
-import type { AdminMember, MemberWrite } from "@gmcan/contracts/admin";
+import type { AdminMember } from "@gmcan/contracts/admin";
 import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
-import type { MemberTypeCode, RoleCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
 import { RecordSave } from "../forms/record-save";
-import { requiredText } from "../forms/text-fields";
 import { MemberFieldsComponent } from "./member-fields.component";
-import { profileForm, profileValue, toProfileWrite } from "./member-form";
+import { memberForm, memberValue, toMemberWrite } from "./member-form";
 import { memberListUrl, memberStatusOf } from "./member-status";
-
-function passwordsMatch(group: AbstractControl): ValidationErrors | null {
-  const { password, confirmPassword } = group.value as { password?: string; confirmPassword?: string };
-  return password === confirmPassword ? null : { passwordMismatch: true };
-}
-
-function memberForm() {
-  return new FormGroup({
-    profile: profileForm(),
-    memberTypeCode: new FormControl<MemberTypeCode | null>(null, Validators.required),
-    dni: requiredText(),
-    roleCode: new FormControl<RoleCode>("researcher", { nonNullable: true }),
-    isActive: new FormControl<0 | 1>(1, { nonNullable: true }),
-    credentials: new FormGroup(
-      {
-        password: new FormControl("", {
-          nonNullable: true,
-          validators: [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)],
-        }),
-        confirmPassword: new FormControl("", { nonNullable: true }),
-      },
-      { validators: passwordsMatch },
-    ),
-  });
-}
-
-type MemberFormValue = ReturnType<ReturnType<typeof memberForm>["getRawValue"]>;
-
-function toMemberWrite(value: MemberFormValue): MemberWrite {
-  if (!value.memberTypeCode) throw new Error("The member form is incomplete");
-  return {
-    ...toProfileWrite(value.profile),
-    memberTypeCode: value.memberTypeCode,
-    roleCode: value.roleCode,
-    isActive: value.isActive,
-  };
-}
 
 @Component({
   selector: "app-member-page",
@@ -195,7 +149,7 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
     const item = this.item();
     this.record = new RecordSave(item?.id ?? null);
     if (item) {
-      this.form.patchValue({ ...item, profile: profileValue(item) });
+      this.form.patchValue(memberValue(item));
       this.form.controls.dni.disable();
       this.form.controls.credentials.disable();
     }
