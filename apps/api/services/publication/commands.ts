@@ -10,6 +10,7 @@ export async function createPublication(data: PublicationWrite) {
     db.insertInto("publication").values({
       kindCode: data.subtype.kindCode,
       doi: data.doi,
+      url: data.url,
       publishedAt: data.publishedAt,
       createdAt: now,
       updatedAt: now,
@@ -81,6 +82,7 @@ export async function updatePublication(id: number, data: PublicationWrite) {
       .set({
         kindCode: data.subtype.kindCode,
         doi: data.doi,
+        url: data.url,
         publishedAt: data.publishedAt,
         updatedAt: new Date().toISOString(),
       })

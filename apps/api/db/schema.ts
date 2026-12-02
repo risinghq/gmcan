@@ -259,6 +259,7 @@ export interface PublicationTable {
   id: Generated<number>;
   kindCode: PublicationKindCode;
   doi: string | null;
+  url: string | null;
   publishedAt: DateString;
   fileAssetId: AssetRef;
   createdAt: DateString;

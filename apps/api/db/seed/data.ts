@@ -129,6 +129,7 @@ export type SeedAuthor = { email: string } | { name: string };
 interface SeedPublicationBase {
   id: number;
   doi: string | null;
+  url?: string;
   publishedAt: string;
   researchLineIds: number[];
   translations: Localized<{ title: string; abstract: string }>;

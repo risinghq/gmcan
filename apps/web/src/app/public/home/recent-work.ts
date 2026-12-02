@@ -1,6 +1,6 @@
 import type { WorkCard } from "@app/shared/components/work-card.component";
 import type { Language } from "@app/shared/models/languages";
-import type { PublicationDisplay } from "@app/shared/publication-display";
+import { type PublicationDisplay, publicationLink } from "@app/shared/publication-display";
 import { dateText } from "@app/shared/utils/date";
 import type { PublicProject, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
 
@@ -39,6 +39,8 @@ export function publicationCard(
   publication: PublicationDisplay<PublicPublicationWithAuthors>,
   labels: Labels,
 ): WorkCard {
+  const url = publicationLink(publication);
+
   return {
     key: `publication-${publication.id}`,
     kind: publication.kindLabel,
@@ -51,8 +53,6 @@ export function publicationCard(
     ),
     tag: null,
     reference: publication.doi ? `doi:${publication.doi}` : null,
-    link: publication.doi
-      ? { kind: "external", url: `https://doi.org/${publication.doi}` }
-      : { kind: "route", path: "/publications" },
+    link: url ? { kind: "external", url } : { kind: "route", path: "/publications" },
   };
 }

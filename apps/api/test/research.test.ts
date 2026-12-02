@@ -71,6 +71,7 @@ function createPublication(title: string, researchLineIds: number[]) {
   return send("POST", "/admin/publications", {
     publishedAt: "2026-05-01",
     doi: null,
+    url: null,
     subtype: { kindCode: "conference_paper", conferencePaper: { eventId } },
     translations: { es: { title, abstract: "Resumen" }, en: { title, abstract: "Abstract" } },
     authors: [{ kind: "external", externalName: "Ana Torres", authorOrder: 1 }],

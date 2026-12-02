@@ -13,6 +13,7 @@ function publication(overrides: Partial<ListedPublication> = {}): ListedPublicat
     asset: ASSET,
     abstract: "Estudio de nanoaleaciones.",
     doi: "10.1000/xyz",
+    url: null,
     publishedAt: "2024-03-01",
     kindCode: "journal_article",
     subtype: { kindCode: "journal_article", journalArticle: { journalId: 1, issue: 12 } },
@@ -56,6 +57,15 @@ describe("PublicationEntryComponent", () => {
     TestBed.resetTestingModule();
     const noDoi = await render(publication({ doi: null }));
     expect(noDoi.querySelector("h2 a")?.getAttribute("href")).toBe("/files/paper.pdf");
+  });
+
+  it("links a work without a DOI to its repository record", async () => {
+    const record = "https://hdl.handle.net/20.500.12672/12312";
+    const element = await render(publication({ doi: null, url: record }));
+
+    expect(element.querySelector("h2 a")?.getAttribute("href")).toBe(record);
+    expect(links(element)).toEqual(["Repositorio", "PDF"]);
+    expect(element.querySelector(".facts a")?.getAttribute("href")).toBe(record);
   });
 
   it("offers the PDF for articles but not for conference papers", async () => {

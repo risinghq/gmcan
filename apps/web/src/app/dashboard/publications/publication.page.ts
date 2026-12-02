@@ -25,7 +25,7 @@ import type {
   PublicationWrite,
 } from "@gmcan/contracts/admin";
 import type { PublicEvent } from "@gmcan/contracts/public";
-import { DoiSchema, type PublicationKindCode, type ThesisKindCode } from "@gmcan/contracts/public";
+import { DoiSchema, LinkSchema, type PublicationKindCode, type ThesisKindCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../content/forms/content-form-flow";
@@ -62,6 +62,7 @@ function publicationForm() {
   return new FormGroup({
     publishedAt: new FormControl<Date | null>(null, Validators.required),
     doi: optionalText(DoiSchema),
+    url: optionalText(LinkSchema),
     journalId: new FormControl<number | null>(null),
     issue: new FormControl<number | null>(null, Validators.min(1)),
     eventId: new FormControl<number | null>(null),
@@ -138,6 +139,7 @@ function toPublicationWrite(
   return {
     publishedAt: toIsoDate(value.publishedAt),
     doi: value.doi.trim() || null,
+    url: value.url.trim() || null,
     subtype: toSubtypeWrite(value, kind),
     authors: value.authors.map((row, index) => toAuthorWrite(row, index, candidates)),
     researchLineIds: value.researchLineIds,
@@ -267,6 +269,17 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
               />
             </div>
           }
+          <div class="full-width">
+            <label class="text-category" for="publication-url">Enlace al repositorio</label>
+            <input
+              id="publication-url"
+              class="input-category"
+              type="url"
+              formControlName="url"
+              placeholder="https://hdl.handle.net/20.500.12672/12312"
+              [class.invalid-error]="form.controls.url.invalid"
+            />
+          </div>
         </div>
 
         <div class="full-width mt-16">
@@ -426,6 +439,7 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
     this.form.patchValue({
       publishedAt: parseLocalDate(item.publishedAt) ?? null,
       doi: item.doi ?? "",
+      url: item.url ?? "",
       journalId: subtype.kindCode === "journal_article" ? subtype.journalArticle.journalId : null,
       issue: subtype.kindCode === "journal_article" ? subtype.journalArticle.issue : null,
       eventId: subtype.kindCode === "conference_paper" ? subtype.conferencePaper.eventId : null,

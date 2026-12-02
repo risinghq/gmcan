@@ -155,6 +155,7 @@ export async function seedPublications() {
       id: publication.id,
       kindCode: publication.kindCode,
       doi: publication.doi,
+      url: publication.url ?? null,
       publishedAt: publication.publishedAt,
       createdAt: today,
       updatedAt: today,
