@@ -133,7 +133,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
       lines: [],
       software: this.software().filter((program) => selected.has(program.id)),
     };
-    this.dialog.open(MethodPreviewDialog, { width: "871px", data: method });
+    this.dialog.open(MethodPreviewDialog, { width: "920px", maxWidth: "92vw", autoFocus: "dialog", data: method });
   }
 
   save(): Promise<void> {
