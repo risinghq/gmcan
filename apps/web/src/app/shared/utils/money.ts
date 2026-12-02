@@ -6,9 +6,13 @@ export function moneyLabel(minor: number, currencyCode: string, locale: string):
     style: "currency",
     currency: currencyCode.toUpperCase(),
     currencyDisplay: "narrowSymbol",
-  }).format(minor / 100);
+  }).format(fromMinorUnits(minor));
 }
 
 export function toMinorUnits(amount: number): number {
   return Math.round(amount * 100);
+}
+
+export function fromMinorUnits(minor: number): number {
+  return minor / 100;
 }

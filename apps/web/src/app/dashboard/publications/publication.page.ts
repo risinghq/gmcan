@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, type OnInit, computed, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { ReactiveFormsModule } from "@angular/forms";
 import { MatAutocomplete, MatAutocompleteTrigger } from "@angular/material/autocomplete";
 import { MatOption, provideNativeDateAdapter } from "@angular/material/core";
 import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular/material/datepicker";
 import { MatFormField, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatSelect } from "@angular/material/select";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
@@ -15,22 +15,22 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";
-import { parseLocalDate, toIsoDate } from "@app/shared/utils/date";
-import type {
-  AdminPublication,
-  AuthorCandidate,
-  PublicationAuthorWrite,
-  PublicationSubtypeWrite,
-  PublicationWrite,
-} from "@gmcan/contracts/admin";
+import type { AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
 import type { PublicEvent } from "@gmcan/contracts/public";
-import { DoiSchema, LinkSchema, type PublicationKindCode, type ThesisKindCode } from "@gmcan/contracts/public";
+import type { PublicationKindCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
 import { RecordSave } from "../forms/record-save";
-import { optionalText, requiredText } from "../forms/text-fields";
+import {
+  type AuthorRow,
+  authorRow,
+  loadPublication,
+  publicationForm,
+  requireSubtype,
+  toPublicationWrite,
+} from "./publication-form";
 
 interface KindCopy {
   noun: string;
@@ -43,109 +43,6 @@ const KINDS: Record<PublicationKindCode, KindCopy> = {
 };
 
 const MAX_CANDIDATES = 20;
-
-/** One byline row. `memberId` is set only while the name is the one picked from a member. */
-function authorRow(name = "", memberId: number | null = null) {
-  return new FormGroup({
-    name: requiredText(name),
-    memberId: new FormControl<number | null>(memberId),
-  });
-}
-
-type AuthorRow = ReturnType<typeof authorRow>;
-
-function publicationForm() {
-  return new FormGroup({
-    publishedAt: new FormControl<Date | null>(null, Validators.required),
-    doi: optionalText(DoiSchema),
-    url: optionalText(LinkSchema),
-    journalId: new FormControl<number | null>(null),
-    issue: new FormControl<number | null>(null, Validators.min(1)),
-    eventId: new FormControl<number | null>(null),
-    universityId: new FormControl<number | null>(null),
-    thesisKindCode: new FormControl<ThesisKindCode | null>(null),
-    authors: new FormArray<AuthorRow>([authorRow()], Validators.required),
-    researchLineIds: new FormControl<number[]>([], { nonNullable: true }),
-    translations: localeForm(() => ({ title: requiredText(), abstract: requiredText() })),
-  });
-}
-
-type PublicationForm = ReturnType<typeof publicationForm>;
-type PublicationFormValue = ReturnType<PublicationForm["getRawValue"]>;
-
-function requireSubtype(form: PublicationForm, kind: PublicationKindCode): void {
-  const { journalId, issue, eventId, universityId, thesisKindCode } = form.controls;
-  const required = {
-    journal_article: [journalId, issue],
-    conference_paper: [eventId],
-    thesis: [universityId, thesisKindCode],
-  }[kind];
-  for (const control of required) control.addValidators(Validators.required);
-}
-
-/** The required validators guarantee the fields a kind needs. */
-function toSubtypeWrite(value: PublicationFormValue, kind: PublicationKindCode): PublicationSubtypeWrite {
-  const { journalId, issue, eventId, universityId, thesisKindCode } = value;
-  switch (kind) {
-    case "journal_article":
-      if (journalId === null || issue === null) throw new Error("The article has no journal or issue");
-      return { kindCode: kind, journalArticle: { journalId, issue } };
-    case "conference_paper":
-      if (eventId === null) throw new Error("The paper has no event");
-      return { kindCode: kind, conferencePaper: { eventId } };
-    case "thesis":
-      if (universityId === null || thesisKindCode === null) throw new Error("The thesis has no university or kind");
-      return { kindCode: kind, thesis: { universityId, thesisKindCode } };
-  }
-}
-
-type RegisteredCandidate = Extract<AuthorCandidate, { kind: "registered" }>;
-
-function findMember(
-  candidates: readonly AuthorCandidate[],
-  matches: (member: RegisteredCandidate) => boolean,
-): RegisteredCandidate | undefined {
-  return candidates.find(
-    (candidate): candidate is RegisteredCandidate => candidate.kind === "registered" && matches(candidate),
-  );
-}
-
-/**
- * A row becomes a member author when the admin picked the member or typed a member's exact name.
- * Any other name is stored as written. The byline starts at order 1.
- */
-function toAuthorWrite(
-  row: PublicationFormValue["authors"][number],
-  index: number,
-  candidates: readonly AuthorCandidate[],
-): PublicationAuthorWrite {
-  const name = row.name.trim();
-  const memberId = row.memberId ?? findMember(candidates, (member) => member.name === name)?.memberId ?? null;
-  return memberId === null
-    ? { kind: "external", externalName: name, authorOrder: index + 1 }
-    : { kind: "registered", memberId, authorOrder: index + 1 };
-}
-
-function toPublicationWrite(
-  value: PublicationFormValue,
-  kind: PublicationKindCode,
-  candidates: readonly AuthorCandidate[],
-): PublicationWrite {
-  if (!value.publishedAt) throw new Error("The publication has no date");
-  return {
-    publishedAt: toIsoDate(value.publishedAt),
-    doi: value.doi.trim() || null,
-    url: value.url.trim() || null,
-    subtype: toSubtypeWrite(value, kind),
-    authors: value.authors.map((row, index) => toAuthorWrite(row, index, candidates)),
-    researchLineIds: value.researchLineIds,
-    translations: value.translations,
-  };
-}
-
-function candidateName(candidates: readonly AuthorCandidate[], memberId: number): string {
-  return findMember(candidates, (member) => member.memberId === memberId)?.name ?? `Miembro ${memberId}`;
-}
 
 @Component({
   selector: "app-publication-page",
@@ -414,33 +311,8 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
     requireSubtype(this.form, this.kind());
     const item = this.item();
     this.record = new RecordSave(item?.id ?? null);
-    if (item) this.load(item);
+    if (item) loadPublication(this.form, item, this.authorCandidates());
     this.form.updateValueAndValidity();
-  }
-
-  private load(item: AdminPublication): void {
-    const candidates = this.authorCandidates();
-    const { subtype } = item;
-    this.form.controls.authors.clear();
-    for (const author of item.authors) {
-      this.form.controls.authors.push(
-        author.kind === "registered"
-          ? authorRow(candidateName(candidates, author.memberId), author.memberId)
-          : authorRow(author.externalName),
-      );
-    }
-    this.form.patchValue({
-      publishedAt: parseLocalDate(item.publishedAt) ?? null,
-      doi: item.doi ?? "",
-      url: item.url ?? "",
-      journalId: subtype.kindCode === "journal_article" ? subtype.journalArticle.journalId : null,
-      issue: subtype.kindCode === "journal_article" ? subtype.journalArticle.issue : null,
-      eventId: subtype.kindCode === "conference_paper" ? subtype.conferencePaper.eventId : null,
-      universityId: subtype.kindCode === "thesis" ? subtype.thesis.universityId : null,
-      thesisKindCode: subtype.kindCode === "thesis" ? subtype.thesis.thesisKindCode : null,
-      researchLineIds: item.researchLineIds,
-      translations: item.translations,
-    });
   }
 
   isDirty(): boolean {

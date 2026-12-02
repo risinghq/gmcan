@@ -9,7 +9,7 @@ import {
   signal,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { ReactiveFormsModule } from "@angular/forms";
 import { MatOption, provideNativeDateAdapter } from "@angular/material/core";
 import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular/material/datepicker";
 import { MatDialog } from "@angular/material/dialog";
@@ -19,46 +19,25 @@ import { MatSelect } from "@angular/material/select";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
-import type { ArticleContent } from "@app/public/news-article/article.component";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { NewsService } from "@app/shared/services/news.service";
-import { parseLocalDate, toIsoDate } from "@app/shared/utils/date";
 import { personName } from "@app/shared/utils/person-name";
-import type { AdminMemberListItem } from "@gmcan/contracts/admin";
-import type { AdminNews, NewsWrite } from "@gmcan/contracts/admin";
-import type { NewsKindCode, NewsStatusCode } from "@gmcan/contracts/public";
+import type { AdminMemberListItem, AdminNews } from "@gmcan/contracts/admin";
+import type { NewsStatusCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
 import { RecordSave } from "../forms/record-save";
-import { requiredText } from "../forms/text-fields";
 import { LIST } from "../paths";
+import { newsForm, newsValue, toArticleContent, toNewsWrite } from "./news-form";
 import { NewsPreviewDialog } from "./news-preview.dialog";
 
 const NEWS_LIST = LIST.news;
-
-function newsForm() {
-  return new FormGroup({
-    publishedAt: new FormControl<Date | null>(null, Validators.required),
-    authorId: new FormControl<number | null>(null, Validators.required),
-    newsKindCode: new FormControl<NewsKindCode | null>(null, Validators.required),
-    translations: localeForm(() => ({ title: requiredText(), summary: requiredText(), body: requiredText() })),
-  });
-}
-
-type NewsFormValue = ReturnType<ReturnType<typeof newsForm>["getRawValue"]>;
-
-/** The required validators guarantee the shared fields. */
-function toNewsWrite(value: NewsFormValue, statusCode: NewsStatusCode): NewsWrite {
-  const { publishedAt, authorId, newsKindCode, translations } = value;
-  if (!publishedAt || authorId === null || !newsKindCode) throw new Error("The news form is incomplete");
-  return { statusCode, publishedAt: toIsoDate(publishedAt), authorId, newsKindCode, translations };
-}
 
 @Component({
   selector: "app-news-page",
@@ -210,12 +189,7 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
     const item = this.item();
     this.record = new RecordSave(item?.id ?? null);
     if (item) {
-      this.form.patchValue({
-        publishedAt: parseLocalDate(item.publishedAt) ?? null,
-        authorId: item.authorId,
-        newsKindCode: item.newsKindCode,
-        translations: item.translations,
-      });
+      this.form.patchValue(newsValue(item));
     } else {
       this.form.controls.publishedAt.setValue(new Date());
     }
@@ -233,21 +207,13 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
 
   preview(locale: string): void {
     const value = this.form.getRawValue();
-    const fields = value.translations[locale];
-    const author = this.authors().find((member) => member.id === value.authorId);
     const file = this.image();
     if (file && !this.imageUrl) this.imageUrl = URL.createObjectURL(file);
-    const data: ArticleContent = {
-      title: fields?.title ?? "",
-      summary: fields?.summary ?? "",
-      body: fields?.body ?? "",
+    const data = toArticleContent(value, locale, {
+      author: this.authors().find((member) => member.id === value.authorId),
+      kindName: this.kinds().find((kind) => kind.code === value.newsKindCode)?.name ?? "",
       asset: file ? this.imageUrl : (this.item()?.asset ?? null),
-      publishedAt: toIsoDate(value.publishedAt ?? new Date()),
-      newsKindName: this.kinds().find((kind) => kind.code === value.newsKindCode)?.name ?? "",
-      authorName: author ? personName(author) : "",
-      authorSlug: "",
-      authorPhotoUrl: author?.photoUrl ?? null,
-    };
+    });
     this.dialog.open(NewsPreviewDialog, { width: "920px", maxWidth: "92vw", autoFocus: "dialog", data });
   }
 

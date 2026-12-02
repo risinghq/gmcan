@@ -1,8 +1,9 @@
-import { FormControl, FormGroup, Validators } from "@angular/forms";
+import { type AbstractControl, FormControl, FormGroup, type ValidationErrors, Validators } from "@angular/forms";
 import { localeForm } from "@app/dashboard/forms/locale-form";
 import { parseLocalDate, toIsoDate } from "@app/shared/utils/date";
-import type { AdminMember, MemberProfileWrite } from "@gmcan/contracts/admin";
-import type { GenderCode, PrefixCode } from "@gmcan/contracts/public";
+import type { AdminMember, MemberProfileWrite, MemberWrite } from "@gmcan/contracts/admin";
+import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
+import type { GenderCode, MemberTypeCode, PrefixCode, RoleCode } from "@gmcan/contracts/public";
 
 import { optionalText, requiredText } from "../forms/text-fields";
 
@@ -51,5 +52,52 @@ export function toProfileWrite(value: ProfileValue): MemberProfileWrite {
     prefixCode: value.prefixCode,
     genderCode: value.genderCode,
     translations: value.translations,
+  };
+}
+
+function passwordsMatch(group: AbstractControl): ValidationErrors | null {
+  const { password, confirmPassword } = group.value as { password?: string; confirmPassword?: string };
+  return password === confirmPassword ? null : { passwordMismatch: true };
+}
+
+export function memberForm() {
+  return new FormGroup({
+    profile: profileForm(),
+    memberTypeCode: new FormControl<MemberTypeCode | null>(null, Validators.required),
+    dni: requiredText(),
+    roleCode: new FormControl<RoleCode>("researcher", { nonNullable: true }),
+    isActive: new FormControl<0 | 1>(1, { nonNullable: true }),
+    credentials: new FormGroup(
+      {
+        password: new FormControl("", {
+          nonNullable: true,
+          validators: [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)],
+        }),
+        confirmPassword: new FormControl("", { nonNullable: true }),
+      },
+      { validators: passwordsMatch },
+    ),
+  });
+}
+
+type MemberFormValue = ReturnType<ReturnType<typeof memberForm>["getRawValue"]>;
+
+export function toMemberWrite(value: MemberFormValue): MemberWrite {
+  if (!value.memberTypeCode) throw new Error("The member form is incomplete");
+  return {
+    ...toProfileWrite(value.profile),
+    memberTypeCode: value.memberTypeCode,
+    roleCode: value.roleCode,
+    isActive: value.isActive,
+  };
+}
+
+export function memberValue(member: AdminMember): Partial<MemberFormValue> {
+  return {
+    profile: profileValue(member),
+    memberTypeCode: member.memberTypeCode,
+    dni: member.dni,
+    roleCode: member.roleCode,
+    isActive: member.isActive,
   };
 }
