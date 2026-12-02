@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
 
 import { env } from "cloudflare:workers";
-import type { Context } from "hono";
 
-import { badRequest, notFound } from "./errors/app-error.js";
+import { notFound } from "./errors/app-error.js";
 
 export const MIME_TYPES: Record<string, string> = {
   jpg: "image/jpeg",
@@ -33,7 +32,7 @@ export function normalizeAssetKey(assetKey: string): string | null {
   return segments.join("/");
 }
 
-function extensionOf(fileName: string): string {
+export function extensionOf(fileName: string): string {
   const idx = fileName.lastIndexOf(".");
   return idx === -1 ? "" : fileName.slice(idx + 1).toLowerCase();
 }
@@ -73,10 +72,7 @@ export async function saveUploadedFile(
   return key;
 }
 
-export async function serveAsset(c: Context, options: { assetKey: string; asAttachment?: boolean }): Promise<Response> {
-  const key = normalizeAssetKey(options.assetKey);
-  if (!key) throw badRequest("Invalid asset key");
-
+export async function assetResponse(key: string, options: { asAttachment: boolean }): Promise<Response> {
   const object = await env.STORAGE.get(key);
   if (!object) throw notFound("File not found");
 
@@ -87,7 +83,7 @@ export async function serveAsset(c: Context, options: { assetKey: string; asAtta
   if (options.asAttachment) headers["Content-Disposition"] = `attachment; filename="${key}"`;
   if (!options.asAttachment) headers["Cache-Control"] = "public, max-age=31536000, immutable";
   // Streamed so the first byte leaves when R2 starts answering, not after the whole file has arrived.
-  return c.body(object.body, 200, headers);
+  return new Response(object.body, { headers });
 }
 
 export async function assetExists(assetKey: string): Promise<boolean> {
