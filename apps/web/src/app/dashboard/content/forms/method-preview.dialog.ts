@@ -1,43 +1,36 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { MAT_DIALOG_DATA, MatDialogClose } from "@angular/material/dialog";
 import { MethodEntryComponent } from "@app/public/research/methods/method-entry.component";
-import { IconComponent } from "@app/shared/components/icon/icon.component";
 import type { PublicMethod } from "@gmcan/contracts/public";
 
 @Component({
   selector: "app-method-preview-dialog",
-  imports: [MatDialogClose, IconComponent, MethodEntryComponent],
+  imports: [MatDialogClose, MethodEntryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" class="close" aria-label="Cerrar vista previa" [mat-dialog-close]="false">
-      <app-icon name="x" />
-    </button>
-    <app-method-entry [method]="method" />
+    <header>
+      <span>Vista previa</span>
+      <button type="button" class="button" [mat-dialog-close]="false">Cerrar</button>
+    </header>
+    <div class="preview">
+      <app-method-entry [method]="method" />
+    </div>
   `,
   styles: `
-    :host {
-      position: relative;
-      display: block;
-      padding: 8px 40px 40px;
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 32px;
+      border-bottom: 1px solid var(--rule);
+      font-weight: 600;
+      color: var(--ink);
     }
 
-    .close {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      display: grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      border: 0;
-      border-radius: var(--radius);
-      background: none;
-      color: var(--text-2);
-      cursor: pointer;
-    }
-
-    .close:hover {
-      background: var(--band);
+    .preview {
+      max-height: 78vh;
+      overflow-y: auto;
+      padding: 32px;
     }
   `,
 })
