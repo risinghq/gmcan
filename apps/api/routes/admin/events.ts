@@ -3,13 +3,8 @@ import { AdminEventsApi } from "@gmcan/contracts/api";
 import { routes } from "../../lib/bind.js";
 import { found } from "../../lib/errors/app-error.js";
 import { OK } from "../../lib/respond.js";
-import {
-  createEvent,
-  deleteEvent,
-  getEventTranslations,
-  listAdminEvents,
-  updateEvent,
-} from "../../services/event.service.js";
+import { createEvent, deleteEvent, updateEvent } from "../../services/event/commands.js";
+import { getEventTranslations, listAdminEvents } from "../../services/event/queries.js";
 
 export default routes(AdminEventsApi, {
   list: async (c) => listAdminEvents(c.get("locale")),

@@ -1,7 +1,7 @@
 import { ContentVersionApi } from "@gmcan/contracts/api";
 
 import { routes } from "../../../lib/bind.js";
-import { readContentVersion } from "../../../services/content-version.service.js";
+import { readContentVersion } from "../../../services/content-version.js";
 
 export default routes(ContentVersionApi, {
   get: async (c) => {

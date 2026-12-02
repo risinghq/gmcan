@@ -1,8 +1,8 @@
 import { db, queryInChunks } from "../db/client.js";
-import { type Locale } from "../lib/public-locale.js";
+import type { Locale } from "../lib/locales.js";
 import { assetUrl } from "./assets/urls.js";
-import { withMemberPhoto } from "./member-photo.service.js";
-import { publicLocalizedMemberSelectQuery } from "./member-read-model.js";
+import { withMemberPhoto } from "./member/photo.js";
+import { publicLocalizedMemberSelectQuery } from "./member/read-model.js";
 import { newsSearchFilter } from "./news/queries.js";
 import { listPublications } from "./publication/queries.js";
 

@@ -5,7 +5,7 @@ import { sql } from "kysely";
 import { db } from "../../db/client.js";
 import type { NewsRow } from "../../db/schema.js";
 import { ftsPrefixQuery } from "../../lib/fts.js";
-import type { Locale } from "../../lib/public-locale.js";
+import type { Locale } from "../../lib/locales.js";
 import { assetUrl } from "../assets/urls.js";
 
 type NewsFtsColumn = "title" | "summary" | "authorName" | "kindName";

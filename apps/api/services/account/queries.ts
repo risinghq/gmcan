@@ -1,9 +1,9 @@
 import type { Account } from "@gmcan/contracts/admin";
 
-import { roleByCode } from "../authz/permissions.js";
-import { capabilitiesForActor } from "../authz/policy.js";
-import { withMemberPhoto } from "./member-photo.service.js";
-import { getAccountMember } from "./member/queries.js";
+import { roleByCode } from "../../authz/permissions.js";
+import { capabilitiesForActor } from "../../authz/policy.js";
+import { withMemberPhoto } from "../member/photo.js";
+import { getAccountMember } from "../member/queries.js";
 
 export async function getAccountView(memberId: number): Promise<Account | undefined> {
   const member = await getAccountMember(memberId);

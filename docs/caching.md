@@ -72,7 +72,7 @@ not use the set and writes a new entry.
 ## Content version
 
 The API keeps one content version in the `site_state` table
-([`services/content-version.service.ts`](../apps/api/services/content-version.service.ts)).
+([`services/content-version.ts`](../apps/api/services/content-version.ts)).
 Every admin request that is not a read and answers below 400 replaces it with a
 new random value
 ([`middleware/content-version.ts`](../apps/api/middleware/content-version.ts)).

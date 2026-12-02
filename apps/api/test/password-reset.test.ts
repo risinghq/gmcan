@@ -9,7 +9,7 @@ import { AppError } from "../lib/errors/app-error.js";
 import type { Mail, Mailer } from "../lib/mail.js";
 import { onError } from "../middleware/error.js";
 import { emailRoutes } from "../routes/public/operational/email.js";
-import { findMemberByResetToken, issueResetToken, sweepExpiredResets } from "../services/password-reset.service.js";
+import { findMemberByResetToken, issueResetToken, sweepExpiredResets } from "../services/account/password-reset.js";
 import { storedPasswordHash } from "./fixtures.js";
 
 const EMAIL = "ana.torres@example.test";

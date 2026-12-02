@@ -1,6 +1,5 @@
 import { db } from "../db/client.js";
-import { DEFAULT_LOCALE } from "../lib/locales.js";
-import { type Locale } from "../lib/public-locale.js";
+import { DEFAULT_LOCALE, type Locale } from "../lib/locales.js";
 
 export interface DashboardCountItem<TCode extends string = string> {
   code: TCode;

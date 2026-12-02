@@ -2,9 +2,9 @@ import type { AdminProject, AdminProjectListItem, AdminProjectMemberListItem } f
 
 import { db, queryInChunks, readBatch } from "../../db/client.js";
 import type { ProjectStatusCode } from "../../db/schema.js";
-import type { Locale } from "../../lib/public-locale.js";
+import type { Locale } from "../../lib/locales.js";
 import { assetUrl } from "../assets/urls.js";
-import { memberFullName } from "../member-photo.service.js";
+import { memberFullName } from "../member/photo.js";
 
 async function listProjectsLocalizedRows(locale: Locale, statusCode?: ProjectStatusCode, memberId?: number) {
   let query = db

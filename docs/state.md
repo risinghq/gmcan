@@ -15,7 +15,7 @@ section lists every state and who may move which transition.
 
 Public pages also hide a member whose biography is empty in any one supported
 locale, or whose dni, email, first name or last name is empty
-([`member-read-model.ts`](../apps/api/services/member-read-model.ts)).
+([`member/read-model.ts`](../apps/api/services/member/read-model.ts)).
 
 | Transition      | Who                        | Code                                                                                           |
 | --------------- | -------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -46,7 +46,7 @@ later write can.
 | `session`        | live → gone              | `destroySession`                                                                                           | `POST /admin/auth/logout`.                                                                      |
 | `session`        | live → gone              | `passwordChangeQueries` ([`services/member/commands.ts`](../apps/api/services/member/commands.ts))         | A password change ([which sessions it spares](authorization.md#password-reset)).                |
 | `session`        | live → gone              | `sweepExpiredSessions`                                                                                     | The hourly scheduled worker, for rows nobody presented again.                                   |
-| `password_reset` | none or live → live      | `issueResetToken` ([`services/password-reset.service.ts`](../apps/api/services/password-reset.service.ts)) | A reset request for an active member. It replaces the member's previous row.                    |
+| `password_reset` | none or live → live      | `issueResetToken` ([`services/account/password-reset.ts`](../apps/api/services/account/password-reset.ts)) | A reset request for an active member. It replaces the member's previous row.                    |
 | `password_reset` | live → gone, once        | `passwordChangeQueries`, through `resetPasswordWithToken` or a change below                                | Any password change: a confirm, a self-service change or an administrator's, in the same batch. |
 | `password_reset` | live → gone              | `sweepExpiredResets`                                                                                       | The hourly scheduled worker, past the token's lifetime.                                         |
 

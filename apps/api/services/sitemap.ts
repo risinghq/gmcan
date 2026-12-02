@@ -1,7 +1,7 @@
 import type { Sitemap } from "@gmcan/contracts/public";
 
 import { db } from "../db/client.js";
-import { publicLocalizedMemberSelectQuery } from "./member-read-model.js";
+import { publicLocalizedMemberSelectQuery } from "./member/read-model.js";
 
 export async function listSitemapEntries(): Promise<Sitemap> {
   const [news, members] = await Promise.all([

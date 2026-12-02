@@ -3,7 +3,7 @@ import type { Compilable, Expression, RawBuilder, SqlBool } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
 import { hashPassword } from "../../lib/password.js";
-import { newSlug } from "../slug.service.js";
+import { newSlug } from "../slug.js";
 
 function memberTranslationRows(memberId: number | RawBuilder<number>, translations: MemberWrite["translations"]) {
   return db

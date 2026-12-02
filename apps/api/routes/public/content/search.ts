@@ -1,7 +1,7 @@
 import { PublicSearchApi } from "@gmcan/contracts/api";
 
 import { routes } from "../../../lib/bind.js";
-import { globalSearch } from "../../../services/search.service.js";
+import { globalSearch } from "../../../services/search.js";
 
 export default routes(PublicSearchApi, {
   get: async (c, { query: { q, types } }) => {

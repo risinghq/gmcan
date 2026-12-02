@@ -2,13 +2,12 @@ import type { AdminMember, AdminMemberListItem, AuthorCandidate, MemberPublishab
 
 import { db, readBatch } from "../../db/client.js";
 import type { MemberTypeCode } from "../../db/schema.js";
-import { SUPPORTED_LOCALES } from "../../lib/locales.js";
-import type { Locale } from "../../lib/public-locale.js";
+import { SUPPORTED_LOCALES, type Locale } from "../../lib/locales.js";
 import { assetUrl } from "../assets/urls.js";
-import { memberFullName, withMemberPhoto } from "../member-photo.service.js";
-import { memberPublishability, publicLocalizedMemberSelectQuery } from "../member-read-model.js";
 import { listProjectsLocalized } from "../project/queries.js";
 import { listPublications } from "../publication/queries.js";
+import { memberFullName, withMemberPhoto } from "./photo.js";
+import { memberPublishability, publicLocalizedMemberSelectQuery } from "./read-model.js";
 
 export async function listMembersLocalized(locale: Locale) {
   const rows = await publicLocalizedMemberSelectQuery(locale).execute();

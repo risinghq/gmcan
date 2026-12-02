@@ -1,6 +1,6 @@
 import { HOME_NEWS, HOME_PROJECTS, HOME_PUBLICATIONS, type PublicHome } from "@gmcan/contracts/public";
 
-import type { Locale } from "../lib/public-locale.js";
+import type { Locale } from "../lib/locales.js";
 import { listAboutLocalized, listGroupsLocalized } from "./group/queries.js";
 import { listMembersLocalized } from "./member/queries.js";
 import { listPublicNews } from "./news/queries.js";
