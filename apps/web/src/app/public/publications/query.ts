@@ -1,4 +1,5 @@
-import { type Paged, pageNumber, paginate } from "@app/shared/utils/paginate";
+import { fold } from "@app/public/fold";
+import { type Paged, pageNumber, paginate } from "@app/public/paginate";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
 
 export const PUBLICATION_KINDS = [
@@ -49,13 +50,6 @@ export function readQuery(raw: RawQuery): PublicationsQuery {
   const type = PUBLICATION_KINDS.find((kind) => kind === raw.type) ?? PUBLICATION_KINDS[0];
   const year = raw.year === OLDER || /^\d{4}$/.test(raw.year ?? "") ? (raw.year ?? null) : null;
   return { type, q: raw.q?.trim() ?? "", line: positive(raw.line), year, page: pageNumber(raw.page) };
-}
-
-export function fold(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
 }
 
 const yearOf = (pub: Filterable) => pub.publishedAt.slice(0, 4);

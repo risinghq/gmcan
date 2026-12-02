@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
+import { primaryName } from "@app/dashboard/forms/locale-form";
+import { ResearchLinesService } from "@app/dashboard/services/research-lines.service";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
-import { primaryName } from "@app/shared/forms/locale-form";
-import { ResearchLinesService } from "@app/shared/services/research-lines.service";
 import { map } from "rxjs";
 
 import { NameListComponent } from "../../lists/name-list.component";

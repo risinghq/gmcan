@@ -2,21 +2,21 @@ import { ChangeDetectionStrategy, Component, DestroyRef, type OnInit, inject, in
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
-import { ImageFieldComponent } from "@app/shared/components/image-field/image-field.component";
-import { RichTextEditorComponent } from "@app/shared/components/rich-text-editor/rich-text-editor.component";
-import { CONTENT_LOCALES, localeLabel } from "@app/shared/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
+import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
+import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
+import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { AssetService } from "@app/shared/services/asset.service";
 import { GroupService } from "@app/shared/services/group.service";
 import type { AboutTranslation, AdminAbout, Translations } from "@gmcan/contracts/admin";
 import { firstValueFrom, map } from "rxjs";
 
+import { ContentFormFlow } from "../../forms/content-form-flow";
+import { ContentFormComponent } from "../../forms/content-form.component";
+import { requiredText, textList } from "../../forms/text-fields";
 import { LIST } from "../../paths";
 import { type AboutPreview, AboutPreviewDialog } from "./about-preview.dialog";
-import { ContentFormFlow } from "./content-form-flow";
-import { ContentFormComponent } from "./content-form.component";
 import { ServiceFieldsComponent, serviceList } from "./service-fields.component";
-import { requiredText, textList } from "./text-fields";
 import { TextListComponent } from "./text-list.component";
 
 const EMPTY_ABOUT: AboutTranslation = {
@@ -53,7 +53,7 @@ type AboutForm = ReturnType<typeof aboutForm>;
     TextListComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "./content-form.scss",
+  styleUrl: "../../forms/content-form.scss",
   template: `
     <app-content-form
       [backTo]="list"

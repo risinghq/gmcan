@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { Router } from "@angular/router";
-import { BreadcrumbComponent } from "@app/shared/components/breadcrumb.component";
+import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
 import { type TabLink, TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { SessionService } from "@app/shared/services/session.service";
 import type { GlobalSearchResults } from "@gmcan/contracts/public";

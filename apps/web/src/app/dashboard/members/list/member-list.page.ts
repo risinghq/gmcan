@@ -25,15 +25,15 @@ import {
   MatRow,
 } from "@angular/material/table";
 import { Router } from "@angular/router";
-import { EmptyListComponent } from "@app/shared/components/empty-list.component";
-import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
-import { PersonComponent } from "@app/shared/components/person.component";
-import { StatusChipComponent } from "@app/shared/components/status-chip.component";
+import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
+import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
+import { PersonComponent } from "@app/dashboard/components/person.component";
+import { StatusChipComponent } from "@app/dashboard/components/status-chip.component";
+import { ListTable } from "@app/dashboard/lists/list-table";
+import { PublishabilityDialogComponent } from "@app/dashboard/members/publishability/dialog.component";
+import { publishabilityStatus } from "@app/dashboard/members/publishability/utils";
 import { type TabLink, TabLinksComponent } from "@app/shared/components/tab-links.component";
-import { PublishabilityDialogComponent } from "@app/shared/member-publishability/dialog.component";
-import { publishabilityStatus } from "@app/shared/member-publishability/utils";
 import { MemberService } from "@app/shared/services/member.service";
-import { ListTable } from "@app/shared/tables/list-table";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 

@@ -1,10 +1,10 @@
 import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { localeForm } from "@app/shared/forms/locale-form";
+import { localeForm } from "@app/dashboard/forms/locale-form";
 import { parseLocalDate, toIsoDate } from "@app/shared/utils/date";
 import type { AdminMember, MemberProfileWrite } from "@gmcan/contracts/admin";
 import type { GenderCode, PrefixCode } from "@gmcan/contracts/public";
 
-import { optionalText, requiredText } from "../content/forms/text-fields";
+import { optionalText, requiredText } from "../forms/text-fields";
 
 export const BIO_MAX = 500;
 

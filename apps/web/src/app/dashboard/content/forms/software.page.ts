@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
+import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { GroupService } from "@app/shared/services/group.service";
 import type { AdminSoftware } from "@gmcan/contracts/admin";
 import { LinkSchema } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
+import { ContentFormFlow } from "../../forms/content-form-flow";
+import { ContentFormComponent } from "../../forms/content-form.component";
+import { RecordSave } from "../../forms/record-save";
+import { optionalText, requiredText } from "../../forms/text-fields";
 import { LIST } from "../../paths";
-import { ContentFormFlow } from "./content-form-flow";
-import { ContentFormComponent } from "./content-form.component";
-import { RecordSave } from "./record-save";
-import { optionalText, requiredText } from "./text-fields";
 
 const SOFTWARE_LIST = LIST.software;
 
@@ -20,7 +20,7 @@ const SOFTWARE_LIST = LIST.software;
   selector: "app-software-page",
   imports: [ReactiveFormsModule, ContentFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "./content-form.scss",
+  styleUrl: "../../forms/content-form.scss",
   template: `
     <app-content-form
       [backTo]="list"

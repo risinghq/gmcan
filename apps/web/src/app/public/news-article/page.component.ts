@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
-import { BreadcrumbComponent } from "@app/shared/components/breadcrumb.component";
+import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
 import { GLOBAL } from "@app/shared/services/global";
 import { SeoService } from "@app/shared/services/seo.service";
 import { SessionService } from "@app/shared/services/session.service";

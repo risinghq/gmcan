@@ -16,13 +16,13 @@ import { MatDialog } from "@angular/material/dialog";
 import { MatFormField, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatSelect } from "@angular/material/select";
+import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
+import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
+import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
+import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import type { ArticleContent } from "@app/public/news-article/article.component";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
-import { ImageFieldComponent } from "@app/shared/components/image-field/image-field.component";
-import { RichTextEditorComponent } from "@app/shared/components/rich-text-editor/rich-text-editor.component";
-import { confirmAction } from "@app/shared/forms/confirm-dialog.component";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
 import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { NewsService } from "@app/shared/services/news.service";
@@ -33,10 +33,10 @@ import type { AdminNews, NewsWrite } from "@gmcan/contracts/admin";
 import type { NewsKindCode, NewsStatusCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
-import { ContentFormFlow } from "../content/forms/content-form-flow";
-import { ContentFormComponent } from "../content/forms/content-form.component";
-import { RecordSave } from "../content/forms/record-save";
-import { requiredText } from "../content/forms/text-fields";
+import { ContentFormFlow } from "../forms/content-form-flow";
+import { ContentFormComponent } from "../forms/content-form.component";
+import { RecordSave } from "../forms/record-save";
+import { requiredText } from "../forms/text-fields";
 import { LIST } from "../paths";
 import { NewsPreviewDialog } from "./news-preview.dialog";
 
@@ -79,7 +79,7 @@ function toNewsWrite(value: NewsFormValue, statusCode: NewsStatusCode): NewsWrit
   ],
   providers: [provideNativeDateAdapter()],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ["../content/forms/content-form.scss", "./news.page.scss"],
+  styleUrls: ["../forms/content-form.scss", "./news.page.scss"],
   template: `
     <app-content-form
       [backTo]="list"

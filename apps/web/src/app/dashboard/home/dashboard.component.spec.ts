@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
+import { DashboardService } from "@app/dashboard/services/dashboard.service";
 import { AuthzService } from "@app/shared/services/authz.service";
-import { DashboardService } from "@app/shared/services/dashboard.service";
 import type { DashboardCount } from "@gmcan/contracts/admin";
 import { of } from "rxjs";
 import { describe, expect, it } from "vitest";

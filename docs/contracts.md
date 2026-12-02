@@ -70,8 +70,8 @@ writes an unknown code does not compile.
 
 The admin forms validate with the contract schemas, not with copies.
 `optionalText(schema)` in
-[`text-fields.ts`](../apps/web/src/app/dashboard/content/forms/text-fields.ts)
-accepts a blank field or a value the schema parses. Password fields use
+[`text-fields.ts`](../apps/web/src/app/dashboard/forms/text-fields.ts) accepts a
+blank field or a value the schema parses. Password fields use
 `PASSWORD_MIN_LENGTH`.
 
 ## HTML

@@ -14,11 +14,11 @@ import {
   MatRow,
 } from "@angular/material/table";
 import { Router } from "@angular/router";
-import { EmptyListComponent } from "@app/shared/components/empty-list.component";
-import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
+import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
+import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
+import { ListTable, byName } from "@app/dashboard/lists/list-table";
+import { EventService } from "@app/dashboard/services/event.service";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
-import { EventService } from "@app/shared/services/event.service";
-import { ListTable, byName } from "@app/shared/tables/list-table";
 import type { PublicEvent } from "@gmcan/contracts/public";
 
 import { SECTIONS, sectionTabs } from "../../lists/section-tabs";

@@ -5,24 +5,24 @@ import { MatOption } from "@angular/material/core";
 import { MatDialog } from "@angular/material/dialog";
 import { MatFormField } from "@angular/material/form-field";
 import { MatSelect } from "@angular/material/select";
-import { ImageFieldComponent } from "@app/shared/components/image-field/image-field.component";
-import { RichTextEditorComponent } from "@app/shared/components/rich-text-editor/rich-text-editor.component";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
+import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
+import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
+import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import type { NamedOption } from "@app/dashboard/forms/named-option";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { MethodsService } from "@app/dashboard/services/methods.service";
 import { AssetService } from "@app/shared/services/asset.service";
-import { MethodsService } from "@app/shared/services/methods.service";
 import type { AdminMethod } from "@gmcan/contracts/admin";
 import type { MethodGlyph, PublicMethod } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
+import { ContentFormFlow } from "../../forms/content-form-flow";
+import { ContentFormComponent } from "../../forms/content-form.component";
+import { RecordSave } from "../../forms/record-save";
+import { requiredText } from "../../forms/text-fields";
 import { LIST } from "../../paths";
-import { ContentFormFlow } from "./content-form-flow";
-import { ContentFormComponent } from "./content-form.component";
-import type { NamedOption } from "./content.resolvers";
 import { METHOD_GLYPH_OPTIONS } from "./glyph-options";
 import { MethodPreviewDialog } from "./method-preview.dialog";
-import { RecordSave } from "./record-save";
-import { requiredText } from "./text-fields";
 
 const METHOD_LIST = LIST.methods;
 
@@ -38,7 +38,7 @@ const METHOD_LIST = LIST.methods;
     MatSelect,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "./content-form.scss",
+  styleUrl: "../../forms/content-form.scss",
   template: `
     <app-content-form
       [backTo]="list"

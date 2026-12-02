@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import type { AboutView } from "@app/public/about/data";
-import { PageHeaderComponent } from "@app/shared/components/page-header.component";
+import { PageHeaderComponent } from "@app/public/components/page-header.component";
 import { SessionService } from "@app/shared/services/session.service";
 
 import { ObjectiveListComponent } from "./objective-list.component";

@@ -14,14 +14,14 @@ import {
   MatRow,
 } from "@angular/material/table";
 import { Router } from "@angular/router";
-import { EmptyListComponent } from "@app/shared/components/empty-list.component";
-import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
-import { PersonComponent } from "@app/shared/components/person.component";
-import { StatusChipComponent, type StatusTone } from "@app/shared/components/status-chip.component";
+import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
+import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
+import { PersonComponent } from "@app/dashboard/components/person.component";
+import { StatusChipComponent, type StatusTone } from "@app/dashboard/components/status-chip.component";
+import { PAGE_SIZE } from "@app/dashboard/lists/list-table";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { NewsService } from "@app/shared/services/news.service";
-import { PAGE_SIZE } from "@app/shared/tables/list-table";
 import { dateText } from "@app/shared/utils/date";
 import type { AdminNewsListItem, AdminNewsSortBy } from "@gmcan/contracts/admin";
 

@@ -1,7 +1,6 @@
 import { Injectable, inject } from "@angular/core";
+import { ApiClient } from "@app/shared/services/api-client";
 import { PublicSearchApi } from "@gmcan/contracts/routes";
-
-import { ApiClient } from "./api-client";
 
 @Injectable({ providedIn: "root" })
 export class SearchService {

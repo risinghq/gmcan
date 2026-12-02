@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
-import { PageHeaderComponent } from "@app/shared/components/page-header.component";
+import { PageHeaderComponent } from "@app/public/components/page-header.component";
 import { type TabLink, TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { SessionService } from "@app/shared/services/session.service";
 

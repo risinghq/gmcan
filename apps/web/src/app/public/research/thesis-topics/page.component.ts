@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { PageHeaderComponent } from "@app/public/components/page-header.component";
 import { JOIN_LINK } from "@app/public/site-map";
-import { PageHeaderComponent } from "@app/shared/components/page-header.component";
 import { SessionService } from "@app/shared/services/session.service";
 
 import type { ResearchViewModel } from "../types";

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { BreadcrumbComponent } from "@app/shared/components/breadcrumb.component";
+import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
 import { EmailService } from "@app/shared/services/email.service";
 import { SessionService } from "@app/shared/services/session.service";
 import type { ContactRequest } from "@gmcan/contracts/public";

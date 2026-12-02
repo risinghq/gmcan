@@ -2,8 +2,8 @@ import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { provideRouter, Router } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
-import { MethodsService } from "@app/shared/services/methods.service";
-import { ResearchLinesService } from "@app/shared/services/research-lines.service";
+import { MethodsService } from "@app/dashboard/services/methods.service";
+import { ResearchLinesService } from "@app/dashboard/services/research-lines.service";
 import { of } from "rxjs";
 import { beforeEach, describe, expect, it } from "vitest";
 

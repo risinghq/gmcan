@@ -2,7 +2,7 @@ import { inject } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { type ActivatedRouteSnapshot, provideRouter, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
-import { slugParam } from "@app/shared/routing/slug-param";
+import { slugParam } from "@app/public/slug-param";
 import { NewsService } from "@app/shared/services/news.service";
 import { SeoService } from "@app/shared/services/seo.service";
 import type { PublicNewsDetail, PublicNewsListItem } from "@gmcan/contracts/public";

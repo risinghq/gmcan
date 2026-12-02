@@ -37,7 +37,7 @@ export interface ConfirmDialogData {
     }
   `,
 })
-export class ConfirmDialogComponent {
+class ConfirmDialogComponent {
   readonly data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
 }
 

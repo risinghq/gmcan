@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { ImageFieldComponent } from "@app/shared/components/image-field/image-field.component";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
+import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
+import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { GroupService } from "@app/shared/services/group.service";
 import type { AdminGroup, AssetSlot } from "@gmcan/contracts/admin";
 import { firstValueFrom, map } from "rxjs";
 
+import { ContentFormFlow } from "../../forms/content-form-flow";
+import { ContentFormComponent } from "../../forms/content-form.component";
+import { requiredText } from "../../forms/text-fields";
 import { LIST } from "../../paths";
-import { ContentFormFlow } from "./content-form-flow";
-import { ContentFormComponent } from "./content-form.component";
-import { requiredText } from "./text-fields";
 
 type GroupSlot = AssetSlot<"research_group">;
 
@@ -19,7 +19,7 @@ type GroupSlot = AssetSlot<"research_group">;
   selector: "app-group-page",
   imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "./content-form.scss",
+  styleUrl: "../../forms/content-form.scss",
   template: `
     <app-content-form
       [backTo]="list"

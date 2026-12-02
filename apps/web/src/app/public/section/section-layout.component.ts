@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
-import { BreadcrumbComponent, type Crumb } from "@app/shared/components/breadcrumb.component";
+import { BreadcrumbComponent, type Crumb } from "@app/public/components/breadcrumb.component";
 import { SessionService } from "@app/shared/services/session.service";
 
 import { injectCurrentUrl, pathOf } from "../shell/current-url";

@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { provideRouter, Router, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
-import type { ListedPublication } from "@app/shared/components/publication-entry.component";
+import type { ListedPublication } from "@app/public/components/publication-entry.component";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { MemberProfile } from "./data";

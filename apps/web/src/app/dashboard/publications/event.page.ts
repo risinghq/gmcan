@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/shared/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
-import { EventService } from "@app/shared/services/event.service";
+import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { EventService } from "@app/dashboard/services/event.service";
 import type { AdminEvent, EventTranslation, Translations } from "@gmcan/contracts/admin";
 import { firstValueFrom, map } from "rxjs";
 
-import { ContentFormFlow } from "../content/forms/content-form-flow";
-import { ContentFormComponent } from "../content/forms/content-form.component";
-import { RecordSave } from "../content/forms/record-save";
-import { requiredText } from "../content/forms/text-fields";
+import { ContentFormFlow } from "../forms/content-form-flow";
+import { ContentFormComponent } from "../forms/content-form.component";
+import { RecordSave } from "../forms/record-save";
+import { requiredText } from "../forms/text-fields";
 import { LIST } from "../paths";
 
 const EVENT_LIST = LIST.events;
@@ -28,7 +28,7 @@ function toTranslations(value: Translations<EventTranslation>): Translations<Eve
   selector: "app-event-page",
   imports: [ReactiveFormsModule, ContentFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: "../content/forms/content-form.scss",
+  styleUrl: "../forms/content-form.scss",
   template: `
     <app-content-form
       [backTo]="list"

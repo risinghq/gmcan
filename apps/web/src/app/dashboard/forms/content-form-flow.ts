@@ -2,8 +2,8 @@ import { Injectable, type WritableSignal, inject } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { Router } from "@angular/router";
+import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { toNavigationAppError } from "@app/shared/errors/app-error";
-import { confirmAction } from "@app/shared/forms/confirm-dialog.component";
 
 @Injectable({ providedIn: "root" })
 export class ContentFormFlow {

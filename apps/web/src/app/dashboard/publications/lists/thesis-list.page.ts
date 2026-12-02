@@ -15,13 +15,13 @@ import {
   MatRow,
 } from "@angular/material/table";
 import { Router } from "@angular/router";
-import { EmptyListComponent } from "@app/shared/components/empty-list.component";
-import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
-import { PersonComponent } from "@app/shared/components/person.component";
+import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
+import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
+import { PersonComponent } from "@app/dashboard/components/person.component";
+import { ListTable } from "@app/dashboard/lists/list-table";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";
-import { ListTable } from "@app/shared/tables/list-table";
 
 import { SECTIONS, sectionTabs } from "../../lists/section-tabs";
 import { LIST, item, newItem } from "../../paths";

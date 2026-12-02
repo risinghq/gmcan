@@ -1,4 +1,4 @@
-import type { PublicationDisplay } from "@app/shared/publication-display";
+import type { PublicationDisplay } from "@app/public/components/publication-display";
 import type { ResearchPublication } from "@gmcan/contracts/public";
 
 import type { PublicationRow } from "./types";

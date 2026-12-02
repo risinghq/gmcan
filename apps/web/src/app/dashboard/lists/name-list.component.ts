@@ -14,9 +14,9 @@ import {
   MatTable,
 } from "@angular/material/table";
 import { Router, RouterLink } from "@angular/router";
-import { EmptyListComponent } from "@app/shared/components/empty-list.component";
-import { ListToolbarComponent } from "@app/shared/components/list-toolbar.component";
-import { ListTable, byName } from "@app/shared/tables/list-table";
+import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
+import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
+import { ListTable, byName } from "@app/dashboard/lists/list-table";
 
 import { item, newItem } from "../paths";
 

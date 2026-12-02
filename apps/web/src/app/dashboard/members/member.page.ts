@@ -11,8 +11,8 @@ import {
 import { MatOption } from "@angular/material/core";
 import { MatFormField } from "@angular/material/form-field";
 import { MatSelect } from "@angular/material/select";
-import { PublishabilityChipComponent } from "@app/shared/member-publishability/chip.component";
-import type { HasUnsavedChanges } from "@app/shared/models/unsaved-changes";
+import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { PublishabilityChipComponent } from "@app/dashboard/members/publishability/chip.component";
 import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { MemberService } from "@app/shared/services/member.service";
@@ -21,10 +21,10 @@ import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
 import type { MemberTypeCode, RoleCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
-import { ContentFormFlow } from "../content/forms/content-form-flow";
-import { ContentFormComponent } from "../content/forms/content-form.component";
-import { RecordSave } from "../content/forms/record-save";
-import { requiredText } from "../content/forms/text-fields";
+import { ContentFormFlow } from "../forms/content-form-flow";
+import { ContentFormComponent } from "../forms/content-form.component";
+import { RecordSave } from "../forms/record-save";
+import { requiredText } from "../forms/text-fields";
 import { MemberFieldsComponent } from "./member-fields.component";
 import { profileForm, profileValue, toProfileWrite } from "./member-form";
 import { memberListUrl, memberStatusOf } from "./member-status";
@@ -78,7 +78,7 @@ function toMemberWrite(value: MemberFormValue): MemberWrite {
     MatOption,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ["../content/forms/content-form.scss", "./member.page.scss"],
+  styleUrls: ["../forms/content-form.scss", "./member.page.scss"],
   template: `
     <app-content-form
       [backTo]="backTo()"

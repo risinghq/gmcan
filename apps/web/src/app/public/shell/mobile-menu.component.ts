@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, output } from "@angular/core";
 import { Router, RouterLink, RouterLinkActive } from "@angular/router";
+import { SearchBoxComponent } from "@app/public/components/search-box.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
-import { SearchBoxComponent } from "@app/shared/components/search-box.component";
 import { SessionService } from "@app/shared/services/session.service";
 
 import { isSection, JOIN_LINK, LOGIN_LINK, MAIN_NAV } from "../site-map";

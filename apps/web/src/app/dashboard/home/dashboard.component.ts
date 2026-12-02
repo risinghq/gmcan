@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
+import { DashboardService } from "@app/dashboard/services/dashboard.service";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import type { IconName } from "@app/shared/components/icon/icons";
 import { AuthzService } from "@app/shared/services/authz.service";
-import { DashboardService } from "@app/shared/services/dashboard.service";
 import { GLOBAL } from "@app/shared/services/global";
 import type { DashboardCount } from "@gmcan/contracts/admin";
 import type { Permission } from "@gmcan/contracts/admin";

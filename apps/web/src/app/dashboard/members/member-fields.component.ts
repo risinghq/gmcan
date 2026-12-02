@@ -5,8 +5,8 @@ import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular
 import { MatFormField, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatSelect } from "@angular/material/select";
-import { ImageFieldComponent } from "@app/shared/components/image-field/image-field.component";
-import { CONTENT_LOCALES, localeLabel } from "@app/shared/forms/locale-form";
+import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
+import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
 import { LookupService } from "@app/shared/services/lookup.service";
 
 import { BIO_MAX, type ProfileForm } from "./member-form";
