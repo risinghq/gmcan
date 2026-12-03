@@ -1,0 +1,19 @@
+@let text = language().accessText;
+<app-auth-frame back="/login" [backLabel]="text.backToSignIn" [heading]="heading()">
+  @switch (state()) {
+    @case ("verifying") {
+      <p class="message" role="status">{{ text.verifying }}</p>
+    }
+    @case ("ready") {
+      <app-new-password-form [pending]="pending()" [failed]="failed()" (save)="save($event)" />
+    }
+    @case ("saved") {
+      <p class="message" role="status">{{ text.savedText }}</p>
+      <a class="button button-primary" routerLink="/login">{{ text.signIn }}</a>
+    }
+    @default {
+      <p class="message" role="alert">{{ linkProblem() }}</p>
+      <a class="button button-primary" routerLink="/login" [queryParams]="{ recover: 1 }">{{ text.newLink }}</a>
+    }
+  }
+</app-auth-frame>

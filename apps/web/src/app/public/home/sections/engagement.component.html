@@ -1,0 +1,28 @@
+@let text = labels();
+<app-home-section [heading]="text.engagement" headingId="home-engagement">
+  <div class="layout">
+    @if (photo(); as photo) {
+      <figure>
+        <img [src]="photo" alt="" loading="lazy" />
+        <figcaption>{{ text.photoCaption }}</figcaption>
+      </figure>
+    }
+    <ul>
+      <li>
+        <h3>{{ text.students.title }}</h3>
+        <p>{{ text.students.text }}</p>
+        <a class="action-link" routerLink="/about/future-work">{{ text.students.action }}</a>
+      </li>
+      <li>
+        <h3>{{ text.researchers.title }}</h3>
+        <p>{{ text.researchers.text }}</p>
+        <a class="action-link" [href]="'mailto:' + email()">{{ text.researchers.action }}</a>
+      </li>
+      <li>
+        <h3>{{ text.institutions.title }}</h3>
+        <p>{{ text.institutions.text }}</p>
+        <a class="action-link" routerLink="/about" fragment="servicios">{{ text.institutions.action }}</a>
+      </li>
+    </ul>
+  </div>
+</app-home-section>

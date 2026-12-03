@@ -28,39 +28,7 @@ function toTranslations(value: Translations<EventTranslation>): Translations<Eve
   imports: [ReactiveFormsModule, ContentFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../forms/content-form.scss",
-  template: `
-    <app-content-form
-      [backTo]="list"
-      [saveLabel]="item() ? 'Actualizar evento' : 'Guardar evento'"
-      [deleteLabel]="item() ? 'Eliminar evento' : null"
-      [canSave]="valid() && !saving()"
-      [busy]="saving()"
-      (save)="save()"
-      (remove)="remove()"
-    >
-      <form [formGroup]="form" class="mt-24 mb-32">
-        @for (locale of locales; track locale) {
-          <fieldset class="locale-section full-width" [formGroupName]="locale">
-            <legend class="locale-title">{{ label(locale) }}</legend>
-            <label class="text-category" [for]="locale + '-name'">
-              Nombre oficial del evento <span class="red-text">*</span>
-            </label>
-            <input class="input-category" [id]="locale + '-name'" formControlName="name" />
-            <div class="flex-news mt-8">
-              <div class="mr-32 full-width">
-                <label class="text-category" [for]="locale + '-country'">País</label>
-                <input class="input-category" [id]="locale + '-country'" formControlName="country" />
-              </div>
-              <div class="full-width">
-                <label class="text-category" [for]="locale + '-city'">Ciudad</label>
-                <input class="input-category" [id]="locale + '-city'" formControlName="city" />
-              </div>
-            </div>
-          </fieldset>
-        }
-      </form>
-    </app-content-form>
-  `,
+  templateUrl: "./event.page.html",
 })
 export default class EventPage implements OnInit, HasUnsavedChanges {
   protected readonly list = EVENT_LIST;
@@ -89,33 +57,33 @@ export default class EventPage implements OnInit, HasUnsavedChanges {
 
   save(): Promise<void> {
     const body = { translations: toTranslations(this.form.getRawValue()) };
-    return this.flow.run(
-      this.saving,
-      async () => {
+    return this.flow.run({
+      busy: this.saving,
+      work: async () => {
         const id = this.item()?.id;
         if (id === undefined) await firstValueFrom(this.events.create(body));
         else await firstValueFrom(this.events.update(id, body));
         this.form.markAsPristine();
       },
-      this.item() ? "Evento actualizado" : "Evento agregado",
-      "No se pudo guardar el evento",
-      EVENT_LIST,
-    );
+      success: this.item() ? "Evento actualizado" : "Evento agregado",
+      failure: "No se pudo guardar el evento",
+      returnTo: EVENT_LIST,
+    });
   }
 
   async remove(): Promise<void> {
     const id = this.item()?.id;
     if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar evento", "¿Estás seguro que deseas eliminar este evento?"))) return;
-    await this.flow.run(
-      this.saving,
-      async () => {
+    await this.flow.run({
+      busy: this.saving,
+      work: async () => {
         await firstValueFrom(this.events.delete(id));
         this.form.markAsPristine();
       },
-      "Evento eliminado",
-      "No se pudo eliminar el evento",
-      EVENT_LIST,
-    );
+      success: "Evento eliminado",
+      failure: "No se pudo eliminar el evento",
+      returnTo: EVENT_LIST,
+    });
   }
 }

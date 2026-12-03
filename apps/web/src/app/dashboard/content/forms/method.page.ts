@@ -37,58 +37,7 @@ const METHOD_LIST = LIST.methods;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../../forms/content-form.scss",
-  template: `
-    <app-content-form
-      [backTo]="list"
-      [saveLabel]="item() ? 'Guardar cambios' : 'Guardar método'"
-      [deleteLabel]="item() ? 'Eliminar método' : null"
-      [canSave]="valid() && !saving()"
-      [busy]="saving()"
-      (save)="save()"
-      (remove)="remove()"
-    >
-      <form [formGroup]="form" class="mt-24">
-        <app-image-field [current]="item()?.asset ?? null" (picked)="pick($event)" />
-        @for (locale of locales; track locale) {
-          <fieldset class="locale-section full-width" [formGroupName]="locale">
-            <legend class="locale-title">{{ label(locale) }}</legend>
-            <label class="text-category" [for]="locale + '-name'">
-              Nombre del método <span class="red-text">*</span>
-            </label>
-            <input class="input-category" [id]="locale + '-name'" formControlName="name" />
-            <label class="text-category" [for]="locale + '-summary'"> Resumen <span class="red-text">*</span> </label>
-            <textarea class="input-category" [id]="locale + '-summary'" formControlName="summary"></textarea>
-            <div class="field-head">
-              <div class="text-category" [id]="locale + '-description'">Fundamento <span class="red-text">*</span></div>
-              <button type="button" class="field-action" (click)="preview(locale)">Vista previa</button>
-            </div>
-            <app-rich-text-editor formControlName="description" [labelledBy]="locale + '-description'" />
-          </fieldset>
-        }
-      </form>
-      <div class="full-width mt-16">
-        <div class="text-category" id="method-software-label">Programas</div>
-        <mat-form-field class="form-field">
-          <mat-select [formControl]="softwareIds" multiple aria-labelledby="method-software-label">
-            @for (program of software(); track program.id) {
-              <mat-option [value]="program.id">{{ program.name }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-      <div class="full-width mt-16">
-        <div class="text-category" id="method-glyph-label">Figura</div>
-        <mat-form-field class="form-field">
-          <mat-select [formControl]="glyph" aria-labelledby="method-glyph-label">
-            <mat-option [value]="null">Sin figura</mat-option>
-            @for (option of glyphOptions; track option.value) {
-              <mat-option [value]="option.value">{{ option.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </app-content-form>
-  `,
+  templateUrl: "./method.page.html",
 })
 export default class MethodPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminMethod | null>(null);
@@ -154,9 +103,9 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
 
   save(): Promise<void> {
     const editing = this.item() !== null;
-    return this.flow.run(
-      this.saving,
-      async () => {
+    return this.flow.run({
+      busy: this.saving,
+      work: async () => {
         const body = {
           translations: this.form.getRawValue(),
           glyph: this.glyph.value,
@@ -168,26 +117,26 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
         else await firstValueFrom(this.methods.update(id, body, image));
         this.settle();
       },
-      editing ? "Método actualizado" : "Método agregado",
-      "No se pudo guardar el método",
-      METHOD_LIST,
-    );
+      success: editing ? "Método actualizado" : "Método agregado",
+      failure: "No se pudo guardar el método",
+      returnTo: METHOD_LIST,
+    });
   }
 
   async remove(): Promise<void> {
     const id = this.item()?.id;
     if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar método", "¿Estás seguro que deseas eliminar este método?"))) return;
-    await this.flow.run(
-      this.saving,
-      async () => {
+    await this.flow.run({
+      busy: this.saving,
+      work: async () => {
         await firstValueFrom(this.methods.delete(id));
         this.settle();
       },
-      "Método eliminado",
-      "No se pudo eliminar el método",
-      METHOD_LIST,
-    );
+      success: "Método eliminado",
+      failure: "No se pudo eliminar el método",
+      returnTo: METHOD_LIST,
+    });
   }
 
   private previewImage(): string | null {

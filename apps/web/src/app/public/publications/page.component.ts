@@ -23,87 +23,8 @@ import { readQuery, selectPublications } from "./query";
     PublicationEntryComponent,
     PublicationFiltersComponent,
   ],
-  template: `
-    @let text = language().publicationsText;
-    @let current = query();
-    @let found = view();
-    <app-breadcrumb [trail]="[{ label: language().publications }]" />
-    <app-page-header [heading]="language().publications" [lead]="publications().intro" />
-    <app-kind-tabs [active]="current.type" [counts]="found.counts" />
-    <app-publication-filters
-      [q]="current.q"
-      [lineId]="current.line"
-      [year]="current.year"
-      [lines]="lines()"
-      [years]="found.years"
-      (search)="navigate({ q: $event || null })"
-      (line)="navigate({ line: $event || null })"
-    />
-    @if (found.total) {
-      <p class="count" aria-live="polite">
-        {{ text.showing }} {{ found.first }}–{{ found.last }} {{ text.of }} {{ found.total }}
-      </p>
-      <ol>
-        @for (pub of found.items; track pub.id) {
-          <li><app-publication-entry [publication]="pub" /></li>
-        }
-      </ol>
-      @if (found.pages > 1) {
-        <app-pagination [page]="found.page" [pages]="found.pages" />
-      }
-    } @else {
-      <p class="count" aria-live="polite">{{ text.empty }}</p>
-    }
-  `,
-  styles: `
-    :host {
-      display: block;
-      padding: 24px var(--page-gutter) 64px;
-      background: #ffffff;
-
-      @media (min-width: 961px) {
-        padding-bottom: 96px;
-      }
-    }
-
-    :host > * {
-      max-width: 900px;
-    }
-
-    app-page-header {
-      margin-top: 32px;
-      padding-bottom: 0;
-      border-bottom: 0;
-    }
-
-    app-kind-tabs {
-      display: block;
-      margin-top: 32px;
-    }
-
-    app-publication-filters {
-      margin-top: 24px;
-    }
-
-    .count {
-      margin: 28px 0 0;
-      font-size: 14px;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-3);
-    }
-
-    ol {
-      margin: 12px 0 0;
-      padding: 0;
-      border-top: 1px solid var(--rule);
-      list-style: none;
-    }
-
-    app-pagination {
-      display: block;
-      margin-top: 32px;
-    }
-  `,
+  templateUrl: "./page.component.html",
+  styleUrl: "./page.component.scss",
 })
 export default class PublicationsPageComponent {
   private readonly router = inject(Router);

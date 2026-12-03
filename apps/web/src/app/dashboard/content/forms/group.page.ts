@@ -20,62 +20,7 @@ type GroupSlot = AssetSlot<"research_group">;
   imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../../forms/content-form.scss",
-  template: `
-    <app-content-form
-      [backTo]="list"
-      saveLabel="Guardar cambios"
-      [deleteLabel]="null"
-      [canSave]="valid() && !saving()"
-      [busy]="saving()"
-      (save)="save()"
-    >
-      <form [formGroup]="form" class="mt-24">
-        <div class="flex-news mb-24">
-          <app-image-field
-            label="Logo del grupo"
-            format="png"
-            [current]="group().assets.header"
-            (picked)="pick('header', $event)"
-          />
-          <app-image-field
-            label="Logo en negativo"
-            format="png"
-            [current]="group().assets.footer"
-            (picked)="pick('footer', $event)"
-          />
-        </div>
-        <div class="flex-news">
-          <div class="full-width mb-24 mr-32">
-            <label class="text-category" for="group-email">Correo del grupo</label>
-            <input id="group-email" class="input-category" type="email" formControlName="email" />
-          </div>
-          <div class="full-width mb-24">
-            <label class="text-category" for="group-phone">Teléfono del grupo</label>
-            <input id="group-phone" class="input-category" formControlName="phone" />
-          </div>
-        </div>
-        @for (locale of locales; track locale) {
-          <fieldset class="locale-section full-width" [formGroup]="form.controls.translations.controls[locale]!">
-            <legend class="locale-title">{{ label(locale) }}</legend>
-            <label class="text-category" [for]="locale + '-summary'">
-              Presentación del grupo <span class="red-text">*</span>
-            </label>
-            <textarea class="input-category" [id]="locale + '-summary'" formControlName="summary"></textarea>
-            <label class="text-category" [for]="locale + '-facilities'">Instalaciones y recursos</label>
-            <textarea class="input-category" [id]="locale + '-facilities'" formControlName="facilities"></textarea>
-            <label class="text-category" [for]="locale + '-publications'">Sección Publicaciones</label>
-            <textarea
-              class="input-category"
-              [id]="locale + '-publications'"
-              formControlName="publicationsSection"
-            ></textarea>
-            <label class="text-category" [for]="locale + '-projects'">Sección Proyectos</label>
-            <textarea class="input-category" [id]="locale + '-projects'" formControlName="projectsSection"></textarea>
-          </fieldset>
-        }
-      </form>
-    </app-content-form>
-  `,
+  templateUrl: "./group.page.html",
 })
 export default class GroupPage implements OnInit, HasUnsavedChanges {
   readonly group = input.required<AdminGroup>();
@@ -118,9 +63,9 @@ export default class GroupPage implements OnInit, HasUnsavedChanges {
 
   save(): Promise<void> {
     const id = this.group().id;
-    return this.flow.run(
-      this.saving,
-      async () => {
+    return this.flow.run({
+      busy: this.saving,
+      work: async () => {
         await firstValueFrom(this.groups.updateGroup(id, this.form.getRawValue()));
         await Promise.all(
           [...this.images].map(async ([slot, file]) => {
@@ -130,9 +75,9 @@ export default class GroupPage implements OnInit, HasUnsavedChanges {
         );
         this.form.markAsPristine();
       },
-      "Grupo actualizado",
-      "No se pudo guardar el grupo",
-      LIST.content,
-    );
+      success: "Grupo actualizado",
+      failure: "No se pudo guardar el grupo",
+      returnTo: LIST.content,
+    });
   }
 }

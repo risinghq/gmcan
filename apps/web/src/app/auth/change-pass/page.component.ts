@@ -12,42 +12,8 @@ type State = "verifying" | "incompleteLink" | "expiredLink" | "ready" | "saved";
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AuthFrameComponent, NewPasswordFormComponent, RouterLink],
-  template: `
-    @let text = language().accessText;
-    <app-auth-frame back="/login" [backLabel]="text.backToSignIn" [heading]="heading()">
-      @switch (state()) {
-        @case ("verifying") {
-          <p class="message" role="status">{{ text.verifying }}</p>
-        }
-        @case ("ready") {
-          <app-new-password-form [pending]="pending()" [failed]="failed()" (save)="save($event)" />
-        }
-        @case ("saved") {
-          <p class="message" role="status">{{ text.savedText }}</p>
-          <a class="button button-primary" routerLink="/login">{{ text.signIn }}</a>
-        }
-        @default {
-          <p class="message" role="alert">{{ linkProblem() }}</p>
-          <a class="button button-primary" routerLink="/login" [queryParams]="{ recover: 1 }">{{ text.newLink }}</a>
-        }
-      }
-    </app-auth-frame>
-  `,
-  styles: `
-    .message {
-      margin: 8px 0 0;
-      font-size: 15px;
-      line-height: 1.5;
-      color: var(--text-3);
-    }
-
-    .button-primary {
-      width: 100%;
-      min-height: 48px;
-      margin-top: 28px;
-      font-size: 16px;
-    }
-  `,
+  templateUrl: "./page.component.html",
+  styleUrl: "./page.component.scss",
 })
 export default class ChangePasswordPage implements OnInit {
   private readonly emails = inject(EmailService);

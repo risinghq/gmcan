@@ -25,69 +25,8 @@ type View = "signIn" | "reset" | "sent";
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AuthFrameComponent, ResetFormComponent, SignInFormComponent],
-  template: `
-    @let text = language().accessText;
-    <app-auth-frame back="/" [backLabel]="text.back" [heading]="heading()" [lead]="lead()">
-      @switch (view()) {
-        @case ("signIn") {
-          <app-sign-in-form
-            [pending]="pending()"
-            [rejected]="failed()"
-            (signIn)="signIn($event)"
-            (forgot)="switchTo('reset', $event)"
-          />
-        }
-        @case ("reset") {
-          <app-reset-form
-            [address]="email()"
-            [pending]="pending()"
-            [failed]="failed()"
-            (requestLink)="requestLink($event)"
-            (back)="switchTo('signIn', $event)"
-          />
-        }
-        @case ("sent") {
-          <p class="notice" role="status">
-            {{ text.sentBefore }} <strong>{{ email() }}</strong> {{ text.sentAfter }}
-          </p>
-          <p class="spam">
-            {{ text.spam }}
-            <a class="text-link" [href]="'mailto:' + groupEmail()">{{ groupEmail() }}</a>.
-          </p>
-          <button class="button button-outline" type="button" (click)="switchTo('signIn', email())">
-            {{ text.backToSignIn }}
-          </button>
-        }
-      }
-    </app-auth-frame>
-  `,
-  styles: `
-    .notice {
-      margin: 28px 0 0;
-      padding: 16px;
-      border: 1px solid #b9d6ba;
-      border-radius: var(--radius);
-      background: #eef4ee;
-      font-size: 15px;
-      line-height: 1.5;
-      color: var(--ink);
-      overflow-wrap: anywhere;
-    }
-
-    .spam {
-      margin: 16px 0 0;
-      font-size: 15px;
-      line-height: 1.5;
-      color: var(--text-3);
-    }
-
-    .button-outline {
-      width: 100%;
-      min-height: 48px;
-      margin-top: 24px;
-      font-size: 16px;
-    }
-  `,
+  templateUrl: "./page.component.html",
+  styleUrl: "./page.component.scss",
 })
 export default class LoginPage {
   private readonly auth = inject(AuthService);

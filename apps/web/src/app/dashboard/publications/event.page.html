@@ -1,0 +1,31 @@
+<app-content-form
+  [backTo]="list"
+  [saveLabel]="item() ? 'Actualizar evento' : 'Guardar evento'"
+  [deleteLabel]="item() ? 'Eliminar evento' : null"
+  [canSave]="valid() && !saving()"
+  [busy]="saving()"
+  (save)="save()"
+  (remove)="remove()"
+>
+  <form [formGroup]="form" class="mt-24 mb-32">
+    @for (locale of locales; track locale) {
+    <fieldset class="locale-section full-width" [formGroupName]="locale">
+      <legend class="locale-title">{{ label(locale) }}</legend>
+      <label class="text-category" [for]="locale + '-name'">
+        Nombre oficial del evento <span class="red-text">*</span>
+      </label>
+      <input class="input-category" [id]="locale + '-name'" formControlName="name" />
+      <div class="flex-news mt-8">
+        <div class="mr-32 full-width">
+          <label class="text-category" [for]="locale + '-country'">País</label>
+          <input class="input-category" [id]="locale + '-country'" formControlName="country" />
+        </div>
+        <div class="full-width">
+          <label class="text-category" [for]="locale + '-city'">Ciudad</label>
+          <input class="input-category" [id]="locale + '-city'" formControlName="city" />
+        </div>
+      </div>
+    </fieldset>
+    }
+  </form>
+</app-content-form>

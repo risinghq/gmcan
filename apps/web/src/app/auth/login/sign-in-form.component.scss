@@ -1,0 +1,19 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.button-primary {
+  min-height: 48px;
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+.action-link {
+  margin-top: 24px;
+  font-size: 15px;
+  letter-spacing: normal;
+  color: var(--green);
+}

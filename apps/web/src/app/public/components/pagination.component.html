@@ -1,0 +1,32 @@
+@let label = text();
+<nav [attr.aria-label]="label.label">
+  @if (page() > 1) {
+    <a
+      [routerLink]="[]"
+      [queryParams]="target(page() - 1)"
+      queryParamsHandling="merge"
+      [attr.aria-label]="label.previous"
+    >
+      <app-icon name="chevron-left" />
+    </a>
+  }
+  @for (slot of slots(); track "page" in slot ? slot.page : slot.gap) {
+    @if ("page" in slot) {
+      <a
+        [routerLink]="[]"
+        [queryParams]="target(slot.page)"
+        queryParamsHandling="merge"
+        [attr.aria-current]="slot.page === page() ? 'page' : null"
+        [attr.aria-label]="label.page + ' ' + slot.page"
+        >{{ slot.page }}</a
+      >
+    } @else {
+      <span aria-hidden="true">…</span>
+    }
+  }
+  @if (page() < pages()) {
+    <a [routerLink]="[]" [queryParams]="target(page() + 1)" queryParamsHandling="merge" [attr.aria-label]="label.next">
+      <app-icon name="chevron-right" />
+    </a>
+  }
+</nav>

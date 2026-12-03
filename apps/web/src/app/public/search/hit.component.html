@@ -1,0 +1,27 @@
+@let item = hit();
+<p class="meta">
+  <span class="type">{{ item.type }}</span>
+  @if (item.meta) {
+    · {{ item.meta }}
+  }
+</p>
+<h2>
+  @if (item.external) {
+    <a [href]="item.link" target="_blank" rel="noopener"><ng-container [ngTemplateOutlet]="title" /></a>
+  } @else {
+    <a [routerLink]="item.link" [queryParams]="item.queryParams"><ng-container [ngTemplateOutlet]="title" /></a>
+  }
+</h2>
+@if (item.sub) {
+  <p class="sub">{{ item.sub }}</p>
+}
+
+<ng-template #title>
+  @for (part of parts(); track $index) {
+    @if (part.match) {
+      <mark>{{ part.text }}</mark>
+    } @else {
+      {{ part.text }}
+    }
+  }
+</ng-template>

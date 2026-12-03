@@ -1,0 +1,43 @@
+@let label = text();
+<div class="fields">
+  <label>
+    <span>{{ label.search }}</span>
+    <span class="box">
+      <app-icon name="search" />
+      <input
+        type="search"
+        [value]="q()"
+        [placeholder]="label.placeholder"
+        (input)="search.emit($any($event.target).value)"
+      />
+    </span>
+  </label>
+  <label>
+    <span>{{ label.line }}</span>
+    <select (change)="line.emit($any($event.target).value)">
+      <option value="" [selected]="lineId() === null">{{ label.allLines }}</option>
+      @for (option of lines(); track option.id) {
+        <option [value]="option.id" [selected]="option.id === lineId()">{{ option.name }}</option>
+      }
+    </select>
+  </label>
+</div>
+<div class="years" role="group" [attr.aria-label]="label.year">
+  <span>{{ label.year }}</span>
+  <a
+    [routerLink]="[]"
+    [queryParams]="{ year: null, page: null }"
+    queryParamsHandling="merge"
+    [attr.aria-current]="year() === null ? 'true' : null"
+    >{{ label.allYears }}</a
+  >
+  @for (option of years(); track option) {
+    <a
+      [routerLink]="[]"
+      [queryParams]="{ year: option, page: null }"
+      queryParamsHandling="merge"
+      [attr.aria-current]="year() === option ? 'true' : null"
+      >{{ option === older ? label.olderYears : option }}</a
+    >
+  }
+</div>

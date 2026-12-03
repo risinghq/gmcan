@@ -62,33 +62,33 @@ export default class JournalPage implements OnInit, HasUnsavedChanges {
 
   save(): Promise<void> {
     const body = { name: this.name.value.trim() };
-    return this.flow.run(
-      this.saving,
-      async () => {
+    return this.flow.run({
+      busy: this.saving,
+      work: async () => {
         const id = this.item()?.id;
         if (id === undefined) await firstValueFrom(this.refs.createJournal(body));
         else await firstValueFrom(this.refs.updateJournal(id, body));
         this.name.markAsPristine();
       },
-      this.item() ? "Revista actualizada" : "Revista agregada",
-      "No se pudo guardar la revista",
-      JOURNAL_LIST,
-    );
+      success: this.item() ? "Revista actualizada" : "Revista agregada",
+      failure: "No se pudo guardar la revista",
+      returnTo: JOURNAL_LIST,
+    });
   }
 
   async remove(): Promise<void> {
     const id = this.item()?.id;
     if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar revista", "¿Estás seguro que deseas eliminar esta revista?"))) return;
-    await this.flow.run(
-      this.saving,
-      async () => {
+    await this.flow.run({
+      busy: this.saving,
+      work: async () => {
         await firstValueFrom(this.refs.deleteJournal(id));
         this.name.markAsPristine();
       },
-      "Revista eliminada",
-      "No se pudo eliminar la revista",
-      JOURNAL_LIST,
-    );
+      success: "Revista eliminada",
+      failure: "No se pudo eliminar la revista",
+      returnTo: JOURNAL_LIST,
+    });
   }
 }

@@ -1,0 +1,22 @@
+<h2>{{ language().facilitiesText.software }}</h2>
+<ul>
+  @for (program of software(); track program.id) {
+    <li [id]="'program-' + program.id">
+      <h3>
+        @if (program.moreInfo) {
+          <a [href]="program.moreInfo" target="_blank" rel="noopener">{{ program.name }}</a>
+        } @else {
+          {{ program.name }}
+        }
+      </h3>
+      @if (program.methods.length > 0) {
+        <p class="methods">
+          @for (method of program.methods; track method.id) {
+            <a routerLink="/about/methods" [fragment]="'method-' + method.id">{{ method.name }}</a>
+          }
+        </p>
+      }
+      <p class="description">{{ program.description }}</p>
+    </li>
+  }
+</ul>

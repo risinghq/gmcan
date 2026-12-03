@@ -185,20 +185,27 @@ any other import.
 
 ### A dashboard form
 
-An edit screen is split in three files, each with one job:
+An edit screen is split in four files, each with one job:
 
-| File                                                                                 | Owns                                                                    |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| [`dashboard.resolvers.ts`](../apps/web/src/app/dashboard/dashboard.resolvers.ts)     | Loading the record and the options before the page renders              |
-| [`projects/project-form.ts`](../apps/web/src/app/dashboard/projects/project-form.ts) | The `FormGroup`, the record-to-form mapper and the form-to-write mapper |
-| [`projects/project.page.ts`](../apps/web/src/app/dashboard/projects/project.page.ts) | The template, confirm dialogs and service calls                         |
+| File                                                                                     | Owns                                                                    |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [`dashboard.resolvers.ts`](../apps/web/src/app/dashboard/dashboard.resolvers.ts)         | Loading the record and the options before the page renders              |
+| [`projects/project-form.ts`](../apps/web/src/app/dashboard/projects/project-form.ts)     | The `FormGroup`, the record-to-form mapper and the form-to-write mapper |
+| [`projects/project.page.ts`](../apps/web/src/app/dashboard/projects/project.page.ts)     | Page state, confirm dialogs and service calls                           |
+| [`projects/project.page.html`](../apps/web/src/app/dashboard/projects/project.page.html) | The template                                                            |
 
 The members, news and publications sections follow the same shape. The mappers
 are pure, so their specs build the real form and check the write it produces
 ([`publication-form.spec.ts`](../apps/web/src/app/dashboard/publications/publication-form.spec.ts)).
 [`dashboard/forms/`](../apps/web/src/app/dashboard/forms) holds what every edit
 screen shares: the form shell, the save flow, the locale form and the
-unsaved-changes guard.
+unsaved-changes guard. A save goes through `ContentFormFlow.run`
+([`content-form-flow.ts`](../apps/web/src/app/dashboard/forms/content-form-flow.ts)),
+which raises `busy`, runs the write, shows `success` or `failure`, and returns
+to the list.
+
+A component keeps its template inline only when it is under 20 lines; a longer
+one lives in `<name>.html` next to it, with its styles in `<name>.scss`.
 
 ### Rendering without zone.js
 

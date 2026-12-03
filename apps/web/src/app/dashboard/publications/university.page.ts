@@ -19,29 +19,7 @@ const UNIVERSITY_LIST = LIST.universities;
   imports: [ReactiveFormsModule, ContentFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../forms/content-form.scss",
-  template: `
-    <app-content-form
-      [backTo]="list"
-      [saveLabel]="item() ? 'Actualizar universidad' : 'Guardar universidad'"
-      [deleteLabel]="item() ? 'Eliminar universidad' : null"
-      [canSave]="valid() && !saving()"
-      [busy]="saving()"
-      (save)="save()"
-      (remove)="remove()"
-    >
-      <form [formGroup]="form" class="mt-24 mb-32">
-        @for (locale of locales; track locale) {
-          <fieldset class="locale-section full-width" [formGroupName]="locale">
-            <legend class="locale-title">{{ label(locale) }}</legend>
-            <label class="text-category" [for]="locale + '-name'">
-              Nombre oficial de la universidad <span class="red-text">*</span>
-            </label>
-            <input class="input-category" [id]="locale + '-name'" formControlName="name" />
-          </fieldset>
-        }
-      </form>
-    </app-content-form>
-  `,
+  templateUrl: "./university.page.html",
 })
 export default class UniversityPage implements OnInit, HasUnsavedChanges {
   protected readonly list = UNIVERSITY_LIST;
@@ -70,18 +48,18 @@ export default class UniversityPage implements OnInit, HasUnsavedChanges {
 
   save(): Promise<void> {
     const body = { translations: this.form.getRawValue() };
-    return this.flow.run(
-      this.saving,
-      async () => {
+    return this.flow.run({
+      busy: this.saving,
+      work: async () => {
         const id = this.item()?.id;
         if (id === undefined) await firstValueFrom(this.refs.createUniversity(body));
         else await firstValueFrom(this.refs.updateUniversity(id, body));
         this.form.markAsPristine();
       },
-      this.item() ? "Universidad actualizada" : "Universidad agregada",
-      "No se pudo guardar la universidad",
-      UNIVERSITY_LIST,
-    );
+      success: this.item() ? "Universidad actualizada" : "Universidad agregada",
+      failure: "No se pudo guardar la universidad",
+      returnTo: UNIVERSITY_LIST,
+    });
   }
 
   async remove(): Promise<void> {
@@ -89,15 +67,15 @@ export default class UniversityPage implements OnInit, HasUnsavedChanges {
     if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar universidad", "¿Estás seguro que deseas eliminar esta universidad?")))
       return;
-    await this.flow.run(
-      this.saving,
-      async () => {
+    await this.flow.run({
+      busy: this.saving,
+      work: async () => {
         await firstValueFrom(this.refs.deleteUniversity(id));
         this.form.markAsPristine();
       },
-      "Universidad eliminada",
-      "No se pudo eliminar la universidad",
-      UNIVERSITY_LIST,
-    );
+      success: "Universidad eliminada",
+      failure: "No se pudo eliminar la universidad",
+      returnTo: UNIVERSITY_LIST,
+    });
   }
 }

@@ -19,46 +19,7 @@ const EQUIPMENT_LIST = LIST.equipment;
   imports: [ReactiveFormsModule, ContentFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../../forms/content-form.scss",
-  template: `
-    <app-content-form
-      [backTo]="list"
-      [saveLabel]="item() ? 'Guardar cambios' : 'Guardar equipo'"
-      [deleteLabel]="item() ? 'Eliminar equipo' : null"
-      [canSave]="valid() && !saving()"
-      [busy]="saving()"
-      (save)="save()"
-      (remove)="remove()"
-    >
-      <form [formGroup]="form" class="mt-24 mb-32">
-        <div class="flex-news">
-          <div class="mr-32 full-width">
-            <label class="text-category" for="equipment-name">
-              Nombre del equipo <span class="red-text">*</span>
-            </label>
-            <input id="equipment-name" class="input-category" formControlName="name" />
-          </div>
-          <div class="full-width">
-            <label class="text-category" for="equipment-cpu">CPU</label>
-            <input id="equipment-cpu" class="input-category" formControlName="cpu" />
-          </div>
-        </div>
-        <div class="flex-news">
-          <div class="mr-32 full-width">
-            <label class="text-category" for="equipment-ram">RAM</label>
-            <input id="equipment-ram" class="input-category" formControlName="ram" />
-          </div>
-          <div class="full-width">
-            <label class="text-category" for="equipment-gpu">GPU</label>
-            <input id="equipment-gpu" class="input-category" formControlName="gpu" />
-          </div>
-        </div>
-        <div class="mr-32 mid-width">
-          <label class="text-category" for="equipment-storage">HD</label>
-          <input id="equipment-storage" class="input-category" formControlName="storage" />
-        </div>
-      </form>
-    </app-content-form>
-  `,
+  templateUrl: "./equipment.page.html",
 })
 export default class EquipmentPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminEquipment | null>(null);
@@ -100,9 +61,9 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
 
   save(): Promise<void> {
     const editing = this.item() !== null;
-    return this.flow.run(
-      this.saving,
-      async () => {
+    return this.flow.run({
+      busy: this.saving,
+      work: async () => {
         const { gpu, ...specs } = this.form.getRawValue();
         const fields = { ...specs, gpu: gpu.trim() || undefined };
         const id = this.item()?.id;
@@ -110,25 +71,25 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
         else await firstValueFrom(this.group.updateEquipment(id, fields));
         this.form.markAsPristine();
       },
-      editing ? "Equipo actualizado" : "Equipo agregado",
-      "No se pudo guardar el equipo",
-      EQUIPMENT_LIST,
-    );
+      success: editing ? "Equipo actualizado" : "Equipo agregado",
+      failure: "No se pudo guardar el equipo",
+      returnTo: EQUIPMENT_LIST,
+    });
   }
 
   async remove(): Promise<void> {
     const id = this.item()?.id;
     if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar equipo", "¿Estás seguro que deseas eliminar este equipo?"))) return;
-    await this.flow.run(
-      this.saving,
-      async () => {
+    await this.flow.run({
+      busy: this.saving,
+      work: async () => {
         await firstValueFrom(this.group.deleteEquipment(id));
         this.form.markAsPristine();
       },
-      "Equipo eliminado",
-      "No se pudo eliminar el equipo",
-      EQUIPMENT_LIST,
-    );
+      success: "Equipo eliminado",
+      failure: "No se pudo eliminar el equipo",
+      returnTo: EQUIPMENT_LIST,
+    });
   }
 }

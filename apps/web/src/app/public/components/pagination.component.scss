@@ -1,0 +1,40 @@
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+a,
+span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+a {
+  border: 1px solid var(--field-border);
+
+  &:hover {
+    border-color: var(--green);
+    color: var(--green-dark);
+  }
+}
+
+a[aria-current] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #ffffff;
+}
+
+span {
+  color: var(--text-3);
+}

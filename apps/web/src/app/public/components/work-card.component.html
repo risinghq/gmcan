@@ -1,0 +1,24 @@
+@let work = card();
+@let link = work.link;
+<p class="meta">
+  <strong>{{ work.kind }}</strong> · <span>{{ work.date }}</span>
+</p>
+<h3>
+  @if (link.kind === "route") {
+    <a class="stretched-link" [routerLink]="link.path">{{ work.title }}</a>
+  } @else {
+    <a class="stretched-link" [href]="link.url" target="_blank" rel="noopener">{{ work.title }}</a>
+  }
+</h3>
+@if (work.source) {
+  <p class="source">{{ work.source }}</p>
+}
+<p class="people">{{ work.people }}</p>
+<footer>
+  @if (work.tag) {
+    <span class="tag">{{ work.tag }}</span>
+  }
+  @if (work.reference) {
+    <code>{{ work.reference }}</code>
+  }
+</footer>

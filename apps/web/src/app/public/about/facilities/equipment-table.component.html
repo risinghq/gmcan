@@ -1,0 +1,27 @@
+@let text = language().facilitiesText;
+<h2 id="equipment-title">{{ text.equipment }}</h2>
+<p class="count">{{ equipment().length }} {{ text.machineCount }}</p>
+<div class="frame" role="region" aria-labelledby="equipment-title" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ text.machine }}</th>
+        <th scope="col">{{ text.cpu }}</th>
+        <th scope="col">{{ text.ram }}</th>
+        <th scope="col">{{ text.gpu }}</th>
+        <th scope="col">{{ text.storage }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (machine of equipment(); track machine.id) {
+        <tr>
+          <th scope="row">{{ machine.name }}</th>
+          <td>{{ machine.cpu }}</td>
+          <td>{{ machine.ram }}</td>
+          <td>{{ machine.gpu ?? "—" }}</td>
+          <td>{{ machine.storage }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

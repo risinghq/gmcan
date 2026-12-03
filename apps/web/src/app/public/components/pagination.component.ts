@@ -20,87 +20,8 @@ export function pageSlots(page: number, pages: number): Slot[] {
   selector: "app-pagination",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IconComponent, RouterLink],
-  template: `
-    @let label = text();
-    <nav [attr.aria-label]="label.label">
-      @if (page() > 1) {
-        <a
-          [routerLink]="[]"
-          [queryParams]="target(page() - 1)"
-          queryParamsHandling="merge"
-          [attr.aria-label]="label.previous"
-        >
-          <app-icon name="chevron-left" />
-        </a>
-      }
-      @for (slot of slots(); track "page" in slot ? slot.page : slot.gap) {
-        @if ("page" in slot) {
-          <a
-            [routerLink]="[]"
-            [queryParams]="target(slot.page)"
-            queryParamsHandling="merge"
-            [attr.aria-current]="slot.page === page() ? 'page' : null"
-            [attr.aria-label]="label.page + ' ' + slot.page"
-            >{{ slot.page }}</a
-          >
-        } @else {
-          <span aria-hidden="true">…</span>
-        }
-      }
-      @if (page() < pages()) {
-        <a
-          [routerLink]="[]"
-          [queryParams]="target(page() + 1)"
-          queryParamsHandling="merge"
-          [attr.aria-label]="label.next"
-        >
-          <app-icon name="chevron-right" />
-        </a>
-      }
-    </nav>
-  `,
-  styles: `
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    a,
-    span {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: var(--radius);
-      font-size: 15px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-      text-decoration: none;
-    }
-
-    a {
-      border: 1px solid var(--field-border);
-
-      &:hover {
-        border-color: var(--green);
-        color: var(--green-dark);
-      }
-    }
-
-    a[aria-current] {
-      border-color: var(--green);
-      background: var(--green);
-      color: #ffffff;
-    }
-
-    span {
-      color: var(--text-3);
-    }
-  `,
+  templateUrl: "./pagination.component.html",
+  styleUrl: "./pagination.component.scss",
 })
 export class PaginationComponent {
   private readonly language = inject(SessionService).language;
