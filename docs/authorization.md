@@ -65,7 +65,7 @@ and file uploads. `refs` covers the reference data under `/admin/ref`.
 
 The login response and `GET /admin/account/me` list the member's permissions as
 `capabilities`. The dashboard menu shows entries according to that list
-([`log-home.component.html`](../apps/web/src/app/dashboard/shell/log-home.component.html)).
+([`shell.layout.html`](../apps/web/src/app/dashboard/shell/shell.layout.html)).
 The API enforces the permissions itself.
 
 ## How routes check permissions

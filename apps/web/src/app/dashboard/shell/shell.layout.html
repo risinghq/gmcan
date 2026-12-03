@@ -1,0 +1,83 @@
+<mat-drawer-container class="dashboard-container" [hidden]="phoneGate()">
+  <mat-drawer #drawer class="dashboard-drawer" [mode]="wide() ? 'side' : 'over'" [opened]="wide()">
+    <img class="dashboard-icon" [src]="grupoinfo().assets.header" alt="logo" />
+    <mat-nav-list class="dashboard-nav">
+      @for (section of nav(); track $index) { @if (!$first) {
+      <mat-divider />
+      } @if (section.title) {
+      <h3 matSubheader>{{ section.title }}</h3>
+      } @for (link of section.links; track link.path) {
+      <a
+        mat-list-item
+        [routerLink]="link.path"
+        routerLinkActive="active"
+        #active="routerLinkActive"
+        [routerLinkActiveOptions]="activeMatch(link.path)"
+        [activated]="active.isActive"
+        (click)="wide() || drawer.close()"
+      >
+        <app-icon matListItemIcon [name]="link.icon" />
+        <span matListItemTitle>{{ link.label }}</span>
+      </a>
+      } }
+    </mat-nav-list>
+  </mat-drawer>
+  <div>
+    <div class="dashboard-tool">
+      <button
+        mat-icon-button
+        class="btn-sidemenu"
+        aria-label="Menú lateral"
+        [attr.aria-expanded]="drawer.opened"
+        (click)="drawer.toggle()"
+      >
+        <app-icon name="menu" />
+      </button>
+      <div class="tool-title">
+        <div class="tool-text">{{ dashboardTitle() }}</div>
+        @if (toolbarBadge(); as badge) { @if (authz.can("news.write")) {
+        <div class="publish-news" [class.publish-news-draft]="badge.tone === 'draft'">{{ badge.label }}</div>
+        } }
+      </div>
+      <div class="user-div">
+        <div class="user-img">
+          <app-avatar class="img-css" [src]="user()?.photoUrl" [name]="userDisplayName()" loading="eager" />
+        </div>
+        <div class="user-text">
+          <div class="user-name">{{ userDisplayName() }}</div>
+          <div class="user-email">{{ user()?.email }}</div>
+        </div>
+        <div class="user-menu">
+          <button
+            mat-icon-button
+            type="button"
+            aria-label="Menú de usuario"
+            [matMenuTriggerFor]="menu"
+            #menuTrigger="matMenuTrigger"
+            (mouseover)="menuTrigger.openMenu()"
+          >
+            <app-icon name="caret-down" />
+          </button>
+          <mat-menu #menu="matMenu" [overlapTrigger]="false">
+            <span (mouseleave)="menuTrigger.closeMenu()">
+              <a mat-menu-item [disableRipple]="true" [routerLink]="profilePath">Mi información</a>
+              <button mat-menu-item type="button" [disableRipple]="true" (click)="openDialogLogOff()">
+                Cerrar Sesión
+              </button>
+            </span>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+    <router-outlet />
+  </div>
+</mat-drawer-container>
+<div class="block-div" [hidden]="!phoneGate()">
+  <img class="icon-bad" [src]="grupoinfo().assets.header" alt="logo" />
+  <div class="bad-experience">
+    Para brindarte una mejor experiencia, recomendamos acceder al administrador desde una computadora de escritorio o
+    laptop
+  </div>
+  <button type="button" class="button back-home" (click)="backToTop()">Volver a la página principal</button>
+  <button type="button" class="anyway" (click)="enterAnyway()">Ingresar de todos modos</button>
+</div>

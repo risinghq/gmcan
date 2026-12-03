@@ -20,7 +20,7 @@ import { memberForm, memberValue, toMemberWrite } from "./member-form";
 import { memberListUrl, memberStatusOf } from "./member-status";
 
 @Component({
-  selector: "app-member-page",
+  selector: "app-member-edit-page",
   imports: [
     ReactiveFormsModule,
     ContentFormComponent,

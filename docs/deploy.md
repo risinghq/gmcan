@@ -11,7 +11,8 @@ job in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs, in order:
 1. `bun run migrate:remote` in `apps/api`, which applies new migrations
    ([database](database.md#migrations)).
 2. `bun run deploy` in `apps/api`.
-3. `bun run deploy` in `apps/web`, which binds the `gmcan-api` service.
+3. `wrangler deploy` in `apps/web`, which binds the `gmcan-api` service. It
+   ships the Angular build that the `check` job tested.
 4. `bun scripts/smoke.ts <site>`, which fails the run unless every public page
    answers 200 with one `<h1>` and an unknown path answers 404. It opens the
    first news item and member when they exist.

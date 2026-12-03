@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { MAT_DIALOG_DATA, MatDialogClose } from "@angular/material/dialog";
-import AboutPageComponent from "@app/public/about/about-us/page.component";
+import AboutUsPage from "@app/public/about/about-us/about-us.page";
 import type { AboutView } from "@app/public/about/data";
 import { GroupService } from "@app/shared/services/group.service";
 import type { AboutTranslation } from "@gmcan/contracts/admin";
@@ -14,7 +14,7 @@ export interface AboutPreview {
 
 @Component({
   selector: "app-about-preview-dialog",
-  imports: [AboutPageComponent, MatDialogClose],
+  imports: [AboutUsPage, MatDialogClose],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header>
@@ -22,7 +22,7 @@ export interface AboutPreview {
       <button type="button" class="button" [mat-dialog-close]="false">Cerrar</button>
     </header>
     <div class="preview">
-      <app-about-page [about]="view()" />
+      <app-about-us-page [about]="view()" />
     </div>
   `,
   styles: `

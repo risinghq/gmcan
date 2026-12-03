@@ -6,7 +6,8 @@ import type { MemberTypeCode } from "../../db/schema.js";
 import { assetUrl } from "../assets/urls.js";
 import { listProjectsLocalized } from "../project/queries.js";
 import { listPublications } from "../publication/queries.js";
-import { memberFullName, withMemberPhoto } from "./photo.js";
+import { memberFullName } from "./name.js";
+import { withMemberPhoto } from "./photo.js";
 import { memberPublishability, publicLocalizedMemberSelectQuery } from "./read-model.js";
 
 export async function listMembersLocalized(locale: Locale) {

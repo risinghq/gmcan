@@ -101,7 +101,7 @@ const PROJECT_RESOLVE = {
 export default [
   {
     path: "",
-    loadComponent: () => import("./shell/log-home.component"),
+    loadComponent: () => import("./shell/shell.layout"),
     canMatch: [adminCanMatchGuard],
     canActivateChild: [adminCanActivateChildGuard],
     title: "Administrador",
@@ -111,7 +111,7 @@ export default [
       { provide: MAT_PAGINATOR_DEFAULT_OPTIONS, useValue: PAGINATOR_DEFAULTS },
     ],
     children: [
-      { path: "", loadComponent: () => import("./home/dashboard.component"), title: "Dashboard" },
+      { path: "", loadComponent: () => import("./home/dashboard.page"), title: "Dashboard" },
 
       { path: at(LIST.news), loadComponent: () => import("./news/list/news-list.page"), title: "Noticias" },
       {
@@ -285,7 +285,7 @@ export default [
 
       {
         path: "**",
-        loadComponent: () => import("@app/shared/not-found/not-found.component"),
+        loadComponent: () => import("@app/shared/not-found/not-found.page"),
         title: "Página no encontrada",
       },
     ],

@@ -40,7 +40,7 @@ import { NewsPreviewDialog } from "./news-preview.dialog";
 const NEWS_LIST = LIST.news;
 
 @Component({
-  selector: "app-news-page",
+  selector: "app-news-edit-page",
   imports: [
     AvatarComponent,
     ReactiveFormsModule,
