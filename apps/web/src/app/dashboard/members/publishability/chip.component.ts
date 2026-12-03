@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { MatDialog } from "@angular/material/dialog";
-import { MemberService } from "@app/shared/services/member.service";
+import { ApiClient } from "@app/shared/services/api-client";
+import { AdminAccountApi, AdminMembersApi } from "@gmcan/contracts/routes";
 
 import { StatusChipComponent } from "../../components/status-chip.component";
 import { PublishabilityDialogComponent } from "./dialog.component";
@@ -23,13 +24,15 @@ export class PublishabilityChipComponent {
   /** The signed-in member reads their own state, since only an administrator reads another member's. */
   readonly own = input(false);
 
-  private readonly members = inject(MemberService);
+  private readonly api = inject(ApiClient);
   private readonly dialog = inject(MatDialog);
 
   readonly status = rxResource({
     params: () => ({ id: this.memberId(), own: this.own() }),
     stream: ({ params }) =>
-      params.own ? this.members.getOwnPublishability() : this.members.getMemberPublishability(params.id),
+      params.own
+        ? this.api.call(AdminAccountApi.endpoints.publishability)
+        : this.api.call(AdminMembersApi.endpoints.publishability, { params: { id: params.id } }),
   });
 
   readonly state = computed(() => {

@@ -17,9 +17,10 @@ import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
 import { ListTable, byName } from "@app/dashboard/lists/list-table";
-import { EventService } from "@app/dashboard/services/event.service";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { PublicEvent } from "@gmcan/contracts/public";
+import { AdminEventsApi } from "@gmcan/contracts/routes";
 
 import { SECTIONS, sectionTabs } from "../../lists/section-tabs";
 import { LIST, item, newItem } from "../../paths";
@@ -60,8 +61,8 @@ export default class EventListPage implements AfterViewInit {
   private readonly eventsPaginator = viewChild.required("eventsPaginator", { read: MatPaginator });
 
   constructor() {
-    inject(EventService)
-      .listAdmin()
+    inject(ApiClient)
+      .call(AdminEventsApi.endpoints.list)
       .subscribe((rows) => this.events.show(rows));
   }
 

@@ -2,9 +2,7 @@ import { inject } from "@angular/core";
 import type { ResolveFn } from "@angular/router";
 import { byId } from "@app/dashboard/dashboard.resolvers";
 import { type NamedOption, toOptions } from "@app/dashboard/forms/named-option";
-import { MethodsService } from "@app/dashboard/services/methods.service";
-import { ResearchLinesService } from "@app/dashboard/services/research-lines.service";
-import { GroupService } from "@app/shared/services/group.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import type {
   AdminAbout,
   AdminEquipment,
@@ -13,6 +11,13 @@ import type {
   AdminResearchLine,
   AdminSoftware,
 } from "@gmcan/contracts/admin";
+import {
+  AdminEquipmentApi,
+  AdminGroupApi,
+  AdminMethodsApi,
+  AdminResearchLinesApi,
+  AdminSoftwareApi,
+} from "@gmcan/contracts/routes";
 import { type Observable, map, switchMap } from "rxjs";
 
 function first<T>(rows: readonly T[], missing: string): T {
@@ -21,50 +26,50 @@ function first<T>(rows: readonly T[], missing: string): T {
   return row;
 }
 
-function onlyGroup(service: GroupService): Observable<AdminGroup> {
-  return service.listGroups().pipe(map((groups) => first(groups, "No research group exists")));
+function onlyGroup(api: ApiClient): Observable<AdminGroup> {
+  return api.call(AdminGroupApi.endpoints.list).pipe(map((groups) => first(groups, "No research group exists")));
 }
 
 export const contentGroupIdResolver: ResolveFn<number> = () =>
-  onlyGroup(inject(GroupService)).pipe(map((group) => group.id));
+  onlyGroup(inject(ApiClient)).pipe(map((group) => group.id));
 
-export const adminGroupResolver: ResolveFn<AdminGroup> = () => onlyGroup(inject(GroupService));
+export const adminGroupResolver: ResolveFn<AdminGroup> = () => onlyGroup(inject(ApiClient));
 
 export const adminAboutResolver: ResolveFn<AdminAbout> = () => {
-  const service = inject(GroupService);
-  return onlyGroup(service).pipe(
-    switchMap((group) => service.listAdminAbout(group.id)),
+  const api = inject(ApiClient);
+  return onlyGroup(api).pipe(
+    switchMap((group) => api.call(AdminGroupApi.endpoints.about, { params: { id: group.id } })),
     map((pages) => first(pages, "The research group has no about page")),
   );
 };
 
 export const researchLineItemResolver: ResolveFn<AdminResearchLine | null> = (route) => {
-  const service = inject(ResearchLinesService);
-  return byId(route, (id) => service.get(id));
+  const api = inject(ApiClient);
+  return byId(route, (id) => api.call(AdminResearchLinesApi.endpoints.get, { params: { id } }));
 };
 
 export const methodItemResolver: ResolveFn<AdminMethod | null> = (route) => {
-  const service = inject(MethodsService);
-  return byId(route, (id) => service.get(id));
+  const api = inject(ApiClient);
+  return byId(route, (id) => api.call(AdminMethodsApi.endpoints.get, { params: { id } }));
 };
 
 export const softwareItemResolver: ResolveFn<AdminSoftware | null> = (route) => {
-  const service = inject(GroupService);
-  return byId(route, (id) => service.getSoftwareItem(id));
+  const api = inject(ApiClient);
+  return byId(route, (id) => api.call(AdminSoftwareApi.endpoints.get, { params: { id } }));
 };
 
 export const equipmentItemResolver: ResolveFn<AdminEquipment | null> = (route) => {
-  const service = inject(GroupService);
-  return byId(route, (id) => service.getEquipment(id));
+  const api = inject(ApiClient);
+  return byId(route, (id) => api.call(AdminEquipmentApi.endpoints.get, { params: { id } }));
 };
 
 export const methodOptionsResolver: ResolveFn<NamedOption[]> = () =>
-  inject(MethodsService).listAdmin().pipe(map(toOptions));
+  inject(ApiClient).call(AdminMethodsApi.endpoints.list).pipe(map(toOptions));
 
 export const softwareOptionsResolver: ResolveFn<NamedOption[]> = () => {
-  const service = inject(GroupService);
-  return onlyGroup(service).pipe(
-    switchMap((group) => service.listSoftware(group.id)),
+  const api = inject(ApiClient);
+  return onlyGroup(api).pipe(
+    switchMap((group) => api.call(AdminGroupApi.endpoints.software, { params: { groupId: group.id } })),
     map(toOptions),
   );
 };

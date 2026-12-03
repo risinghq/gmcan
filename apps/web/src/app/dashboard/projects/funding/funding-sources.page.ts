@@ -15,8 +15,9 @@ import {
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { ProjectService } from "@app/shared/services/project.service";
+import { AdminProjectsApi } from "@gmcan/contracts/routes";
 
 import { projectTabs } from "../project-tabs";
 
@@ -43,7 +44,7 @@ import { projectTabs } from "../project-tabs";
 export default class FundingSourcesPage {
   private readonly lookup = inject(LookupService);
 
-  private readonly projects = toSignal(inject(ProjectService).listAdminProjects(), { initialValue: [] });
+  private readonly projects = toSignal(inject(ApiClient).call(AdminProjectsApi.endpoints.list), { initialValue: [] });
 
   protected readonly tabs = computed(() =>
     projectTabs("funding", this.projects(), this.lookup.fundingSources().length),

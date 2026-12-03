@@ -3,9 +3,9 @@ import { TestBed } from "@angular/core/testing";
 import { type ActivatedRouteSnapshot, provideRouter, Router, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { NewsService } from "@app/shared/services/news.service";
+import { answer, provideFakeApi } from "@app/shared/testing/fake-api";
 import type { PublicNewsListItem, PublicNewsListQueryInput, PublicNewsListResponse } from "@gmcan/contracts/public";
-import { of } from "rxjs";
+import { PublicNewsApi } from "@gmcan/contracts/routes";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { NewsListingService } from "./data";
@@ -48,7 +48,7 @@ function listNews(query: PublicNewsListQueryInput = {}) {
     page,
     pageSize: size,
   };
-  return of(response);
+  return response;
 }
 
 const url = () => TestBed.inject(Router).url;
@@ -61,7 +61,7 @@ describe("NewsPageComponent", () => {
     requests.length = 0;
     TestBed.configureTestingModule({
       providers: [
-        { provide: NewsService, useValue: { listNews } },
+        provideFakeApi(answer(PublicNewsApi.endpoints.list, ({ query }) => listNews(query))),
         {
           provide: LookupService,
           useValue: { newsKinds: () => Object.entries(KINDS).map(([code, name]) => ({ code, name })) },

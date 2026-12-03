@@ -11,13 +11,14 @@ import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { ProjectService } from "@app/shared/services/project.service";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 import type { AdminProject } from "@gmcan/contracts/admin";
 import { LOCALES } from "@gmcan/contracts/locale";
 import type { ProjectStatusCode } from "@gmcan/contracts/public";
+import { AdminProjectsApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
@@ -49,7 +50,7 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
   readonly members = input.required<AdminMemberListItem[]>();
   readonly researchLines = input.required<NamedOption[]>();
 
-  private readonly projects = inject(ProjectService);
+  private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
   private readonly dialog = inject(MatDialog);
   private readonly lookup = inject(LookupService);
@@ -111,7 +112,7 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
     await this.flow.run({
       busy: this.saving,
       work: async () => {
-        await firstValueFrom(this.projects.deleteProject(id));
+        await firstValueFrom(this.api.call(AdminProjectsApi.endpoints.remove, { params: { id } }));
         this.form.markAsPristine();
       },
       success: "Proyecto eliminado",
@@ -126,8 +127,8 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
       work: async () => {
         const body = toProjectWrite(this.form.getRawValue(), statusCode);
         const id = this.item()?.id;
-        if (id === undefined) await firstValueFrom(this.projects.createProject(body));
-        else await firstValueFrom(this.projects.updateProject(id, body));
+        if (id === undefined) await firstValueFrom(this.api.call(AdminProjectsApi.endpoints.create, { body }));
+        else await firstValueFrom(this.api.call(AdminProjectsApi.endpoints.update, { params: { id }, body }));
         this.form.markAsPristine();
       },
       success: success,

@@ -29,10 +29,11 @@ import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.com
 import { PersonComponent } from "@app/dashboard/components/person.component";
 import { ListTable } from "@app/dashboard/lists/list-table";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { ProjectService } from "@app/shared/services/project.service";
 import { dateLabel } from "@app/shared/utils/date";
 import type { AdminProjectListItem } from "@gmcan/contracts/admin";
+import { AdminProjectsApi } from "@gmcan/contracts/routes";
 
 import { LIST, item, newItem } from "../../paths";
 import { type ProjectStatus, projectStatus, projectStatusOf } from "../project-status";
@@ -71,7 +72,7 @@ export default class ProjectListPage implements AfterViewInit {
   readonly status = input<string>();
 
   protected readonly current = computed(() => projectStatus(this.status()));
-  private readonly projects = toSignal(inject(ProjectService).listAdminProjects(), { initialValue: [] });
+  private readonly projects = toSignal(inject(ApiClient).call(AdminProjectsApi.endpoints.list), { initialValue: [] });
 
   private readonly lookup = inject(LookupService);
 

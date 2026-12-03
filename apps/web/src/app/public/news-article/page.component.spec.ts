@@ -3,10 +3,10 @@ import { TestBed } from "@angular/core/testing";
 import { type ActivatedRouteSnapshot, provideRouter, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { slugParam } from "@app/public/slug-param";
-import { NewsService } from "@app/shared/services/news.service";
 import { SeoService } from "@app/shared/services/seo.service";
+import { answer, provideFakeApi } from "@app/shared/testing/fake-api";
 import type { PublicNewsDetail, PublicNewsListItem } from "@gmcan/contracts/public";
-import { of } from "rxjs";
+import { PublicNewsApi } from "@gmcan/contracts/routes";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NewsArticleService } from "./data";
@@ -60,13 +60,16 @@ describe("NewsArticlePageComponent", () => {
           ],
           withComponentInputBinding(),
         ),
-        {
-          provide: NewsService,
-          useValue: {
-            getNews: () => of(article),
-            listNews: () => of({ items: [1, 2, 3, 4].map(listItem), total: 6, counts: {}, page: 1, pageSize: 4 }),
-          },
-        },
+        provideFakeApi(
+          answer(PublicNewsApi.endpoints.get, () => article),
+          answer(PublicNewsApi.endpoints.list, () => ({
+            items: [1, 2, 3, 4].map(listItem),
+            total: 6,
+            counts: { general: 2, research: 2, event: 2 },
+            page: 1,
+            pageSize: 4,
+          })),
+        ),
         {
           provide: SeoService,
           useValue: { setDescription: vi.fn(), setImage: vi.fn(), setStructuredData: structuredData },

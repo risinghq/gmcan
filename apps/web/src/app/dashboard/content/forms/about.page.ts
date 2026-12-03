@@ -6,9 +6,10 @@ import { ImageFieldComponent } from "@app/dashboard/components/image-field/image
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
-import { GroupService } from "@app/shared/services/group.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { AboutTranslation, AdminAbout } from "@gmcan/contracts/admin";
 import { LOCALES, type Locale, type Translations, translationsBy } from "@gmcan/contracts/locale";
+import { AdminGroupApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
@@ -57,7 +58,7 @@ function aboutForm(about: AboutTranslation) {
 export default class AboutPage implements OnInit, HasUnsavedChanges {
   readonly about = input.required<AdminAbout>();
 
-  private readonly groups = inject(GroupService);
+  private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = LIST.content;
   private readonly dialog = inject(MatDialog);
@@ -109,7 +110,13 @@ export default class AboutPage implements OnInit, HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         const translations: Translations<AboutTranslation> = this.form.getRawValue();
-        await firstValueFrom(this.groups.updateAbout(id, { translations }, this.image()));
+        await firstValueFrom(
+          this.api.call(AdminGroupApi.endpoints.updateAbout, {
+            params: { id },
+            body: { translations },
+            file: this.image(),
+          }),
+        );
         this.form.markAsPristine();
         this.image.set(null);
       },

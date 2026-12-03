@@ -22,12 +22,13 @@ import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
+import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { NewsService } from "@app/shared/services/news.service";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminMemberListItem, AdminNews } from "@gmcan/contracts/admin";
 import { LOCALES, type Locale } from "@gmcan/contracts/locale";
 import type { NewsStatusCode } from "@gmcan/contracts/public";
+import { AdminNewsApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
@@ -65,7 +66,7 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminNews | null>(null);
   readonly authors = input.required<AdminMemberListItem[]>();
 
-  private readonly news = inject(NewsService);
+  private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
   private readonly dialog = inject(MatDialog);
   private readonly lookup = inject(LookupService);
@@ -151,7 +152,7 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
     await this.flow.run({
       busy: this.saving,
       work: async () => {
-        await firstValueFrom(this.news.deleteNews(id));
+        await firstValueFrom(this.api.call(AdminNewsApi.endpoints.remove, { params: { id } }));
         this.settle();
       },
       success: "Noticia eliminada",
@@ -167,8 +168,8 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
         const body = toNewsWrite(this.form.getRawValue(), statusCode);
         const image = this.image();
         const id = this.item()?.id;
-        if (id === undefined) await firstValueFrom(this.news.createNews(body, image));
-        else await firstValueFrom(this.news.updateNews(id, body, image));
+        if (id === undefined) await firstValueFrom(this.api.call(AdminNewsApi.endpoints.create, { body, file: image }));
+        else await firstValueFrom(this.api.call(AdminNewsApi.endpoints.update, { params: { id }, body, file: image }));
         this.settle();
       },
       success: success,

@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { primaryName } from "@app/dashboard/forms/locale-form";
-import { ResearchLinesService } from "@app/dashboard/services/research-lines.service";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { ApiClient } from "@app/shared/services/api-client";
+import { AdminResearchLinesApi } from "@gmcan/contracts/routes";
 import { map } from "rxjs";
 
 import { NameListComponent } from "../../lists/name-list.component";
@@ -30,8 +31,8 @@ export default class ResearchLineListPage {
   protected readonly list = LIST.researchLines;
   protected readonly tabs = sectionTabs(SECTIONS.content, LIST.researchLines);
   protected readonly lines = toSignal(
-    inject(ResearchLinesService)
-      .listAdmin()
+    inject(ApiClient)
+      .call(AdminResearchLinesApi.endpoints.list)
       .pipe(map((rows) => rows.map(({ id, translations }) => ({ id, name: primaryName(translations) })))),
     { initialValue: null },
   );

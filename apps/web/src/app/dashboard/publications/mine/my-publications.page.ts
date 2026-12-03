@@ -28,10 +28,11 @@ import { EmptyListComponent } from "@app/dashboard/components/empty-list.compone
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
 import { PersonComponent } from "@app/dashboard/components/person.component";
 import { ListTable } from "@app/dashboard/lists/list-table";
+import { ApiClient } from "@app/shared/services/api-client";
 import { AuthService } from "@app/shared/services/auth.service";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { PublicationService } from "@app/shared/services/publication.service";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
+import { PublicPublicationsApi } from "@gmcan/contracts/routes";
 import { switchMap } from "rxjs";
 
 import { item, newItem } from "../../paths";
@@ -98,7 +99,7 @@ export default class MyPublicationsPage implements AfterViewInit {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly lookup = inject(LookupService);
-  private readonly service = inject(PublicationService);
+  private readonly api = inject(ApiClient);
 
   readonly kind = input.required<PublicationKindCode>();
   readonly list = input.required<string>();
@@ -106,7 +107,9 @@ export default class MyPublicationsPage implements AfterViewInit {
   protected readonly copy = computed(() => MINE[this.kind()]);
   protected readonly table = new ListTable<PublicationRow>({ search: publicationSearchText, sort: publicationSort });
   private readonly publications = toSignal(
-    toObservable(this.kind).pipe(switchMap((kindCode) => this.service.listPublications({ kindCode }))),
+    toObservable(this.kind).pipe(
+      switchMap((kindCode) => this.api.call(PublicPublicationsApi.endpoints.list, { query: { kindCode } })),
+    ),
     { initialValue: [] },
   );
 

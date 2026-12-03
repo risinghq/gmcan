@@ -2,9 +2,9 @@ import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { provideRouter, Router } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
-import { MethodsService } from "@app/dashboard/services/methods.service";
-import { ResearchLinesService } from "@app/dashboard/services/research-lines.service";
-import { of } from "rxjs";
+import { answer, provideFakeApi } from "@app/shared/testing/fake-api";
+import type { AdminMethod, AdminResearchLine } from "@gmcan/contracts/admin";
+import { AdminMethodsApi, AdminResearchLinesApi } from "@gmcan/contracts/routes";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import MethodListPage from "./method-list.page";
@@ -16,8 +16,8 @@ class FormStub {}
 const lines = [
   { id: 1, translations: { es: { name: "Sismología" }, en: { name: "Seismology" } } },
   { id: 2, translations: { es: { name: "Geodesia" }, en: { name: "Geodesy" } } },
-];
-const methods = [{ id: 7, translations: { es: { name: "" }, en: { name: "Receiver functions" } } }];
+] as AdminResearchLine[];
+const methods = [{ id: 7, translations: { es: { name: "" }, en: { name: "Receiver functions" } } }] as AdminMethod[];
 const url = () => TestBed.inject(Router).url;
 
 describe("content lists", () => {
@@ -31,8 +31,10 @@ describe("content lists", () => {
           { path: "dashboard/content/methods", component: MethodListPage },
           { path: "dashboard/content/methods/:id", component: FormStub },
         ]),
-        { provide: ResearchLinesService, useValue: { listAdmin: () => of(lines) } },
-        { provide: MethodsService, useValue: { listAdmin: () => of(methods) } },
+        provideFakeApi(
+          answer(AdminResearchLinesApi.endpoints.list, () => lines),
+          answer(AdminMethodsApi.endpoints.list, () => methods),
+        ),
       ],
     });
     harness = await RouterTestingHarness.create();

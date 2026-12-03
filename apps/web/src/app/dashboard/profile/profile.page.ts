@@ -20,11 +20,12 @@ import {
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { PublishabilityChipComponent } from "@app/dashboard/members/publishability/chip.component";
 import { toNavigationAppError } from "@app/shared/errors/app-error";
+import { ApiClient } from "@app/shared/services/api-client";
 import { AuthService } from "@app/shared/services/auth.service";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { MemberService } from "@app/shared/services/member.service";
 import type { AdminMember } from "@gmcan/contracts/admin";
 import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
+import { AdminAccountApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
@@ -59,7 +60,7 @@ function passwordForm() {
 export default class ProfilePage implements OnInit, HasUnsavedChanges {
   readonly item = input.required<AdminMember>();
 
-  private readonly members = inject(MemberService);
+  private readonly api = inject(ApiClient);
   private readonly auth = inject(AuthService);
   private readonly flow = inject(ContentFormFlow);
   private readonly lookup = inject(LookupService);
@@ -96,9 +97,11 @@ export default class ProfilePage implements OnInit, HasUnsavedChanges {
   async save(): Promise<void> {
     this.saving.set(true);
     try {
-      await firstValueFrom(this.members.updateOwnProfile(toProfileWrite(this.form.getRawValue())));
+      await firstValueFrom(
+        this.api.call(AdminAccountApi.endpoints.updateProfile, { body: toProfileWrite(this.form.getRawValue()) }),
+      );
       const image = this.image();
-      if (image) await firstValueFrom(this.members.uploadOwnPhoto(image));
+      if (image) await firstValueFrom(this.api.call(AdminAccountApi.endpoints.uploadPhoto, { file: image }));
       this.form.markAsPristine();
       this.image.set(null);
       this.emailTaken.set(false);

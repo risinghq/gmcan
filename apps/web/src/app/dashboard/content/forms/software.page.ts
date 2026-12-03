@@ -3,10 +3,11 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
-import { GroupService } from "@app/shared/services/group.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminSoftware } from "@gmcan/contracts/admin";
 import { LOCALES } from "@gmcan/contracts/locale";
 import { LinkSchema } from "@gmcan/contracts/public";
+import { AdminSoftwareApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
@@ -27,7 +28,7 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminSoftware | null>(null);
   readonly groupId = input.required<number>();
 
-  private readonly group = inject(GroupService);
+  private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = SOFTWARE_LIST;
 
@@ -62,8 +63,11 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
         const { translations, moreInfo } = this.form.getRawValue();
         const body = { translations, moreInfo: moreInfo.trim() || null };
         const id = this.item()?.id;
-        if (id === undefined) await firstValueFrom(this.group.createSoftware({ ...body, groupId: this.groupId() }));
-        else await firstValueFrom(this.group.updateSoftware(id, body));
+        if (id === undefined)
+          await firstValueFrom(
+            this.api.call(AdminSoftwareApi.endpoints.create, { body: { ...body, groupId: this.groupId() } }),
+          );
+        else await firstValueFrom(this.api.call(AdminSoftwareApi.endpoints.update, { params: { id }, body }));
         this.settle();
       },
       success: editing ? "Software actualizado" : "Software agregado",
@@ -80,7 +84,7 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
     await this.flow.run({
       busy: this.saving,
       work: async () => {
-        await firstValueFrom(this.group.deleteSoftware(id));
+        await firstValueFrom(this.api.call(AdminSoftwareApi.endpoints.remove, { params: { id } }));
         this.settle();
       },
       success: "Software eliminado",

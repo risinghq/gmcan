@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
-import { EmailService } from "@app/shared/services/email.service";
+import { ApiClient } from "@app/shared/services/api-client";
+import { EmailApi } from "@gmcan/contracts/routes";
 import { finalize } from "rxjs";
 
 import { AuthFrameComponent } from "../auth-frame.component";
@@ -15,7 +16,7 @@ type State = "verifying" | "incompleteLink" | "expiredLink" | "ready" | "saved";
   styleUrl: "./page.component.scss",
 })
 export default class ChangePasswordPage implements OnInit {
-  private readonly emails = inject(EmailService);
+  private readonly api = inject(ApiClient);
   private readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get("token");
 
   protected readonly state = signal<State>("verifying");
@@ -35,7 +36,7 @@ export default class ChangePasswordPage implements OnInit {
       return;
     }
 
-    this.emails.verifyResetToken(this.token).subscribe({
+    this.api.call(EmailApi.endpoints.verifyReset, { body: { token: this.token } }).subscribe({
       next: () => this.state.set("ready"),
       error: () => this.state.set("expiredLink"),
     });
@@ -46,8 +47,8 @@ export default class ChangePasswordPage implements OnInit {
 
     this.failed.set(false);
     this.pending.set(true);
-    this.emails
-      .resetPassword(this.token, password)
+    this.api
+      .call(EmailApi.endpoints.confirmReset, { body: { token: this.token, newPassword: password } })
       .pipe(finalize(() => this.pending.set(false)))
       .subscribe({
         next: () => this.state.set("saved"),

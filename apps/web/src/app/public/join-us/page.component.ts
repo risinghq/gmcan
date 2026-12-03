@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
-import { EmailService } from "@app/shared/services/email.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { ContactRequest } from "@gmcan/contracts/public";
+import { EmailApi } from "@gmcan/contracts/routes";
 
 import { ApplicationFormComponent } from "./application-form.component";
 
@@ -86,7 +87,7 @@ import { ApplicationFormComponent } from "./application-form.component";
   `,
 })
 export default class JoinPageComponent {
-  private readonly email = inject(EmailService);
+  private readonly api = inject(ApiClient);
 
   protected readonly trail = [{ label: $localize`Investiga con nosotros` }];
   protected readonly sending = signal(false);
@@ -96,7 +97,7 @@ export default class JoinPageComponent {
   protected send(application: ContactRequest): void {
     this.sending.set(true);
     this.failed.set(false);
-    this.email.sendApplication(application).subscribe({
+    this.api.call(EmailApi.endpoints.contact, { body: application }).subscribe({
       next: () => {
         this.sending.set(false);
         this.sent.set(true);
