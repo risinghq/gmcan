@@ -1,15 +1,16 @@
-<div class="list-label">{{ label() }}</div>
-@for (control of list().controls; track control; let i = $index) {
-  <div class="list-item">
-    <textarea class="input-category" [formControl]="control" [attr.aria-label]="label() + ' ' + (i + 1)"></textarea>
-    <button
-      type="button"
-      class="field-action"
-      [attr.aria-label]="'Quitar ' + label().toLowerCase() + ' ' + (i + 1)"
-      (click)="remove(i)"
-    >
-      Quitar
-    </button>
-  </div>
-}
-<button type="button" class="field-action list-add" (click)="add()">+ Agregar</button>
+<div class="field-group">
+  @for (control of list().controls; track control; let i = $index) {
+    <div class="list-item">
+      <textarea class="field-control" [formControl]="control" [attr.aria-label]="label() + ' ' + (i + 1)"></textarea>
+      <button
+        type="button"
+        class="field-action"
+        [attr.aria-label]="'Quitar ' + label().toLowerCase() + ' ' + (i + 1)"
+        (click)="remove(i)"
+      >
+        Quitar
+      </button>
+    </div>
+  }
+  <button type="button" class="field-action list-add" (click)="add()">+ Agregar</button>
+</div>

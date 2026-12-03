@@ -1,16 +1,10 @@
 import { ChangeDetectionStrategy, Component, type OnInit, computed, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
-import { MatAutocomplete, MatAutocompleteTrigger } from "@angular/material/autocomplete";
-import { MatOption, provideNativeDateAdapter } from "@angular/material/core";
-import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular/material/datepicker";
-import { MatFormField, MatSuffix } from "@angular/material/form-field";
-import { MatInput } from "@angular/material/input";
-import { MatSelect } from "@angular/material/select";
+import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
-import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
@@ -42,27 +36,9 @@ const KINDS: Record<PublicationKindCode, KindCopy> = {
   conference_paper: { noun: "resumen" },
 };
 
-const MAX_CANDIDATES = 20;
-
 @Component({
   selector: "app-publication-page",
-  imports: [
-    AvatarComponent,
-    ReactiveFormsModule,
-    ContentFormComponent,
-    MatAutocomplete,
-    MatAutocompleteTrigger,
-    MatDatepicker,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatFormField,
-    IconComponent,
-    MatInput,
-    MatOption,
-    MatSelect,
-    MatSuffix,
-  ],
-  providers: [provideNativeDateAdapter()],
+  imports: [ReactiveFormsModule, ContentFormComponent, CheckGroupComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["../forms/content-form.scss", "./publication.page.scss"],
   templateUrl: "./publication.page.html",
@@ -99,17 +75,6 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
 
   isDirty(): boolean {
     return this.form.dirty || this.file() !== null;
-  }
-
-  matching(name: string): AuthorCandidate[] {
-    const query = name.trim().toLowerCase();
-    return this.authorCandidates()
-      .filter((candidate) => candidate.name.toLowerCase().includes(query))
-      .slice(0, MAX_CANDIDATES);
-  }
-
-  link(row: AuthorRow, candidate: AuthorCandidate): void {
-    row.controls.memberId.setValue(candidate.kind === "registered" ? candidate.memberId : null);
   }
 
   unlink(row: AuthorRow): void {

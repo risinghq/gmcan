@@ -10,20 +10,15 @@ import {
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
-import { MatOption, provideNativeDateAdapter } from "@angular/material/core";
-import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular/material/datepicker";
 import { MatDialog } from "@angular/material/dialog";
-import { MatFormField, MatSuffix } from "@angular/material/form-field";
-import { MatInput } from "@angular/material/input";
-import { MatSelect } from "@angular/material/select";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
-import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
+import { today } from "@app/shared/utils/date";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminMemberListItem, AdminNews } from "@gmcan/contracts/admin";
 import { LOCALES, type Locale } from "@gmcan/contracts/locale";
@@ -41,22 +36,7 @@ const NEWS_LIST = LIST.news;
 
 @Component({
   selector: "app-news-edit-page",
-  imports: [
-    AvatarComponent,
-    ReactiveFormsModule,
-    ContentFormComponent,
-    ImageFieldComponent,
-    RichTextEditorComponent,
-    MatFormField,
-    MatInput,
-    MatSuffix,
-    MatDatepicker,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatSelect,
-    MatOption,
-  ],
-  providers: [provideNativeDateAdapter()],
+  imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent, RichTextEditorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["../forms/content-form.scss", "./news.page.scss"],
   templateUrl: "./news.page.html",
@@ -94,7 +74,7 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
     if (item) {
       this.form.patchValue(newsValue(item));
     } else {
-      this.form.controls.publishedAt.setValue(new Date());
+      this.form.controls.publishedAt.setValue(today());
     }
     this.form.updateValueAndValidity();
   }

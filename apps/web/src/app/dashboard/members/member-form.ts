@@ -1,6 +1,6 @@
 import { type AbstractControl, FormControl, FormGroup, type ValidationErrors, Validators } from "@angular/forms";
 import { localeForm } from "@app/dashboard/forms/locale-form";
-import { parseLocalDate, toIsoDate } from "@app/shared/utils/date";
+import { dayValue } from "@app/shared/utils/date";
 import type { AdminMember, MemberProfileWrite, MemberWrite } from "@gmcan/contracts/admin";
 import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
 import type { GenderCode, MemberTypeCode, PrefixCode, RoleCode } from "@gmcan/contracts/public";
@@ -15,7 +15,7 @@ export function profileForm() {
     middleName: optionalText(),
     lastName: requiredText(),
     maternalName: optionalText(),
-    birthDate: new FormControl<Date | null>(null),
+    birthDate: new FormControl("", { nonNullable: true }),
     email: new FormControl("", { nonNullable: true, validators: [Validators.required, Validators.email] }),
     genderCode: new FormControl<GenderCode | null>(null),
     prefixCode: new FormControl<PrefixCode | null>(null),
@@ -34,7 +34,7 @@ export function profileValue(member: AdminMember): ProfileValue {
     middleName: rest.join(" "),
     lastName: member.lastName,
     maternalName: member.maternalName ?? "",
-    birthDate: parseLocalDate(member.birthDate) ?? null,
+    birthDate: dayValue(member.birthDate),
     email: member.email,
     genderCode: member.genderCode,
     prefixCode: member.prefixCode,
@@ -48,7 +48,7 @@ export function toProfileWrite(value: ProfileValue): MemberProfileWrite {
     firstName: [value.firstName.trim(), value.middleName.trim()].filter(Boolean).join(" "),
     lastName: value.lastName.trim(),
     maternalName: value.maternalName.trim() || null,
-    birthDate: value.birthDate ? toIsoDate(value.birthDate) : null,
+    birthDate: value.birthDate || null,
     prefixCode: value.prefixCode,
     genderCode: value.genderCode,
     translations: value.translations,

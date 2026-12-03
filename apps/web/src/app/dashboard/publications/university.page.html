@@ -9,10 +9,12 @@
 >
   <form [formGroup]="form" class="fields">
     @for (locale of locales; track locale) {
-    <fieldset class="locale-section" [formGroupName]="locale">
+    <fieldset class="field-group locale-section" [formGroupName]="locale">
       <legend class="locale-title">{{ label(locale) }}</legend>
-      <label class="text-category required" [for]="locale + '-name'"> Nombre oficial de la universidad </label>
-      <input class="input-category" [id]="locale + '-name'" formControlName="name" />
+      <div class="field">
+        <label class="field-label required" [for]="locale + '-name'">Nombre oficial de la universidad</label>
+        <input class="field-control" [id]="locale + '-name'" formControlName="name" />
+      </div>
     </fieldset>
     }
   </form>

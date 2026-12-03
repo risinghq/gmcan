@@ -22,26 +22,38 @@
       />
     </div>
     <div class="field-row">
-      <div>
-        <label class="text-category" for="group-email">Correo del grupo</label>
-        <input id="group-email" class="input-category" type="email" formControlName="email" />
+      <div class="field">
+        <label class="field-label" for="group-email">Correo del grupo</label>
+        <input id="group-email" class="field-control" type="email" formControlName="email" />
       </div>
-      <div>
-        <label class="text-category" for="group-phone">Teléfono del grupo</label>
-        <input id="group-phone" class="input-category" formControlName="phone" />
+      <div class="field">
+        <label class="field-label" for="group-phone">Teléfono del grupo</label>
+        <input id="group-phone" class="field-control" type="tel" formControlName="phone" />
       </div>
     </div>
     @for (locale of locales; track locale) {
-    <fieldset class="locale-section" [formGroup]="form.controls.translations.controls[locale]!">
+    <fieldset class="field-group locale-section" [formGroup]="form.controls.translations.controls[locale]!">
       <legend class="locale-title">{{ label(locale) }}</legend>
-      <label class="text-category required" [for]="locale + '-summary'"> Presentación del grupo </label>
-      <textarea class="input-category" [id]="locale + '-summary'" formControlName="summary"></textarea>
-      <label class="text-category" [for]="locale + '-facilities'">Instalaciones y recursos</label>
-      <textarea class="input-category" [id]="locale + '-facilities'" formControlName="facilities"></textarea>
-      <label class="text-category" [for]="locale + '-publications'">Sección Publicaciones</label>
-      <textarea class="input-category" [id]="locale + '-publications'" formControlName="publicationsSection"></textarea>
-      <label class="text-category" [for]="locale + '-projects'">Sección Proyectos</label>
-      <textarea class="input-category" [id]="locale + '-projects'" formControlName="projectsSection"></textarea>
+      <div class="field">
+        <label class="field-label required" [for]="locale + '-summary'">Presentación del grupo</label>
+        <textarea class="field-control" [id]="locale + '-summary'" formControlName="summary"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label" [for]="locale + '-facilities'">Instalaciones y recursos</label>
+        <textarea class="field-control" [id]="locale + '-facilities'" formControlName="facilities"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label" [for]="locale + '-publications'">Sección Publicaciones</label>
+        <textarea
+          class="field-control"
+          [id]="locale + '-publications'"
+          formControlName="publicationsSection"
+        ></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label" [for]="locale + '-projects'">Sección Proyectos</label>
+        <textarea class="field-control" [id]="locale + '-projects'" formControlName="projectsSection"></textarea>
+      </div>
     </fieldset>
     }
   </form>

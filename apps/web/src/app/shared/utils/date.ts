@@ -39,3 +39,13 @@ export function dateLabel(value: string | null | undefined, format: string, loca
 export function toIsoDate(value: Date): string {
   return new Date(value).toLocaleDateString("sv");
 }
+
+/** The `YYYY-MM-DD` value a date input holds, or "" for no date or an invalid one. */
+export function dayValue(value: string | null | undefined): string {
+  const date = parseLocalDate(value);
+  return date ? toIsoDate(date) : "";
+}
+
+export function today(): string {
+  return toIsoDate(new Date());
+}

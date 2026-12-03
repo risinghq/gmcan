@@ -1,6 +1,6 @@
 import { FormArray, FormControl, FormGroup, Validators } from "@angular/forms";
 import { localeForm } from "@app/dashboard/forms/locale-form";
-import { parseLocalDate, toIsoDate } from "@app/shared/utils/date";
+import { dayValue } from "@app/shared/utils/date";
 import type {
   AdminPublication,
   AuthorCandidate,
@@ -24,7 +24,7 @@ export type AuthorRow = ReturnType<typeof authorRow>;
 
 export function publicationForm() {
   return new FormGroup({
-    publishedAt: new FormControl<Date | null>(null, Validators.required),
+    publishedAt: new FormControl("", { nonNullable: true, validators: Validators.required }),
     doi: optionalText(DoiSchema),
     url: optionalText(LinkSchema),
     journalId: new FormControl<number | null>(null),
@@ -81,7 +81,7 @@ export function loadPublication(
     );
   }
   form.patchValue({
-    publishedAt: parseLocalDate(item.publishedAt) ?? null,
+    publishedAt: dayValue(item.publishedAt),
     doi: item.doi ?? "",
     url: item.url ?? "",
     journalId: subtype.kindCode === "journal_article" ? subtype.journalArticle.journalId : null,
@@ -133,7 +133,7 @@ export function toPublicationWrite(
 ): PublicationWrite {
   if (!value.publishedAt) throw new Error("The publication has no date");
   return {
-    publishedAt: toIsoDate(value.publishedAt),
+    publishedAt: value.publishedAt,
     doi: value.doi.trim() || null,
     url: value.url.trim() || null,
     subtype: toSubtypeWrite(value, kind),

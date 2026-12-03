@@ -8,11 +8,9 @@
   (remove)="remove()"
 >
   @if (item(); as member) {
-  <div class="member-chip">
-    <app-publishability-chip [memberId]="member.id" [memberName]="member.firstName + ' ' + member.lastName" />
-  </div>
+  <app-publishability-chip [memberId]="member.id" [memberName]="member.firstName + ' ' + member.lastName" />
   }
-  <form [formGroup]="form" class="member-form">
+  <form [formGroup]="form" class="fields">
     <app-member-fields
       [form]="form.controls.profile"
       [photoUrl]="item()?.photoUrl ?? null"
@@ -20,68 +18,72 @@
       (photo)="image.set($event)"
     >
       <div class="field-row">
-        <div>
-          <div class="text-category required" id="member-type-label">Cargo</div>
-          <mat-form-field class="form-field">
-            <mat-select formControlName="memberTypeCode" aria-labelledby="member-type-label">
-              @for (type of lookup.memberTypes(); track type.code) {
-              <mat-option [value]="type.code">{{ type.nameSingular }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
+        <div class="field">
+          <label class="field-label required" for="member-type">Cargo</label>
+          <select id="member-type" class="field-control" formControlName="memberTypeCode">
+            <option [ngValue]="null" disabled>Elige un cargo</option>
+            @for (type of lookup.memberTypes(); track type.code) {
+            <option [ngValue]="type.code">{{ type.nameSingular }}</option>
+            }
+          </select>
         </div>
-        <div>
-          <label class="text-category required" for="member-dni">N° DNI / Pasaporte</label>
-          <input id="member-dni" formControlName="dni" class="input-category" />
+        <div class="field">
+          <label class="field-label required" for="member-dni">N° DNI / Pasaporte</label>
+          <input id="member-dni" formControlName="dni" class="field-control" />
         </div>
       </div>
-      @if (!item()) {
+      @if (!item()) { @let mismatch = form.controls.credentials.hasError("passwordMismatch") &&
+      form.controls.credentials.controls.confirmPassword.dirty;
       <div class="field-row" formGroupName="credentials">
-        <div>
-          <label class="text-category required" for="member-password">
-            Contraseña (mínimo {{ minPassword }} caracteres)
-          </label>
+        <div class="field">
+          <label class="field-label required" for="member-password">Contraseña</label>
           <input
             id="member-password"
             type="password"
             formControlName="password"
-            class="input-category"
+            class="field-control"
             autocomplete="new-password"
+            aria-describedby="member-password-hint"
           />
+          <p id="member-password-hint" class="field-hint">Mínimo {{ minPassword }} caracteres.</p>
         </div>
-        <div>
-          <label class="text-category required" for="member-confirm-password"> Repetir contraseña </label>
+        <div class="field">
+          <label class="field-label required" for="member-confirm-password">Repetir contraseña</label>
           <input
             id="member-confirm-password"
             type="password"
             formControlName="confirmPassword"
-            class="input-category"
+            class="field-control"
             autocomplete="new-password"
-            [class.invalid-error]="form.controls.credentials.hasError('passwordMismatch')"
+            [attr.aria-invalid]="mismatch"
+            [attr.aria-describedby]="mismatch ? 'member-confirm-error' : null"
           />
+          @if (mismatch) {
+          <p id="member-confirm-error" class="field-error">Las contraseñas no coinciden.</p>
+          }
         </div>
       </div>
       }
     </app-member-fields>
-    <fieldset class="choice">
-      <legend class="text-category">
-        ¿Coordinador? Tendrá acceso para manejar permisos de otros coordinadores, gestionar miembros y visualizar
-        analíticas
-      </legend>
-      <div class="boxed">
-        <input type="radio" id="coordNo" formControlName="roleCode" value="researcher" />
-        <label for="coordNo">No</label>
-        <input type="radio" id="coordYes" formControlName="roleCode" value="administrator" />
-        <label for="coordYes">Sí</label>
+    <fieldset class="field">
+      <legend class="field-label">¿Coordinador?</legend>
+      <p id="member-role-hint" class="field-hint">
+        Un coordinador maneja permisos de otros coordinadores, gestiona miembros y ve las analíticas.
+      </p>
+      <div class="choice-options">
+        <label class="check-option">
+          <input type="radio" formControlName="roleCode" value="researcher" aria-describedby="member-role-hint" />No
+        </label>
+        <label class="check-option">
+          <input type="radio" formControlName="roleCode" value="administrator" aria-describedby="member-role-hint" />Sí
+        </label>
       </div>
     </fieldset>
-    <fieldset class="choice">
-      <legend class="text-category">¿Miembro antiguo? (Ex-miembro)</legend>
-      <div class="boxed">
-        <input type="radio" id="formerNo" formControlName="isActive" [value]="1" />
-        <label for="formerNo">No</label>
-        <input type="radio" id="formerYes" formControlName="isActive" [value]="0" />
-        <label for="formerYes">Sí</label>
+    <fieldset class="field">
+      <legend class="field-label">¿Ex-miembro?</legend>
+      <div class="choice-options">
+        <label class="check-option"><input type="radio" formControlName="isActive" [value]="1" />No</label>
+        <label class="check-option"><input type="radio" formControlName="isActive" [value]="0" />Sí</label>
       </div>
     </fieldset>
   </form>

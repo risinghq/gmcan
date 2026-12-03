@@ -1,22 +1,20 @@
 <div class="form-page">
-  <div class="add-box">
-    <div class="form-head">
-      <a app-back-link [routerLink]="backUrl()">Volver</a>
-      <div class="obligatory-text">{{ note() }}</div>
-    </div>
-    <ng-content />
-    <div class="form-actions">
-      @if (deleteLabel(); as label) {
-        <button type="button" class="button button-danger" [disabled]="busy()" (click)="remove.emit()">
-          {{ label }}
-        </button>
-      }
-      <div class="form-submit">
-        <ng-content select="[formAction]" />
-        <button type="button" class="button" [disabled]="!canSave()" (click)="save.emit()">
-          {{ saveLabel() }}
-        </button>
-      </div>
+  <div class="form-head">
+    <a app-back-link [routerLink]="backUrl()">Volver</a>
+    <p class="required-note">{{ note() }}</p>
+  </div>
+  <ng-content />
+  <div class="form-actions">
+    @if (deleteLabel(); as label) {
+      <button type="button" class="button button-danger" [disabled]="busy()" (click)="remove.emit()">
+        {{ label }}
+      </button>
+    }
+    <div class="form-submit">
+      <ng-content select="[formAction]" />
+      <button type="button" class="button button-primary" [disabled]="!canSave()" (click)="save.emit()">
+        {{ saveLabel() }}
+      </button>
     </div>
   </div>
 </div>

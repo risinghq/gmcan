@@ -9,28 +9,31 @@
 >
   <form [formGroup]="form" class="fields">
     <div class="field-row">
-      <div>
-        <label class="text-category required" for="equipment-name"> Nombre del equipo </label>
-        <input id="equipment-name" class="input-category" formControlName="name" />
+      <div class="field">
+        <label class="field-label required" for="equipment-name">Nombre del equipo</label>
+        <input id="equipment-name" class="field-control" formControlName="name" />
       </div>
-      <div>
-        <label class="text-category" for="equipment-cpu">CPU</label>
-        <input id="equipment-cpu" class="input-category" formControlName="cpu" />
+      <div class="field">
+        <label class="field-label" for="equipment-cpu">CPU</label>
+        <input id="equipment-cpu" class="field-control" formControlName="cpu" />
       </div>
     </div>
     <div class="field-row">
-      <div>
-        <label class="text-category" for="equipment-ram">RAM</label>
-        <input id="equipment-ram" class="input-category" formControlName="ram" />
+      <div class="field">
+        <label class="field-label" for="equipment-ram">RAM</label>
+        <input id="equipment-ram" class="field-control" formControlName="ram" />
       </div>
-      <div>
-        <label class="text-category" for="equipment-gpu">GPU</label>
-        <input id="equipment-gpu" class="input-category" formControlName="gpu" />
+      <div class="field">
+        <label class="field-label" for="equipment-gpu">GPU</label>
+        <input id="equipment-gpu" class="field-control" formControlName="gpu" />
       </div>
     </div>
-    <div class="field-half">
-      <label class="text-category" for="equipment-storage">HD</label>
-      <input id="equipment-storage" class="input-category" formControlName="storage" />
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label" for="equipment-storage">Almacenamiento</label>
+        <input id="equipment-storage" class="field-control" formControlName="storage" />
+      </div>
+      <div></div>
     </div>
   </form>
 </app-content-form>

@@ -1,12 +1,8 @@
 import { ChangeDetectionStrategy, Component, type OnInit, computed, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule, Validators } from "@angular/forms";
-import { MatOption, provideNativeDateAdapter } from "@angular/material/core";
-import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular/material/datepicker";
 import { MatDialog } from "@angular/material/dialog";
-import { MatFormField, MatSuffix } from "@angular/material/form-field";
-import { MatInput } from "@angular/material/input";
-import { MatSelect } from "@angular/material/select";
+import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
@@ -28,19 +24,7 @@ import { isOngoing, projectListUrl, projectStatusOf } from "./project-status";
 
 @Component({
   selector: "app-project-page",
-  imports: [
-    ReactiveFormsModule,
-    ContentFormComponent,
-    MatFormField,
-    MatInput,
-    MatSuffix,
-    MatDatepicker,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatSelect,
-    MatOption,
-  ],
-  providers: [provideNativeDateAdapter()],
+  imports: [ReactiveFormsModule, ContentFormComponent, CheckGroupComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["../forms/content-form.scss", "./project.page.scss"],
   templateUrl: "./project.page.html",
@@ -60,8 +44,10 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
   readonly name = personName;
   readonly fundingSources = computed(() => this.lookup.fundingSources());
   readonly currencies = computed(() => this.lookup.currencies());
-  readonly sortedMembers = computed(() =>
-    this.members().toSorted((a, b) => personName(a).localeCompare(personName(b))),
+  readonly memberOptions = computed(() =>
+    this.members()
+      .map((member) => ({ id: member.id, name: personName(member) }))
+      .toSorted((a, b) => a.name.localeCompare(b.name)),
   );
   readonly form = projectForm();
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {

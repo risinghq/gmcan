@@ -1,11 +1,10 @@
 .form-page {
+  max-width: 960px;
   padding: 32px;
-}
 
-.add-box {
-  padding: 24px;
-  border-radius: 4px;
-  background-color: #ffffff;
+  @media (max-width: 720px) {
+    padding: 24px 16px;
+  }
 }
 
 .form-head {
@@ -16,20 +15,20 @@
 }
 
 .locale-section {
-  margin-block: 24px;
+  margin-top: 12px;
 }
 
 .readonly-fields {
-  margin: 0 0 8px;
+  margin: 0;
 }
 
 .field-value {
   display: flex;
   align-items: center;
-  min-height: 42px;
-  margin: 0 0 8px;
+  min-height: 44px;
+  margin: 0;
   font-size: 16px;
-  color: #30393a;
+  color: var(--ink);
 }
 
 .field-action {
@@ -40,8 +39,7 @@
   font: inherit;
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.3px;
-  color: var(--green);
+  color: var(--green-dark);
   cursor: pointer;
 
   &:hover,
@@ -50,19 +48,23 @@
   }
 }
 
-.obligatory-text {
+.required-note {
   margin-left: auto;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14px;
+  color: var(--text-3);
 
   &::before {
-    content: "(*) ";
+    content: "* ";
     color: var(--error);
   }
 }
 
 .form-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
 }
 
 .form-submit {
@@ -71,15 +73,10 @@
   margin-left: auto;
 }
 
-.list-label,
-.list-add {
-  margin-bottom: 12px;
-}
-
 .list-item {
   display: flex;
+  align-items: flex-start;
   gap: 16px;
-  margin-bottom: 12px;
 
   > legend {
     margin-bottom: 12px;
@@ -89,4 +86,12 @@
   > .list-item-fields {
     flex: 1;
   }
+
+  > .field-action {
+    margin-top: 10px;
+  }
+}
+
+.list-add {
+  align-self: flex-start;
 }
