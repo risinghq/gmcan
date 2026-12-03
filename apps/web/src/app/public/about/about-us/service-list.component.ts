@@ -5,7 +5,7 @@ import type { AboutService } from "@gmcan/contracts/public";
   selector: "app-service-list",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h2 i18n>Servicios</h2>
+    <h2><span class="lead-in" i18n>¿Qué ofrecemos?</span>&ngsp;<ng-container i18n>Servicios</ng-container></h2>
     <p class="lead">{{ lead() }}</p>
     <ul>
       @for (service of services(); track $index) {

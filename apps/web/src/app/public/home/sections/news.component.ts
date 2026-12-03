@@ -9,7 +9,7 @@ import { HomeSectionComponent } from "./home-section.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HomeSectionComponent, RouterLink],
   template: `
-    <app-home-section i18n-heading heading="Noticias" headingId="home-news">
+    <app-home-section i18n-heading i18n-lead lead="Conoce nuestras" heading="últimas noticias" headingId="home-news">
       <a sectionLinks class="action-link" routerLink="/news" i18n>Todas las noticias ({{ total() }})</a>
       <ul>
         @for (item of items(); track item.slug) {

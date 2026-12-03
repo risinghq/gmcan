@@ -86,15 +86,15 @@ describe("HomePage", () => {
 
   it("orders the sections from the group's work to its news", async () => {
     const page = await open(home);
-    const headings = [...page.querySelectorAll("h1, h2")].map((h) => h.textContent?.trim());
+    const headings = [...page.querySelectorAll("h1, h2")].map((h) => h.textContent?.replace(/\s+/g, " ").trim());
 
     expect(headings).toEqual([
       "Métodos computacionales aplicados a nanomateriales",
-      "Líneas de investigación",
-      "Métodos de simulación",
-      "Publicaciones y proyectos recientes",
-      "Tesis, colaboraciones y servicios",
-      "Noticias",
+      "Conoce nuestras líneas de investigación",
+      "Conoce nuestros métodos de simulación",
+      "Conoce nuestras publicaciones y proyectos recientes",
+      "¿Estás interesado en hacer investigación con nosotros? Tesis, colaboraciones y servicios",
+      "Conoce nuestras últimas noticias",
     ]);
   });
 

@@ -6,7 +6,12 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
   template: `
     <section [attr.aria-labelledby]="headingId()">
       <div class="head">
-        <h2 [id]="headingId()">{{ heading() }}</h2>
+        <h2 [id]="headingId()">
+          @if (lead(); as lead) {
+            <span class="lead-in" [class.accent]="leadTone() === 'accent'">{{ lead }}</span>&ngsp;
+          }
+          {{ heading() }}
+        </h2>
         <ng-content select="[sectionLinks]" />
       </div>
       <ng-content />
@@ -47,4 +52,6 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 export class HomeSectionComponent {
   readonly heading = input.required<string>();
   readonly headingId = input.required<string>();
+  readonly lead = input<string>();
+  readonly leadTone = input<"muted" | "accent">("muted");
 }

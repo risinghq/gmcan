@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
   selector: "app-objective-list",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h2 i18n>Objetivos</h2>
+    <h2><span class="lead-in" i18n>¿Qué hacemos?</span>&ngsp;<ng-container i18n>Nuestros objetivos</ng-container></h2>
     <ol>
       @for (objective of objectives(); track $index) {
         <li>

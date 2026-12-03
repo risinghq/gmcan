@@ -1,4 +1,10 @@
-<app-home-section i18n-heading heading="Líneas de investigación" headingId="home-lines">
+<app-home-section
+  i18n-heading
+  i18n-lead
+  lead="Conoce nuestras"
+  heading="líneas de investigación"
+  headingId="home-lines"
+>
   <ul class="card-grid">
     @for (line of lines(); track line.id) {
       <li class="surface-card">
