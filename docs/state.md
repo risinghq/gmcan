@@ -95,4 +95,5 @@ slot. A slot column names only assets whose `deletedAt` is `null`.
 | served to retired | holders of `content.write` | `PUT /admin/assets`, `putAsset`, for the asset the upload replaces                |
 | served to retired | holders of `content.write` | `DELETE /admin/assets`, `deleteCurrentAsset`, for the current asset of a slot     |
 
-No code removes an asset row or its file, and no job purges retired assets.
+No code removes an asset row. The hourly job deletes a retired asset's file 30
+days after `deletedAt` ([Bucket purge](assets.md#bucket-purge)).

@@ -99,7 +99,18 @@ A download is named for the file as it was uploaded, in `filename*` with a
 quoted ASCII fallback. Assets stored before names were kept download as
 `<id>.<ext>`. The bucket key never leaves the API.
 
-## Orphan files
+## Bucket purge
 
-Nothing reconciles the bucket with the `asset` table. An object that no row
-references stays in the bucket. `wrangler r2 object delete` removes it.
+The hourly scheduled run ([deploy](deploy.md#scheduled-work)) lists the bucket
+and deletes two kinds of object
+([`services/assets/purge.ts`](../apps/api/services/assets/purge.ts)):
+
+| Object                       | Deleted when                    |
+| ---------------------------- | ------------------------------- |
+| No `asset` row names its key | it was uploaded over a day ago  |
+| Its asset is retired         | `deletedAt` is over 30 days ago |
+
+The day of grace covers an upload, which puts the file before its row commits.
+Until the purge runs, a retired asset's file can be restored by pointing its
+slot back at the row and clearing `deletedAt`. The asset rows stay, because
+`asset_audit` references them.

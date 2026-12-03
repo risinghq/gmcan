@@ -115,7 +115,9 @@ minute ([caching](caching.md)).
 `gmcan-api` runs hourly at `17 * * * *`. Each run deletes expired sessions
 ([`sweepExpiredSessions`](../apps/api/services/session.ts)) and expired password
 reset tokens
-([`sweepExpiredResets`](../apps/api/services/account/password-reset.ts)).
+([`sweepExpiredResets`](../apps/api/services/account/password-reset.ts)), and
+purges the bucket ([`purgeBucket`](../apps/api/services/assets/purge.ts),
+[Bucket purge](assets.md#bucket-purge)).
 
 ## Reset the sample data
 
