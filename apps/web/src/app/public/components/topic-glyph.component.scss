@@ -64,3 +64,117 @@ svg {
   stroke: var(--ink);
   stroke-width: 1.75;
 }
+
+$ease: cubic-bezier(0.65, 0, 0.35, 1);
+$stagger: 120ms;
+
+g > *,
+.nucleus {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.line-stroke > path {
+  transform-origin: center bottom;
+}
+
+g > .spin {
+  transform-origin: left bottom;
+}
+
+@mixin motion($selector, $keyframes, $duration, $delay: 0s) {
+  :host(.entering) #{$selector} {
+    animation: $keyframes $duration $ease $delay both;
+  }
+
+  :host-context(.surface-card:hover) #{$selector},
+  :host-context(.surface-card:focus-within) #{$selector} {
+    animation: $keyframes $duration $ease $delay infinite both;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes settle {
+  50% {
+    transform: scale(0.88);
+  }
+}
+
+@keyframes lift {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes tilt {
+  30% {
+    transform: rotate(-16deg);
+  }
+
+  70% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes drift-up {
+  50% {
+    transform: translate(4px, -2px);
+  }
+}
+
+@keyframes drift-down {
+  50% {
+    transform: translate(3px, 2px);
+  }
+}
+
+@keyframes fade {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes precess {
+  50% {
+    transform: scaleX(-1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @include motion(".paper > circle.solid", pulse, 1.2s);
+
+  @for $i from 1 through 6 {
+    @include motion(".paper > circle:nth-child(#{$i})", settle, 1.2s, $i * 60ms);
+  }
+
+  @include motion("polygon.solid", lift, 1.2s);
+
+  @for $i from 1 through 3 {
+    @include motion(".line-stroke > path:nth-child(#{$i})", tilt, 1.4s, ($i - 1) * $stagger);
+  }
+
+  @include motion(".atom > circle:nth-child(-n + 2)", drift-up, 1.6s);
+  @include motion(".atom > circle:nth-child(3)", drift-down, 1.6s);
+  @include motion(".velocity > path", fade, 1.6s);
+
+  @for $i from 1 through 3 {
+    @include motion(".shell > ellipse:nth-child(#{4 - $i})", breathe, 1.6s, ($i - 1) * $stagger);
+  }
+
+  @include motion(".lattice > circle:nth-child(3n)", settle, 1.2s);
+  @include motion(".lattice > circle:nth-child(3n + 1)", settle, 1.2s, $stagger);
+  @include motion(".lattice > circle:nth-child(3n + 2)", settle, 1.2s, 2 * $stagger);
+
+  @include motion("g > .spin", precess, 2s);
+}
