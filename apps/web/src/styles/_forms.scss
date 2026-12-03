@@ -1,0 +1,150 @@
+// Form fields shared by the dashboard, auth and public forms.
+
+.fields {
+  margin: 24px 0 32px;
+}
+
+.field-row {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 8px;
+
+  > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  > .field-media {
+    flex: none;
+  }
+}
+
+.field-half {
+  width: calc(50% - 16px);
+}
+
+.field-block {
+  margin-top: 16px;
+}
+
+.text-category {
+  display: block;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 0.2px;
+  color: #30393a;
+  margin-bottom: 8px;
+}
+
+.required::after {
+  content: " *";
+  color: var(--error);
+}
+
+.locale-title {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.input-category {
+  width: 100%;
+  padding: 11px 16px;
+  border: none;
+  margin-bottom: 8px;
+  line-height: 1;
+  background-color: #f4f5f4;
+}
+
+textarea.input-category {
+  display: block;
+  min-height: calc(3lh + 22px);
+  max-height: calc(16lh + 22px);
+  line-height: 1.4;
+  field-sizing: content;
+  resize: vertical;
+}
+
+.invalid-error {
+  border: 1px solid #a00000;
+}
+
+.form-field {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+
+  .text-category {
+    margin-bottom: 0;
+  }
+}
+
+.field-count {
+  font-size: 13px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.field-control {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  font:
+    400 16px "IBM Plex Sans",
+    sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+
+  &[aria-invalid="true"] {
+    padding: 0 11px;
+    border: 2px solid var(--error);
+  }
+}
+
+textarea.field-control {
+  height: auto;
+  min-height: calc(5lh + 22px);
+  padding: 10px 12px;
+  line-height: 1.5;
+  resize: vertical;
+
+  &[aria-invalid="true"] {
+    padding: 9px 11px;
+  }
+}
+
+.field-error {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--error);
+}

@@ -3,8 +3,10 @@
 // that lost its last user is deleted instead of lingering and colliding with a new one.
 import { Glob } from "bun";
 
-const web = new URL("../apps/web/src/", import.meta.url).pathname;
-const SELECTOR_LINE = /^(?!@(?:use|include|import|forward))[^;]*[{,]$/;
+const app = new URL("../apps/web/", import.meta.url).pathname;
+const web = `${app}src/`;
+const sass = await import(Bun.resolveSync("sass", app));
+const RULE_SELECTOR = /([^{};]+)\{/g;
 const SELECTOR_CLASS = /\.(-?[a-zA-Z_][\w-]*)/g;
 // A quoted string made only of class-like words: a class attribute, a routerLinkActive or panelClass value.
 const CLASS_LIST = /["'`]\s*([\w-]+(?:\s+[\w-]+)*)\s*["'`]/g;
@@ -12,13 +14,12 @@ const CLASS_BINDING = /\bclass\.([\w-]+)/g;
 // Classes that a library renders into the DOM: Angular Material and CDK, ngx-editor and ngb-pagination.
 const LIBRARY = /^(mat|mdc|cdk)-|^(ProseMirror|pagination|page-item|page-link)$/;
 
-function globalClasses(sheet: string): Set<string> {
+function globalClasses(): Set<string> {
+  const options = { loadPaths: [`${app}node_modules`], logger: sass.Logger.silent };
+  const { css } = sass.compile(`${web}styles.scss`, options);
   const classes = new Set<string>();
-  const source = sheet.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
-  for (const line of source.split("\n")) {
-    if (!SELECTOR_LINE.test(line.trim())) continue;
-    for (const m of line.matchAll(SELECTOR_CLASS)) if (!LIBRARY.test(m[1])) classes.add(m[1]);
-  }
+  for (const rule of css.matchAll(RULE_SELECTOR))
+    for (const m of rule[1].matchAll(SELECTOR_CLASS)) if (!LIBRARY.test(m[1])) classes.add(m[1]);
   return classes;
 }
 
@@ -33,8 +34,8 @@ async function namedClasses(): Promise<Set<string>> {
   return names;
 }
 
-const defined = globalClasses(await Bun.file(`${web}styles.scss`).text());
+const defined = globalClasses();
 const named = await namedClasses();
 const unused = [...defined].filter((name) => !named.has(name)).toSorted();
-for (const name of unused) console.error(`styles.scss: class "${name}" is used by no template`);
+for (const name of unused) console.error(`global styles: class "${name}" is used by no template`);
 process.exit(unused.length ? 1 : 0);

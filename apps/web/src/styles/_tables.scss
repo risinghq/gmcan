@@ -1,0 +1,33 @@
+// Data tables in the dashboard lists.
+
+.mat-mdc-table th {
+  font-size: 14px;
+  color: #000000;
+}
+
+.mat-mdc-cell {
+  padding-block: 12px;
+}
+
+.clickable-row {
+  cursor: pointer;
+}
+
+.clickable-row:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.doi-link {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--text-3);
+  text-decoration: underline;
+}
+
+.doi-link:hover {
+  color: #000000;
+}

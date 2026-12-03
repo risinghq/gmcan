@@ -1,0 +1,70 @@
+// Overrides for Angular Material components the app renders.
+
+mat-sidenav-container {
+  height: 100%;
+}
+
+.mat-drawer-container {
+  background: unset;
+}
+
+.section-menu {
+  min-width: 240px;
+  border-radius: var(--radius);
+
+  .mat-mdc-menu-item {
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 15px;
+  }
+
+  .mat-mdc-menu-item.active {
+    color: var(--green-dark);
+    font-weight: 600;
+  }
+}
+
+mat-spinner {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.mat-mdc-snack-bar-container.below-toolbar {
+  margin: 72px 32px 8px 8px;
+}
+
+.mat-mdc-tab.mdc-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  min-height: 48px;
+  padding: 8px;
+
+  .mdc-tab__text-label {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+}
+
+.title-mat {
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1.1;
+  letter-spacing: 0.3px;
+  color: #000000;
+}
+
+.mat-text-dialog {
+  margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: normal;
+  line-height: 1.25;
+  letter-spacing: 0.3px;
+  color: #30393a;
+}
+
+.mat-dialog-justify {
+  justify-content: space-between;
+  gap: 24px;
+}
