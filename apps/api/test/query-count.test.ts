@@ -4,6 +4,7 @@ import { app } from "../app.js";
 import { db, queryInChunks } from "../db/client.js";
 import { listAdminMembers, searchAuthorPool } from "../services/member/queries.js";
 import { createNews } from "../services/news/commands.js";
+import { seedMember } from "./factories.js";
 import { countQueries } from "./query-counter.js";
 
 async function insertAsset(owner: { table: "member" | "news"; id: number }) {
@@ -36,27 +37,7 @@ async function clear() {
 async function seed(rows: number) {
   await clear();
   for (let i = 0; i < rows; i++) {
-    const member = await db
-      .insertInto("member")
-      .values({
-        dni: `5000${String(i).padStart(4, "0")}`,
-        slug: `m-${i}`,
-        email: `member${i}@example.test`,
-        passwordHash: "x",
-        firstName: "Ana",
-        lastName: `Torres${i}`,
-        maternalName: null,
-        birthDate: null,
-        isActive: 1,
-        roleCode: "researcher",
-        memberTypeCode: "researcher",
-        prefixCode: null,
-        genderCode: null,
-        createdAt: "2026-01-01",
-        updatedAt: "2026-01-01",
-      })
-      .executeTakeFirstOrThrow();
-    const memberId = Number(member.insertId);
+    const memberId = await seedMember({ email: `member${i}@example.test`, firstName: "Ana", lastName: `Torres${i}` });
     await db
       .insertInto("member_translation")
       .values([

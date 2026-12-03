@@ -8,7 +8,7 @@ import { app } from "../app.js";
 import { db } from "../db/client.js";
 import { onError } from "../middleware/error.js";
 import { createNews } from "../services/news/commands.js";
-import { storedPasswordHash } from "./fixtures.js";
+import { seedMember } from "./factories.js";
 
 const EMAIL = "ana.torres@example.test";
 const PASSWORD = "correct horse battery";
@@ -20,27 +20,7 @@ async function insertMember(roleCode: "administrator" | "researcher") {
   await db.deleteFrom("news").execute();
   await db.deleteFrom("asset").execute();
   await db.deleteFrom("member").execute();
-  const result = await db
-    .insertInto("member")
-    .values({
-      dni: "20000001",
-      slug: "m-20000001",
-      email: EMAIL,
-      passwordHash: await storedPasswordHash(PASSWORD),
-      firstName: "Ana",
-      lastName: "Torres",
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode,
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .executeTakeFirstOrThrow();
-  memberId = Number(result.insertId);
+  memberId = await seedMember({ email: EMAIL, password: PASSWORD, roleCode });
 }
 
 async function cookieFor(roleCode: "administrator" | "researcher") {

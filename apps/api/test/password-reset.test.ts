@@ -10,7 +10,7 @@ import type { Mail, Mailer } from "../lib/mail.js";
 import { onError } from "../middleware/error.js";
 import { emailRoutes } from "../routes/public/operational/email.js";
 import { findMemberByResetToken, issueResetToken, sweepExpiredResets } from "../services/account/password-reset.js";
-import { storedPasswordHash } from "./fixtures.js";
+import { seedMember } from "./factories.js";
 
 const EMAIL = "ana.torres@example.test";
 const PASSWORD = "correct horse battery";
@@ -18,36 +18,12 @@ const NEW_PASSWORD = "a brand new password";
 
 let memberId = 0;
 
-async function insertMember(dni: string, email: string) {
-  const result = await db
-    .insertInto("member")
-    .values({
-      dni,
-      slug: `m-${dni}`,
-      email,
-      passwordHash: await storedPasswordHash(PASSWORD),
-      firstName: "Ana",
-      lastName: "Torres",
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode: "researcher",
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .executeTakeFirstOrThrow();
-  return Number(result.insertId);
-}
-
 beforeEach(async () => {
   await db.deleteFrom("session").execute();
   await db.deleteFrom("news").execute();
   await db.deleteFrom("asset").execute();
   await db.deleteFrom("member").execute();
-  memberId = await insertMember("20000001", EMAIL);
+  memberId = await seedMember({ email: EMAIL, password: PASSWORD });
 });
 
 function post(path: string, body: object, headers: Record<string, string> = {}) {
@@ -89,7 +65,7 @@ describe("reset token", () => {
   });
 
   test("the sweep removes expired tokens and keeps live ones", async () => {
-    const other = await insertMember("20000002", "other@example.test");
+    const other = await seedMember({ email: "other@example.test", password: PASSWORD });
     await issueResetToken(memberId, new Date(Date.now() - 25 * 60 * 60 * 1000));
     const live = await issueResetToken(other);
     await sweepExpiredResets();
@@ -130,7 +106,7 @@ describe("confirming a reset", () => {
   });
 
   test("leaves other members' sessions and passwords alone", async () => {
-    const other = await insertMember("20000002", "other@example.test");
+    const other = await seedMember({ email: "other@example.test", password: PASSWORD });
     await db
       .insertInto("session")
       .values({

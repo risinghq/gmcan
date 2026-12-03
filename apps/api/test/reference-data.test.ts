@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { storedPasswordHash } from "./fixtures.js";
+import { seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "refs.admin@example.test";
@@ -10,29 +10,6 @@ const RESEARCHER = "refs.researcher@example.test";
 
 let admin = "";
 let researcher = "";
-
-async function insertMember(dni: string, email: string, roleCode: "administrator" | "researcher") {
-  await db
-    .insertInto("member")
-    .values({
-      dni,
-      slug: `m-${dni}`,
-      email,
-      passwordHash: await storedPasswordHash(PASSWORD),
-      firstName: "Test",
-      lastName: "Member",
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode,
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .execute();
-}
 
 function send(method: string, path: string, body?: unknown, cookie?: string) {
   return app.request(path, {
@@ -42,17 +19,11 @@ function send(method: string, path: string, body?: unknown, cookie?: string) {
   });
 }
 
-async function signIn(email: string) {
-  const res = await send("POST", "/admin/auth/login", { email, password: PASSWORD });
-  expect(res.status).toBe(200);
-  return res.headers.get("set-cookie")!.split(";")[0]!;
-}
-
 beforeAll(async () => {
-  await insertMember("40000001", ADMIN, "administrator");
-  await insertMember("40000002", RESEARCHER, "researcher");
-  admin = await signIn(ADMIN);
-  researcher = await signIn(RESEARCHER);
+  await seedMember({ email: ADMIN, password: PASSWORD, roleCode: "administrator" });
+  await seedMember({ email: RESEARCHER, password: PASSWORD });
+  admin = await signIn(ADMIN, PASSWORD);
+  researcher = await signIn(RESEARCHER, PASSWORD);
 });
 
 /** An article that cites the journal, which holds a restrict reference to it. */

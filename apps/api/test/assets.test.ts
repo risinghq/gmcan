@@ -5,7 +5,7 @@ import { env } from "cloudflare:workers";
 import { app } from "../app.js";
 import { db } from "../db/client.js";
 import { deleteCurrentAsset, putAsset } from "../services/assets/service.js";
-import { createNews } from "../services/news/commands.js";
+import { seedAsset, seedMember, seedNews } from "./factories.js";
 
 let newsId = 0;
 let assetId = 0;
@@ -15,46 +15,8 @@ beforeEach(async () => {
   await db.deleteFrom("asset").execute();
   await db.deleteFrom("member").execute();
 
-  const member = await db
-    .insertInto("member")
-    .values({
-      dni: "30000001",
-      slug: "m-30000001",
-      email: "owner@example.test",
-      passwordHash: "x",
-      firstName: "Owner",
-      lastName: "Test",
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode: "researcher",
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .executeTakeFirstOrThrow();
-  newsId = await createNews({
-    statusCode: "published",
-    authorId: Number(member.insertId),
-    newsKindCode: "general",
-    translations: { es: { title: "t", summary: "s", body: "b" }, en: { title: "t", summary: "s", body: "b" } },
-  });
-
-  const asset = await db
-    .insertInto("asset")
-    .values({
-      storageKey: "test/photo.png",
-      mimeDetected: "image/png",
-      ext: "png",
-      sizeBytes: 1,
-      sha256: "0",
-      createdAt: "2026-01-01",
-      deletedAt: null,
-    })
-    .executeTakeFirstOrThrow();
-  assetId = Number(asset.insertId);
+  newsId = await seedNews({ authorId: await seedMember() });
+  assetId = await seedAsset({ storageKey: "test/photo.png" });
   await db.updateTable("news").set({ photoAssetId: assetId }).where("id", "=", newsId).execute();
 });
 

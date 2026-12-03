@@ -5,7 +5,7 @@ import type { PublicResearch, PublicSoftware } from "@gmcan/contracts/public";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { storedPasswordHash } from "./fixtures.js";
+import { seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "research.admin@example.test";
@@ -103,43 +103,9 @@ function createProject(code: string, researchLineId: number, endDate: string | n
   }).then(created);
 }
 
-async function insertMember(dni: string, email: string, roleCode: "administrator" | "researcher") {
-  const member = await db
-    .insertInto("member")
-    .values({
-      dni,
-      slug: `m-${dni}`,
-      email,
-      passwordHash: await storedPasswordHash(PASSWORD),
-      firstName: "Research",
-      lastName: roleCode,
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode,
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: SEEDED_AT,
-      updatedAt: SEEDED_AT,
-    })
-    .executeTakeFirstOrThrow();
-  return Number(member.insertId);
-}
-
-async function login(email: string) {
-  const res = await app.request("/admin/auth/login", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email, password: PASSWORD }),
-  });
-  expect(res.status).toBe(200);
-  return res.headers.get("set-cookie")!.split(";")[0]!;
-}
-
 beforeAll(async () => {
-  adminId = await insertMember("40000301", ADMIN, "administrator");
-  await insertMember("40000302", RESEARCHER, "researcher");
+  adminId = await seedMember({ email: ADMIN, password: PASSWORD, roleCode: "administrator" });
+  await seedMember({ email: RESEARCHER, password: PASSWORD });
   const group = await db
     .insertInto("research_group")
     .values({
@@ -157,8 +123,8 @@ beforeAll(async () => {
   const event = await db.insertInto("event").defaultValues().executeTakeFirstOrThrow();
   eventId = Number(event.insertId);
 
-  admin = await login(ADMIN);
-  researcher = await login(RESEARCHER);
+  admin = await signIn(ADMIN, PASSWORD);
+  researcher = await signIn(RESEARCHER, PASSWORD);
 });
 
 describe("research", () => {

@@ -7,35 +7,12 @@ import { sweepExpiredSessions } from "../middleware/session.js";
 import { createNews, deleteNews, updateNews } from "../services/news/commands.js";
 import { listAdminNews, listPublicNews } from "../services/news/queries.js";
 import { globalSearch } from "../services/search.js";
+import { seedMember } from "./factories.js";
 
 type NewsInput = Parameters<typeof createNews>[0];
 
 const ids: Record<"nano" | "time" | "congress", number> = { nano: 0, time: 0, congress: 0 };
 const members: Record<"roberto" | "ana" | "lucia", number> = { roberto: 0, ana: 0, lucia: 0 };
-
-async function insertMember(dni: string, firstName: string, lastName: string, maternalName: string | null) {
-  const result = await db
-    .insertInto("member")
-    .values({
-      dni,
-      slug: `m-${dni}`,
-      email: `${dni}@example.test`,
-      passwordHash: "x",
-      firstName,
-      lastName,
-      maternalName,
-      birthDate: null,
-      isActive: 1,
-      roleCode: "researcher",
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .executeTakeFirstOrThrow();
-  return Number(result.insertId);
-}
 
 function nanoInput(): NewsInput {
   return {
@@ -60,9 +37,9 @@ async function seedNews() {
     .where("locale", "=", "es")
     .execute();
 
-  members.roberto = await insertMember("10000001", "Roberto", "Sánchez", "Quispe");
-  members.ana = await insertMember("10000002", "Ana", "Torres", null);
-  members.lucia = await insertMember("10000003", "Lucía", "Mendoza", "Paredes");
+  members.roberto = await seedMember({ firstName: "Roberto", lastName: "Sánchez", maternalName: "Quispe" });
+  members.ana = await seedMember({ firstName: "Ana", lastName: "Torres" });
+  members.lucia = await seedMember({ firstName: "Lucía", lastName: "Mendoza", maternalName: "Paredes" });
 
   ids.nano = await createNews(nanoInput());
   ids.time = await createNews({

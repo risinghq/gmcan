@@ -4,7 +4,7 @@ import type { AdminPublication, AdminResearchLine, PublicationWrite } from "@gmc
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { storedPasswordHash } from "./fixtures.js";
+import { seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "create.admin@example.test";
@@ -64,26 +64,7 @@ function researchLineBody(lineGroupId: number) {
 }
 
 beforeAll(async () => {
-  await db
-    .insertInto("member")
-    .values({
-      dni: "40000101",
-      slug: "m-40000101",
-      email: ADMIN,
-      passwordHash: await storedPasswordHash(PASSWORD),
-      firstName: "Create",
-      lastName: "Admin",
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode: "administrator",
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: SEEDED_AT,
-      updatedAt: SEEDED_AT,
-    })
-    .execute();
+  await seedMember({ email: ADMIN, password: PASSWORD, roleCode: "administrator" });
   const group = await db
     .insertInto("research_group")
     .values({
@@ -101,13 +82,7 @@ beforeAll(async () => {
   const event = await db.insertInto("event").defaultValues().executeTakeFirstOrThrow();
   eventId = Number(event.insertId);
 
-  const login = await app.request("/admin/auth/login", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: ADMIN, password: PASSWORD }),
-  });
-  expect(login.status).toBe(200);
-  admin = login.headers.get("set-cookie")!.split(";")[0]!;
+  admin = await signIn(ADMIN, PASSWORD);
 });
 
 describe("admin create", () => {

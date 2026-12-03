@@ -9,11 +9,10 @@ import {
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { storedPasswordHash } from "./fixtures.js";
+import { seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "news.admin@example.test";
-const SEEDED_AT = "2026-01-01T00:00:00.000Z";
 
 let admin = "";
 let authorId = 0;
@@ -71,35 +70,8 @@ async function read(id: number): Promise<AdminNews> {
 }
 
 beforeAll(async () => {
-  const member = await db
-    .insertInto("member")
-    .values({
-      dni: "40000501",
-      slug: "m-40000501",
-      email: ADMIN,
-      passwordHash: await storedPasswordHash(PASSWORD),
-      firstName: "News",
-      lastName: "Admin",
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode: "administrator",
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: SEEDED_AT,
-      updatedAt: SEEDED_AT,
-    })
-    .executeTakeFirstOrThrow();
-  authorId = Number(member.insertId);
-
-  const login = await app.request("/admin/auth/login", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: ADMIN, password: PASSWORD }),
-  });
-  expect(login.status).toBe(200);
-  admin = login.headers.get("set-cookie")!.split(";")[0]!;
+  authorId = await seedMember({ email: ADMIN, password: PASSWORD, roleCode: "administrator" });
+  admin = await signIn(ADMIN, PASSWORD);
 });
 
 describe("admin news", () => {
