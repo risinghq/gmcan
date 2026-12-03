@@ -75,7 +75,11 @@ with no photo gets a `null` photo URL, and the site draws their initials.
 | Endpoint                       | Response                                                            |
 | ------------------------------ | ------------------------------------------------------------------- |
 | `GET /api/assets/:id`          | The file, with `Cache-Control: public, max-age=31536000, immutable` |
-| `GET /api/assets/:id/download` | The file with `Content-Disposition: attachment`                     |
+| `GET /api/assets/:id/download` | The file as an attachment named for the uploaded file               |
+
+A download is named for the file as it was uploaded, in `filename*` with a
+quoted ASCII fallback. Assets stored before names were kept download as
+`<id>.<ext>`. The bucket key never leaves the API.
 
 ## Orphan files
 

@@ -92,8 +92,20 @@ test("an asset is served cached inline and as a named attachment on download", a
   expect(new Uint8Array(await inline.arrayBuffer())).toEqual(new Uint8Array([7, 8, 9]));
 
   const download = await app.request(`/api/assets/${assetId}/download`);
-  expect(download.headers.get("Content-Disposition")).toBe('attachment; filename="test/photo.png"');
+  expect(download.headers.get("Content-Disposition")).toBe(
+    `attachment; filename="${assetId}.png"; filename*=UTF-8''${assetId}.png`,
+  );
   expect(download.headers.get("Cache-Control")).not.toContain("immutable");
+});
+
+test("a download carries the name the file was uploaded with", async () => {
+  const file = new File([new Uint8Array([1, 2])], "C:\\fotos\\Año nuevo (1).png", { type: "image/png" });
+  await putAsset({ ownerType: "news", ownerId: newsId, slot: "photo", file, actorId: null });
+
+  const download = await app.request(`/api/assets/${await newsPhotoAssetId()}/download`);
+  expect(download.headers.get("Content-Disposition")).toBe(
+    "attachment; filename=\"A_o nuevo (1).png\"; filename*=UTF-8''A%C3%B1o%20nuevo%20%281%29.png",
+  );
 });
 
 test("a retired asset is not served", async () => {

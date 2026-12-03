@@ -2,9 +2,9 @@ import type { Compilable } from "kysely";
 
 import { atomic, db, lastInsertId } from "../../db/client.js";
 import { invalidRequest, notFound } from "../../lib/errors/app-error.js";
-import { extensionOf, normalizeAssetKey, saveUploadedFile, sha256Buffer } from "../../lib/upload.js";
+import { baseName, extensionOf, normalizeAssetKey, saveUploadedFile, sha256Buffer } from "../../lib/upload.js";
 import { getSlotAssetId, requireSlot, setSlotAsset } from "./repo.js";
-import type { AssetDeleteRequest, AssetWriteRequest } from "./types.js";
+import type { AssetDeleteRequest, AssetWriteRequest, LiveAsset } from "./types.js";
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -30,6 +30,7 @@ export async function putAsset(input: AssetWriteRequest): Promise<void> {
       storageKey,
       mimeDetected: input.file.type || "application/octet-stream",
       ext: extensionOf(input.file.name),
+      fileName: baseName(input.file.name),
       sizeBytes: buffer.byteLength,
       sha256: sha256Buffer(buffer),
       createdAt: nowIso(),
@@ -62,10 +63,10 @@ export async function deleteCurrentAsset(input: AssetDeleteRequest): Promise<voi
   ]);
 }
 
-export async function liveAssetKey(assetId: number): Promise<string> {
+export async function liveAsset(assetId: number): Promise<LiveAsset> {
   const row = await db
     .selectFrom("asset")
-    .select("storageKey")
+    .select(["storageKey", "fileName", "ext"])
     .where("id", "=", assetId)
     .where("deletedAt", "is", null)
     .executeTakeFirst();
@@ -73,5 +74,5 @@ export async function liveAssetKey(assetId: number): Promise<string> {
 
   const key = normalizeAssetKey(row.storageKey);
   if (!key) throw invalidRequest("Invalid asset key");
-  return key;
+  return { key, downloadName: row.fileName ?? (row.ext ? `${assetId}.${row.ext}` : String(assetId)) };
 }

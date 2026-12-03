@@ -95,6 +95,7 @@ export async function seedAssets() {
         storageKey,
         mimeDetected,
         ext,
+        fileName: path.basename(filePath),
         sizeBytes: buffer.byteLength,
         sha256,
         createdAt: now,
@@ -104,6 +105,7 @@ export async function seedAssets() {
         oc.column("storageKey").doUpdateSet({
           mimeDetected,
           ext,
+          fileName: path.basename(filePath),
           sizeBytes: buffer.byteLength,
           sha256,
           deletedAt: null,
