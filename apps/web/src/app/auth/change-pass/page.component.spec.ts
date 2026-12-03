@@ -2,16 +2,15 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/router";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { environment } from "../../../environments/environment";
 import ChangePasswordPage from "./page.component";
 
 const VERIFY = "https://api.example.test/api/email/password-reset/verify";
 const CONFIRM = "https://api.example.test/api/email/password-reset/confirm";
 
 describe("ChangePasswordPage", () => {
-  const original = environment.apiUrl;
   let http: HttpTestingController;
   let fixture: ComponentFixture<ChangePasswordPage>;
 
@@ -25,6 +24,7 @@ describe("ChangePasswordPage", () => {
     TestBed.configureTestingModule({
       imports: [ChangePasswordPage],
       providers: [
+        provideRuntimeConfig(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
@@ -55,12 +55,7 @@ describe("ChangePasswordPage", () => {
     await fixture.whenStable();
   }
 
-  beforeEach(() => {
-    environment.apiUrl = "https://api.example.test";
-  });
-
   afterEach(() => {
-    environment.apiUrl = original;
     page().remove();
     http.verify();
   });

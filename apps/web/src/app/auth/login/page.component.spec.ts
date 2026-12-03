@@ -3,17 +3,16 @@ import { HttpTestingController, provideHttpClientTesting } from "@angular/common
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/router";
 import { GroupService } from "@app/shared/services/group.service";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import { of } from "rxjs";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { environment } from "../../../environments/environment";
 import LoginPage from "./page.component";
 
 const LOGIN = "https://api.example.test/admin/auth/login";
 const REQUEST_RESET = "https://api.example.test/api/email/password-reset/request";
 
 describe("LoginPage", () => {
-  const original = environment.apiUrl;
   let http: HttpTestingController;
   let fixture: ComponentFixture<LoginPage>;
 
@@ -31,6 +30,7 @@ describe("LoginPage", () => {
     TestBed.configureTestingModule({
       imports: [LoginPage],
       providers: [
+        provideRuntimeConfig(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
@@ -55,12 +55,7 @@ describe("LoginPage", () => {
     await fixture.whenStable();
   }
 
-  beforeEach(() => {
-    environment.apiUrl = "https://api.example.test";
-  });
-
   afterEach(() => {
-    environment.apiUrl = original;
     page().remove();
     http.verify();
   });

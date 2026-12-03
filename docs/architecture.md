@@ -24,8 +24,9 @@ A visitor opens `/en/projects`:
    ([`app.routes.server.ts`](../apps/web/src/app/app.routes.server.ts)). The
    route's resolver calls `ProjectsDataService`
    ([`projects/data.ts`](../apps/web/src/app/public/projects/data.ts)), which
-   calls `GET /api/projects`, which `server.ts` sends straight to the API Worker
-   through the `API` service binding.
+   calls `GET /api/projects`. The server's `HttpBackend`
+   ([`api-binding.backend.ts`](../apps/web/src/app/api-binding.backend.ts))
+   sends it straight to the API Worker through the `API` service binding.
 4. In the API, [`app.ts`](../apps/api/app.ts) picks the locale, the route
    validates the query, and the projects service reads D1 and returns JSON with
    file URLs on the site's origin.
@@ -248,14 +249,17 @@ request with credentials, adds `Accept-Language` to public API calls, and clears
 the session state when an admin call returns 401, redirecting to `/login` if the
 user is on a dashboard page. Services call the API only through `ApiClient`,
 with an entry of the endpoint tables; the lint forbids `HttpClient` elsewhere.
-API base URLs come from [`environments/`](../apps/web/src/environments), read
-through `GLOBAL` in
-[`shared/services/global.ts`](../apps/web/src/app/shared/services/global.ts), as
-[configuration](configuration.md#web-app) describes.
+API and site base URLs come from `SiteUrls`
+([`shared/services/site-urls.ts`](../apps/web/src/app/shared/services/site-urls.ts)),
+as [configuration](configuration.md#web-app) describes.
 
 [`server.ts`](../apps/web/src/server.ts) is the web Worker's entry point. It
 serves `/config.json`, sends `/api/*` and `/admin/*` through the edge cache
 ([caching](caching.md)), and hands everything else to the Angular server
-renderer or the static assets. Old URLs answer 301 with one hop
+renderer or the static assets. Each render gets a `RenderContext`
+([`render-context.ts`](../apps/web/src/app/render-context.ts)) through Angular's
+`REQUEST_CONTEXT`: the `API` binding and the site's origin. The render's URLs
+and its `HttpBackend` come from that context, so concurrent renders share no
+state. Old URLs answer 301 with one hop
 ([`moved-url.ts`](../apps/web/src/moved-url.ts)): public pages that sat under
 `/home`, `?lang=` links, and English URLs of the Spanish-only dashboard.

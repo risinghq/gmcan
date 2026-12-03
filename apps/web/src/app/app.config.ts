@@ -19,10 +19,10 @@ import {
   withInMemoryScrolling,
   withNavigationErrorHandler,
 } from "@angular/router";
+import { apiArea } from "@app/api-area";
 import { toNavigationAppError } from "@app/shared/errors/app-error";
 import { AppErrorHandlingService } from "@app/shared/errors/app-error-handling.service";
 import { AppTitleStrategy } from "@app/shared/routing/app-title.strategy";
-import { GLOBAL } from "@app/shared/services/global";
 import { LookupService } from "@app/shared/services/lookup.service";
 
 import { routes } from "./app.routes";
@@ -48,7 +48,7 @@ export const appConfig: ApplicationConfig = {
       // default. Public API responses carry no per-user data, so they are safe to embed in the server-rendered page.
       withHttpTransferCacheOptions({
         includeRequestsWithCredentials: true,
-        filter: (req) => GLOBAL.isPublicApiRequest(req.url),
+        filter: (req) => apiArea(req.url) === "public",
       }),
     ),
     provideAppInitializer(() => inject(LookupService).load()),

@@ -5,9 +5,9 @@ import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { createGroup } from "@app/shared/models/group";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { environment } from "../../../environments/environment";
 import PublicShellComponent from "./shell.component";
 
 @Component({ template: "" })
@@ -35,14 +35,13 @@ const activeNavItem = () =>
 const languageLinks = () => [...header().querySelectorAll<HTMLAnchorElement>(".strip [role=group] a")];
 
 describe("PublicShellComponent", () => {
-  const original = environment.apiUrl;
   let harness: RouterTestingHarness;
   let http: HttpTestingController;
 
   beforeEach(async () => {
-    environment.apiUrl = "https://api.example.test";
     TestBed.configureTestingModule({
       providers: [
+        provideRuntimeConfig(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([
@@ -58,9 +57,7 @@ describe("PublicShellComponent", () => {
     harness = await RouterTestingHarness.create();
   });
 
-  afterEach(() => {
-    environment.apiUrl = original;
-  });
+  afterEach(() => {});
 
   it("marks the research section active on a project page", async () => {
     await harness.navigateByUrl("/projects");

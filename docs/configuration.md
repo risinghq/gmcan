@@ -36,8 +36,9 @@ File URLs in API responses take the origin of the request
 
 The Angular build carries no deployment URLs. The web Worker
 ([`apps/web/src/server.ts`](../apps/web/src/server.ts)) sets the API and site
-URL to its own origin on every request and serves them at `/config.json`. Set
-the `APP_URL` variable on `gmcan-web` to use a different canonical origin.
+URL to its own origin on every request. The rendered page embeds them, and the
+Worker also serves them at `/config.json` for a page it did not render. Set the
+`APP_URL` variable on `gmcan-web` to use a different canonical origin.
 
 Under `bun run dev`, `ng serve` reads
 [`src/environments/environment.ts`](../apps/web/src/environments/environment.ts):
@@ -46,10 +47,12 @@ the API at `http://localhost:3000` and the site at `http://localhost:4200`.
 [`environment.prod.ts`](../apps/web/src/environments/environment.prod.ts).
 `ApiClient`
 ([`api-client.ts`](../apps/web/src/app/shared/services/api-client.ts)) builds
-API addresses from `GLOBAL.url` and the endpoint's path. Code builds site
-addresses with `GLOBAL.app(path)`
-([`global.ts`](../apps/web/src/app/shared/services/global.ts)), which joins the
-base and the path with exactly one slash.
+API addresses from `SiteUrls.api` and the endpoint's path. Code builds site
+addresses with `SiteUrls.page(path)`
+([`site-urls.ts`](../apps/web/src/app/shared/services/site-urls.ts)), which
+joins the base and the path with exactly one slash. Both read the
+`RUNTIME_CONFIG` token
+([`runtime-config.ts`](../apps/web/src/app/runtime-config.ts)).
 
 Server-side rendering accepts the hosts listed under `security.allowedHosts` in
 [`angular.json`](../apps/web/angular.json): `localhost` and `*.workers.dev`. Add

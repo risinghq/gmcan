@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
 import { pageNumber } from "@app/public/paginate";
-import { GLOBAL } from "@app/shared/services/global";
 import { SeoService } from "@app/shared/services/seo.service";
+import { SiteUrls } from "@app/shared/services/site-urls";
 import { personName } from "@app/shared/utils/person-name";
 
 import type { MemberProfile } from "./data";
@@ -74,6 +74,7 @@ import { MemberPublicationsComponent } from "./publications.component";
 })
 export default class MemberPageComponent {
   private readonly seo = inject(SeoService);
+  private readonly urls = inject(SiteUrls);
   protected readonly membersLabel = $localize`Miembros`;
 
   readonly profile = input.required<MemberProfile>();
@@ -93,7 +94,7 @@ export default class MemberPageComponent {
         image: member.photoUrl || undefined,
         jobTitle: typeName || undefined,
         description: member.bio,
-        affiliation: { "@type": "ResearchOrganization", name: "GMCAN", url: GLOBAL.appUrl },
+        affiliation: { "@type": "ResearchOrganization", name: "GMCAN", url: this.urls.site },
       });
     });
   }

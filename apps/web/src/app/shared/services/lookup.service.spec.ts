@@ -1,25 +1,24 @@
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { environment } from "../../../environments/environment";
 import { LookupService } from "./lookup.service";
 
 describe("LookupService.load", () => {
-  const original = environment.apiUrl;
   let http: HttpTestingController;
   let lookup: LookupService;
 
   beforeEach(() => {
-    environment.apiUrl = "https://api.example.test";
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideRuntimeConfig(), provideHttpClient(), provideHttpClientTesting()],
+    });
     http = TestBed.inject(HttpTestingController);
     lookup = TestBed.inject(LookupService);
   });
 
   afterEach(() => {
-    environment.apiUrl = original;
     http.verify();
   });
 
@@ -42,9 +41,11 @@ describe("LookupService.load", () => {
   });
 
   it("leaves the lookups empty when no API URL is configured, as during the build", async () => {
-    environment.apiUrl = "";
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRuntimeConfig({ apiUrl: "" }), provideHttpClient()] });
+    const unconfigured = TestBed.inject(LookupService);
 
-    await expect(lookup.load()).resolves.toBeUndefined();
-    expect(lookup.journals()).toEqual([]);
+    await expect(unconfigured.load()).resolves.toBeUndefined();
+    expect(unconfigured.journals()).toEqual([]);
   });
 });

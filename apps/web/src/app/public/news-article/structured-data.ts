@@ -1,7 +1,7 @@
-import { GLOBAL } from "@app/shared/services/global";
+import type { SiteUrls } from "@app/shared/services/site-urls";
 import type { PublicNewsDetail } from "@gmcan/contracts/public";
 
-export function newsArticleData(item: PublicNewsDetail, url: string): Record<string, unknown> {
+export function newsArticleData(item: PublicNewsDetail, urls: SiteUrls): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -14,10 +14,10 @@ export function newsArticleData(item: PublicNewsDetail, url: string): Record<str
       ? {
           "@type": "Person",
           name: item.authorName,
-          url: item.authorSlug ? GLOBAL.app(`members/${item.authorSlug}`) : undefined,
+          url: item.authorSlug ? urls.page(`members/${item.authorSlug}`) : undefined,
         }
       : undefined,
-    publisher: { "@type": "ResearchOrganization", name: "GMCAN", logo: GLOBAL.app("img/gmcan.jpg") },
-    mainEntityOfPage: url,
+    publisher: { "@type": "ResearchOrganization", name: "GMCAN", logo: urls.page("img/gmcan.jpg") },
+    mainEntityOfPage: urls.page(`news/${item.slug}`),
   };
 }

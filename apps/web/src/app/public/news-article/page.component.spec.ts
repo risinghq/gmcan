@@ -5,6 +5,7 @@ import { RouterTestingHarness } from "@angular/router/testing";
 import { slugParam } from "@app/public/slug-param";
 import { SeoService } from "@app/shared/services/seo.service";
 import { answer, provideFakeApi } from "@app/shared/testing/fake-api";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import type { PublicNewsDetail, PublicNewsListItem } from "@gmcan/contracts/public";
 import { PublicNewsApi } from "@gmcan/contracts/routes";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -50,6 +51,7 @@ describe("NewsArticlePageComponent", () => {
     structuredData.mockReset();
     TestBed.configureTestingModule({
       providers: [
+        provideRuntimeConfig(),
         provideRouter(
           [
             {

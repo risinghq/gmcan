@@ -1,8 +1,9 @@
+import { mergeApplicationConfig } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 
 import AppComponent from "./app/app.component";
 import { appConfig } from "./app/app.config";
-import { applyRuntimeConfig, embeddedRuntimeConfig, type RuntimeConfig } from "./runtime-config";
+import { RUNTIME_CONFIG, embeddedRuntimeConfig, type RuntimeConfig } from "./app/runtime-config";
 
 async function fetchedRuntimeConfig(): Promise<RuntimeConfig> {
   const response = await fetch("/config.json");
@@ -11,8 +12,9 @@ async function fetchedRuntimeConfig(): Promise<RuntimeConfig> {
 }
 
 async function start(): Promise<void> {
-  applyRuntimeConfig(embeddedRuntimeConfig(document) ?? (await fetchedRuntimeConfig()));
-  await bootstrapApplication(AppComponent, appConfig);
+  const config = embeddedRuntimeConfig(document) ?? (await fetchedRuntimeConfig());
+  const browserConfig = { providers: [{ provide: RUNTIME_CONFIG, useValue: config }] };
+  await bootstrapApplication(AppComponent, mergeApplicationConfig(appConfig, browserConfig));
 }
 
 start().catch((err) => console.error(err));

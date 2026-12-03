@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { AuthzService } from "@app/shared/services/authz.service";
 import { answer, provideFakeApi } from "@app/shared/testing/fake-api";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import type { DashboardCount } from "@gmcan/contracts/admin";
 import { AdminDashboardApi } from "@gmcan/contracts/routes";
 import { describe, expect, it } from "vitest";
@@ -11,6 +12,7 @@ import DashboardComponent from "./dashboard.component";
 async function render(membersByType: DashboardCount[], publicationsByKind: DashboardCount[]) {
   TestBed.configureTestingModule({
     providers: [
+      provideRuntimeConfig(),
       provideRouter([]),
       { provide: AuthzService, useValue: { can: () => true } },
       provideFakeApi(answer(AdminDashboardApi.endpoints.summary, () => ({ membersByType, publicationsByKind }))),

@@ -6,6 +6,7 @@ import { provideRouter, type Routes, TitleStrategy } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { routes } from "@app/app.routes";
 import { AppTitleStrategy } from "@app/shared/routing/app-title.strategy";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import { describe, expect, it } from "vitest";
 
 import NotFoundComponent from "./not-found.component";
@@ -13,6 +14,7 @@ import NotFoundComponent from "./not-found.component";
 async function open(url: string, config: Routes): Promise<HTMLElement> {
   TestBed.configureTestingModule({
     providers: [
+      provideRuntimeConfig(),
       provideHttpClient(),
       provideHttpClientTesting(),
       provideRouter(config),
