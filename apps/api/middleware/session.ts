@@ -1,34 +1,23 @@
-import { randomUUID } from "node:crypto";
-
 import type { Context, Next } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 
 import { env } from "../config/env.js";
-import { db } from "../db/client.js";
 import { unauthorized } from "../lib/errors/app-error.js";
+import { createSession, destroySession, SESSION_MAX_AGE_MS, touchSession } from "../services/session.js";
 import { AUTH_EXEMPT_PATHS } from "./auth-exempt.js";
 
 declare module "hono" {
   interface ContextVariableMap {
+    sessionId: string;
     memberId: number;
     email: string;
   }
 }
 
-const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
-const IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
+const COOKIE = "sid";
 
-export async function createSession(c: Context, memberId: number): Promise<void> {
-  const id = randomUUID();
-  const now = new Date();
-  const expiresAt = new Date(now.getTime() + SESSION_MAX_AGE_MS);
-
-  await db
-    .insertInto("session")
-    .values({ id, memberId, expiresAt: expiresAt.toISOString(), lastActiveAt: now.toISOString() })
-    .execute();
-
-  setCookie(c, "sid", id, {
+export async function startSession(c: Context, memberId: number): Promise<void> {
+  setCookie(c, COOKIE, await createSession(memberId), {
     httpOnly: true,
     sameSite: "Strict",
     path: "/",
@@ -37,61 +26,23 @@ export async function createSession(c: Context, memberId: number): Promise<void>
   });
 }
 
-/** Deletes sessions past their absolute expiry or idle timeout. */
-export async function sweepExpiredSessions(now = new Date()): Promise<void> {
-  await db
-    .deleteFrom("session")
-    .where((eb) =>
-      eb.or([
-        eb("expiresAt", "<", now.toISOString()),
-        eb("lastActiveAt", "<", new Date(now.getTime() - IDLE_TIMEOUT_MS).toISOString()),
-      ]),
-    )
-    .execute();
-}
-
-export async function destroySession(c: Context): Promise<void> {
-  const id = getCookie(c, "sid");
-  if (id) {
-    await db.deleteFrom("session").where("id", "=", id).execute();
-  }
-  deleteCookie(c, "sid", { path: "/" });
+export async function endSession(c: Context): Promise<void> {
+  const id = getCookie(c, COOKIE);
+  if (id) await destroySession(id);
+  deleteCookie(c, COOKIE, { path: "/" });
 }
 
 export const requireSession = async (c: Context, next: Next) => {
   if (AUTH_EXEMPT_PATHS.has(c.req.path)) return next();
 
-  const id = getCookie(c, "sid");
+  const id = getCookie(c, COOKIE);
   if (!id) throw unauthorized();
 
-  const session = await db.selectFrom("session").selectAll().where("id", "=", id).executeTakeFirst();
+  const session = await touchSession(id);
   if (!session) throw unauthorized();
 
-  const now = new Date();
-
-  if (new Date(session.expiresAt) < now) {
-    await db.deleteFrom("session").where("id", "=", id).execute();
-    throw unauthorized("Session expired");
-  }
-
-  if (new Date(session.lastActiveAt).getTime() + IDLE_TIMEOUT_MS < now.getTime()) {
-    await db.deleteFrom("session").where("id", "=", id).execute();
-    throw unauthorized("Session expired");
-  }
-
-  await db.updateTable("session").set({ lastActiveAt: now.toISOString() }).where("id", "=", id).execute();
-
-  const member = await db
-    .selectFrom("member")
-    .select(["email", "isActive"])
-    .where("id", "=", session.memberId)
-    .executeTakeFirst();
-  if (!member || member.isActive !== 1) {
-    await db.deleteFrom("session").where("id", "=", id).execute();
-    throw unauthorized();
-  }
-
+  c.set("sessionId", id);
   c.set("memberId", session.memberId);
-  c.set("email", member.email);
+  c.set("email", session.email);
   await next();
 };

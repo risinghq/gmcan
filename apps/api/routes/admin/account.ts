@@ -1,5 +1,4 @@
 import { AdminAccountApi } from "@gmcan/contracts/api";
-import { getCookie } from "hono/cookie";
 
 import { routes } from "../../lib/bind.js";
 import { found } from "../../lib/errors/app-error.js";
@@ -23,7 +22,7 @@ export default routes(AdminAccountApi, {
     return OK;
   },
   changePassword: async (c, { body }) => {
-    await updatePassword(c.get("memberId"), body.password, getCookie(c, "sid"));
+    await updatePassword(c.get("memberId"), body.password, c.get("sessionId"));
     return OK;
   },
 });

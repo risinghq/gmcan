@@ -113,8 +113,8 @@ minute ([caching](caching.md)).
 ## Scheduled work
 
 `gmcan-api` runs hourly at `17 * * * *`. Each run deletes expired sessions
-([`sweepExpiredSessions`](../apps/api/middleware/session.ts)) and expired
-password reset tokens
+([`sweepExpiredSessions`](../apps/api/services/session.ts)) and expired password
+reset tokens
 ([`sweepExpiredResets`](../apps/api/services/account/password-reset.ts)).
 
 ## Reset the sample data
