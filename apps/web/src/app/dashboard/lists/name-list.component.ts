@@ -49,7 +49,7 @@ export interface NameRow {
   ],
   template: `
     <app-list-toolbar [label]="searchLabel()" (search)="table.filter($event)">
-      <a class="center button" [routerLink]="newItem(list())">{{ addLabel() }}</a>
+      <a class="button" [routerLink]="newItem(list())">{{ addLabel() }}</a>
     </app-list-toolbar>
     <table mat-table [dataSource]="table.dataSource" [hidden]="table.notFound()" matSort>
       <ng-container matColumnDef="nombre">

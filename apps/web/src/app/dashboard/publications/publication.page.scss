@@ -1,5 +1,5 @@
-.details-row {
-  gap: 32px;
+.authors {
+  margin-top: 16px;
 }
 
 .author-row {
@@ -53,6 +53,22 @@
     color: #c4c4c4;
     cursor: default;
   }
+}
+
+.pdf-field {
+  margin-bottom: 16px;
+}
+
+.pdf-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.file-pick,
+.pdf-link {
+  font-weight: 600;
+  color: var(--green);
 }
 
 .pdf-box {

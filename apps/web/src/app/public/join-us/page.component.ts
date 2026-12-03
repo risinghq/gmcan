@@ -69,6 +69,10 @@ import { ApplicationFormComponent } from "./application-form.component";
       text-wrap: pretty;
     }
 
+    .lead {
+      font-weight: 300;
+    }
+
     .action-link {
       display: inline-block;
       margin-top: 24px;

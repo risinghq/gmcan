@@ -13,7 +13,7 @@
       <option [value]="newsType.code">{{ newsType.name }}</option>
       }
     </select>
-    <button type="button" class="center button" (click)="addNews()">Agregar noticia</button>
+    <button type="button" class="button" (click)="addNews()">Agregar noticia</button>
   </app-list-toolbar>
 
   @let rows = items(); @if (rows && rows.length > 0) {

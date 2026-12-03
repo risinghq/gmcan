@@ -1,7 +1,7 @@
 <div class="list-card">
   <app-tab-links label="Proyectos" [tabs]="tabs()" />
   <app-list-toolbar label="Buscar proyecto por título, fecha, código" (search)="table.filter($event)">
-    <button type="button" class="center button" (click)="addProject()">Agregar proyecto</button>
+    <button type="button" class="button" (click)="addProject()">Agregar proyecto</button>
   </app-list-toolbar>
   <table mat-table [dataSource]="table.dataSource" [hidden]="table.notFound()" matSort>
     <ng-container matColumnDef="titulo">

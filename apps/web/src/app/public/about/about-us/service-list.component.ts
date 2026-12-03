@@ -39,6 +39,7 @@ import type { AboutService } from "@gmcan/contracts/public";
       max-width: 64ch;
       margin: 12px 0 0;
       font-size: 16px;
+      font-weight: 300;
       line-height: 1.6;
       color: var(--text-2);
     }

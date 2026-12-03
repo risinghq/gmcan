@@ -207,6 +207,14 @@ to the list.
 A component keeps its template inline only when it is under 20 lines; a longer
 one lives in `<name>.html` next to it, with its styles in `<name>.scss`.
 
+[`styles.scss`](../apps/web/src/styles.scss) holds the design tokens, the
+element base styles from [`_base.scss`](../apps/web/src/_base.scss), the
+Material theme and the form classes the dashboard edit screens share, such as
+`field-row` and `required`, which draws the red star after a label. A component
+styles its own layout in its stylesheet, under a class that names the element.
+Spacing, sizing and colour utility classes such as `mt-24` or `red-text` fail
+`styles:classes`.
+
 ### Rendering without zone.js
 
 Angular re-renders a view only when a signal it reads changes or when an event

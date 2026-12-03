@@ -8,16 +8,14 @@
   (save)="publish()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="mt-24">
-    <div class="flex-news full-width mb-32">
-      <div class="mr-32">
+  <form [formGroup]="form" class="fields">
+    <div class="field-row">
+      <div class="field-media">
         <app-image-field label="Imagen de portada" required [current]="item()?.asset ?? null" (picked)="pick($event)" />
       </div>
       <div class="news-meta">
         <div>
-          <label class="text-category" for="news-published-at">
-            Fecha de publicación <span class="red-text">*</span>
-          </label>
+          <label class="text-category required" for="news-published-at"> Fecha de publicación </label>
           <mat-form-field class="form-field">
             <input id="news-published-at" matInput [matDatepicker]="dp" formControlName="publishedAt" />
             <mat-datepicker-toggle matSuffix [for]="dp" />
@@ -25,7 +23,7 @@
           </mat-form-field>
         </div>
         <div>
-          <div class="text-category" id="news-kind-label">Categoría <span class="red-text">*</span></div>
+          <div class="text-category required" id="news-kind-label">Categoría</div>
           <mat-form-field class="form-field">
             <mat-select formControlName="newsKindCode" aria-labelledby="news-kind-label">
               @for (kind of kinds(); track kind.code) {
@@ -35,7 +33,7 @@
           </mat-form-field>
         </div>
         <div class="news-author">
-          <div class="text-category" id="news-author-label">Autor <span class="red-text">*</span></div>
+          <div class="text-category required" id="news-author-label">Autor</div>
           <mat-form-field class="form-field">
             <mat-select formControlName="authorId" aria-labelledby="news-author-label">
               @for (author of authors(); track author.id) {
@@ -51,15 +49,15 @@
     </div>
     <div formGroupName="translations">
       @for (locale of locales; track locale) { @let fields = form.controls.translations.controls[locale].controls;
-      <fieldset class="locale-section full-width" [formGroupName]="locale">
+      <fieldset class="locale-section" [formGroupName]="locale">
         <legend class="locale-title">{{ label(locale) }}</legend>
         <div class="field-head">
-          <label class="text-category" [for]="locale + '-title'">Título <span class="red-text">*</span></label>
+          <label class="text-category required" [for]="locale + '-title'">Título</label>
           <span class="field-count">{{ fields.title.value.length }}/100</span>
         </div>
         <input class="input-category" [id]="locale + '-title'" formControlName="title" maxlength="100" />
         <div class="field-head">
-          <label class="text-category" [for]="locale + '-summary'"> Resumen <span class="red-text">*</span> </label>
+          <label class="text-category required" [for]="locale + '-summary'"> Resumen </label>
           <span class="field-count">{{ fields.summary.value.length }}/500</span>
         </div>
         <textarea
@@ -69,7 +67,7 @@
           maxlength="500"
         ></textarea>
         <div class="field-head">
-          <div class="text-category" [id]="locale + '-body'">Contenido <span class="red-text">*</span></div>
+          <div class="text-category required" [id]="locale + '-body'">Contenido</div>
           <button type="button" class="field-action" (click)="preview(locale)">Vista previa</button>
         </div>
         <app-rich-text-editor formControlName="body" [labelledBy]="locale + '-body'" />
@@ -77,7 +75,7 @@
       }
     </div>
   </form>
-  <div formAction class="mr-16">
+  <div formAction>
     <button type="button" class="text-link" [disabled]="!valid() || saving()" (click)="saveDraft()">
       {{ published() ? "Dejar de publicar y guardar cambios" : "Guardar sin publicar" }}
     </button>

@@ -7,12 +7,10 @@
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="mt-24 mb-32">
-    <div class="flex-news details-row">
-      <div class="full-width">
-        <label class="text-category" for="publication-date">
-          Fecha de publicación <span class="red-text">*</span>
-        </label>
+  <form [formGroup]="form" class="fields">
+    <div class="field-row">
+      <div>
+        <label class="text-category required" for="publication-date"> Fecha de publicación </label>
         <mat-form-field class="form-field">
           <input id="publication-date" matInput [matDatepicker]="published" formControlName="publishedAt" />
           <mat-datepicker-toggle matSuffix [for]="published" />
@@ -20,8 +18,8 @@
         </mat-form-field>
       </div>
       @switch (kind()) { @case ("journal_article") {
-      <div class="full-width">
-        <div class="text-category" id="publication-journal-label">Revista <span class="red-text">*</span></div>
+      <div>
+        <div class="text-category required" id="publication-journal-label">Revista</div>
         <mat-form-field class="form-field">
           <mat-select formControlName="journalId" aria-labelledby="publication-journal-label">
             @for (journal of lookup.journals(); track journal.id) {
@@ -30,13 +28,13 @@
           </mat-select>
         </mat-form-field>
       </div>
-      <div class="full-width">
+      <div>
         <label class="text-category" for="publication-issue">Volumen</label>
         <input id="publication-issue" class="input-category" type="number" min="1" step="1" formControlName="issue" />
       </div>
       } @case ("conference_paper") {
-      <div class="full-width">
-        <div class="text-category" id="publication-event-label">Evento <span class="red-text">*</span></div>
+      <div>
+        <div class="text-category required" id="publication-event-label">Evento</div>
         <mat-form-field class="form-field">
           <mat-select formControlName="eventId" aria-labelledby="publication-event-label">
             @for (event of events(); track event.id) {
@@ -46,10 +44,8 @@
         </mat-form-field>
       </div>
       } @case ("thesis") {
-      <div class="full-width">
-        <div class="text-category" id="publication-thesis-kind-label">
-          Tipo de tesis <span class="red-text">*</span>
-        </div>
+      <div>
+        <div class="text-category required" id="publication-thesis-kind-label">Tipo de tesis</div>
         <mat-form-field class="form-field">
           <mat-select formControlName="thesisKindCode" aria-labelledby="publication-thesis-kind-label">
             @for (thesisKind of lookup.thesisKinds(); track thesisKind.code) {
@@ -58,8 +54,8 @@
           </mat-select>
         </mat-form-field>
       </div>
-      <div class="full-width">
-        <div class="text-category" id="publication-university-label">Universidad <span class="red-text">*</span></div>
+      <div>
+        <div class="text-category required" id="publication-university-label">Universidad</div>
         <mat-form-field class="form-field">
           <mat-select formControlName="universityId" aria-labelledby="publication-university-label">
             @for (university of lookup.universities(); track university.id) {
@@ -69,7 +65,7 @@
         </mat-form-field>
       </div>
       } } @if (kind() !== "thesis") {
-      <div class="full-width">
+      <div>
         <label class="text-category" for="publication-doi">DOI</label>
         <input
           id="publication-doi"
@@ -80,7 +76,7 @@
         />
       </div>
       }
-      <div class="full-width">
+      <div>
         <label class="text-category" for="publication-url">Enlace al repositorio</label>
         <input
           id="publication-url"
@@ -93,7 +89,7 @@
       </div>
     </div>
 
-    <div class="full-width mt-16">
+    <div class="field-block">
       <div class="text-category" id="publication-lines-label">Líneas de investigación</div>
       <mat-form-field class="form-field">
         <mat-select formControlName="researchLineIds" multiple aria-labelledby="publication-lines-label">
@@ -104,13 +100,13 @@
       </mat-form-field>
     </div>
 
-    <div class="full-width mt-16">
-      <div class="text-category authors-label">Autores <span class="red-text">*</span></div>
+    <div class="field-block">
+      <div class="text-category required authors-label">Autores</div>
       <div class="text-subtitle">
         En el orden de la publicación. Elige un miembro del GMCAN o escribe el nombre del autor tal como aparece en la
         publicación.
       </div>
-      <div formArrayName="authors" class="mt-16">
+      <div formArrayName="authors" class="authors">
         @for (row of form.controls.authors.controls; track row; let i = $index; let first = $first) {
         <div class="author-row" [formGroupName]="i">
           <span class="author-order">{{ i + 1 }}</span>
@@ -161,9 +157,9 @@
 
     <div formGroupName="translations">
       @for (locale of locales; track locale) {
-      <fieldset class="locale-section full-width" [formGroupName]="locale">
+      <fieldset class="locale-section" [formGroupName]="locale">
         <legend class="locale-title">{{ label(locale) }}</legend>
-        <label class="text-category" [for]="locale + '-title'">Título <span class="red-text">*</span></label>
+        <label class="text-category required" [for]="locale + '-title'">Título</label>
         <input class="input-category" [id]="locale + '-title'" formControlName="title" />
         <label class="text-category" [for]="locale + '-abstract'">Resumen</label>
         <textarea class="input-category" [id]="locale + '-abstract'" formControlName="abstract"></textarea>
@@ -171,19 +167,19 @@
       }
     </div>
 
-    <div class="full-width mb-16">
+    <div class="pdf-field">
       <div class="text-category" id="publication-pdf-label">PDF (opcional)</div>
-      <div class="flex-news">
-        <div class="pdf-box mr-16">
+      <div class="pdf-row">
+        <div class="pdf-box">
           <app-icon class="pdf-icon" name="file-type-pdf" />
           <span class="pdf-name">{{ file()?.name ?? (item()?.asset ? "PDF actual" : "PDF") }}</span>
         </div>
-        <label class="green-text file-pick">
+        <label class="file-pick">
           {{ file() || item()?.asset ? "Cambiar" : "Seleccionar PDF" }}
           <input type="file" accept="application/pdf" aria-labelledby="publication-pdf-label" (change)="pick($event)" />
         </label>
         @if (item()?.asset; as asset) {
-        <a class="green-text ml-16" [href]="asset" target="_blank" rel="noopener">Ver PDF actual</a>
+        <a class="pdf-link" [href]="asset" target="_blank" rel="noopener">Ver PDF actual</a>
         }
       </div>
     </div>

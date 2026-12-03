@@ -1,9 +1,4 @@
-<div class="text-category">
-  {{ label() }}
-  @if (required()) {
-    <span class="red-text">*</span>
-  }
-</div>
+<div class="text-category" [class.required]="required()">{{ label() }}</div>
 <label class="picker">
   @if (shown(); as src) {
     <span class="tile"><img [src]="src" alt="" /></span>

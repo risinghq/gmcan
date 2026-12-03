@@ -27,18 +27,18 @@
     </mat-nav-list>
   </mat-drawer>
   <div>
-    <div class="flex-news dashboard-tool">
+    <div class="dashboard-tool">
       <button
         mat-icon-button
-        class="middle btn-sidemenu"
+        class="btn-sidemenu"
         aria-label="Menú lateral"
         [attr.aria-expanded]="drawer.opened"
         (click)="drawer.toggle()"
       >
         <app-icon name="menu" />
       </button>
-      <div class="flex-news">
-        <div class="tool-text middle">{{ dashboardTitle() }}</div>
+      <div class="tool-title">
+        <div class="tool-text">{{ dashboardTitle() }}</div>
         @if (toolbarBadge(); as badge) {
           @if (authz.can("news.write")) {
             <div class="publish-news" [class.publish-news-draft]="badge.tone === 'draft'">
@@ -47,11 +47,11 @@
           }
         }
       </div>
-      <div class="right user-div flex-news">
+      <div class="user-div">
         <div class="user-img">
           <app-avatar class="img-css" [src]="user()?.photoUrl" [name]="userDisplayName()" loading="eager" />
         </div>
-        <div class="ml-16">
+        <div class="user-text">
           <div class="user-name">
             {{ userDisplayName() }}
           </div>
@@ -59,11 +59,10 @@
             {{ user()?.email }}
           </div>
         </div>
-        <div class="ml-24">
+        <div class="user-menu">
           <button
             mat-icon-button
             type="button"
-            class="middle"
             aria-label="Menú de usuario"
             [matMenuTriggerFor]="menu"
             #menuTrigger="matMenuTrigger"
@@ -86,11 +85,11 @@
   </div>
 </mat-drawer-container>
 <div class="block-div" [hidden]="!phoneGate()">
-  <img class="icon-bad mb-56" [src]="grupoinfo().assets.header" alt="logo" />
-  <div class="bad-experience mb-64">
+  <img class="icon-bad" [src]="grupoinfo().assets.header" alt="logo" />
+  <div class="bad-experience">
     Para brindarte una mejor experiencia, recomendamos acceder al administrador desde una computadora de escritorio o
     laptop
   </div>
-  <button type="button" class="auto button mb-16" (click)="backToTop()">Volver a la página principal</button>
+  <button type="button" class="button back-home" (click)="backToTop()">Volver a la página principal</button>
   <button type="button" class="anyway" (click)="enterAnyway()">Ingresar de todos modos</button>
 </div>

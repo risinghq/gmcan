@@ -1,4 +1,4 @@
-<div class="pad">
+<div class="form-page">
   <div class="add-box">
     <div class="form-head">
       <app-publishability-chip
@@ -6,38 +6,36 @@
         [memberName]="item().firstName + ' ' + item().lastName"
         [own]="true"
       />
-      <div class="right obligatory-text"><span class="red-text">(*) </span>Campos obligatorios</div>
+      <div class="obligatory-text">Campos obligatorios</div>
     </div>
-    <form [formGroup]="form" class="mb-32">
+    <form [formGroup]="form" class="fields">
       <app-member-fields
         [form]="form"
         [photoUrl]="item().photoUrl"
         [emailTaken]="emailTaken()"
         (photo)="image.set($event)"
       >
-        <dl class="flex-news readonly-fields">
-          <div class="mr-32 full-width">
+        <dl class="field-row readonly-fields">
+          <div>
             <dt class="text-category">Cargo</dt>
             <dd class="field-value" data-testid="member-type">{{ memberType() }}</dd>
           </div>
-          <div class="full-width">
+          <div>
             <dt class="text-category">N° DNI / Pasaporte</dt>
             <dd class="field-value" data-testid="dni">{{ item().dni }}</dd>
           </div>
         </dl>
       </app-member-fields>
     </form>
-    <div class="flex-news mb-32">
-      <button type="button" class="right button" [disabled]="!canSave()" (click)="save()">
-        Actualizar información
-      </button>
+    <div class="form-submit">
+      <button type="button" class="button" [disabled]="!canSave()" (click)="save()">Actualizar información</button>
     </div>
-    <form [formGroup]="password">
-      <div class="text-category mb-8">Cambiar contraseña</div>
-      <div class="flex-news mb-8">
-        <div class="mr-32 full-width">
-          <label class="text-category" for="profile-password">
-            Nueva contraseña (mínimo {{ minPassword }} caracteres) <span class="red-text">*</span>
+    <form [formGroup]="password" class="fields">
+      <h2 class="text-category">Cambiar contraseña</h2>
+      <div class="field-row">
+        <div>
+          <label class="text-category required" for="profile-password">
+            Nueva contraseña (mínimo {{ minPassword }} caracteres)
           </label>
           <input
             id="profile-password"
@@ -47,10 +45,8 @@
             autocomplete="new-password"
           />
         </div>
-        <div class="full-width">
-          <label class="text-category" for="profile-confirm-password">
-            Confirmar nueva contraseña <span class="red-text">*</span>
-          </label>
+        <div>
+          <label class="text-category required" for="profile-confirm-password"> Confirmar nueva contraseña </label>
           <input
             id="profile-confirm-password"
             type="password"
@@ -62,8 +58,8 @@
         </div>
       </div>
     </form>
-    <div class="flex-news">
-      <button type="button" class="right button" [disabled]="!canChangePassword()" (click)="changePassword()">
+    <div class="form-submit">
+      <button type="button" class="button" [disabled]="!canChangePassword()" (click)="changePassword()">
         Actualizar contraseña
       </button>
     </div>
