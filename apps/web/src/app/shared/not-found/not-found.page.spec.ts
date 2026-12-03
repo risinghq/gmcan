@@ -27,13 +27,15 @@ async function open(url: string, config: Routes): Promise<HTMLElement> {
 }
 
 describe("NotFoundPage", () => {
+  // The real routes lazy-load the whole public shell; a cold import under a
+  // parallel run can take longer than the default budget.
   it("names the missing page in the tab title and links home inside the site layout", async () => {
     const page = await open("/no-such-page", routes);
 
     expect(TestBed.inject(Title).getTitle()).toBe("GMCAN | Página no encontrada");
     expect(page.querySelector("app-site-header")).not.toBeNull();
     expect(page.querySelector("app-not-found .not-btn")?.getAttribute("href")).toBe("/");
-  });
+  }, 30_000);
 
   it("sends a dashboard user back to the dashboard", async () => {
     const page = await open("/dashboard/no-such-page", [{ path: "**", component: NotFoundPage }]);

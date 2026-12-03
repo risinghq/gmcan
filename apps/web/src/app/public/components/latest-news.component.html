@@ -1,0 +1,22 @@
+@if (items().length) {
+  <aside aria-labelledby="latest-news">
+    <h2 id="latest-news" i18n>Últimas noticias</h2>
+    <ul>
+      @for (item of items(); track item.id) {
+        <li>
+          <p>
+            <span class="kind">{{ item.newsKindName }}</span> ·
+            <time [attr.datetime]="item.publishedAt">{{ date(item.publishedAt) }}</time>
+          </p>
+          <h3>
+            <a [routerLink]="['/news', item.slug]">{{ item.title }}</a>
+          </h3>
+          @if (item.authorName) {
+            <p i18n>Por {{ item.authorName }}</p>
+          }
+        </li>
+      }
+    </ul>
+    <a class="all" routerLink="/news" i18n>Todas las noticias ({{ total() }})</a>
+  </aside>
+}

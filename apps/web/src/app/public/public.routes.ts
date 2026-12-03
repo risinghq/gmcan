@@ -3,13 +3,14 @@ import { type ActivatedRouteSnapshot, Routes } from "@angular/router";
 import { slugParam } from "@app/public/slug-param";
 import type { Derive } from "@app/shared/routing/derived-data";
 import { personName } from "@app/shared/utils/person-name";
+import type { PublicNewsDetail } from "@gmcan/contracts/public";
 
 import { AboutDataService } from "./about/data";
 import { homeResolver } from "./home/resolver";
 import type { MemberProfile } from "./member/data";
 import { memberProfileResolver } from "./member/resolver";
 import { MembersDataService } from "./members/data";
-import { type NewsArticle, NewsArticleService } from "./news-article/data";
+import { NewsArticleService } from "./news-article/data";
 import { NewsListingService } from "./news/data";
 import { readNewsQuery } from "./news/query";
 import { ProjectsDataService } from "./projects/data";
@@ -17,7 +18,7 @@ import { PublicationsDataService } from "./publications/data";
 import { researchResolver } from "./research/resolver";
 import { SearchPageService } from "./search/data";
 
-const newsTitle: Derive<string> = (data) => (data["news"] as NewsArticle).item.title;
+const newsTitle: Derive<string> = (data) => (data["news"] as PublicNewsDetail).title;
 const memberTitle: Derive<string> = (data) => personName((data["profile"] as MemberProfile).member);
 const searchTitle: Derive<string> = (_data, route) => route.queryParamMap.get("q") ?? "";
 

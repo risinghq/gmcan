@@ -1,0 +1,15 @@
+@let shown = profile();
+<app-breadcrumb [trail]="[{ label: membersLabel, link: '/members' }, { label: shown.name }]" />
+<app-with-news>
+  <div class="main">
+    <app-member-header [profile]="shown" />
+    @if (shown.member.bio) {
+    <section>
+      <h2 i18n>Perfil</h2>
+      <p>{{ shown.member.bio }}</p>
+    </section>
+    } @if (shown.publications.length) {
+    <app-member-publications [publications]="shown.publications" [memberId]="shown.member.id" [page]="pageNumber()" />
+    }
+  </div>
+</app-with-news>

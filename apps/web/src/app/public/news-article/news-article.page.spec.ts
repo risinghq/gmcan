@@ -107,10 +107,11 @@ describe("NewsArticlePage", () => {
     expect(x.searchParams.get("text")).toBe("Introducción a DL_POLY");
   });
 
-  it("lists three other news and links to all of them with the total", () => {
-    expect(text("app-more-news h2")).toBe("Más noticias");
-    expect(texts("app-more-news h3")).toEqual(["Noticia 1", "Noticia 3", "Noticia 4"]);
-    expect(text("app-more-news .all")).toBe("Todas las noticias (6)");
+  it("lists the latest other news with their authors and links to all of them", () => {
+    expect(text("app-latest-news h2")).toBe("Últimas noticias");
+    expect(texts("app-latest-news h3")).toEqual(["Noticia 1", "Noticia 3", "Noticia 4"]);
+    expect(texts("app-latest-news h3 + p")).toEqual(["Por Justo Rojas", "Por Justo Rojas", "Por Justo Rojas"]);
+    expect(text("app-latest-news .all")).toBe("Todas las noticias (6)");
   });
 
   it("describes the article to search engines", () => {
