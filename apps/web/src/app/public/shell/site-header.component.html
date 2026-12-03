@@ -19,23 +19,26 @@
   <nav class="main-nav" i18n-aria-label aria-label="Principal">
     @for (item of nav; track item.label) {
       @if (isSection(item)) {
-        <button type="button" class="nav-item" [class.active]="sectionActive(item)" [matMenuTriggerFor]="sectionMenu">
+        <button type="button" class="nav-item" [class.active]="sectionActive(item)" [cdkMenuTriggerFor]="sectionMenu">
           {{ item.label }}
           <app-icon name="chevron-down" />
         </button>
-        <mat-menu #sectionMenu="matMenu" class="section-menu">
-          @for (link of item.links; track link.label) {
-            <a
-              mat-menu-item
-              [routerLink]="link.path"
-              [fragment]="link.fragment"
-              [class.active]="linkActive(link)"
-              [attr.aria-current]="linkActive(link) ? 'page' : null"
-            >
-              {{ link.label }}
-            </a>
-          }
-        </mat-menu>
+        <ng-template #sectionMenu>
+          <div cdkMenu class="menu-panel">
+            @for (link of item.links; track link.label) {
+              <a
+                cdkMenuItem
+                class="menu-item"
+                [routerLink]="link.path"
+                [fragment]="link.fragment"
+                [class.active]="linkActive(link)"
+                [attr.aria-current]="linkActive(link) ? 'page' : null"
+              >
+                {{ link.label }}
+              </a>
+            }
+          </div>
+        </ng-template>
       } @else {
         <a class="nav-item" [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
           {{ item.label }}

@@ -1,6 +1,7 @@
+import { DIALOG_DATA } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { MAT_DIALOG_DATA, MatDialogClose } from "@angular/material/dialog";
+import { PreviewFrameComponent } from "@app/dashboard/components/preview/preview-frame.component";
 import AboutUsPage from "@app/public/about/about-us/about-us.page";
 import type { AboutView } from "@app/public/about/data";
 import { GroupService } from "@app/shared/services/group.service";
@@ -14,44 +15,21 @@ export interface AboutPreview {
 
 @Component({
   selector: "app-about-preview-dialog",
-  imports: [AboutUsPage, MatDialogClose],
+  imports: [PreviewFrameComponent, AboutUsPage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header>
-      <span>Vista previa</span>
-      <button type="button" class="button" [mat-dialog-close]="false">Cerrar</button>
-    </header>
-    <div class="preview">
+    <app-preview-frame>
       <app-about-us-page [about]="view()" />
-    </div>
-  `,
-  styles: `
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 32px;
-      border-bottom: 1px solid var(--rule);
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .preview {
-      max-height: 78vh;
-      overflow-y: auto;
-      padding: 32px;
-    }
+    </app-preview-frame>
   `,
 })
 export class AboutPreviewDialog {
-  private readonly data = inject<AboutPreview>(MAT_DIALOG_DATA);
+  private readonly data = inject<AboutPreview>(DIALOG_DATA);
   private readonly email = toSignal(
     inject(GroupService)
       .getGroup()
       .pipe(map((group) => group.email)),
-    {
-      initialValue: "",
-    },
+    { initialValue: "" },
   );
 
   protected readonly view = computed<AboutView>(() => ({

@@ -1,9 +1,9 @@
+import { Dialog } from "@angular/cdk/dialog";
 import { Injectable, type WritableSignal, inject } from "@angular/core";
-import { MatDialog } from "@angular/material/dialog";
-import { MatSnackBar } from "@angular/material/snack-bar";
 import { Router } from "@angular/router";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { toNavigationAppError } from "@app/shared/errors/app-error";
+import { ToastService } from "@app/shared/toast/toast.service";
 
 /** One write of an edit screen: `success` and `failure` are the messages shown after it. */
 export interface FormWrite {
@@ -17,8 +17,8 @@ export interface FormWrite {
 @Injectable({ providedIn: "root" })
 export class ContentFormFlow {
   private readonly router = inject(Router);
-  private readonly snackBar = inject(MatSnackBar);
-  private readonly dialog = inject(MatDialog);
+  private readonly toast = inject(ToastService);
+  private readonly dialog = inject(Dialog);
 
   /**
    * Runs one write with `busy` raised, then reports and goes to `returnTo` on success or reports and
@@ -48,11 +48,6 @@ export class ContentFormFlow {
   }
 
   notify(message: string): void {
-    this.snackBar.open(message, undefined, {
-      duration: 2000,
-      horizontalPosition: "right",
-      verticalPosition: "top",
-      panelClass: "below-toolbar",
-    });
+    this.toast.show(message);
   }
 }

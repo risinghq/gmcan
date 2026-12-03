@@ -1,15 +1,15 @@
-<h2 mat-dialog-title>Estado de publicación</h2>
-<div mat-dialog-content>
-  <p><strong>Miembro:</strong> {{ data.memberName }}</p>
-  <p>{{ status.summary }}</p>
+<div class="dialog-body">
+  <h2 class="dialog-title">Estado de publicación</h2>
+  <p class="dialog-text"><strong>Miembro:</strong> {{ data.memberName }}</p>
+  <p class="dialog-text">{{ status.summary }}</p>
   @if (status.reasons.length > 0) {
-    <ul>
+    <ul class="dialog-text">
       @for (reason of status.reasons; track reason) {
         <li>{{ reason }}</li>
       }
     </ul>
   }
-</div>
-<div mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close>Cerrar</button>
+  <div class="dialog-actions">
+    <button type="button" class="button" (click)="ref.close()">Cerrar</button>
+  </div>
 </div>

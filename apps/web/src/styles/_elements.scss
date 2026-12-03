@@ -1,58 +1,7 @@
-@use "@angular/material" as mat;
-
-// Page-wide element rules and the Material theme.
+// Page-wide element rules.
 
 html {
   color-scheme: light;
-  @include mat.theme(
-    (
-      color: (
-        primary: mat.$green-palette,
-        theme-type: light,
-      ),
-      typography: (
-        "IBM Plex Sans",
-        sans-serif,
-      ),
-      density: 0,
-    )
-  );
-  @include mat.sidenav-overrides(
-    (
-      container-shape: 0,
-    )
-  );
-  @include mat.theme-overrides(
-    (
-      background: #fafafa,
-      surface: #ffffff,
-      surface-container-low: #ffffff,
-      surface-container: #ffffff,
-      surface-container-high: #ffffff,
-    )
-  );
-  @include mat.form-field-overrides(
-    (
-      container-height: 42px,
-      container-vertical-padding: 9px,
-      filled-container-color: #f4f5f4,
-      filled-container-shape: 0,
-      filled-active-indicator-color: transparent,
-      filled-hover-active-indicator-color: transparent,
-      filled-focus-active-indicator-color: var(--green-dark),
-      filled-input-text-placeholder-color: var(--text-3),
-    )
-  );
-  @include mat.datepicker-overrides(
-    (
-      calendar-date-selected-state-background-color: var(--green-dark),
-    )
-  );
-  @include mat.select-overrides(
-    (
-      placeholder-text-color: var(--text-3),
-    )
-  );
 }
 
 html,

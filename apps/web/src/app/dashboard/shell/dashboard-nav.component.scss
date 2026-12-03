@@ -1,0 +1,86 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #ffffff;
+}
+
+.home-link {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: 72px;
+  padding-inline: 20px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  text-decoration: none;
+
+  app-logo-mark {
+    width: 36px;
+  }
+}
+
+.wordmark {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.sections {
+  flex: 1;
+  overflow-y: auto;
+  padding-block: 8px 24px;
+}
+
+.section + .section {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+
+.section-title {
+  margin: 12px 20px 4px;
+  color: var(--text-3);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding-inline: 20px;
+  color: var(--text-2);
+  font-size: 15px;
+  text-decoration: none;
+  transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  &:hover {
+    background-color: var(--green-faint);
+  }
+
+  &.active {
+    background-color: var(--green-faint);
+    box-shadow: inset 3px 0 0 var(--green);
+    color: var(--green-dark);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: -2px;
+  }
+
+  app-icon {
+    flex: none;
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link {
+    transition: none;
+  }
+}

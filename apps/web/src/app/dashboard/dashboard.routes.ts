@@ -1,4 +1,3 @@
-import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from "@angular/material/form-field";
 import { Route, Routes } from "@angular/router";
 import {
   adminAboutResolver,
@@ -102,7 +101,6 @@ export default [
     canMatch: [adminCanMatchGuard],
     canActivateChild: [adminCanActivateChildGuard],
     title: "Administrador",
-    providers: [{ provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { subscriptSizing: "dynamic" } }],
     children: [
       { path: "", loadComponent: () => import("./home/dashboard.page"), title: "Dashboard" },
 

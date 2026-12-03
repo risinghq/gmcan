@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, output } from "@angular/core";
+import { DialogRef } from "@angular/cdk/dialog";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { Router, RouterLink, RouterLinkActive } from "@angular/router";
 import { SearchBoxComponent } from "@app/public/components/search-box.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
@@ -15,19 +16,22 @@ import { LanguageSwitchComponent } from "./language-switch.component";
 })
 export class MobileMenuComponent {
   private readonly router = inject(Router);
-
-  readonly closed = output<void>();
+  private readonly ref = inject(DialogRef);
 
   readonly nav = MAIN_NAV;
   readonly join = JOIN_LINK;
   readonly login = LOGIN_LINK;
   readonly isSection = isSection;
 
+  close(): void {
+    this.ref.close();
+  }
+
   search(query: string): void {
     const q = query.trim();
     if (!q) return;
 
-    this.closed.emit();
+    this.close();
     void this.router.navigate(["/search"], { queryParams: { q } });
   }
 }

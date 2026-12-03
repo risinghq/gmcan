@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { Dialog } from "@angular/cdk/dialog";
+import { ChangeDetectionStrategy, Component, Injector, inject, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { MatSidenav, MatSidenavContainer, MatSidenavContent } from "@angular/material/sidenav";
 import { RouterOutlet } from "@angular/router";
+import { drawerConfig } from "@app/shared/overlay/overlay-config";
 import { GroupService } from "@app/shared/services/group.service";
 import { SeoService } from "@app/shared/services/seo.service";
 import { UiStateService } from "@app/shared/services/ui-state.service";
@@ -15,21 +16,15 @@ import { SiteHeaderComponent } from "./site-header.component";
 @Component({
   selector: "app-public-shell",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    MatSidenavContainer,
-    MatSidenav,
-    MatSidenavContent,
-    RouterOutlet,
-    SiteHeaderComponent,
-    MobileMenuComponent,
-    SiteFooterComponent,
-  ],
+  imports: [RouterOutlet, SiteHeaderComponent, SiteFooterComponent],
   templateUrl: "./shell.layout.html",
   styleUrl: "./shell.layout.scss",
 })
 export default class PublicShellLayout {
   private readonly uiState = inject(UiStateService);
   private readonly seo = inject(SeoService);
+  private readonly dialog = inject(Dialog);
+  private readonly injector = inject(Injector);
 
   readonly group = toSignal(
     inject(GroupService)
@@ -42,8 +37,16 @@ export default class PublicShellLayout {
       ),
     { initialValue: this.uiState.groupInfo() },
   );
+  readonly menuOpen = signal(false);
 
   constructor() {
     resetScrollOnPathChange();
+  }
+
+  openMenu(): void {
+    const config = drawerConfig(this.injector, "right", "min(360px, 88vw)", $localize`Menú`);
+    const ref = this.dialog.open(MobileMenuComponent, config);
+    this.menuOpen.set(true);
+    ref.closed.subscribe(() => this.menuOpen.set(false));
   }
 }

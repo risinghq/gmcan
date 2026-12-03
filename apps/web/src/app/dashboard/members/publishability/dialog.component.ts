@@ -1,12 +1,6 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
-import { MatButton } from "@angular/material/button";
-import {
-  MAT_DIALOG_DATA,
-  MatDialogActions,
-  MatDialogClose,
-  MatDialogContent,
-  MatDialogTitle,
-} from "@angular/material/dialog";
+import { DIALOG_DATA, Dialog, DialogRef } from "@angular/cdk/dialog";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { panelConfig } from "@app/shared/overlay/overlay-config";
 import type { MemberPublishability } from "@gmcan/contracts/admin";
 
 import { publishabilityStatus } from "./utils";
@@ -18,12 +12,15 @@ interface PublishabilityDialogData {
 
 @Component({
   selector: "app-publishability-dialog",
-  standalone: true,
-  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose, MatButton],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./dialog.component.html",
 })
-export class PublishabilityDialogComponent {
-  protected data = inject<PublishabilityDialogData>(MAT_DIALOG_DATA);
-  protected status = publishabilityStatus(this.data.publishability);
+class PublishabilityDialogComponent {
+  protected readonly data = inject<PublishabilityDialogData>(DIALOG_DATA);
+  protected readonly ref = inject(DialogRef);
+  protected readonly status = publishabilityStatus(this.data.publishability);
+}
+
+export function openPublishability(dialog: Dialog, data: PublishabilityDialogData): void {
+  dialog.open(PublishabilityDialogComponent, panelConfig("560px", "Estado de publicación", data));
 }

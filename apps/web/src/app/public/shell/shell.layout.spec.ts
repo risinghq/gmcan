@@ -1,3 +1,4 @@
+import { Dialog } from "@angular/cdk/dialog";
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { Component } from "@angular/core";
@@ -57,7 +58,7 @@ describe("PublicShellLayout", () => {
     harness = await RouterTestingHarness.create();
   });
 
-  afterEach(() => {});
+  afterEach(() => TestBed.inject(Dialog).closeAll());
 
   it("marks the research section active on a project page", async () => {
     await harness.navigateByUrl("/projects");
@@ -84,7 +85,7 @@ describe("PublicShellLayout", () => {
     navItems()[1].click();
     harness.detectChanges();
 
-    const items = [...document.body.querySelectorAll<HTMLAnchorElement>(".section-menu a")];
+    const items = [...document.body.querySelectorAll<HTMLAnchorElement>("[role=menu] a")];
     expect(items.map((item) => item.getAttribute("href"))).toEqual([
       "/about/research-lines",
       "/about/methods",
@@ -94,6 +95,23 @@ describe("PublicShellLayout", () => {
     expect(
       items.filter((item) => item.getAttribute("aria-current") === "page").map((item) => item.getAttribute("href")),
     ).toEqual(["/about/methods"]);
+  });
+
+  it("opens the menu drawer and closes it when a page is chosen", async () => {
+    await harness.navigateByUrl("/");
+    const menuButton = header().querySelector<HTMLButtonElement>("[aria-label='Abrir menú']") as HTMLButtonElement;
+
+    menuButton.click();
+    await harness.fixture.whenStable();
+    const drawer = document.body.querySelector("[role=dialog]") as HTMLElement;
+    expect(menuButton.getAttribute("aria-expanded")).toBe("true");
+
+    drawer.querySelector<HTMLAnchorElement>("a[href='/members']")?.click();
+    await harness.fixture.whenStable();
+
+    expect(document.body.querySelector("[role=dialog]")).toBeNull();
+    expect(menuButton.getAttribute("aria-expanded")).toBe("false");
+    expect(activeNavItem()).toEqual(["Miembros"]);
   });
 
   it("points each language at the same page and query", async () => {

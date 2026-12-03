@@ -1,8 +1,9 @@
+import { Dialog } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, DestroyRef, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
-import { MatDialog } from "@angular/material/dialog";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
+import { openPreview } from "@app/dashboard/components/preview/preview-frame.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
@@ -61,7 +62,7 @@ export default class AboutPage implements OnInit, HasUnsavedChanges {
   private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = LIST.content;
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(Dialog);
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
@@ -101,7 +102,7 @@ export default class AboutPage implements OnInit, HasUnsavedChanges {
       about: this.form.getRawValue()[locale] ?? EMPTY_ABOUT,
       photo: file ? this.imageUrl : this.about().asset,
     };
-    this.dialog.open(AboutPreviewDialog, { width: "920px", maxWidth: "92vw", autoFocus: "dialog", data });
+    openPreview(this.dialog, AboutPreviewDialog, data);
   }
 
   save(): Promise<void> {

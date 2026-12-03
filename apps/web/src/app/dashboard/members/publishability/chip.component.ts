@@ -1,11 +1,11 @@
+import { Dialog } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { MatDialog } from "@angular/material/dialog";
 import { ApiClient } from "@app/shared/services/api-client";
 import { AdminAccountApi, AdminMembersApi } from "@gmcan/contracts/routes";
 
 import { StatusChipComponent } from "../../components/status-chip.component";
-import { PublishabilityDialogComponent } from "./dialog.component";
+import { openPublishability } from "./dialog.component";
 import { publishabilityStatus } from "./utils";
 
 @Component({
@@ -25,7 +25,7 @@ export class PublishabilityChipComponent {
   readonly own = input(false);
 
   private readonly api = inject(ApiClient);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(Dialog);
 
   readonly status = rxResource({
     params: () => ({ id: this.memberId(), own: this.own() }),
@@ -47,9 +47,6 @@ export class PublishabilityChipComponent {
   details(): void {
     const publishability = this.status.value();
     if (!publishability) return;
-    this.dialog.open(PublishabilityDialogComponent, {
-      width: "560px",
-      data: { memberName: this.memberName(), publishability },
-    });
+    openPublishability(this.dialog, { memberName: this.memberName(), publishability });
   }
 }
