@@ -7,6 +7,6 @@ export function parseStoredJson<T>(raw: string, schema: z.ZodType<T>, field: str
   try {
     return schema.parse(JSON.parse(raw));
   } catch {
-    throw new AppError("internal_error", "Malformed stored content", 500, { field });
+    throw new AppError("internal_error", "Malformed stored content", { field });
   }
 }

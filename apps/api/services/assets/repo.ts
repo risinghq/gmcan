@@ -1,13 +1,13 @@
 import { type Compilable, sql } from "kysely";
 
 import { db } from "../../db/client.js";
-import { badRequest, notFound } from "../../lib/errors/app-error.js";
+import { invalidRequest, notFound } from "../../lib/errors/app-error.js";
 import { slotPolicy } from "./policy.js";
 import type { OwnerType } from "./types.js";
 
 export function requireSlot(ownerType: OwnerType, slot: string) {
   const policy = slotPolicy(ownerType, slot);
-  if (!policy) throw badRequest(`Unsupported slot '${slot}' for ownerType '${ownerType}'`);
+  if (!policy) throw invalidRequest(`Unsupported slot '${slot}' for ownerType '${ownerType}'`);
   return policy;
 }
 

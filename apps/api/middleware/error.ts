@@ -4,7 +4,24 @@ import { type AppErrorCode, type ErrorEnvelope, type ErrorHttpStatus, isErrorHtt
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 
-import { AppError, statusToErrorCode } from "../lib/errors/app-error.js";
+import { AppError } from "../lib/errors/app-error.js";
+
+const STATUS_OF: Record<AppErrorCode, ErrorHttpStatus> = {
+  invalid_request: 400,
+  unauthorized: 401,
+  forbidden: 403,
+  not_found: 404,
+  conflict: 409,
+  invariant_violation: 422,
+  internal_error: 500,
+  upstream_failure: 502,
+  unavailable: 503,
+};
+
+const CODE_OF = Object.fromEntries(Object.entries(STATUS_OF).map(([code, status]) => [status, code])) as Record<
+  ErrorHttpStatus,
+  AppErrorCode
+>;
 
 /** Build the API error envelope. Callers should throw `AppError` instead. */
 function jsonError(c: Context, status: ErrorHttpStatus, code: AppErrorCode, message: string, details?: unknown) {
@@ -27,12 +44,12 @@ function isConstraintViolation(err: unknown): boolean {
 
 export function onError(err: unknown, c: Context) {
   if (err instanceof AppError) {
-    return jsonError(c, err.status, err.code, err.message, err.details);
+    return jsonError(c, STATUS_OF[err.code], err.code, err.message, err.details);
   }
 
   if (err instanceof HTTPException) {
     const status = declaredStatus(err.status);
-    if (status) return jsonError(c, status, statusToErrorCode(status), err.message);
+    if (status) return jsonError(c, status, CODE_OF[status], err.message);
     // An undeclared status cannot be represented accurately in the error contract.
     // Add the status to the contract before throwing it.
     console.error(`HTTPException with undeclared status ${err.status}`, err);

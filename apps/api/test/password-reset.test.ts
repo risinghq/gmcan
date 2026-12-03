@@ -176,7 +176,7 @@ function recordingMailer(options: { fail?: boolean; gate?: Promise<void>; config
   const sent: Mail[] = [];
   const mailer: Mailer = {
     assertConfigured() {
-      if (options.configured === false) throw new AppError("upstream_failure", "Email is not configured", 503);
+      if (options.configured === false) throw new AppError("unavailable", "Email is not configured");
     },
     async send(mail) {
       await options.gate;
@@ -297,7 +297,7 @@ describe("requesting a reset", () => {
     const responses = await Promise.all([EMAIL, "nobody@example.test"].map((email) => requestReset(email)));
     const bodies = await Promise.all(responses.map((res) => res.json()));
     expect(responses.map((res) => res.status)).toEqual([503, 503]);
-    for (const body of bodies) expect(errorOf(body)).toMatchObject({ code: "upstream_failure", status: 503 });
+    for (const body of bodies) expect(errorOf(body)).toMatchObject({ code: "unavailable", status: 503 });
     expect(queued).toHaveLength(0);
     expect(sent).toHaveLength(0);
     expect(await db.selectFrom("password_reset").select("memberId").execute()).toEqual([]);

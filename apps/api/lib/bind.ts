@@ -3,7 +3,7 @@ import { type Context, Hono, type MiddlewareHandler } from "hono";
 import type { z } from "zod";
 
 import { requirePermission } from "../middleware/authz.js";
-import { badRequest } from "./errors/app-error.js";
+import { invalidRequest } from "./errors/app-error.js";
 import { respond } from "./respond.js";
 import { translationLocaleIssues } from "./translation-locales.js";
 import { extractFirstFile } from "./upload.js";
@@ -70,14 +70,14 @@ async function inputOf(c: Context, endpoint: Bound): Promise<Input<Endpoint>> {
 
   const form = await c.req.parseBody({ all: true });
   const parsed = endpoint.body?.safeParse(form);
-  if (parsed && !parsed.success) throw badRequest("Invalid request", parsed.error.issues);
+  if (parsed && !parsed.success) throw invalidRequest("Invalid request", parsed.error.issues);
   const file = extractFirstFile(form);
-  if (!file) throw badRequest("No file uploaded");
+  if (!file) throw invalidRequest("No file uploaded");
   return { params, query, body: parsed?.data, file } as unknown as Input<Endpoint>;
 }
 
 function withConfiguredLocales(body: unknown) {
   const issues = translationLocaleIssues(body);
-  if (issues.length > 0) throw badRequest("Invalid request", issues);
+  if (issues.length > 0) throw invalidRequest("Invalid request", issues);
   return body;
 }

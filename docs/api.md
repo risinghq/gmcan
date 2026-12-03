@@ -98,15 +98,16 @@ unknown path, has the envelope defined in
 }
 ```
 
-Code throws an `AppError` (`badRequest`, `unauthorized`, `forbidden`, `notFound`
-in [`lib/errors/app-error.ts`](../apps/api/lib/errors/app-error.ts)), and
-`onError` and `onNotFound` in
-[`middleware/error.ts`](../apps/api/middleware/error.ts) turn it into the
-envelope. Input that fails validation answers 400 `invalid_request` with the zod
-issues in `details`.
+Code throws an `AppError` with a code and no status (`invalidRequest`,
+`unauthorized`, `forbidden`, `notFound` in
+[`lib/errors/app-error.ts`](../apps/api/lib/errors/app-error.ts)). `onError` and
+`onNotFound` in [`middleware/error.ts`](../apps/api/middleware/error.ts) turn it
+into the envelope, and the status table there is the only place that maps a code
+to its HTTP status. Input that fails validation answers 400 `invalid_request`
+with the zod issues in `details`.
 
 `code` is one of `invalid_request`, `unauthorized`, `forbidden`, `not_found`,
-`conflict`, `upstream_failure`, `invariant_violation` and `internal_error`.
-`traceId` is a fresh UUID per error response. The web app turns the envelope
-into its error page
+`conflict`, `invariant_violation`, `internal_error`, `upstream_failure` (502)
+and `unavailable` (503, email is not configured). `traceId` is a fresh UUID per
+error response. The web app turns the envelope into its error page
 ([`shared/errors/app-error.ts`](../apps/web/src/app/shared/errors/app-error.ts)).

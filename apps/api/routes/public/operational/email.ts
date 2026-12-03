@@ -1,7 +1,7 @@
 import { EmailApi } from "@gmcan/contracts/api";
 
 import { routes } from "../../../lib/bind.js";
-import { badRequest } from "../../../lib/errors/app-error.js";
+import { invalidRequest } from "../../../lib/errors/app-error.js";
 import { institutionalAddress, type Mailer, resendMailer } from "../../../lib/mail.js";
 import { OK } from "../../../lib/respond.js";
 import {
@@ -28,12 +28,13 @@ export function emailRoutes(mailer: Mailer = resendMailer) {
     },
 
     verifyReset: async (_c, { body }) => {
-      if (!(await findMemberByResetToken(body.token))) throw badRequest("Invalid or expired token");
+      if (!(await findMemberByResetToken(body.token))) throw invalidRequest("Invalid or expired token");
       return OK;
     },
 
     confirmReset: async (_c, { body }) => {
-      if (!(await resetPasswordWithToken(body.token, body.newPassword))) throw badRequest("Invalid or expired token");
+      if (!(await resetPasswordWithToken(body.token, body.newPassword)))
+        throw invalidRequest("Invalid or expired token");
       return OK;
     },
   });
