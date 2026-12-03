@@ -10,6 +10,18 @@
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 40px;
   padding-bottom: 48px;
+
+  @media (min-width: 1200px) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+
+.map {
+  grid-column: 1 / -1;
+
+  @media (min-width: 1200px) {
+    grid-column: auto;
+  }
 }
 
 .identity {

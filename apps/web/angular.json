@@ -41,7 +41,14 @@
             "polyfills": ["@angular/localize/init"],
             "inlineStyleLanguage": "scss",
             "loader": { ".svg": "text" },
-            "assets": [{ "glob": "**/*", "input": "public" }],
+            "assets": [
+              { "glob": "**/*", "input": "public" },
+              {
+                "glob": "maplibre-gl-worker.mjs",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "vendor"
+              }
+            ],
             "styles": ["src/styles.scss"],
             "stylePreprocessorOptions": {
               "sass": { "silenceDeprecations": ["import"] }
