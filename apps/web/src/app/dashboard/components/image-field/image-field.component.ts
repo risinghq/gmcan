@@ -18,30 +18,7 @@ import { type ImageFormat, shrinkImage } from "./shrink-image";
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./image-field.component.scss",
   imports: [IconComponent],
-  template: `
-    <div class="text-category">
-      {{ label() }}
-      @if (required()) {
-        <span class="red-text">*</span>
-      }
-    </div>
-    <label class="picker">
-      @if (shown(); as src) {
-        <span class="tile"><img [src]="src" alt="" /></span>
-      } @else {
-        <span class="tile empty"><app-icon name="photo-up" /></span>
-      }
-      <span class="action">{{ shown() ? "Cambiar imagen" : "Insertar imagen" }}</span>
-      <input
-        class="file_upload"
-        type="file"
-        accept="image/*"
-        [attr.aria-label]="label()"
-        [attr.aria-required]="required() || null"
-        (change)="pick($event)"
-      />
-    </label>
-  `,
+  templateUrl: "./image-field.component.html",
 })
 export class ImageFieldComponent {
   readonly label = input("Imagen");

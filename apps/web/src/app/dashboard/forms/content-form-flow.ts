@@ -5,6 +5,15 @@ import { Router } from "@angular/router";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { toNavigationAppError } from "@app/shared/errors/app-error";
 
+/** One write of an edit screen: `success` and `failure` are the messages shown after it. */
+export interface FormWrite {
+  busy: WritableSignal<boolean>;
+  work: () => Promise<unknown>;
+  success: string;
+  failure: string;
+  returnTo: string;
+}
+
 @Injectable({ providedIn: "root" })
 export class ContentFormFlow {
   private readonly router = inject(Router);
@@ -16,13 +25,7 @@ export class ContentFormFlow {
    * stays on failure. `work` must leave the form pristine, or the unsaved-changes guard stops the
    * navigation.
    */
-  async run(
-    busy: WritableSignal<boolean>,
-    work: () => Promise<unknown>,
-    success: string,
-    failure: string,
-    returnTo: string,
-  ): Promise<void> {
+  async run({ busy, work, success, failure, returnTo }: FormWrite): Promise<void> {
     busy.set(true);
     try {
       await work();

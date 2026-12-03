@@ -20,42 +20,7 @@ const SOFTWARE_LIST = LIST.software;
   imports: [ReactiveFormsModule, ContentFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../../forms/content-form.scss",
-  template: `
-    <app-content-form
-      [backTo]="list"
-      [saveLabel]="item() ? 'Guardar cambios' : 'Guardar software'"
-      [deleteLabel]="item() ? 'Eliminar software' : null"
-      [canSave]="valid() && !saving()"
-      [busy]="saving()"
-      (save)="save()"
-      (remove)="remove()"
-    >
-      <form [formGroup]="form" class="mt-24 mb-32">
-        @for (locale of locales; track locale) {
-          <fieldset class="locale-section full-width" [formGroup]="form.controls.translations.controls[locale]!">
-            <legend class="locale-title">{{ label(locale) }}</legend>
-            <label class="text-category" [for]="locale + '-name'">
-              Nombre del software <span class="red-text">*</span>
-            </label>
-            <input class="input-category" [id]="locale + '-name'" formControlName="name" />
-            <label class="text-category" [for]="locale + '-description'">Descripción</label>
-            <textarea class="input-category" [id]="locale + '-description'" formControlName="description"></textarea>
-          </fieldset>
-        }
-        <div class="full-width">
-          <label class="text-category" for="software-link">Enlace</label>
-          <input
-            id="software-link"
-            class="input-category"
-            type="url"
-            formControlName="moreInfo"
-            placeholder="https://"
-            [class.invalid-error]="form.controls.moreInfo.invalid"
-          />
-        </div>
-      </form>
-    </app-content-form>
-  `,
+  templateUrl: "./software.page.html",
 })
 export default class SoftwarePage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminSoftware | null>(null);
@@ -90,9 +55,9 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
 
   save(): Promise<void> {
     const editing = this.item() !== null;
-    return this.flow.run(
-      this.saving,
-      async () => {
+    return this.flow.run({
+      busy: this.saving,
+      work: async () => {
         const { translations, moreInfo } = this.form.getRawValue();
         const body = { translations, moreInfo: moreInfo.trim() || null };
         const id = this.item()?.id;
@@ -100,10 +65,10 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
         else await firstValueFrom(this.group.updateSoftware(id, body));
         this.settle();
       },
-      editing ? "Software actualizado" : "Software agregado",
-      "No se pudo guardar el software",
-      SOFTWARE_LIST,
-    );
+      success: editing ? "Software actualizado" : "Software agregado",
+      failure: "No se pudo guardar el software",
+      returnTo: SOFTWARE_LIST,
+    });
   }
 
   async remove(): Promise<void> {
@@ -111,16 +76,16 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
     if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar software", "¿Estás seguro que deseas eliminar este software?")))
       return;
-    await this.flow.run(
-      this.saving,
-      async () => {
+    await this.flow.run({
+      busy: this.saving,
+      work: async () => {
         await firstValueFrom(this.group.deleteSoftware(id));
         this.settle();
       },
-      "Software eliminado",
-      "No se pudo eliminar el software",
-      SOFTWARE_LIST,
-    );
+      success: "Software eliminado",
+      failure: "No se pudo eliminar el software",
+      returnTo: SOFTWARE_LIST,
+    });
   }
 
   private settle(): void {

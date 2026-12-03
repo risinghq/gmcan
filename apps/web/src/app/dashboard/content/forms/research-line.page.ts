@@ -35,68 +35,7 @@ const RESEARCH_LINE_LIST = LIST.researchLines;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../../forms/content-form.scss",
-  template: `
-    <app-content-form
-      [backTo]="list"
-      [saveLabel]="item() ? 'Guardar cambios' : 'Guardar línea'"
-      [deleteLabel]="item() ? 'Eliminar línea' : null"
-      [canSave]="valid() && !saving()"
-      [busy]="saving()"
-      (save)="save()"
-      (remove)="remove()"
-    >
-      <form [formGroup]="form" class="mt-24">
-        <div class="flex-news full-width">
-          <div class="full-width mr-32">
-            @for (locale of locales; track locale) {
-              <fieldset class="locale-section" [formGroupName]="locale">
-                <legend class="locale-title">{{ label(locale) }}</legend>
-                <label class="text-category" [for]="locale + '-name'">
-                  Nombre de línea <span class="red-text">*</span>
-                </label>
-                <input class="input-category" [id]="locale + '-name'" formControlName="name" />
-                <label class="text-category" [for]="locale + '-description'">
-                  Descripción <span class="red-text">*</span>
-                </label>
-                <textarea
-                  class="input-category"
-                  [id]="locale + '-description'"
-                  formControlName="description"
-                ></textarea>
-                <label class="text-category" [for]="locale + '-systems'">
-                  Sistemas estudiados <span class="red-text">*</span>
-                </label>
-                <input class="input-category" [id]="locale + '-systems'" formControlName="systems" />
-                <app-text-list label="Temas de tesis abiertos" [list]="topics(locale)" />
-              </fieldset>
-            }
-          </div>
-          <app-image-field [current]="item()?.asset ?? null" (picked)="image.set($event)" />
-        </div>
-      </form>
-      <div class="full-width mt-16">
-        <div class="text-category" id="line-methods-label">Métodos que usa</div>
-        <mat-form-field class="form-field">
-          <mat-select [formControl]="methodIds" multiple aria-labelledby="line-methods-label">
-            @for (method of methods(); track method.id) {
-              <mat-option [value]="method.id">{{ method.name }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-      <div class="full-width mt-16">
-        <div class="text-category" id="line-glyph-label">Figura</div>
-        <mat-form-field class="form-field">
-          <mat-select [formControl]="glyph" aria-labelledby="line-glyph-label">
-            <mat-option [value]="null">Sin figura</mat-option>
-            @for (option of glyphOptions; track option.value) {
-              <mat-option [value]="option.value">{{ option.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </app-content-form>
-  `,
+  templateUrl: "./research-line.page.html",
 })
 export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminResearchLine | null>(null);
@@ -148,9 +87,9 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
 
   save(): Promise<void> {
     const editing = this.item() !== null;
-    return this.flow.run(
-      this.saving,
-      async () => {
+    return this.flow.run({
+      busy: this.saving,
+      work: async () => {
         const body = {
           translations: this.form.getRawValue(),
           glyph: this.glyph.value,
@@ -162,10 +101,10 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
         else await firstValueFrom(this.lines.update(id, body, image));
         this.settle();
       },
-      editing ? "Línea de investigación actualizada" : "Línea de investigación agregada",
-      "No se pudo guardar la línea de investigación",
-      RESEARCH_LINE_LIST,
-    );
+      success: editing ? "Línea de investigación actualizada" : "Línea de investigación agregada",
+      failure: "No se pudo guardar la línea de investigación",
+      returnTo: RESEARCH_LINE_LIST,
+    });
   }
 
   async remove(): Promise<void> {
@@ -178,16 +117,16 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
       ))
     )
       return;
-    await this.flow.run(
-      this.saving,
-      async () => {
+    await this.flow.run({
+      busy: this.saving,
+      work: async () => {
         await firstValueFrom(this.lines.delete(id));
         this.settle();
       },
-      "Línea de investigación eliminada",
-      "No se pudo eliminar la línea de investigación",
-      RESEARCH_LINE_LIST,
-    );
+      success: "Línea de investigación eliminada",
+      failure: "No se pudo eliminar la línea de investigación",
+      returnTo: RESEARCH_LINE_LIST,
+    });
   }
 
   private settle(): void {

@@ -1,0 +1,30 @@
+@let text = language().publicationsText;
+@let current = query();
+@let found = view();
+<app-breadcrumb [trail]="[{ label: language().publications }]" />
+<app-page-header [heading]="language().publications" [lead]="publications().intro" />
+<app-kind-tabs [active]="current.type" [counts]="found.counts" />
+<app-publication-filters
+  [q]="current.q"
+  [lineId]="current.line"
+  [year]="current.year"
+  [lines]="lines()"
+  [years]="found.years"
+  (search)="navigate({ q: $event || null })"
+  (line)="navigate({ line: $event || null })"
+/>
+@if (found.total) {
+  <p class="count" aria-live="polite">
+    {{ text.showing }} {{ found.first }}–{{ found.last }} {{ text.of }} {{ found.total }}
+  </p>
+  <ol>
+    @for (pub of found.items; track pub.id) {
+      <li><app-publication-entry [publication]="pub" /></li>
+    }
+  </ol>
+  @if (found.pages > 1) {
+    <app-pagination [page]="found.page" [pages]="found.pages" />
+  }
+} @else {
+  <p class="count" aria-live="polite">{{ text.empty }}</p>
+}

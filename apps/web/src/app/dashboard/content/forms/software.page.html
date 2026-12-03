@@ -1,0 +1,34 @@
+<app-content-form
+  [backTo]="list"
+  [saveLabel]="item() ? 'Guardar cambios' : 'Guardar software'"
+  [deleteLabel]="item() ? 'Eliminar software' : null"
+  [canSave]="valid() && !saving()"
+  [busy]="saving()"
+  (save)="save()"
+  (remove)="remove()"
+>
+  <form [formGroup]="form" class="mt-24 mb-32">
+    @for (locale of locales; track locale) {
+    <fieldset class="locale-section full-width" [formGroup]="form.controls.translations.controls[locale]!">
+      <legend class="locale-title">{{ label(locale) }}</legend>
+      <label class="text-category" [for]="locale + '-name'">
+        Nombre del software <span class="red-text">*</span>
+      </label>
+      <input class="input-category" [id]="locale + '-name'" formControlName="name" />
+      <label class="text-category" [for]="locale + '-description'">Descripción</label>
+      <textarea class="input-category" [id]="locale + '-description'" formControlName="description"></textarea>
+    </fieldset>
+    }
+    <div class="full-width">
+      <label class="text-category" for="software-link">Enlace</label>
+      <input
+        id="software-link"
+        class="input-category"
+        type="url"
+        formControlName="moreInfo"
+        placeholder="https://"
+        [class.invalid-error]="form.controls.moreInfo.invalid"
+      />
+    </div>
+  </form>
+</app-content-form>

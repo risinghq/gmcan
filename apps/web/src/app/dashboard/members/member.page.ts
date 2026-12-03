@@ -31,98 +31,7 @@ import { memberListUrl, memberStatusOf } from "./member-status";
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["../forms/content-form.scss", "./member.page.scss"],
-  template: `
-    <app-content-form
-      [backTo]="backTo()"
-      [saveLabel]="item() ? 'Actualizar información' : 'Registrar nuevo miembro'"
-      [deleteLabel]="item() ? 'Eliminar miembro del grupo' : null"
-      [canSave]="valid() && !saving()"
-      [busy]="saving()"
-      (save)="save()"
-      (remove)="remove()"
-    >
-      @if (item(); as member) {
-        <div class="mt-16">
-          <app-publishability-chip [memberId]="member.id" [memberName]="member.firstName + ' ' + member.lastName" />
-        </div>
-      }
-      <form [formGroup]="form" class="mb-32">
-        <app-member-fields
-          [form]="form.controls.profile"
-          [photoUrl]="item()?.photoUrl ?? null"
-          [emailTaken]="emailTaken()"
-          (photo)="image.set($event)"
-        >
-          <div class="flex-news mb-8">
-            <div class="mr-32 full-width">
-              <div class="text-category" id="member-type-label">Cargo <span class="red-text">*</span></div>
-              <mat-form-field class="form-field">
-                <mat-select formControlName="memberTypeCode" aria-labelledby="member-type-label">
-                  @for (type of lookup.memberTypes(); track type.code) {
-                    <mat-option [value]="type.code">{{ type.nameSingular }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-            </div>
-            <div class="full-width">
-              <label class="text-category" for="member-dni">N° DNI / Pasaporte <span class="red-text">*</span></label>
-              <input id="member-dni" formControlName="dni" class="input-category" />
-            </div>
-          </div>
-          @if (!item()) {
-            <div class="flex-news mb-8" formGroupName="credentials">
-              <div class="mr-32 full-width">
-                <label class="text-category" for="member-password">
-                  Contraseña (mínimo {{ minPassword }} caracteres) <span class="red-text">*</span>
-                </label>
-                <input
-                  id="member-password"
-                  type="password"
-                  formControlName="password"
-                  class="input-category"
-                  autocomplete="new-password"
-                />
-              </div>
-              <div class="full-width">
-                <label class="text-category" for="member-confirm-password">
-                  Repetir contraseña <span class="red-text">*</span>
-                </label>
-                <input
-                  id="member-confirm-password"
-                  type="password"
-                  formControlName="confirmPassword"
-                  class="input-category"
-                  autocomplete="new-password"
-                  [class.invalid-error]="form.controls.credentials.hasError('passwordMismatch')"
-                />
-              </div>
-            </div>
-          }
-        </app-member-fields>
-        <fieldset class="full-width mb-16">
-          <legend class="text-category">
-            ¿Coordinador? Tendrá acceso para manejar permisos de otros coordinadores, gestionar miembros y visualizar
-            analíticas
-          </legend>
-          <div class="boxed">
-            <input type="radio" id="coordNo" formControlName="roleCode" value="researcher" />
-            <label for="coordNo">No</label>
-            <input type="radio" id="coordYes" formControlName="roleCode" value="administrator" />
-            <label for="coordYes">Sí</label>
-          </div>
-        </fieldset>
-        <fieldset class="full-width mb-16">
-          <legend class="text-category">¿Miembro antiguo? (Ex-miembro)</legend>
-          <div class="boxed">
-            <input type="radio" id="formerNo" formControlName="isActive" [value]="1" />
-            <label for="formerNo">No</label>
-            <input type="radio" id="formerYes" formControlName="isActive" [value]="0" />
-            <label for="formerYes">Sí</label>
-          </div>
-        </fieldset>
-      </form>
-    </app-content-form>
-  `,
+  templateUrl: "./member.page.html",
 })
 export default class MemberPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminMember | null>(null);
@@ -159,9 +68,9 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
     const value = this.form.getRawValue();
     const body = toMemberWrite(value);
     if (!(await this.emailFree(body.email))) return;
-    await this.flow.run(
-      this.saving,
-      async () => {
+    await this.flow.run({
+      busy: this.saving,
+      work: async () => {
         const image = this.image();
         const id = this.item()?.id;
         if (id === undefined)
@@ -171,10 +80,10 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
         else await firstValueFrom(this.members.updateMember(id, body, image));
         this.settle();
       },
-      this.item() ? "Miembro actualizado" : "Miembro registrado",
-      "No se pudo guardar el miembro",
-      memberListUrl(memberStatusOf(body.isActive)),
-    );
+      success: this.item() ? "Miembro actualizado" : "Miembro registrado",
+      failure: "No se pudo guardar el miembro",
+      returnTo: memberListUrl(memberStatusOf(body.isActive)),
+    });
   }
 
   async remove(): Promise<void> {
@@ -187,16 +96,16 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
       ))
     )
       return;
-    await this.flow.run(
-      this.saving,
-      async () => {
+    await this.flow.run({
+      busy: this.saving,
+      work: async () => {
         await firstValueFrom(this.members.deleteMember(id));
         this.settle();
       },
-      "Miembro eliminado",
-      "No se pudo eliminar el miembro",
-      this.backTo(),
-    );
+      success: "Miembro eliminado",
+      failure: "No se pudo eliminar el miembro",
+      returnTo: this.backTo(),
+    });
   }
 
   /** The member's own email does not count as taken. */

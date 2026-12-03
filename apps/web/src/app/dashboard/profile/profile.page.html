@@ -1,0 +1,71 @@
+<div class="pad">
+  <div class="add-box">
+    <div class="form-head">
+      <app-publishability-chip
+        [memberId]="item().id"
+        [memberName]="item().firstName + ' ' + item().lastName"
+        [own]="true"
+      />
+      <div class="right obligatory-text"><span class="red-text">(*) </span>Campos obligatorios</div>
+    </div>
+    <form [formGroup]="form" class="mb-32">
+      <app-member-fields
+        [form]="form"
+        [photoUrl]="item().photoUrl"
+        [emailTaken]="emailTaken()"
+        (photo)="image.set($event)"
+      >
+        <dl class="flex-news readonly-fields">
+          <div class="mr-32 full-width">
+            <dt class="text-category">Cargo</dt>
+            <dd class="field-value" data-testid="member-type">{{ memberType() }}</dd>
+          </div>
+          <div class="full-width">
+            <dt class="text-category">N° DNI / Pasaporte</dt>
+            <dd class="field-value" data-testid="dni">{{ item().dni }}</dd>
+          </div>
+        </dl>
+      </app-member-fields>
+    </form>
+    <div class="flex-news mb-32">
+      <button type="button" class="right button" [disabled]="!canSave()" (click)="save()">
+        Actualizar información
+      </button>
+    </div>
+    <form [formGroup]="password">
+      <div class="text-category mb-8">Cambiar contraseña</div>
+      <div class="flex-news mb-8">
+        <div class="mr-32 full-width">
+          <label class="text-category" for="profile-password">
+            Nueva contraseña (mínimo {{ minPassword }} caracteres) <span class="red-text">*</span>
+          </label>
+          <input
+            id="profile-password"
+            type="password"
+            formControlName="password"
+            class="input-category"
+            autocomplete="new-password"
+          />
+        </div>
+        <div class="full-width">
+          <label class="text-category" for="profile-confirm-password">
+            Confirmar nueva contraseña <span class="red-text">*</span>
+          </label>
+          <input
+            id="profile-confirm-password"
+            type="password"
+            formControlName="confirmPassword"
+            class="input-category"
+            autocomplete="new-password"
+            [class.invalid-error]="password.hasError('passwordMismatch') && password.controls.confirmPassword.dirty"
+          />
+        </div>
+      </div>
+    </form>
+    <div class="flex-news">
+      <button type="button" class="right button" [disabled]="!canChangePassword()" (click)="changePassword()">
+        Actualizar contraseña
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+@let text = language();
+<section aria-labelledby="more-news">
+  <h2 id="more-news">{{ text.moreNews }}</h2>
+  <ul>
+    @for (item of items(); track item.id) {
+      <li>
+        <p>
+          <span class="kind">{{ item.newsKindName }}</span> ·
+          <time [attr.datetime]="item.publishedAt">{{ date(item.publishedAt) }}</time>
+        </p>
+        <h3>
+          <a [routerLink]="['/news', item.slug]">{{ item.title }}</a>
+        </h3>
+      </li>
+    }
+  </ul>
+  <a class="all" routerLink="/news">{{ text.homePage.allNews }} ({{ total() }})</a>
+</section>

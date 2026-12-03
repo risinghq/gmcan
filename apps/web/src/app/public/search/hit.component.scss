@@ -1,0 +1,50 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+p {
+  margin: 0;
+}
+
+.meta {
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.type {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--green-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+mark {
+  padding: 0 2px;
+  background: var(--green-light);
+  color: inherit;
+}
+
+.sub {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}

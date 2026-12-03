@@ -1,0 +1,53 @@
+@let pub = publication();
+<p class="meta">
+  <span class="date">{{ pub.date }}</span>
+  @if (withKind()) {
+    <span>{{ pub.kindLabel }}</span>
+  }
+  @if (pub.venue) {
+    <i>{{ pub.venue }}</i>
+  }
+  @if (pub.place) {
+    <span>{{ pub.place }}</span>
+  }
+</p>
+
+<ng-template #title>
+  @if (href(); as href) {
+    <a [href]="href" target="_blank" rel="noopener">{{ pub.title }}</a>
+  } @else {
+    {{ pub.title }}
+  }
+</ng-template>
+@if (level() === 3) {
+  <h3><ng-container [ngTemplateOutlet]="title" /></h3>
+} @else {
+  <h2><ng-container [ngTemplateOutlet]="title" /></h2>
+}
+
+@if (pub.authors?.length) {
+  <app-publication-authors [authors]="pub.authors ?? []" [highlight]="highlight()" />
+}
+
+@if (pub.lines.length || pub.doi || pub.url || pdf()) {
+  <div class="facts">
+    @for (line of pub.lines; track line) {
+      <span class="tag">{{ line }}</span>
+    }
+    @if (pub.doi) {
+      <a class="doi" [href]="'https://doi.org/' + pub.doi" target="_blank" rel="noopener">doi:{{ pub.doi }}</a>
+    } @else if (pub.url) {
+      <a [href]="pub.url" target="_blank" rel="noopener">{{ text().record }}</a>
+    }
+    @if (pdf(); as pdf) {
+      <a [href]="pdf" target="_blank" rel="noopener">{{ text().pdf }}</a>
+    }
+  </div>
+}
+
+@if (pub.abstract) {
+  <details>
+    <summary>{{ text().abstract }}</summary>
+    <p>{{ pub.abstract }}</p>
+  </details>
+}

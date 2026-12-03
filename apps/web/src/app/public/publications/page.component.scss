@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  padding: 24px var(--page-gutter) 64px;
+  background: #ffffff;
+
+  @media (min-width: 961px) {
+    padding-bottom: 96px;
+  }
+}
+
+:host > * {
+  max-width: 900px;
+}
+
+app-page-header {
+  margin-top: 32px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+app-kind-tabs {
+  display: block;
+  margin-top: 32px;
+}
+
+app-publication-filters {
+  margin-top: 24px;
+}
+
+.count {
+  margin: 28px 0 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+ol {
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+
+app-pagination {
+  display: block;
+  margin-top: 32px;
+}

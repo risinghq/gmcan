@@ -1,0 +1,114 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.profiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 21px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  &:hover {
+    border-color: var(--green);
+  }
+
+  &:has(input:checked) {
+    padding: 20px;
+    border: 2px solid var(--green);
+    background: #f3f8f3;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+}
+
+.profile-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--green);
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.profile-description {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.profile:has(input:checked) .profile-description {
+  color: var(--text-2);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px 24px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.optional {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 0;
+  color: var(--text-3);
+}
+
+.notice {
+  max-width: 64ch;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.button {
+  min-height: 48px;
+  padding: 0 28px;
+  font-size: 16px;
+}

@@ -1,0 +1,21 @@
+<app-content-form
+  [backTo]="list"
+  [saveLabel]="item() ? 'Actualizar universidad' : 'Guardar universidad'"
+  [deleteLabel]="item() ? 'Eliminar universidad' : null"
+  [canSave]="valid() && !saving()"
+  [busy]="saving()"
+  (save)="save()"
+  (remove)="remove()"
+>
+  <form [formGroup]="form" class="mt-24 mb-32">
+    @for (locale of locales; track locale) {
+    <fieldset class="locale-section full-width" [formGroupName]="locale">
+      <legend class="locale-title">{{ label(locale) }}</legend>
+      <label class="text-category" [for]="locale + '-name'">
+        Nombre oficial de la universidad <span class="red-text">*</span>
+      </label>
+      <input class="input-category" [id]="locale + '-name'" formControlName="name" />
+    </fieldset>
+    }
+  </form>
+</app-content-form>

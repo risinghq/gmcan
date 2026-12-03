@@ -1,0 +1,56 @@
+<app-content-form
+  [backTo]="list"
+  [saveLabel]="item() ? 'Guardar cambios' : 'Guardar línea'"
+  [deleteLabel]="item() ? 'Eliminar línea' : null"
+  [canSave]="valid() && !saving()"
+  [busy]="saving()"
+  (save)="save()"
+  (remove)="remove()"
+>
+  <form [formGroup]="form" class="mt-24">
+    <div class="flex-news full-width">
+      <div class="full-width mr-32">
+        @for (locale of locales; track locale) {
+        <fieldset class="locale-section" [formGroupName]="locale">
+          <legend class="locale-title">{{ label(locale) }}</legend>
+          <label class="text-category" [for]="locale + '-name'">
+            Nombre de línea <span class="red-text">*</span>
+          </label>
+          <input class="input-category" [id]="locale + '-name'" formControlName="name" />
+          <label class="text-category" [for]="locale + '-description'">
+            Descripción <span class="red-text">*</span>
+          </label>
+          <textarea class="input-category" [id]="locale + '-description'" formControlName="description"></textarea>
+          <label class="text-category" [for]="locale + '-systems'">
+            Sistemas estudiados <span class="red-text">*</span>
+          </label>
+          <input class="input-category" [id]="locale + '-systems'" formControlName="systems" />
+          <app-text-list label="Temas de tesis abiertos" [list]="topics(locale)" />
+        </fieldset>
+        }
+      </div>
+      <app-image-field [current]="item()?.asset ?? null" (picked)="image.set($event)" />
+    </div>
+  </form>
+  <div class="full-width mt-16">
+    <div class="text-category" id="line-methods-label">Métodos que usa</div>
+    <mat-form-field class="form-field">
+      <mat-select [formControl]="methodIds" multiple aria-labelledby="line-methods-label">
+        @for (method of methods(); track method.id) {
+        <mat-option [value]="method.id">{{ method.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+  <div class="full-width mt-16">
+    <div class="text-category" id="line-glyph-label">Figura</div>
+    <mat-form-field class="form-field">
+      <mat-select [formControl]="glyph" aria-labelledby="line-glyph-label">
+        <mat-option [value]="null">Sin figura</mat-option>
+        @for (option of glyphOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+</app-content-form>

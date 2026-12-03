@@ -41,125 +41,7 @@ import { isOngoing, projectListUrl, projectStatusOf } from "./project-status";
   providers: [provideNativeDateAdapter()],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["../forms/content-form.scss", "./project.page.scss"],
-  template: `
-    <app-content-form
-      [backTo]="listPath()"
-      [saveLabel]="item() ? 'Actualizar información' : 'Guardar proyecto'"
-      [deleteLabel]="item() ? 'Eliminar proyecto' : null"
-      [canSave]="valid() && !saving()"
-      [busy]="saving()"
-      (save)="save()"
-      (remove)="remove()"
-    >
-      <form [formGroup]="form" class="mt-24 mb-32">
-        <div class="flex-news">
-          <div class="mr-32 full-width">
-            <label class="text-category" for="project-code">Código <span class="red-text">*</span></label>
-            <input id="project-code" class="input-category" formControlName="code" />
-          </div>
-          <div class="full-width">
-            <div class="text-category" id="project-line-label">
-              Línea de investigación <span class="red-text">*</span>
-            </div>
-            <mat-form-field class="form-field">
-              <mat-select formControlName="researchLineId" aria-labelledby="project-line-label">
-                @for (line of researchLines(); track line.id) {
-                  <mat-option [value]="line.id">{{ line.name }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-          </div>
-        </div>
-        <div class="full-width mt-16">
-          <div class="text-category" id="project-members-label">Responsable(s) <span class="red-text">*</span></div>
-          <mat-form-field class="form-field">
-            <mat-select formControlName="memberIds" multiple aria-labelledby="project-members-label">
-              @for (member of sortedMembers(); track member.id) {
-                <mat-option [value]="member.id">{{ name(member) }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="flex-news mt-8">
-          <div class="mr-32 full-width">
-            <div class="text-category" id="project-funding-label">
-              Fuente de financiamiento <span class="red-text">*</span>
-            </div>
-            <mat-form-field class="form-field">
-              <mat-select formControlName="fundingSourceCode" aria-labelledby="project-funding-label">
-                @for (source of fundingSources(); track source.code) {
-                  <mat-option [value]="source.code">{{ source.name }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-          </div>
-          <div class="mr-32 width-128">
-            <div class="text-category" id="project-currency-label">Moneda <span class="red-text">*</span></div>
-            <mat-form-field class="form-field">
-              <mat-select formControlName="currencyCode" aria-labelledby="project-currency-label">
-                @for (currency of currencies(); track currency.code) {
-                  <mat-option [value]="currency.code">{{ currency.symbol }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-          </div>
-          <div class="full-width">
-            <label class="text-category" for="project-amount">Monto financiado <span class="red-text">*</span></label>
-            <input
-              id="project-amount"
-              class="input-category"
-              type="number"
-              min="0"
-              step="0.01"
-              formControlName="fundedAmount"
-            />
-          </div>
-        </div>
-        <div class="flex-news">
-          <div class="width-479">
-            <label class="text-category" for="project-start">Fecha de inicio <span class="red-text">*</span></label>
-            <mat-form-field class="form-field">
-              <input id="project-start" matInput [matDatepicker]="start" formControlName="startDate" />
-              <mat-datepicker-toggle matSuffix [for]="start" />
-              <mat-datepicker #start />
-            </mat-form-field>
-          </div>
-          @if (concluded()) {
-            <div class="width-479">
-              <label class="text-category" for="project-end">Fecha de fin <span class="red-text">*</span></label>
-              <mat-form-field class="form-field">
-                <input id="project-end" matInput [matDatepicker]="end" formControlName="endDate" />
-                <mat-datepicker-toggle matSuffix [for]="end" />
-                <mat-datepicker #end />
-              </mat-form-field>
-            </div>
-          }
-        </div>
-        <div formGroupName="translations">
-          @for (locale of locales; track locale) {
-            <fieldset class="locale-section full-width" [formGroupName]="locale">
-              <legend class="locale-title">{{ label(locale) }}</legend>
-              <label class="text-category" [for]="locale + '-title'">
-                Título del proyecto <span class="red-text">*</span>
-              </label>
-              <input class="input-category" [id]="locale + '-title'" formControlName="title" />
-              <label class="text-category" [for]="locale + '-description'">
-                Descripción <span class="red-text">*</span>
-              </label>
-              <textarea class="input-category" [id]="locale + '-description'" formControlName="description"></textarea>
-            </fieldset>
-          }
-        </div>
-      </form>
-      @if (item()) {
-        <div formAction class="mr-16">
-          <button type="button" class="text-link" [disabled]="!valid() || saving()" (click)="toggleConcluded()">
-            {{ concluded() ? "Reactivar proyecto" : "Concluir proyecto" }}
-          </button>
-        </div>
-      }
-    </app-content-form>
-  `,
+  templateUrl: "./project.page.html",
 })
 export default class ProjectPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminProject | null>(null);
@@ -225,31 +107,31 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
     if (!(await this.flow.confirmDelete("Eliminar proyecto", "¿Estás seguro que deseas eliminar este proyecto?"))) {
       return;
     }
-    await this.flow.run(
-      this.saving,
-      async () => {
+    await this.flow.run({
+      busy: this.saving,
+      work: async () => {
         await firstValueFrom(this.projects.deleteProject(id));
         this.form.markAsPristine();
       },
-      "Proyecto eliminado",
-      "No se pudo eliminar el proyecto",
-      this.listPath(),
-    );
+      success: "Proyecto eliminado",
+      failure: "No se pudo eliminar el proyecto",
+      returnTo: this.listPath(),
+    });
   }
 
   private write(statusCode: ProjectStatusCode, success: string): Promise<void> {
-    return this.flow.run(
-      this.saving,
-      async () => {
+    return this.flow.run({
+      busy: this.saving,
+      work: async () => {
         const body = toProjectWrite(this.form.getRawValue(), statusCode);
         const id = this.item()?.id;
         if (id === undefined) await firstValueFrom(this.projects.createProject(body));
         else await firstValueFrom(this.projects.updateProject(id, body));
         this.form.markAsPristine();
       },
-      success,
-      "No se pudo guardar el proyecto",
-      projectListUrl(projectStatusOf(statusCode)),
-    );
+      success: success,
+      failure: "No se pudo guardar el proyecto",
+      returnTo: projectListUrl(projectStatusOf(statusCode)),
+    });
   }
 }

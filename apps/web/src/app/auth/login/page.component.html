@@ -1,0 +1,34 @@
+@let text = language().accessText;
+<app-auth-frame back="/" [backLabel]="text.back" [heading]="heading()" [lead]="lead()">
+  @switch (view()) {
+    @case ("signIn") {
+      <app-sign-in-form
+        [pending]="pending()"
+        [rejected]="failed()"
+        (signIn)="signIn($event)"
+        (forgot)="switchTo('reset', $event)"
+      />
+    }
+    @case ("reset") {
+      <app-reset-form
+        [address]="email()"
+        [pending]="pending()"
+        [failed]="failed()"
+        (requestLink)="requestLink($event)"
+        (back)="switchTo('signIn', $event)"
+      />
+    }
+    @case ("sent") {
+      <p class="notice" role="status">
+        {{ text.sentBefore }} <strong>{{ email() }}</strong> {{ text.sentAfter }}
+      </p>
+      <p class="spam">
+        {{ text.spam }}
+        <a class="text-link" [href]="'mailto:' + groupEmail()">{{ groupEmail() }}</a>.
+      </p>
+      <button class="button button-outline" type="button" (click)="switchTo('signIn', email())">
+        {{ text.backToSignIn }}
+      </button>
+    }
+  }
+</app-auth-frame>

@@ -63,222 +63,7 @@ const MAX_CANDIDATES = 20;
   providers: [provideNativeDateAdapter()],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["../forms/content-form.scss", "./publication.page.scss"],
-  template: `
-    <app-content-form
-      [backTo]="list()"
-      [saveLabel]="item() ? 'Actualizar información' : 'Guardar ' + copy().noun"
-      [deleteLabel]="item() ? 'Eliminar ' + copy().noun : null"
-      [canSave]="valid() && !saving()"
-      [busy]="saving()"
-      (save)="save()"
-      (remove)="remove()"
-    >
-      <form [formGroup]="form" class="mt-24 mb-32">
-        <div class="flex-news details-row">
-          <div class="full-width">
-            <label class="text-category" for="publication-date">
-              Fecha de publicación <span class="red-text">*</span>
-            </label>
-            <mat-form-field class="form-field">
-              <input id="publication-date" matInput [matDatepicker]="published" formControlName="publishedAt" />
-              <mat-datepicker-toggle matSuffix [for]="published" />
-              <mat-datepicker #published />
-            </mat-form-field>
-          </div>
-          @switch (kind()) {
-            @case ("journal_article") {
-              <div class="full-width">
-                <div class="text-category" id="publication-journal-label">Revista <span class="red-text">*</span></div>
-                <mat-form-field class="form-field">
-                  <mat-select formControlName="journalId" aria-labelledby="publication-journal-label">
-                    @for (journal of lookup.journals(); track journal.id) {
-                      <mat-option [value]="journal.id">{{ journal.name }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
-              <div class="full-width">
-                <label class="text-category" for="publication-issue">Volumen</label>
-                <input
-                  id="publication-issue"
-                  class="input-category"
-                  type="number"
-                  min="1"
-                  step="1"
-                  formControlName="issue"
-                />
-              </div>
-            }
-            @case ("conference_paper") {
-              <div class="full-width">
-                <div class="text-category" id="publication-event-label">Evento <span class="red-text">*</span></div>
-                <mat-form-field class="form-field">
-                  <mat-select formControlName="eventId" aria-labelledby="publication-event-label">
-                    @for (event of events(); track event.id) {
-                      <mat-option [value]="event.id">{{ event.name }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
-            }
-            @case ("thesis") {
-              <div class="full-width">
-                <div class="text-category" id="publication-thesis-kind-label">
-                  Tipo de tesis <span class="red-text">*</span>
-                </div>
-                <mat-form-field class="form-field">
-                  <mat-select formControlName="thesisKindCode" aria-labelledby="publication-thesis-kind-label">
-                    @for (thesisKind of lookup.thesisKinds(); track thesisKind.code) {
-                      <mat-option [value]="thesisKind.code">{{ thesisKind.name }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
-              <div class="full-width">
-                <div class="text-category" id="publication-university-label">
-                  Universidad <span class="red-text">*</span>
-                </div>
-                <mat-form-field class="form-field">
-                  <mat-select formControlName="universityId" aria-labelledby="publication-university-label">
-                    @for (university of lookup.universities(); track university.id) {
-                      <mat-option [value]="university.id">{{ university.name }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
-            }
-          }
-          @if (kind() !== "thesis") {
-            <div class="full-width">
-              <label class="text-category" for="publication-doi">DOI</label>
-              <input
-                id="publication-doi"
-                class="input-category"
-                formControlName="doi"
-                placeholder="10.1016/j.jmmm.2018.08.072"
-                [class.invalid-error]="form.controls.doi.invalid"
-              />
-            </div>
-          }
-          <div class="full-width">
-            <label class="text-category" for="publication-url">Enlace al repositorio</label>
-            <input
-              id="publication-url"
-              class="input-category"
-              type="url"
-              formControlName="url"
-              placeholder="https://hdl.handle.net/20.500.12672/12312"
-              [class.invalid-error]="form.controls.url.invalid"
-            />
-          </div>
-        </div>
-
-        <div class="full-width mt-16">
-          <div class="text-category" id="publication-lines-label">Líneas de investigación</div>
-          <mat-form-field class="form-field">
-            <mat-select formControlName="researchLineIds" multiple aria-labelledby="publication-lines-label">
-              @for (line of researchLines(); track line.id) {
-                <mat-option [value]="line.id">{{ line.name }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        </div>
-
-        <div class="full-width mt-16">
-          <div class="text-category authors-label">Autores <span class="red-text">*</span></div>
-          <div class="text-subtitle">
-            En el orden de la publicación. Elige un miembro del GMCAN o escribe el nombre del autor tal como aparece en
-            la publicación.
-          </div>
-          <div formArrayName="authors" class="mt-16">
-            @for (row of form.controls.authors.controls; track row; let i = $index; let first = $first) {
-              <div class="author-row" [formGroupName]="i">
-                <span class="author-order">{{ i + 1 }}</span>
-                <mat-form-field class="form-field author-name">
-                  <input
-                    matInput
-                    [placeholder]="first ? 'Primer autor' : 'Autor'"
-                    [attr.aria-label]="'Autor ' + (i + 1)"
-                    formControlName="name"
-                    [matAutocomplete]="names"
-                    (input)="unlink(row)"
-                  />
-                  <mat-autocomplete #names="matAutocomplete">
-                    @for (candidate of matching(row.controls.name.value); track $index) {
-                      <mat-option
-                        [value]="candidate.name"
-                        (onSelectionChange)="$event.isUserInput && link(row, candidate)"
-                      >
-                        @if (candidate.kind === "registered") {
-                          <app-avatar class="img-user" [src]="candidate.photoUrl" [name]="candidate.name" />
-                        }
-                        {{ candidate.name }}
-                      </mat-option>
-                    }
-                  </mat-autocomplete>
-                </mat-form-field>
-                <button
-                  type="button"
-                  class="icon-button"
-                  [disabled]="first"
-                  (click)="moveUp(i)"
-                  [attr.aria-label]="'Subir autor ' + (i + 1)"
-                >
-                  <app-icon name="arrow-up" />
-                </button>
-                <button
-                  type="button"
-                  class="icon-button"
-                  [disabled]="form.controls.authors.length === 1"
-                  (click)="removeAuthor(i)"
-                  [attr.aria-label]="'Quitar autor ' + (i + 1)"
-                >
-                  <app-icon name="x" />
-                </button>
-              </div>
-            }
-          </div>
-          <button type="button" class="add-author" (click)="addAuthor()">
-            <app-icon name="plus" /><span>Agregar autor</span>
-          </button>
-        </div>
-
-        <div formGroupName="translations">
-          @for (locale of locales; track locale) {
-            <fieldset class="locale-section full-width" [formGroupName]="locale">
-              <legend class="locale-title">{{ label(locale) }}</legend>
-              <label class="text-category" [for]="locale + '-title'">Título <span class="red-text">*</span></label>
-              <input class="input-category" [id]="locale + '-title'" formControlName="title" />
-              <label class="text-category" [for]="locale + '-abstract'">Resumen</label>
-              <textarea class="input-category" [id]="locale + '-abstract'" formControlName="abstract"></textarea>
-            </fieldset>
-          }
-        </div>
-
-        <div class="full-width mb-16">
-          <div class="text-category" id="publication-pdf-label">PDF (opcional)</div>
-          <div class="flex-news">
-            <div class="pdf-box mr-16">
-              <app-icon class="pdf-icon" name="file-type-pdf" />
-              <span class="pdf-name">{{ file()?.name ?? (item()?.asset ? "PDF actual" : "PDF") }}</span>
-            </div>
-            <label class="green-text file-pick">
-              {{ file() || item()?.asset ? "Cambiar" : "Seleccionar PDF" }}
-              <input
-                type="file"
-                accept="application/pdf"
-                aria-labelledby="publication-pdf-label"
-                (change)="pick($event)"
-              />
-            </label>
-            @if (item()?.asset; as asset) {
-              <a class="green-text ml-16" [href]="asset" target="_blank" rel="noopener">Ver PDF actual</a>
-            }
-          </div>
-        </div>
-      </form>
-    </app-content-form>
-  `,
+  templateUrl: "./publication.page.html",
 })
 export default class PublicationPage implements OnInit, HasUnsavedChanges {
   readonly kind = input.required<PublicationKindCode>();
@@ -352,9 +137,9 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
   }
 
   save(): Promise<void> {
-    return this.flow.run(
-      this.saving,
-      async () => {
+    return this.flow.run({
+      busy: this.saving,
+      work: async () => {
         const body = toPublicationWrite(this.form.getRawValue(), this.kind(), this.authorCandidates());
         const file = this.file();
         const id = this.item()?.id;
@@ -363,10 +148,10 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
         this.form.markAsPristine();
         this.file.set(null);
       },
-      this.item() ? "Publicación actualizada" : "Publicación agregada",
-      "No se pudo guardar la publicación",
-      this.list(),
-    );
+      success: this.item() ? "Publicación actualizada" : "Publicación agregada",
+      failure: "No se pudo guardar la publicación",
+      returnTo: this.list(),
+    });
   }
 
   async remove(): Promise<void> {
@@ -376,15 +161,15 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
     if (!(await this.flow.confirmDelete(`Eliminar ${noun}`, `¿Estás seguro que deseas eliminar este ${noun}?`))) {
       return;
     }
-    await this.flow.run(
-      this.saving,
-      async () => {
+    await this.flow.run({
+      busy: this.saving,
+      work: async () => {
         await firstValueFrom(this.publications.deletePublication(id));
         this.form.markAsPristine();
       },
-      "Publicación eliminada",
-      "No se pudo eliminar la publicación",
-      this.list(),
-    );
+      success: "Publicación eliminada",
+      failure: "No se pudo eliminar la publicación",
+      returnTo: this.list(),
+    });
   }
 }

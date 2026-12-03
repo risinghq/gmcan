@@ -1,0 +1,19 @@
+<app-home-section [heading]="heading()" headingId="home-methods">
+  <ul class="card-grid">
+    @for (method of methods(); track method.id) {
+      <li class="surface-card">
+        <div class="banner">
+          @if (method.glyph) {
+            <app-topic-glyph [glyph]="method.glyph" />
+          } @else if (method.asset) {
+            <img [src]="method.asset" alt="" loading="lazy" />
+          }
+        </div>
+        <h3>
+          <a class="stretched-link" routerLink="/about/methods">{{ method.name }}</a>
+        </h3>
+        <div class="description" [innerHTML]="method.description"></div>
+      </li>
+    }
+  </ul>
+</app-home-section>

@@ -1,0 +1,53 @@
+@let text = language().researchText;
+@let entry = line();
+<article [attr.aria-labelledby]="'line-' + entry.id">
+  <header>
+    <div class="tile">
+      @if (entry.glyph) {
+        <app-topic-glyph [glyph]="entry.glyph" />
+      } @else if (entry.asset) {
+        <img [src]="entry.asset" alt="" width="56" height="56" loading="lazy" />
+      }
+    </div>
+    <h2 [id]="'line-' + entry.id">{{ entry.name }}</h2>
+  </header>
+  <p class="description">{{ entry.description }}</p>
+
+  <dl class="facts">
+    @if (entry.methods.length) {
+      <div>
+        <dt>{{ text.methods }}</dt>
+        <dd class="chips">
+          @for (method of entry.methods; track method.id) {
+            <a class="chip" routerLink="/about/methods" [fragment]="'method-' + method.id">{{ method.name }}</a>
+          }
+        </dd>
+      </div>
+    }
+    @if (entry.systems) {
+      <div>
+        <dt>{{ text.systems }}</dt>
+        <dd>{{ entry.systems }}</dd>
+      </div>
+    }
+  </dl>
+
+  @if (entry.publications.length) {
+    <h3>{{ text.publications }}</h3>
+    <ul class="publications">
+      @for (publication of entry.publications; track publication.id) {
+        <li>
+          <span class="title">{{ publication.title }}</span>
+          <span class="meta">{{ publication.meta }}</span>
+        </li>
+      }
+    </ul>
+  }
+
+  @for (project of entry.ongoingProjects; track project.code) {
+    <p class="project">
+      {{ text.ongoingProject }}:
+      <a routerLink="/projects">{{ project.title }} ({{ project.code }})</a>
+    </p>
+  }
+</article>

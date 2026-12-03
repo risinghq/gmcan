@@ -1,0 +1,38 @@
+@let text = language().researchText;
+@let entry = method();
+<div class="figure">
+  @if (entry.glyph) {
+    <app-topic-glyph [glyph]="entry.glyph" />
+  } @else if (entry.asset) {
+    <img [src]="entry.asset" alt="" loading="lazy" />
+  }
+</div>
+<div class="body">
+  <h2>{{ entry.name }}</h2>
+  <p class="summary">{{ entry.summary }}</p>
+  @if (lineNames() || entry.software.length > 0) {
+    <dl>
+      @if (lineNames()) {
+        <dt>{{ text.usedIn }}</dt>
+        <dd>{{ lineNames() }}</dd>
+      }
+      @if (entry.software.length > 0) {
+        <dt>{{ text.software }}</dt>
+        <dd>
+          @for (program of entry.software; track program.id) {
+            <a routerLink="/about/facilities" [fragment]="'program-' + program.id">{{ program.name }}</a>{{
+              $last ? "" : ","
+            }}
+          }
+        </dd>
+      }
+    </dl>
+  }
+  <details>
+    <summary>
+      {{ text.basis }}
+      <app-icon class="chevron" name="chevron-down" />
+    </summary>
+    <div class="basis" [innerHTML]="entry.description"></div>
+  </details>
+</div>

@@ -7,30 +7,7 @@ import { BackLinkComponent } from "@app/shared/components/back-link.component";
   imports: [BackLinkComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./content-form.scss",
-  template: `
-    <div class="pad">
-      <div class="add-box">
-        <div class="form-head">
-          <a app-back-link [routerLink]="backUrl()">Volver</a>
-          <div class="right obligatory-text"><span class="red-text">(*) </span>{{ note() }}</div>
-        </div>
-        <ng-content />
-        <div class="flex-news">
-          @if (deleteLabel(); as label) {
-            <button type="button" class="button button-danger" [disabled]="busy()" (click)="remove.emit()">
-              {{ label }}
-            </button>
-          }
-          <div class="right flex-news">
-            <ng-content select="[formAction]" />
-            <button type="button" class="button" [disabled]="!canSave()" (click)="save.emit()">
-              {{ saveLabel() }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  `,
+  templateUrl: "./content-form.component.html",
 })
 export class ContentFormComponent {
   private readonly router = inject(Router);
