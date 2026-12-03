@@ -8,12 +8,15 @@
   }
 }
 
-:host > * {
+app-with-news {
+  margin-top: 32px;
+}
+
+.main > * {
   max-width: 900px;
 }
 
 app-page-header {
-  margin-top: 32px;
   padding-bottom: 0;
   border-bottom: 0;
 }

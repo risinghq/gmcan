@@ -35,6 +35,8 @@ export class CampusMapComponent {
     let observer: IntersectionObserver | undefined;
 
     afterNextRender(() => {
+      if (typeof IntersectionObserver === "undefined") return;
+
       const host = this.canvas().nativeElement;
       observer = new IntersectionObserver(
         (entries) => {

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
+import { WithNewsComponent } from "@app/public/components/with-news.component";
 import { pageNumber } from "@app/public/paginate";
 import { SeoService } from "@app/shared/services/seo.service";
 import { SiteUrls } from "@app/shared/services/site-urls";
@@ -12,65 +13,9 @@ import { MemberPublicationsComponent } from "./publications.component";
 @Component({
   selector: "app-member-page",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BreadcrumbComponent, MemberHeaderComponent, MemberPublicationsComponent],
-  template: `
-    @let shown = profile();
-    <app-breadcrumb [trail]="[{ label: membersLabel, link: '/members' }, { label: shown.name }]" />
-    <app-member-header [profile]="shown" />
-    @if (shown.member.bio) {
-      <section>
-        <h2 i18n>Perfil</h2>
-        <p>{{ shown.member.bio }}</p>
-      </section>
-    }
-    @if (shown.publications.length) {
-      <app-member-publications [publications]="shown.publications" [memberId]="shown.member.id" [page]="pageNumber()" />
-    }
-  `,
-  styles: `
-    :host {
-      display: block;
-      padding: 24px var(--page-gutter) 64px;
-      background: #ffffff;
-
-      @media (min-width: 961px) {
-        padding-bottom: 96px;
-      }
-    }
-
-    :host > * {
-      max-width: 820px;
-    }
-
-    app-member-header {
-      margin-top: 32px;
-    }
-
-    section {
-      margin-top: 32px;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    p {
-      max-width: 68ch;
-      margin: 12px 0 0;
-      font-size: 16px;
-      line-height: 1.65;
-      color: var(--ink);
-      white-space: pre-line;
-      text-wrap: pretty;
-    }
-
-    app-member-publications {
-      margin-top: 48px;
-    }
-  `,
+  imports: [BreadcrumbComponent, MemberHeaderComponent, MemberPublicationsComponent, WithNewsComponent],
+  templateUrl: "./member.page.html",
+  styleUrl: "./member.page.scss",
 })
 export default class MemberPage {
   private readonly seo = inject(SeoService);
