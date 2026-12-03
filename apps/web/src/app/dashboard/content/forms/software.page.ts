@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { GroupService } from "@app/shared/services/group.service";
 import type { AdminSoftware } from "@gmcan/contracts/admin";
+import { LOCALES } from "@gmcan/contracts/locale";
 import { LinkSchema } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
@@ -30,7 +31,7 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = SOFTWARE_LIST;
 
-  readonly locales = CONTENT_LOCALES;
+  readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly form = new FormGroup({
     translations: localeForm(() => ({ name: requiredText(), description: requiredText() })),

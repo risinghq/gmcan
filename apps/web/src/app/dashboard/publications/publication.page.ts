@@ -7,7 +7,7 @@ import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular
 import { MatFormField, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatSelect } from "@angular/material/select";
-import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
@@ -15,6 +15,7 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";
 import type { AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
+import { LOCALES } from "@gmcan/contracts/locale";
 import type { PublicEvent } from "@gmcan/contracts/public";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
@@ -78,7 +79,7 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
   private readonly flow = inject(ContentFormFlow);
   readonly lookup = inject(LookupService);
 
-  readonly locales = CONTENT_LOCALES;
+  readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly form = publicationForm();
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {

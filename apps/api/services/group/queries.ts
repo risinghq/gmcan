@@ -1,10 +1,11 @@
 import type { AboutTranslation, AdminAbout, AdminGroup } from "@gmcan/contracts/admin";
+import type { Locale } from "@gmcan/contracts/locale";
 import { AboutContentSchema, type PublicSoftware } from "@gmcan/contracts/public";
 
 import { db, queryInChunks, readBatch } from "../../db/client.js";
 import type { AboutTranslationTable } from "../../db/schema.js";
-import type { Locale } from "../../lib/locales.js";
 import { parseStoredJson } from "../../lib/stored-json.js";
+import { byLocale } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
 
 type GroupAssetIds = { headerAssetId: number | null; footerAssetId: number | null };
@@ -29,18 +30,14 @@ export async function listAdminGroups(): Promise<AdminGroup[]> {
     email: row.email,
     phone: row.phone,
     assets: groupAssets(row),
-    translations: Object.fromEntries(
-      translations
-        .filter((tr) => tr.groupId === row.id)
-        .map((tr) => [
-          tr.locale,
-          {
-            summary: tr.summary,
-            facilities: tr.facilities,
-            publicationsSection: tr.publicationsSection,
-            projectsSection: tr.projectsSection,
-          },
-        ]),
+    translations: byLocale(
+      translations.filter((tr) => tr.groupId === row.id),
+      (tr) => ({
+        summary: tr.summary,
+        facilities: tr.facilities,
+        publicationsSection: tr.publicationsSection,
+        projectsSection: tr.projectsSection,
+      }),
     ),
   }));
 }
@@ -127,10 +124,9 @@ export async function listAdminAbout(groupId: number): Promise<AdminAbout[]> {
     id: row.id,
     groupId: row.groupId,
     asset: assetUrl(row.photoAssetId),
-    translations: Object.fromEntries(
-      translations
-        .filter((tr) => tr.aboutId === row.id)
-        .map((tr) => [tr.locale, parseAboutTranslation(tr, `about:${row.id}:${tr.locale}`)]),
+    translations: byLocale(
+      translations.filter((tr) => tr.aboutId === row.id),
+      (tr) => parseAboutTranslation(tr, `about:${row.id}:${tr.locale}`),
     ),
   }));
 }
@@ -197,10 +193,9 @@ export async function toAdminSoftwareViews(rows: Awaited<ReturnType<typeof listS
     moreInfo: row.moreInfo,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
-    translations: Object.fromEntries(
-      translations
-        .filter((tr) => tr.softwareId === row.id)
-        .map((tr) => [tr.locale, { name: tr.name, description: tr.description }]),
+    translations: byLocale(
+      translations.filter((tr) => tr.softwareId === row.id),
+      (tr) => ({ name: tr.name, description: tr.description }),
     ),
   }));
 }

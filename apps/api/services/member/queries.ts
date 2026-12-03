@@ -1,8 +1,8 @@
 import type { AdminMember, AdminMemberListItem, AuthorCandidate, MemberPublishability } from "@gmcan/contracts/admin";
+import { type Locale, translationsBy } from "@gmcan/contracts/locale";
 
 import { db, readBatch } from "../../db/client.js";
 import type { MemberTypeCode } from "../../db/schema.js";
-import { SUPPORTED_LOCALES, type Locale } from "../../lib/locales.js";
 import { assetUrl } from "../assets/urls.js";
 import { listProjectsLocalized } from "../project/queries.js";
 import { listPublications } from "../publication/queries.js";
@@ -205,7 +205,7 @@ export async function getAdminMember(id: number): Promise<AdminMember | undefine
   return {
     ...withMemberPhoto(member),
     isActive: member.isActive === 1 ? 1 : 0,
-    translations: Object.fromEntries(SUPPORTED_LOCALES.map((code) => [code, { bio: bios.get(code) ?? "" }])),
+    translations: translationsBy((locale) => ({ bio: bios.get(locale) ?? "" })),
   };
 }
 

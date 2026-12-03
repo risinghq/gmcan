@@ -1,7 +1,7 @@
 import { z } from "zod";
 
+import { type Translations, translationsOf } from "../common/locale.js";
 import { TextSchema } from "../public/common.js";
-import { type Translations, translationsOf } from "./content.js";
 
 export const JournalSchema = z.object({ id: z.number(), name: z.string() });
 export const JournalWriteSchema = z.object({ name: z.string().min(1) });

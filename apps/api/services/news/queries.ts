@@ -1,11 +1,12 @@
 import type { AdminNewsListItem, AdminNewsListQuery, AdminNewsListResponse } from "@gmcan/contracts/admin";
+import type { Locale } from "@gmcan/contracts/locale";
 import { NewsKindCodeSchema, type NewsKindCode, type PublicNewsListQuery } from "@gmcan/contracts/public";
 import { sql } from "kysely";
 
 import { db } from "../../db/client.js";
 import type { NewsRow } from "../../db/schema.js";
 import { ftsPrefixQuery } from "../../lib/fts.js";
-import type { Locale } from "../../lib/locales.js";
+import { byLocale } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
 
 type NewsFtsColumn = "title" | "summary" | "authorName" | "kindName";
@@ -246,8 +247,6 @@ export async function toAdminNewsView(row: NewsRow) {
     authorId: row.authorId,
     newsKindCode: row.newsKindCode,
     asset: assetUrl(row.photoAssetId),
-    translations: Object.fromEntries(
-      translations.map((tr) => [tr.locale, { title: tr.title, summary: tr.summary, body: tr.body }]),
-    ),
+    translations: byLocale(translations, (tr) => ({ title: tr.title, summary: tr.summary, body: tr.body })),
   };
 }

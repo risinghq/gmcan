@@ -6,11 +6,12 @@ import type {
   PublicationAuthorWrite,
   PublicationSubtypeWrite,
 } from "@gmcan/contracts/admin";
+import { DEFAULT_LOCALE, type Locale } from "@gmcan/contracts/locale";
 import type { PublicationAuthor, PublicationCounts, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
 
 import { db, queryInChunks } from "../../db/client.js";
 import type { PublicationKindCode } from "../../db/schema.js";
-import { DEFAULT_LOCALE, type Locale } from "../../lib/locales.js";
+import { byLocale } from "../../lib/translations.js";
 import { assetLinks, assetUrl } from "../assets/urls.js";
 
 export interface PublicPublicationFilter {
@@ -466,7 +467,7 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
     subtype,
     authors: authors.map(toAuthorWrite),
     researchLineIds: researchLines.map((row) => row.researchLineId),
-    translations: Object.fromEntries(translations.map((tr) => [tr.locale, { title: tr.title, abstract: tr.abstract }])),
+    translations: byLocale(translations, (tr) => ({ title: tr.title, abstract: tr.abstract })),
     asset: assetUrl(publication.fileAssetId),
   };
 }

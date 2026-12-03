@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal 
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { GroupService } from "@app/shared/services/group.service";
 import type { AdminGroup, AssetSlot } from "@gmcan/contracts/admin";
+import { LOCALES } from "@gmcan/contracts/locale";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
@@ -29,7 +30,7 @@ export default class GroupPage implements OnInit, HasUnsavedChanges {
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = LIST.content;
 
-  readonly locales = CONTENT_LOCALES;
+  readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly form = new FormGroup({
     email: new FormControl("", { nonNullable: true, validators: [Validators.required, Validators.email] }),

@@ -1,5 +1,7 @@
+import type { Locale } from "@gmcan/contracts/locale";
+
 import { db } from "../../db/client.js";
-import type { Locale } from "../../lib/locales.js";
+import { byLocale } from "../../lib/translations.js";
 
 function localizedEventQuery(locale: Locale) {
   return db
@@ -40,8 +42,6 @@ export async function getEventTranslations(id: number) {
 
   return {
     id,
-    translations: Object.fromEntries(
-      translations.map((tr) => [tr.locale, { name: tr.name, city: tr.city, country: tr.country }]),
-    ),
+    translations: byLocale(translations, (tr) => ({ name: tr.name, city: tr.city, country: tr.country })),
   };
 }

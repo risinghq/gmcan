@@ -13,8 +13,6 @@
   "vars": {
     "NODE_ENV": "production",
     "FRONTEND_URL": "https://gmcan-web.empirical.workers.dev",
-    "SUPPORTED_LOCALES": "es,en",
-    "DEFAULT_LOCALE": "es",
     // Resend's shared test sender. It delivers only to the Resend account owner's address.
     "EMAIL_FROM": "onboarding@resend.dev",
   },

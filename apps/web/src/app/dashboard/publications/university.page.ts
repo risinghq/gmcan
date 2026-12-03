@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { RefService } from "@app/dashboard/services/ref.service";
 import type { AdminUniversity } from "@gmcan/contracts/admin";
+import { LOCALES } from "@gmcan/contracts/locale";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
@@ -28,7 +29,7 @@ export default class UniversityPage implements OnInit, HasUnsavedChanges {
   private readonly refs = inject(RefService);
   private readonly flow = inject(ContentFormFlow);
 
-  readonly locales = CONTENT_LOCALES;
+  readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly form = localeForm(() => ({ name: requiredText() }));
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {

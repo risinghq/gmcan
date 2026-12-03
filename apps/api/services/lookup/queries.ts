@@ -1,5 +1,6 @@
+import type { Locale } from "@gmcan/contracts/locale";
+
 import { db, readBatch } from "../../db/client.js";
-import type { Locale } from "../../lib/locales.js";
 
 export async function getLookupData(locale: Locale) {
   const [

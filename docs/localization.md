@@ -1,8 +1,9 @@
 # Localization
 
-The API serves content in the locales listed in `SUPPORTED_LOCALES`, `es` and
-`en` by default ([configuration](configuration.md)). Text that varies by locale
-is stored per locale; everything else is stored once.
+The site's locales are `LOCALES`, `es` and `en`, in
+[`contracts/src/common/locale.ts`](../packages/contracts/src/common/locale.ts).
+The API and the web app both read it. The first, `es`, is `DEFAULT_LOCALE`. Text
+that varies by locale is stored per locale; everything else is stored once.
 
 ## Choosing the locale of a response
 
@@ -11,7 +12,7 @@ every `/api` path except `/api/email/*`, and on `/admin/*`. That includes the
 asset and placeholder image endpoints, which return the same bytes in every
 locale and only carry the header. It reads `Accept-Language`, keeps the language
 part of each entry (`en-US` becomes `en`), and takes the first entry in header
-order that is supported. It ignores `q` weights. With no supported entry it uses
+order that is in `LOCALES`. It ignores `q` weights. With none it uses
 `DEFAULT_LOCALE`.
 
 The response states the choice:
@@ -32,11 +33,9 @@ following the language the visitor selected
 ## Writing localized content
 
 Admin endpoints that create or update localized records take a `translations`
-object keyed by locale code. It must hold every supported locale and no other
-key, or the request fails validation with `Missing translations.<locale>` or
-`Unsupported locale key: <key>`
-([`lib/translation-locales.ts`](../apps/api/lib/translation-locales.ts), applied
-to every JSON body by [`lib/bind.ts`](../apps/api/lib/bind.ts)).
+object keyed by locale code. Its contract builds it with `translationsOf`, a
+strict object with one key per locale, so a missing or extra locale fails
+validation with a 400.
 
 ```json
 {
@@ -52,13 +51,14 @@ to every JSON body by [`lib/bind.ts`](../apps/api/lib/bind.ts)).
 
 ## Add a locale
 
-1. Add its code to `SUPPORTED_LOCALES`.
+1. Add its code to `LOCALES`. Type checks then point at every place that lists
+   text per locale, such as the seed and the web app's languages.
 2. Put the code in the `locale` table. Every translation table references it, so
    a translation row for an unlisted locale is refused. Only `seedLocales` in
    [`db/seed/lookups.ts`](../apps/api/db/seed/lookups.ts) fills the table from
-   `SUPPORTED_LOCALES`, and it runs only when seeding, so a new database needs
-   nothing more. A database that is already seeded needs one row, from
-   `apps/api` (`--remote` instead of `--local` for the deployed database):
+   `LOCALES`, and it runs only when seeding, so a new database needs nothing
+   more. A database that is already seeded needs one row, from `apps/api`
+   (`--remote` instead of `--local` for the deployed database):
 
    ```sh
    bunx wrangler d1 execute gmcan --local --command "INSERT INTO locale (code) VALUES ('pt')"

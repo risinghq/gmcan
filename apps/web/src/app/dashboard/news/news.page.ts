@@ -19,13 +19,14 @@ import { MatSelect } from "@angular/material/select";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
-import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { NewsService } from "@app/shared/services/news.service";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminMemberListItem, AdminNews } from "@gmcan/contracts/admin";
+import { LOCALES, type Locale } from "@gmcan/contracts/locale";
 import type { NewsStatusCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
@@ -69,7 +70,7 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
   private readonly dialog = inject(MatDialog);
   private readonly lookup = inject(LookupService);
 
-  readonly locales = CONTENT_LOCALES;
+  readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly name = personName;
   readonly kinds = computed(() => this.lookup.newsKinds());
@@ -106,7 +107,7 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
     this.image.set(file);
   }
 
-  preview(locale: string): void {
+  preview(locale: Locale): void {
     const value = this.form.getRawValue();
     const file = this.image();
     if (file && !this.imageUrl) this.imageUrl = URL.createObjectURL(file);

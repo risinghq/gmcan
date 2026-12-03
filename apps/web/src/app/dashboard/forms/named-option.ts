@@ -1,5 +1,5 @@
 import { primaryName } from "@app/dashboard/forms/locale-form";
-import type { Translations } from "@gmcan/contracts/admin";
+import type { Translations } from "@gmcan/contracts/locale";
 
 export interface NamedOption {
   id: number;

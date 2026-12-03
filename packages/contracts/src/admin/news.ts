@@ -1,7 +1,7 @@
 import { z } from "zod";
 
+import { translationsOf } from "../common/locale.js";
 import { DateSchema, NewsKindCodeSchema, NewsStatusCodeSchema, TextSchema } from "../public/common.js";
-import { translationsOf } from "./content.js";
 
 export const NewsTranslationSchema = z.object({
   title: TextSchema,

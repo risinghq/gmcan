@@ -39,7 +39,8 @@ describe("GroupService", () => {
     group.getGroup().subscribe();
     http.expectOne(groupUrl).flush({ id: 1 });
 
-    group.updateGroup(1, { email: "", phone: "", translations: {} }).subscribe();
+    const text = { summary: "", facilities: "", publicationsSection: "", projectsSection: "" };
+    group.updateGroup(1, { email: "", phone: "", translations: { es: text, en: text } }).subscribe();
     http.expectOne("https://api.example.test/admin/group/1").flush({ status: 200 });
 
     group.getGroup().subscribe();

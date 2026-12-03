@@ -4,6 +4,7 @@ import type { ArticleContent } from "@app/public/news-article/article.component"
 import { parseLocalDate, toIsoDate } from "@app/shared/utils/date";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminMemberListItem, AdminNews, NewsWrite } from "@gmcan/contracts/admin";
+import type { Locale } from "@gmcan/contracts/locale";
 import type { NewsKindCode, NewsStatusCode } from "@gmcan/contracts/public";
 
 import { requiredText } from "../forms/text-fields";
@@ -42,7 +43,7 @@ export interface PreviewSources {
 }
 
 /** The article as the public page would show it, before it is saved. */
-export function toArticleContent(value: NewsFormValue, locale: string, sources: PreviewSources): ArticleContent {
+export function toArticleContent(value: NewsFormValue, locale: Locale, sources: PreviewSources): ArticleContent {
   const fields = value.translations[locale];
   const { author } = sources;
   return {

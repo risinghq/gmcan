@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { EventService } from "@app/dashboard/services/event.service";
-import type { AdminEvent, EventTranslation, Translations } from "@gmcan/contracts/admin";
+import type { AdminEvent, EventTranslation } from "@gmcan/contracts/admin";
+import { LOCALES, type Translations, translationsBy } from "@gmcan/contracts/locale";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
@@ -14,13 +15,12 @@ import { LIST } from "../paths";
 
 const EVENT_LIST = LIST.events;
 
+function trimmed({ name, city, country }: EventTranslation): EventTranslation {
+  return { name: name.trim(), city: city.trim(), country: country.trim() };
+}
+
 function toTranslations(value: Translations<EventTranslation>): Translations<EventTranslation> {
-  return Object.fromEntries(
-    Object.entries(value).map(([locale, { name, city, country }]) => [
-      locale,
-      { name: name.trim(), city: city.trim(), country: country.trim() },
-    ]),
-  );
+  return translationsBy((locale) => trimmed(value[locale]));
 }
 
 @Component({
@@ -37,7 +37,7 @@ export default class EventPage implements OnInit, HasUnsavedChanges {
   private readonly events = inject(EventService);
   private readonly flow = inject(ContentFormFlow);
 
-  readonly locales = CONTENT_LOCALES;
+  readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly form = localeForm(() => ({ name: requiredText(), city: requiredText(), country: requiredText() }));
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {

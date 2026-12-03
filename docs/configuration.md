@@ -28,8 +28,6 @@ Values in `.dev.vars` override `vars` locally.
 | `EMAIL_FROM`          | none                    | Sender address. With `RESEND_API_KEY` it turns email on ([email](email.md)).      |
 | `RESEND_API_KEY`      | none                    | Resend API key. A secret.                                                         |
 | `INSTITUTIONAL_EMAIL` | none                    | Address that receives membership requests. Must be a valid email when set.        |
-| `SUPPORTED_LOCALES`   | `es,en`                 | Comma-separated locale codes ([localization](localization.md)).                   |
-| `DEFAULT_LOCALE`      | first supported locale  | Locale used when a request names none that is supported.                          |
 
 File URLs in API responses take the origin of the request
 ([assets](assets.md#serving-files)), so the API has no setting for its own URL.

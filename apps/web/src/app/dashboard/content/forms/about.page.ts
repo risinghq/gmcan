@@ -4,10 +4,11 @@ import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
-import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { GroupService } from "@app/shared/services/group.service";
-import type { AboutTranslation, AdminAbout, Translations } from "@gmcan/contracts/admin";
+import type { AboutTranslation, AdminAbout } from "@gmcan/contracts/admin";
+import { LOCALES, type Locale, type Translations, translationsBy } from "@gmcan/contracts/locale";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
@@ -39,8 +40,6 @@ function aboutForm(about: AboutTranslation) {
   });
 }
 
-type AboutForm = ReturnType<typeof aboutForm>;
-
 @Component({
   selector: "app-about-page",
   imports: [
@@ -63,11 +62,9 @@ export default class AboutPage implements OnInit, HasUnsavedChanges {
   protected readonly list = LIST.content;
   private readonly dialog = inject(MatDialog);
 
-  readonly locales = CONTENT_LOCALES;
+  readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly form = new FormGroup<Record<string, AboutForm>>(
-    Object.fromEntries(CONTENT_LOCALES.map((locale) => [locale, aboutForm(EMPTY_ABOUT)])),
-  );
+  readonly form = new FormGroup(translationsBy(() => aboutForm(EMPTY_ABOUT)));
   readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
     initialValue: false,
   });
@@ -81,7 +78,7 @@ export default class AboutPage implements OnInit, HasUnsavedChanges {
 
   ngOnInit(): void {
     const { translations } = this.about();
-    for (const locale of CONTENT_LOCALES) {
+    for (const locale of LOCALES) {
       this.form.setControl(locale, aboutForm(translations[locale] ?? EMPTY_ABOUT), { emitEvent: false });
     }
     this.form.updateValueAndValidity();
@@ -96,7 +93,7 @@ export default class AboutPage implements OnInit, HasUnsavedChanges {
     this.image.set(file);
   }
 
-  preview(locale: string): void {
+  preview(locale: Locale): void {
     const file = this.image();
     if (file && !this.imageUrl) this.imageUrl = URL.createObjectURL(file);
     const data: AboutPreview = {

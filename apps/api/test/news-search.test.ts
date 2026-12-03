@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 
+import type { Locale } from "@gmcan/contracts/locale";
 import { sql } from "kysely";
 
 import { db } from "../db/client.js";
@@ -64,7 +65,7 @@ async function seedNews() {
   });
 }
 
-async function publicIds(q: string | undefined, locale = "es") {
+async function publicIds(q: string | undefined, locale: Locale = "es") {
   const res = await listPublicNews(locale, {
     q,
     sortBy: "publishedAt",
@@ -79,12 +80,12 @@ function publicByKind(query: { q?: string; newsKindCode?: "research" }) {
   return listPublicNews("es", { sortBy: "publishedAt", sortOrder: "desc", page: 1, pageSize: 10, ...query });
 }
 
-async function adminIds(q: string | undefined, locale = "es") {
+async function adminIds(q: string | undefined, locale: Locale = "es") {
   const res = await listAdminNews(locale, { q, sortBy: "publishedAt", sortOrder: "desc", page: 1, pageSize: 50 });
   return res.items.map((item) => item.id);
 }
 
-async function globalIds(q: string, locale = "es") {
+async function globalIds(q: string, locale: Locale = "es") {
   const res = await globalSearch(q, new Set(["news"]), locale);
   return res.news.map((item) => item.id);
 }

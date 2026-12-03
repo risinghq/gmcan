@@ -1,4 +1,5 @@
-import { defaultLocaleValue } from "../../lib/locales.js";
+import { DEFAULT_LOCALE } from "@gmcan/contracts/locale";
+
 import { distinctSlugs } from "../../lib/slug.js";
 import { db } from "../client.js";
 import { insertInChunks } from "./chunks.js";
@@ -15,7 +16,7 @@ function memberId(ids: Map<string, number>, email: string): number {
 export async function seedNews() {
   const news = seedData.news;
   const members = await memberIdsByEmail();
-  const slugs = distinctSlugs(news.map((item) => defaultLocaleValue(item.translations)?.title ?? ""));
+  const slugs = distinctSlugs(news.map((item) => item.translations[DEFAULT_LOCALE].title));
 
   await insertInChunks(
     news.map((item, index) => ({

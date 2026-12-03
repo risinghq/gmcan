@@ -1,8 +1,8 @@
 import { z } from "zod";
 
+import { translationsOf } from "../common/locale.js";
 import { TextSchema } from "../public/common.js";
 import { AboutContentSchema } from "../public/group.js";
-import { translationsOf } from "./content.js";
 
 export const GroupTranslationSchema = z.object({
   summary: TextSchema,

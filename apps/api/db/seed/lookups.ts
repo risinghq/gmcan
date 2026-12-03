@@ -1,3 +1,5 @@
+import { LOCALES } from "@gmcan/contracts/locale";
+
 import {
   Currency,
   FundingSource,
@@ -9,13 +11,12 @@ import {
   Role,
   ThesisKind,
 } from "../../lib/enums.js";
-import { SUPPORTED_LOCALES } from "../../lib/locales.js";
 import { db } from "../client.js";
 
 export async function seedLocales() {
   await db
     .insertInto("locale")
-    .values(SUPPORTED_LOCALES.map((code) => ({ code })))
+    .values(LOCALES.map((code) => ({ code })))
     .onConflict((oc) => oc.doNothing())
     .execute();
 }
