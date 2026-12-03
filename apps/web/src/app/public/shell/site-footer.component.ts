@@ -2,13 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, input } from "@angular/co
 import { LogoMarkComponent } from "@app/shared/components/logo-mark.component";
 import type { PublicGroup } from "@gmcan/contracts/public";
 
+import { CampusMapComponent } from "./campus-map.component";
+
 const DIRECTIONS_URL =
   "https://www.google.com/maps/search/?api=1&query=Facultad%20de%20Ciencias%20F%C3%ADsicas%20UNMSM";
 
 @Component({
   selector: "app-site-footer",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LogoMarkComponent],
+  imports: [CampusMapComponent, LogoMarkComponent],
   templateUrl: "./site-footer.component.html",
   styleUrl: "./site-footer.component.scss",
 })

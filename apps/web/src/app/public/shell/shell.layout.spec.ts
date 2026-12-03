@@ -123,4 +123,13 @@ describe("PublicShellLayout", () => {
     expect(footer.querySelector("address")?.textContent).toBe("Germán Amézaga 375");
     expect(footer.querySelector("a[href^='tel:']")?.getAttribute("href")).toBe("tel:+51989994607");
   });
+
+  it("shows the campus map image until the live map has loaded", async () => {
+    await harness.navigateByUrl("/");
+    harness.detectChanges();
+
+    const map = document.body.querySelector("app-campus-map") as HTMLElement;
+    expect(map.querySelector("img")?.getAttribute("src")).toBe("/img/campus-map.avif");
+    expect(map.querySelector(".canvas")?.classList.contains("live")).toBe(false);
+  });
 });

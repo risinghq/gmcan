@@ -19,3 +19,6 @@
   Cache-Control: public, max-age=31536000, immutable
 /en/media/*
   Cache-Control: public, max-age=31536000, immutable
+# Requested with the library version in the query string.
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
