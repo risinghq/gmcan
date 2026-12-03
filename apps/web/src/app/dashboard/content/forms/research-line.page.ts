@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
-import { MatOption } from "@angular/material/core";
-import { MatFormField } from "@angular/material/form-field";
-import { MatSelect } from "@angular/material/select";
+import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
@@ -26,15 +24,7 @@ const RESEARCH_LINE_LIST = LIST.researchLines;
 
 @Component({
   selector: "app-research-line-page",
-  imports: [
-    ReactiveFormsModule,
-    ContentFormComponent,
-    ImageFieldComponent,
-    MatFormField,
-    MatOption,
-    MatSelect,
-    TextListComponent,
-  ],
+  imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent, CheckGroupComponent, TextListComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../../forms/content-form.scss",
   templateUrl: "./research-line.page.html",

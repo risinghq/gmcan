@@ -10,39 +10,36 @@
   <form [formGroup]="form" class="fields">
     <app-image-field [current]="item()?.asset ?? null" (picked)="pick($event)" />
     @for (locale of locales; track locale) {
-    <fieldset class="locale-section" [formGroupName]="locale">
+    <fieldset class="field-group locale-section" [formGroupName]="locale">
       <legend class="locale-title">{{ label(locale) }}</legend>
-      <label class="text-category required" [for]="locale + '-name'"> Nombre del método </label>
-      <input class="input-category" [id]="locale + '-name'" formControlName="name" />
-      <label class="text-category required" [for]="locale + '-summary'"> Resumen </label>
-      <textarea class="input-category" [id]="locale + '-summary'" formControlName="summary"></textarea>
-      <div class="field-head">
-        <div class="text-category required" [id]="locale + '-description'">Fundamento</div>
-        <button type="button" class="field-action" (click)="preview(locale)">Vista previa</button>
+      <div class="field">
+        <label class="field-label required" [for]="locale + '-name'">Nombre del método</label>
+        <input class="field-control" [id]="locale + '-name'" formControlName="name" />
       </div>
-      <app-rich-text-editor formControlName="description" [labelledBy]="locale + '-description'" />
+      <div class="field">
+        <label class="field-label required" [for]="locale + '-summary'">Resumen</label>
+        <textarea class="field-control" [id]="locale + '-summary'" formControlName="summary"></textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <div class="field-label required" [id]="locale + '-description'">Fundamento</div>
+          <button type="button" class="field-action" (click)="preview(locale)">Vista previa</button>
+        </div>
+        <app-rich-text-editor formControlName="description" [labelledBy]="locale + '-description'" />
+      </div>
     </fieldset>
     }
   </form>
-  <div class="field-block">
-    <div class="text-category" id="method-software-label">Programas</div>
-    <mat-form-field class="form-field">
-      <mat-select [formControl]="softwareIds" multiple aria-labelledby="method-software-label">
-        @for (program of software(); track program.id) {
-        <mat-option [value]="program.id">{{ program.name }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-  </div>
-  <div class="field-block">
-    <div class="text-category" id="method-glyph-label">Figura</div>
-    <mat-form-field class="form-field">
-      <mat-select [formControl]="glyph" aria-labelledby="method-glyph-label">
-        <mat-option [value]="null">Sin figura</mat-option>
+  <div class="fields">
+    <app-check-group label="Programas" [options]="software()" [formControl]="softwareIds" />
+    <div class="field">
+      <label class="field-label" for="method-glyph">Figura</label>
+      <select id="method-glyph" class="field-control" [formControl]="glyph">
+        <option [ngValue]="null">Sin figura</option>
         @for (option of glyphOptions; track option.value) {
-        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        <option [ngValue]="option.value">{{ option.label }}</option>
         }
-      </mat-select>
-    </mat-form-field>
+      </select>
+    </div>
   </div>
 </app-content-form>

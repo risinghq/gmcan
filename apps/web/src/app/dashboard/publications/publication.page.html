@@ -9,166 +9,170 @@
 >
   <form [formGroup]="form" class="fields">
     <div class="field-row">
-      <div>
-        <label class="text-category required" for="publication-date"> Fecha de publicación </label>
-        <mat-form-field class="form-field">
-          <input id="publication-date" matInput [matDatepicker]="published" formControlName="publishedAt" />
-          <mat-datepicker-toggle matSuffix [for]="published" />
-          <mat-datepicker #published />
-        </mat-form-field>
+      <div class="field">
+        <label class="field-label required" for="publication-date">Fecha de publicación</label>
+        <input id="publication-date" type="date" class="field-control" formControlName="publishedAt" />
       </div>
       @switch (kind()) { @case ("journal_article") {
-      <div>
-        <div class="text-category required" id="publication-journal-label">Revista</div>
-        <mat-form-field class="form-field">
-          <mat-select formControlName="journalId" aria-labelledby="publication-journal-label">
-            @for (journal of lookup.journals(); track journal.id) {
-            <mat-option [value]="journal.id">{{ journal.name }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+      <div class="field">
+        <label class="field-label required" for="publication-journal">Revista</label>
+        <select id="publication-journal" class="field-control" formControlName="journalId">
+          <option [ngValue]="null" disabled>Elige una revista</option>
+          @for (journal of lookup.journals(); track journal.id) {
+          <option [ngValue]="journal.id">{{ journal.name }}</option>
+          }
+        </select>
       </div>
-      <div>
-        <label class="text-category" for="publication-issue">Volumen</label>
-        <input id="publication-issue" class="input-category" type="number" min="1" step="1" formControlName="issue" />
-      </div>
-      } @case ("conference_paper") {
-      <div>
-        <div class="text-category required" id="publication-event-label">Evento</div>
-        <mat-form-field class="form-field">
-          <mat-select formControlName="eventId" aria-labelledby="publication-event-label">
-            @for (event of events(); track event.id) {
-            <mat-option [value]="event.id">{{ event.name }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-      } @case ("thesis") {
-      <div>
-        <div class="text-category required" id="publication-thesis-kind-label">Tipo de tesis</div>
-        <mat-form-field class="form-field">
-          <mat-select formControlName="thesisKindCode" aria-labelledby="publication-thesis-kind-label">
-            @for (thesisKind of lookup.thesisKinds(); track thesisKind.code) {
-            <mat-option [value]="thesisKind.code">{{ thesisKind.name }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-      <div>
-        <div class="text-category required" id="publication-university-label">Universidad</div>
-        <mat-form-field class="form-field">
-          <mat-select formControlName="universityId" aria-labelledby="publication-university-label">
-            @for (university of lookup.universities(); track university.id) {
-            <mat-option [value]="university.id">{{ university.name }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-      } } @if (kind() !== "thesis") {
-      <div>
-        <label class="text-category" for="publication-doi">DOI</label>
+      <div class="field">
+        <label class="field-label" for="publication-issue">Volumen</label>
         <input
-          id="publication-doi"
-          class="input-category"
-          formControlName="doi"
-          placeholder="10.1016/j.jmmm.2018.08.072"
-          [class.invalid-error]="form.controls.doi.invalid"
+          id="publication-issue"
+          class="field-control"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          step="1"
+          formControlName="issue"
         />
       </div>
+      } @case ("conference_paper") {
+      <div class="field">
+        <label class="field-label required" for="publication-event">Evento</label>
+        <select id="publication-event" class="field-control" formControlName="eventId">
+          <option [ngValue]="null" disabled>Elige un evento</option>
+          @for (event of events(); track event.id) {
+          <option [ngValue]="event.id">{{ event.name }}</option>
+          }
+        </select>
+      </div>
+      } @case ("thesis") {
+      <div class="field">
+        <label class="field-label required" for="publication-thesis-kind">Tipo de tesis</label>
+        <select id="publication-thesis-kind" class="field-control" formControlName="thesisKindCode">
+          <option [ngValue]="null" disabled>Elige un tipo</option>
+          @for (thesisKind of lookup.thesisKinds(); track thesisKind.code) {
+          <option [ngValue]="thesisKind.code">{{ thesisKind.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label required" for="publication-university">Universidad</label>
+        <select id="publication-university" class="field-control" formControlName="universityId">
+          <option [ngValue]="null" disabled>Elige una universidad</option>
+          @for (university of lookup.universities(); track university.id) {
+          <option [ngValue]="university.id">{{ university.name }}</option>
+          }
+        </select>
+      </div>
+      } }
+    </div>
+
+    <div class="field-row">
+      @if (kind() !== "thesis") {
+      <div class="field">
+        <label class="field-label" for="publication-doi">DOI</label>
+        <input
+          id="publication-doi"
+          class="field-control"
+          formControlName="doi"
+          placeholder="10.1016/j.jmmm.2018.08.072"
+          [attr.aria-invalid]="form.controls.doi.invalid"
+          [attr.aria-describedby]="form.controls.doi.invalid ? 'publication-doi-error' : null"
+        />
+        @if (form.controls.doi.invalid) {
+        <p id="publication-doi-error" class="field-error">Escribe el DOI como 10.1016/…, sin https://doi.org/.</p>
+        }
+      </div>
       }
-      <div>
-        <label class="text-category" for="publication-url">Enlace al repositorio</label>
+      <div class="field">
+        <label class="field-label" for="publication-url">Enlace al repositorio</label>
         <input
           id="publication-url"
-          class="input-category"
+          class="field-control"
           type="url"
           formControlName="url"
           placeholder="https://hdl.handle.net/20.500.12672/12312"
-          [class.invalid-error]="form.controls.url.invalid"
+          [attr.aria-invalid]="form.controls.url.invalid"
+          [attr.aria-describedby]="form.controls.url.invalid ? 'publication-url-error' : null"
         />
-      </div>
-    </div>
-
-    <div class="field-block">
-      <div class="text-category" id="publication-lines-label">Líneas de investigación</div>
-      <mat-form-field class="form-field">
-        <mat-select formControlName="researchLineIds" multiple aria-labelledby="publication-lines-label">
-          @for (line of researchLines(); track line.id) {
-          <mat-option [value]="line.id">{{ line.name }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    </div>
-
-    <div class="field-block">
-      <div class="text-category required authors-label">Autores</div>
-      <div class="text-subtitle">
-        En el orden de la publicación. Elige un miembro del GMCAN o escribe el nombre del autor tal como aparece en la
-        publicación.
-      </div>
-      <div formArrayName="authors" class="authors">
-        @for (row of form.controls.authors.controls; track row; let i = $index; let first = $first) {
-        <div class="author-row" [formGroupName]="i">
-          <span class="author-order">{{ i + 1 }}</span>
-          <mat-form-field class="form-field author-name">
-            <input
-              matInput
-              [placeholder]="first ? 'Primer autor' : 'Autor'"
-              [attr.aria-label]="'Autor ' + (i + 1)"
-              formControlName="name"
-              [matAutocomplete]="names"
-              (input)="unlink(row)"
-            />
-            <mat-autocomplete #names="matAutocomplete">
-              @for (candidate of matching(row.controls.name.value); track $index) {
-              <mat-option [value]="candidate.name" (onSelectionChange)="$event.isUserInput && link(row, candidate)">
-                @if (candidate.kind === "registered") {
-                <app-avatar class="img-user" [src]="candidate.photoUrl" [name]="candidate.name" />
-                } {{ candidate.name }}
-              </mat-option>
-              }
-            </mat-autocomplete>
-          </mat-form-field>
-          <button
-            type="button"
-            class="icon-button"
-            [disabled]="first"
-            (click)="moveUp(i)"
-            [attr.aria-label]="'Subir autor ' + (i + 1)"
-          >
-            <app-icon name="arrow-up" />
-          </button>
-          <button
-            type="button"
-            class="icon-button"
-            [disabled]="form.controls.authors.length === 1"
-            (click)="removeAuthor(i)"
-            [attr.aria-label]="'Quitar autor ' + (i + 1)"
-          >
-            <app-icon name="x" />
-          </button>
-        </div>
+        @if (form.controls.url.invalid) {
+        <p id="publication-url-error" class="field-error">Escribe un enlace completo, con https://.</p>
         }
       </div>
+    </div>
+
+    <app-check-group label="Líneas de investigación" [options]="researchLines()" formControlName="researchLineIds" />
+
+    <fieldset class="field">
+      <legend class="field-label required">Autores</legend>
+      <p class="field-hint" id="publication-authors-hint">
+        En el orden de la publicación. Elige un miembro del GMCAN o escribe el nombre del autor tal como aparece en la
+        publicación.
+      </p>
+      <ol formArrayName="authors" class="authors">
+        @for (row of form.controls.authors.controls; track row; let i = $index; let first = $first) {
+        <li class="author-row" [formGroupName]="i">
+          <div class="author-fields">
+            <input
+              class="field-control"
+              list="publication-author-names"
+              autocomplete="off"
+              [placeholder]="first ? 'Primer autor' : 'Autor'"
+              [attr.aria-label]="'Autor ' + (i + 1)"
+              aria-describedby="publication-authors-hint"
+              formControlName="name"
+              (input)="unlink(row)"
+            />
+            <button
+              type="button"
+              class="icon-button"
+              [disabled]="first"
+              (click)="moveUp(i)"
+              [attr.aria-label]="'Subir autor ' + (i + 1)"
+            >
+              <app-icon name="arrow-up" />
+            </button>
+            <button
+              type="button"
+              class="icon-button"
+              [disabled]="form.controls.authors.length === 1"
+              (click)="removeAuthor(i)"
+              [attr.aria-label]="'Quitar autor ' + (i + 1)"
+            >
+              <app-icon name="x" />
+            </button>
+          </div>
+        </li>
+        }
+      </ol>
+      <datalist id="publication-author-names">
+        @for (candidate of authorCandidates(); track $index) {
+        <option [value]="candidate.name"></option>
+        }
+      </datalist>
       <button type="button" class="add-author" (click)="addAuthor()">
         <app-icon name="plus" /><span>Agregar autor</span>
       </button>
-    </div>
+    </fieldset>
 
-    <div formGroupName="translations">
+    <ng-container formGroupName="translations">
       @for (locale of locales; track locale) {
-      <fieldset class="locale-section" [formGroupName]="locale">
+      <fieldset class="field-group locale-section" [formGroupName]="locale">
         <legend class="locale-title">{{ label(locale) }}</legend>
-        <label class="text-category required" [for]="locale + '-title'">Título</label>
-        <input class="input-category" [id]="locale + '-title'" formControlName="title" />
-        <label class="text-category" [for]="locale + '-abstract'">Resumen</label>
-        <textarea class="input-category" [id]="locale + '-abstract'" formControlName="abstract"></textarea>
+        <div class="field">
+          <label class="field-label required" [for]="locale + '-title'">Título</label>
+          <input class="field-control" [id]="locale + '-title'" formControlName="title" />
+        </div>
+        <div class="field">
+          <label class="field-label" [for]="locale + '-abstract'">Resumen</label>
+          <textarea class="field-control" [id]="locale + '-abstract'" formControlName="abstract"></textarea>
+        </div>
       </fieldset>
       }
-    </div>
+    </ng-container>
 
-    <div class="pdf-field">
-      <div class="text-category" id="publication-pdf-label">PDF (opcional)</div>
+    <div class="field">
+      <span class="field-label" id="publication-pdf-label">PDF (opcional)</span>
       <div class="pdf-row">
         <div class="pdf-box">
           <app-icon class="pdf-icon" name="file-type-pdf" />

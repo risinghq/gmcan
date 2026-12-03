@@ -30,8 +30,10 @@ const JOURNAL_LIST = LIST.journals;
       (remove)="remove()"
     >
       <div class="fields">
-        <label class="text-category required" for="journal-name"> Nombre oficial de la revista </label>
-        <input id="journal-name" class="input-category" [formControl]="name" />
+        <div class="field">
+          <label class="field-label required" for="journal-name">Nombre oficial de la revista</label>
+          <input id="journal-name" class="field-control" [formControl]="name" />
+        </div>
       </div>
     </app-content-form>
   `,

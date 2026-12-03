@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dateLabel, dateText } from "./date";
+import { dateLabel, dateText, dayValue } from "./date";
 
 describe("date labels", () => {
   it("names the month in the visitor's language", () => {
@@ -19,6 +19,13 @@ describe("date labels", () => {
   it("is empty for a missing or invalid date", () => {
     expect(dateText(null, "MMMM y", "en")).toBe("");
     expect(dateText("not a date", "MMMM y", "en")).toBe("");
+  });
+
+  it("gives a date input the stored calendar day", () => {
+    expect(dayValue("2020-08-01")).toBe("2020-08-01");
+    expect(dayValue("2020-08-01T00:00:00.000Z")).toBe("2020-08-01");
+    expect(dayValue(null)).toBe("");
+    expect(dayValue("not a date")).toBe("");
   });
 
   it("formats a sentence with quoted words", () => {

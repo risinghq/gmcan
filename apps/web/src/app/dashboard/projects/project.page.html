@@ -9,58 +9,47 @@
 >
   <form [formGroup]="form" class="fields">
     <div class="field-row">
-      <div>
-        <label class="text-category required" for="project-code">Código</label>
-        <input id="project-code" class="input-category" formControlName="code" />
+      <div class="field">
+        <label class="field-label required" for="project-code">Código</label>
+        <input id="project-code" class="field-control" formControlName="code" />
       </div>
-      <div>
-        <div class="text-category required" id="project-line-label">Línea de investigación</div>
-        <mat-form-field class="form-field">
-          <mat-select formControlName="researchLineId" aria-labelledby="project-line-label">
-            @for (line of researchLines(); track line.id) {
-            <mat-option [value]="line.id">{{ line.name }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </div>
-    <div class="field-block">
-      <div class="text-category required" id="project-members-label">Responsable(s)</div>
-      <mat-form-field class="form-field">
-        <mat-select formControlName="memberIds" multiple aria-labelledby="project-members-label">
-          @for (member of sortedMembers(); track member.id) {
-          <mat-option [value]="member.id">{{ name(member) }}</mat-option>
+      <div class="field">
+        <label class="field-label required" for="project-line">Línea de investigación</label>
+        <select id="project-line" class="field-control" formControlName="researchLineId">
+          <option [ngValue]="null" disabled>Elige una línea</option>
+          @for (line of researchLines(); track line.id) {
+          <option [ngValue]="line.id">{{ line.name }}</option>
           }
-        </mat-select>
-      </mat-form-field>
+        </select>
+      </div>
     </div>
+    <app-check-group label="Responsable(s)" required [options]="memberOptions()" formControlName="memberIds" />
     <div class="field-row">
-      <div>
-        <div class="text-category required" id="project-funding-label">Fuente de financiamiento</div>
-        <mat-form-field class="form-field">
-          <mat-select formControlName="fundingSourceCode" aria-labelledby="project-funding-label">
-            @for (source of fundingSources(); track source.code) {
-            <mat-option [value]="source.code">{{ source.name }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+      <div class="field">
+        <label class="field-label required" for="project-funding">Fuente de financiamiento</label>
+        <select id="project-funding" class="field-control" formControlName="fundingSourceCode">
+          <option [ngValue]="null" disabled>Elige una fuente</option>
+          @for (source of fundingSources(); track source.code) {
+          <option [ngValue]="source.code">{{ source.name }}</option>
+          }
+        </select>
       </div>
-      <div class="currency">
-        <div class="text-category required" id="project-currency-label">Moneda</div>
-        <mat-form-field class="form-field">
-          <mat-select formControlName="currencyCode" aria-labelledby="project-currency-label">
-            @for (currency of currencies(); track currency.code) {
-            <mat-option [value]="currency.code">{{ currency.symbol }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+      <div class="field currency">
+        <label class="field-label required" for="project-currency">Moneda</label>
+        <select id="project-currency" class="field-control" formControlName="currencyCode">
+          <option [ngValue]="null" disabled></option>
+          @for (currency of currencies(); track currency.code) {
+          <option [ngValue]="currency.code">{{ currency.symbol }}</option>
+          }
+        </select>
       </div>
-      <div>
-        <label class="text-category required" for="project-amount">Monto financiado</label>
+      <div class="field">
+        <label class="field-label required" for="project-amount">Monto financiado</label>
         <input
           id="project-amount"
-          class="input-category"
+          class="field-control"
           type="number"
+          inputmode="decimal"
           min="0"
           step="0.01"
           formControlName="fundedAmount"
@@ -68,36 +57,32 @@
       </div>
     </div>
     <div class="field-row">
-      <div class="date">
-        <label class="text-category required" for="project-start">Fecha de inicio</label>
-        <mat-form-field class="form-field">
-          <input id="project-start" matInput [matDatepicker]="start" formControlName="startDate" />
-          <mat-datepicker-toggle matSuffix [for]="start" />
-          <mat-datepicker #start />
-        </mat-form-field>
+      <div class="field">
+        <label class="field-label required" for="project-start">Fecha de inicio</label>
+        <input id="project-start" type="date" class="field-control" formControlName="startDate" />
       </div>
-      @if (concluded()) {
-      <div class="date">
-        <label class="text-category required" for="project-end">Fecha de fin</label>
-        <mat-form-field class="form-field">
-          <input id="project-end" matInput [matDatepicker]="end" formControlName="endDate" />
-          <mat-datepicker-toggle matSuffix [for]="end" />
-          <mat-datepicker #end />
-        </mat-form-field>
+      <div class="field">
+        @if (concluded()) {
+        <label class="field-label required" for="project-end">Fecha de fin</label>
+        <input id="project-end" type="date" class="field-control" formControlName="endDate" />
+        }
       </div>
-      }
     </div>
-    <div formGroupName="translations">
+    <ng-container formGroupName="translations">
       @for (locale of locales; track locale) {
-      <fieldset class="locale-section" [formGroupName]="locale">
+      <fieldset class="field-group locale-section" [formGroupName]="locale">
         <legend class="locale-title">{{ label(locale) }}</legend>
-        <label class="text-category required" [for]="locale + '-title'"> Título del proyecto </label>
-        <input class="input-category" [id]="locale + '-title'" formControlName="title" />
-        <label class="text-category required" [for]="locale + '-description'"> Descripción </label>
-        <textarea class="input-category" [id]="locale + '-description'" formControlName="description"></textarea>
+        <div class="field">
+          <label class="field-label required" [for]="locale + '-title'">Título del proyecto</label>
+          <input class="field-control" [id]="locale + '-title'" formControlName="title" />
+        </div>
+        <div class="field">
+          <label class="field-label required" [for]="locale + '-description'">Descripción</label>
+          <textarea class="field-control" [id]="locale + '-description'" formControlName="description"></textarea>
+        </div>
       </fieldset>
       }
-    </div>
+    </ng-container>
   </form>
   @if (item()) {
   <div formAction>

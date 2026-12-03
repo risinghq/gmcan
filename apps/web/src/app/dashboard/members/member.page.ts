@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, type OnInit, computed, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
-import { MatOption } from "@angular/material/core";
-import { MatFormField } from "@angular/material/form-field";
-import { MatSelect } from "@angular/material/select";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { PublishabilityChipComponent } from "@app/dashboard/members/publishability/chip.component";
 import { ApiClient } from "@app/shared/services/api-client";
@@ -21,17 +18,9 @@ import { memberListUrl, memberStatusOf } from "./member-status";
 
 @Component({
   selector: "app-member-edit-page",
-  imports: [
-    ReactiveFormsModule,
-    ContentFormComponent,
-    MemberFieldsComponent,
-    PublishabilityChipComponent,
-    MatFormField,
-    MatSelect,
-    MatOption,
-  ],
+  imports: [ReactiveFormsModule, ContentFormComponent, MemberFieldsComponent, PublishabilityChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ["../forms/content-form.scss", "./member.page.scss"],
+  styleUrl: "../forms/content-form.scss",
   templateUrl: "./member.page.html",
 })
 export default class MemberPage implements OnInit, HasUnsavedChanges {

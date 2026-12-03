@@ -1,25 +1,29 @@
 .authors {
-  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+
+.author-row::marker {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
 }
 
 .author-row {
+  padding-left: 4px;
+}
+
+.author-fields {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.author-order {
-  min-width: 24px;
-  color: var(--text-3);
-  text-align: right;
-}
-
-.author-name {
-  flex: 1;
+  gap: 4px;
 }
 
 .add-author {
   display: inline-flex;
+  align-self: flex-start;
   align-items: center;
   gap: 6px;
   min-height: 44px;
@@ -43,7 +47,8 @@
 
 .icon-button {
   display: inline-flex;
-  padding: 10px;
+  flex: none;
+  padding: 13px;
   border: none;
   background: none;
   color: var(--green-dark);
@@ -55,12 +60,9 @@
   }
 }
 
-.pdf-field {
-  margin-bottom: 16px;
-}
-
 .pdf-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
 }
@@ -77,9 +79,9 @@
   gap: 12px;
   min-width: 222px;
   padding: 8px 16px;
-  background: #f4f5f4;
-  border: 1px solid #e8e8e8;
-  border-radius: 4px;
+  background: var(--band);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
 }
 
 .pdf-icon {
@@ -93,29 +95,8 @@
   color: var(--text-3);
 }
 
-.img-user {
-  width: 24px;
-  height: 24px;
-  margin-right: 12px;
-  border-radius: 50%;
-  object-fit: cover;
-  vertical-align: middle;
-}
-
-.authors-label {
-  margin-bottom: 0;
-}
-
-.text-subtitle {
-  font-size: 15px;
-  line-height: 20px;
-  letter-spacing: 0.2px;
-  color: #30393a;
-}
-
 .file-pick {
   position: relative;
-  align-self: center;
   cursor: pointer;
 
   &:focus-within {

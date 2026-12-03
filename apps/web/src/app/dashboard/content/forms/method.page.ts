@@ -1,10 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
-import { MatOption } from "@angular/material/core";
 import { MatDialog } from "@angular/material/dialog";
-import { MatFormField } from "@angular/material/form-field";
-import { MatSelect } from "@angular/material/select";
+import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
@@ -33,9 +31,7 @@ const METHOD_LIST = LIST.methods;
     ContentFormComponent,
     ImageFieldComponent,
     RichTextEditorComponent,
-    MatFormField,
-    MatOption,
-    MatSelect,
+    CheckGroupComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../../forms/content-form.scss",

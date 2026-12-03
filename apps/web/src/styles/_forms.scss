@@ -1,5 +1,12 @@
 // Form fields shared by the dashboard, auth and public forms.
 
+.fields,
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .fields {
   margin: 24px 0 32px;
 }
@@ -7,7 +14,6 @@
 .field-row {
   display: flex;
   gap: 32px;
-  margin-bottom: 8px;
 
   > * {
     flex: 1 1 0;
@@ -17,23 +23,11 @@
   > .field-media {
     flex: none;
   }
-}
 
-.field-half {
-  width: calc(50% - 16px);
-}
-
-.field-block {
-  margin-top: 16px;
-}
-
-.text-category {
-  display: block;
-  font-size: 15px;
-  font-weight: bold;
-  letter-spacing: 0.2px;
-  color: #30393a;
-  margin-bottom: 8px;
+  @media (max-width: 720px) {
+    flex-direction: column;
+    gap: 20px;
+  }
 }
 
 .required::after {
@@ -42,35 +36,12 @@
 }
 
 .locale-title {
-  margin-bottom: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 18px;
   font-weight: 600;
-}
-
-.input-category {
-  width: 100%;
-  padding: 11px 16px;
-  border: none;
-  margin-bottom: 8px;
-  line-height: 1;
-  background-color: #f4f5f4;
-}
-
-textarea.input-category {
-  display: block;
-  min-height: calc(3lh + 22px);
-  max-height: calc(16lh + 22px);
-  line-height: 1.4;
-  field-sizing: content;
-  resize: vertical;
-}
-
-.invalid-error {
-  border: 1px solid #a00000;
-}
-
-.form-field {
-  width: 100%;
-  margin-bottom: 8px;
+  color: var(--ink);
 }
 
 .field-head {
@@ -78,11 +49,6 @@ textarea.input-category {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 8px;
-
-  .text-category {
-    margin-bottom: 0;
-  }
 }
 
 .field-count {
@@ -124,6 +90,11 @@ textarea.input-category {
   color: var(--ink);
   background: #ffffff;
 
+  &:disabled {
+    color: var(--text-3);
+    background: var(--band);
+  }
+
   &[aria-invalid="true"] {
     padding: 0 11px;
     border: 2px solid var(--error);
@@ -132,9 +103,11 @@ textarea.input-category {
 
 textarea.field-control {
   height: auto;
-  min-height: calc(5lh + 22px);
+  min-height: calc(3lh + 22px);
+  max-height: calc(16lh + 22px);
   padding: 10px 12px;
   line-height: 1.5;
+  field-sizing: content;
   resize: vertical;
 
   &[aria-invalid="true"] {
@@ -147,4 +120,45 @@ textarea.field-control {
   font-size: 14px;
   line-height: 1.5;
   color: var(--error);
+}
+
+.check-group {
+  > legend {
+    margin-bottom: 6px;
+  }
+}
+
+.check-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 0 24px;
+  max-height: 352px;
+  padding: 4px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow-y: auto;
+}
+
+.choice-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+}
+
+.check-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--ink);
+  cursor: pointer;
+
+  > input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--green);
+  }
 }
