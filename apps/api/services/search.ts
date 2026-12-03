@@ -1,5 +1,6 @@
+import type { Locale } from "@gmcan/contracts/locale";
+
 import { db, queryInChunks } from "../db/client.js";
-import type { Locale } from "../lib/locales.js";
 import { assetUrl } from "./assets/urls.js";
 import { withMemberPhoto } from "./member/photo.js";
 import { publicLocalizedMemberSelectQuery } from "./member/read-model.js";

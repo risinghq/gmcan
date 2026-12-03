@@ -1,8 +1,8 @@
 import type { NewsWrite } from "@gmcan/contracts/admin";
+import { DEFAULT_LOCALE } from "@gmcan/contracts/locale";
 import type { RawBuilder } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
-import { defaultLocaleValue } from "../../lib/locales.js";
 import { slotWrite } from "../assets/service.js";
 import type { SlotFile } from "../assets/types.js";
 import { newSlug } from "../slug.js";
@@ -30,7 +30,7 @@ function insertNewsTranslations(newsId: number | RawBuilder<number>, translation
 
 export async function createNews(data: NewsWrite, photo: SlotFile | null = null) {
   const now = new Date().toISOString();
-  const slug = await newSlug("news", defaultLocaleValue(data.translations)?.title ?? "");
+  const slug = await newSlug("news", data.translations[DEFAULT_LOCALE].title);
   const results = await atomic([
     db.insertInto("news").values({
       ...toNewsRow(data),

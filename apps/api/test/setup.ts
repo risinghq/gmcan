@@ -14,8 +14,6 @@ const env = {
   STORAGE: memoryBucket(),
   NODE_ENV: "test",
   INSTITUTIONAL_EMAIL: "institutional@example.test",
-  SUPPORTED_LOCALES: "es,en",
-  DEFAULT_LOCALE: "es",
 };
 
 let testFile: string | undefined;

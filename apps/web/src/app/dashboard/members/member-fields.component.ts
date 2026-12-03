@@ -6,8 +6,9 @@ import { MatFormField, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatSelect } from "@angular/material/select";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
-import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeLabel } from "@app/dashboard/forms/locale-form";
 import { LookupService } from "@app/shared/services/lookup.service";
+import { LOCALES } from "@gmcan/contracts/locale";
 
 import { BIO_MAX, type ProfileForm } from "./member-form";
 
@@ -38,7 +39,7 @@ export class MemberFieldsComponent {
   readonly photo = output<File>();
 
   readonly lookup = inject(LookupService);
-  readonly locales = CONTENT_LOCALES;
+  readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly bioMax = BIO_MAX;
 }

@@ -1,6 +1,5 @@
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@gmcan/contracts/locale";
 import type { Context, Next } from "hono";
-
-import { DEFAULT_LOCALE, normalizeLocale, type Locale } from "../lib/locales.js";
 
 declare module "hono" {
   interface ContextVariableMap {
@@ -9,14 +8,9 @@ declare module "hono" {
 }
 
 function resolveRequestLocale(c: Context): Locale {
-  const acceptLanguage = (c.req.header("Accept-Language") ?? "").toLowerCase();
-  const preferred = acceptLanguage
-    .split(",")
-    .map((token) => token.split(";")[0]?.trim())
-    .filter(Boolean)
-    .map((token) => token?.split("-")[0] ?? "");
-  const matched = preferred.find((locale) => normalizeLocale(locale) === locale);
-  return matched ? normalizeLocale(matched) : DEFAULT_LOCALE;
+  const tags = (c.req.header("Accept-Language") ?? "").toLowerCase().split(",");
+  const languages = tags.map((tag) => tag.split(";")[0]!.trim().split("-")[0]!);
+  return languages.find(isLocale) ?? DEFAULT_LOCALE;
 }
 
 export async function requireRequestLocale(c: Context, next: Next) {

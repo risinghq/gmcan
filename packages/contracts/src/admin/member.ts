@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { translationsOf } from "../common/locale.js";
 import {
   GenderCodeSchema,
   MemberTypeCodeSchema,
@@ -9,7 +10,6 @@ import {
   PasswordSchema,
   TextSchema,
 } from "../public/common.js";
-import { translationsOf } from "./content.js";
 
 export const MemberTranslationSchema = z.object({ bio: TextSchema.max(500) });
 export type MemberTranslation = z.infer<typeof MemberTranslationSchema>;

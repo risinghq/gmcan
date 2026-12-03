@@ -1,8 +1,9 @@
 import type { AdminProject, AdminProjectListItem, AdminProjectMemberListItem } from "@gmcan/contracts/admin";
+import type { Locale } from "@gmcan/contracts/locale";
 
 import { db, queryInChunks, readBatch } from "../../db/client.js";
 import type { ProjectStatusCode } from "../../db/schema.js";
-import type { Locale } from "../../lib/locales.js";
+import { byLocale } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
 import { memberFullName } from "../member/photo.js";
 
@@ -86,9 +87,7 @@ export async function getAdminProject(id: number): Promise<AdminProject | undefi
 
   return {
     ...project,
-    translations: Object.fromEntries(
-      translations.map((tr) => [tr.locale, { title: tr.title, description: tr.description }]),
-    ),
+    translations: byLocale(translations, (tr) => ({ title: tr.title, description: tr.description })),
     memberIds: members.map((row) => row.memberId),
   };
 }

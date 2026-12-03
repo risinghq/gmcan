@@ -1,26 +1,22 @@
 import { type AbstractControl, FormGroup } from "@angular/forms";
-import { Languages } from "@app/shared/models/languages";
-import type { Translations } from "@gmcan/contracts/admin";
+import { LOCALES, type Locale, type Translations, translationsBy } from "@gmcan/contracts/locale";
 
-/** The locales an admin write must cover. The API rejects a write that misses one of its SUPPORTED_LOCALES. */
-export const CONTENT_LOCALES: readonly string[] = Languages.map((language) => language.locale);
+const LOCALE_LABELS: Record<Locale, string> = { es: "Español", en: "English" };
 
-const LOCALE_LABELS: Record<string, string> = { es: "Español", en: "English" };
-
-export function localeLabel(locale: string): string {
-  return LOCALE_LABELS[locale] ?? locale;
+export function localeLabel(locale: Locale): string {
+  return LOCALE_LABELS[locale];
 }
 
-export type LocaleForm<C extends Record<string, AbstractControl>> = FormGroup<Record<string, FormGroup<C>>>;
+export type LocaleForm<C extends Record<string, AbstractControl>> = FormGroup<Record<Locale, FormGroup<C>>>;
 
 export function localeForm<C extends Record<string, AbstractControl>>(build: () => C): LocaleForm<C> {
-  return new FormGroup(Object.fromEntries(CONTENT_LOCALES.map((locale) => [locale, new FormGroup(build())])));
+  return new FormGroup(translationsBy(() => new FormGroup(build())));
 }
 
 /** The name an admin list shows: the first content locale that has one. */
 export function primaryName(translations: Translations<{ name: string }>): string {
-  for (const locale of CONTENT_LOCALES) {
-    const name = translations[locale]?.name;
+  for (const locale of LOCALES) {
+    const name = translations[locale].name;
     if (name) return name;
   }
   return "";

@@ -8,7 +8,7 @@ import { MatFormField, MatSuffix } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MatSelect } from "@angular/material/select";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
-import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { LookupService } from "@app/shared/services/lookup.service";
@@ -16,6 +16,7 @@ import { ProjectService } from "@app/shared/services/project.service";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 import type { AdminProject } from "@gmcan/contracts/admin";
+import { LOCALES } from "@gmcan/contracts/locale";
 import type { ProjectStatusCode } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
@@ -53,7 +54,7 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
   private readonly dialog = inject(MatDialog);
   private readonly lookup = inject(LookupService);
 
-  readonly locales = CONTENT_LOCALES;
+  readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly name = personName;
   readonly fundingSources = computed(() => this.lookup.fundingSources());

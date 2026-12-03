@@ -5,7 +5,6 @@ import type { z } from "zod";
 import { requirePermission } from "../middleware/authz.js";
 import { invalidRequest } from "./errors/app-error.js";
 import { respond } from "./respond.js";
-import { translationLocaleIssues } from "./translation-locales.js";
 import { validate } from "./validate.js";
 
 type Parsed<S> = S extends z.ZodType ? z.output<S> : undefined;
@@ -66,12 +65,12 @@ async function inputOf(c: Context, endpoint: Bound): Promise<RawInput> {
   const query = endpoint.query ? valid("query") : undefined;
   if (!endpoint.file) {
     const body = endpoint.body ? valid("json") : undefined;
-    return { params, query, body: withConfiguredLocales(body), file: undefined };
+    return { params, query, body, file: undefined };
   }
 
   const multipart = c.req.header("content-type")?.startsWith("multipart/form-data") ?? false;
   if (!multipart && endpoint.file === "optional") {
-    const body = endpoint.body ? withConfiguredLocales(parseBody(endpoint.body, await c.req.text())) : undefined;
+    const body = endpoint.body ? parseBody(endpoint.body, await c.req.text()) : undefined;
     return { params, query, body, file: null };
   }
 
@@ -80,7 +79,7 @@ async function inputOf(c: Context, endpoint: Bound): Promise<RawInput> {
   });
   const file = form.get("file");
   if (endpoint.file === "required" && !(file instanceof File)) throw invalidRequest("No file uploaded");
-  const body = endpoint.body ? withConfiguredLocales(parseBody(endpoint.body, form.get("data"))) : undefined;
+  const body = endpoint.body ? parseBody(endpoint.body, form.get("data")) : undefined;
   return { params, query, body, file: file instanceof File ? file : null };
 }
 
@@ -96,10 +95,4 @@ function parseBody(schema: z.ZodType, data: FormDataEntryValue | null): unknown 
   const parsed = schema.safeParse(json);
   if (!parsed.success) throw invalidRequest("Invalid request", parsed.error.issues);
   return parsed.data;
-}
-
-function withConfiguredLocales(body: unknown) {
-  const issues = translationLocaleIssues(body);
-  if (issues.length > 0) throw invalidRequest("Invalid request", issues);
-  return body;
 }

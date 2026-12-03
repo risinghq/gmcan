@@ -1,4 +1,5 @@
 import { db } from "../../db/client.js";
+import { byLocale } from "../../lib/translations.js";
 
 export async function listUniversityTranslations() {
   const rows = await db
@@ -6,13 +7,14 @@ export async function listUniversityTranslations() {
     .innerJoin("university_translation", "university_translation.universityId", "university.id")
     .select(["university.id as id", "university_translation.locale as locale", "university_translation.name as name"])
     .execute();
-  const byId = new Map<number, Record<string, { name: string }>>();
-  for (const row of rows) {
-    const current = byId.get(row.id) ?? {};
-    current[row.locale] = { name: row.name };
-    byId.set(row.id, current);
-  }
-  return Array.from(byId.entries()).map(([id, translations]) => ({ id, translations }));
+  const ids = [...new Set(rows.map((row) => row.id))];
+  return ids.map((id) => ({
+    id,
+    translations: byLocale(
+      rows.filter((row) => row.id === id),
+      (row) => ({ name: row.name }),
+    ),
+  }));
 }
 
 /** The university with its translations keyed by locale, or undefined when no university has this id. */
@@ -24,5 +26,5 @@ export async function getUniversityTranslations(id: number) {
     .select(["locale", "name"])
     .where("universityId", "=", id)
     .execute();
-  return { id, translations: Object.fromEntries(translations.map((tr) => [tr.locale, { name: tr.name }])) };
+  return { id, translations: byLocale(translations, (tr) => ({ name: tr.name })) };
 }

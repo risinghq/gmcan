@@ -1,18 +1,9 @@
 import { z } from "zod";
 
+import { translationsOf } from "../common/locale.js";
 import { LinkSchema, TextSchema } from "../public/common.js";
 import { PublicEquipmentSchema } from "../public/group.js";
 import { LineGlyphSchema, MethodGlyphSchema } from "../public/research.js";
-
-/**
- * A write carries one entry per supported locale, keyed by locale. The API checks the keys against
- * its SUPPORTED_LOCALES setting, so the record type stays open here.
- */
-export type Translations<T> = Record<string, T>;
-
-export function translationsOf<T extends z.ZodType>(schema: T) {
-  return z.record(z.string(), schema);
-}
 
 export const ResearchLineTranslationSchema = z.object({
   name: TextSchema,

@@ -14,10 +14,10 @@ import ResearchLineListPage from "./research-line-list.page";
 class FormStub {}
 
 const lines = [
-  { id: 1, translations: { es: { name: "Sismología" } } },
-  { id: 2, translations: { es: { name: "Geodesia" } } },
+  { id: 1, translations: { es: { name: "Sismología" }, en: { name: "Seismology" } } },
+  { id: 2, translations: { es: { name: "Geodesia" }, en: { name: "Geodesy" } } },
 ];
-const methods = [{ id: 7, translations: { en: { name: "Receiver functions" } } }];
+const methods = [{ id: 7, translations: { es: { name: "" }, en: { name: "Receiver functions" } } }];
 const url = () => TestBed.inject(Router).url;
 
 describe("content lists", () => {

@@ -1,4 +1,6 @@
-export type SiteLanguage = "es" | "en";
+import type { Locale } from "@gmcan/contracts/locale";
+
+export type SiteLanguage = Locale;
 
 /** Matches the `subPath` of the English locale in angular.json; Spanish is the source locale at the root. */
 const ENGLISH_PREFIX = "/en";

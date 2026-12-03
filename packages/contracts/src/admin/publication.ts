@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { translationsOf } from "../common/locale.js";
 import {
   DateSchema,
   DoiSchema,
@@ -8,7 +9,6 @@ import {
   TextSchema,
   ThesisKindCodeSchema,
 } from "../public/common.js";
-import { translationsOf } from "./content.js";
 
 export const PublicationTranslationSchema = z.object({
   title: TextSchema,

@@ -160,7 +160,7 @@ describe("admin projects", () => {
   });
 
   test("refuses a project without every locale or with an empty title", async () => {
-    const missing = await send("POST", "/admin/projects", write({ translations: { es: text("Proyecto") } }));
+    const missing = await send("POST", "/admin/projects", { ...write(), translations: { es: text("Proyecto") } });
     expect(missing.status).toBe(400);
 
     const blank = await send(

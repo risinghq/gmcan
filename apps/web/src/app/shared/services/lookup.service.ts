@@ -36,7 +36,6 @@ export class LookupService {
       journals: [],
       events: [],
       researchLines: [],
-      locales: { supported: ["es", "en"], default: "es" },
     };
   }
 
@@ -97,9 +96,5 @@ export class LookupService {
 
   events() {
     return this.data().events;
-  }
-
-  locales() {
-    return this.data().locales;
   }
 }

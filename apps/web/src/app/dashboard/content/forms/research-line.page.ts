@@ -5,11 +5,12 @@ import { MatOption } from "@angular/material/core";
 import { MatFormField } from "@angular/material/form-field";
 import { MatSelect } from "@angular/material/select";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { ResearchLinesService } from "@app/dashboard/services/research-lines.service";
 import type { AdminResearchLine } from "@gmcan/contracts/admin";
+import { LOCALES, type Locale } from "@gmcan/contracts/locale";
 import type { LineGlyph } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
@@ -46,7 +47,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = RESEARCH_LINE_LIST;
 
-  readonly locales = CONTENT_LOCALES;
+  readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly form = localeForm(() => ({
     name: requiredText(),
@@ -66,7 +67,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   ngOnInit(): void {
     const item = this.item();
     if (item) {
-      for (const locale of CONTENT_LOCALES) {
+      for (const locale of LOCALES) {
         const topics = textList(item.translations[locale]?.thesisTopics ?? []);
         this.form.controls[locale]?.setControl("thesisTopics", topics, { emitEvent: false });
       }
@@ -77,7 +78,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
     this.form.updateValueAndValidity();
   }
 
-  topics(locale: string) {
+  topics(locale: Locale) {
     return this.form.controls[locale]!.controls.thesisTopics;
   }
 

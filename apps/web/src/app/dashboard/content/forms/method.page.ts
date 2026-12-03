@@ -7,11 +7,12 @@ import { MatFormField } from "@angular/material/form-field";
 import { MatSelect } from "@angular/material/select";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
-import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { MethodsService } from "@app/dashboard/services/methods.service";
 import type { AdminMethod } from "@gmcan/contracts/admin";
+import { LOCALES, type Locale } from "@gmcan/contracts/locale";
 import type { MethodGlyph, PublicMethod } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
@@ -49,7 +50,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   protected readonly list = METHOD_LIST;
   private readonly dialog = inject(MatDialog);
 
-  readonly locales = CONTENT_LOCALES;
+  readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly form = localeForm(() => ({ name: requiredText(), summary: requiredText(), description: requiredText() }));
   readonly softwareIds = new FormControl<number[]>([], { nonNullable: true });
@@ -85,7 +86,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
     this.image.set(file);
   }
 
-  preview(locale: string): void {
+  preview(locale: Locale): void {
     const fields = this.form.getRawValue()[locale];
     const selected = new Set(this.softwareIds.value);
     const method: PublicMethod = {

@@ -1,5 +1,6 @@
+import { DEFAULT_LOCALE, type Locale } from "@gmcan/contracts/locale";
+
 import { db } from "../db/client.js";
-import { DEFAULT_LOCALE, type Locale } from "../lib/locales.js";
 
 export interface DashboardCountItem<TCode extends string = string> {
   code: TCode;

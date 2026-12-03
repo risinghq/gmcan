@@ -1,9 +1,10 @@
 import type { AdminMethod, AdminResearchLine } from "@gmcan/contracts/admin";
+import type { Locale } from "@gmcan/contracts/locale";
 import type { PublicGroupTopic } from "@gmcan/contracts/public";
 
 import { db, queryInChunks } from "../../db/client.js";
 import type { MethodRow, ResearchLineRow } from "../../db/schema.js";
-import type { Locale } from "../../lib/locales.js";
+import { byLocale } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
 import { parseThesisTopics } from "./thesis-topics.js";
 
@@ -94,18 +95,14 @@ export async function toAdminResearchLineViews(rows: ResearchLineRow[]): Promise
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     methodIds: links.filter((link) => link.researchLineId === row.id).map((link) => link.methodId),
-    translations: Object.fromEntries(
-      translations
-        .filter((tr) => tr.researchLineId === row.id)
-        .map((tr) => [
-          tr.locale,
-          {
-            name: tr.name,
-            description: tr.description,
-            systems: tr.systems,
-            thesisTopics: parseThesisTopics(tr.thesisTopics, `research_line:${row.id}:${tr.locale}`),
-          },
-        ]),
+    translations: byLocale(
+      translations.filter((tr) => tr.researchLineId === row.id),
+      (tr) => ({
+        name: tr.name,
+        description: tr.description,
+        systems: tr.systems,
+        thesisTopics: parseThesisTopics(tr.thesisTopics, `research_line:${row.id}:${tr.locale}`),
+      }),
     ),
   }));
 }
@@ -137,10 +134,9 @@ export async function toAdminMethodViews(rows: MethodRow[]): Promise<AdminMethod
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     softwareIds: links.filter((link) => link.methodId === row.id).map((link) => link.softwareId),
-    translations: Object.fromEntries(
-      translations
-        .filter((tr) => tr.methodId === row.id)
-        .map((tr) => [tr.locale, { name: tr.name, summary: tr.summary, description: tr.description }]),
+    translations: byLocale(
+      translations.filter((tr) => tr.methodId === row.id),
+      (tr) => ({ name: tr.name, summary: tr.summary, description: tr.description }),
     ),
   }));
 }

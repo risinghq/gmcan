@@ -8,6 +8,7 @@
     "./admin": "./src/admin/index.ts",
     "./error": "./src/common/error.ts",
     "./formats": "./src/common/formats.ts",
+    "./locale": "./src/common/locale.ts",
     "./endpoint": "./src/endpoint.ts",
     "./api": "./src/api/index.ts",
     "./routes": "./src/routes.ts"
