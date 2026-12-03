@@ -1,13 +1,7 @@
-.width-479 {
-  min-width: 479px;
-  width: 479px;
+.field-row > .date {
+  flex: 0 1 479px;
 }
 
-.width-479 + .width-479 {
-  margin-left: 26px;
-}
-
-.width-128 {
-  min-width: 128px;
-  width: 128px;
+.field-row > .currency {
+  flex: 0 0 128px;
 }

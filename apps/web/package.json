@@ -39,7 +39,6 @@
     "@tabler/icons": "^3.53.0",
     "@tiptap/core": "^3.35.0",
     "@tiptap/starter-kit": "^3.35.0",
-    "bootstrap": "^5.3.9",
     "chart.js": "^4.6.2",
     "ng2-charts": "^11.0.0",
     "ngx-tiptap": "^15.0.0",

@@ -23,9 +23,9 @@ describe("ImageFieldComponent", () => {
 
     expect(cover.querySelector("input")?.getAttribute("aria-label")).toBe("Imagen de portada");
     expect(cover.querySelector("input")?.getAttribute("aria-required")).toBe("true");
-    expect(cover.querySelector(".text-category .red-text")?.textContent).toBe("*");
+    expect(cover.querySelector(".text-category.required")).not.toBeNull();
 
     expect(logo.querySelector("input")?.getAttribute("aria-required")).toBeNull();
-    expect(logo.querySelector(".red-text")).toBeNull();
+    expect(logo.querySelector(".required")).toBeNull();
   });
 });

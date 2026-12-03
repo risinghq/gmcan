@@ -8,20 +8,20 @@
   (remove)="remove()"
 >
   @if (item(); as member) {
-  <div class="mt-16">
+  <div class="member-chip">
     <app-publishability-chip [memberId]="member.id" [memberName]="member.firstName + ' ' + member.lastName" />
   </div>
   }
-  <form [formGroup]="form" class="mb-32">
+  <form [formGroup]="form" class="member-form">
     <app-member-fields
       [form]="form.controls.profile"
       [photoUrl]="item()?.photoUrl ?? null"
       [emailTaken]="emailTaken()"
       (photo)="image.set($event)"
     >
-      <div class="flex-news mb-8">
-        <div class="mr-32 full-width">
-          <div class="text-category" id="member-type-label">Cargo <span class="red-text">*</span></div>
+      <div class="field-row">
+        <div>
+          <div class="text-category required" id="member-type-label">Cargo</div>
           <mat-form-field class="form-field">
             <mat-select formControlName="memberTypeCode" aria-labelledby="member-type-label">
               @for (type of lookup.memberTypes(); track type.code) {
@@ -30,16 +30,16 @@
             </mat-select>
           </mat-form-field>
         </div>
-        <div class="full-width">
-          <label class="text-category" for="member-dni">N° DNI / Pasaporte <span class="red-text">*</span></label>
+        <div>
+          <label class="text-category required" for="member-dni">N° DNI / Pasaporte</label>
           <input id="member-dni" formControlName="dni" class="input-category" />
         </div>
       </div>
       @if (!item()) {
-      <div class="flex-news mb-8" formGroupName="credentials">
-        <div class="mr-32 full-width">
-          <label class="text-category" for="member-password">
-            Contraseña (mínimo {{ minPassword }} caracteres) <span class="red-text">*</span>
+      <div class="field-row" formGroupName="credentials">
+        <div>
+          <label class="text-category required" for="member-password">
+            Contraseña (mínimo {{ minPassword }} caracteres)
           </label>
           <input
             id="member-password"
@@ -49,10 +49,8 @@
             autocomplete="new-password"
           />
         </div>
-        <div class="full-width">
-          <label class="text-category" for="member-confirm-password">
-            Repetir contraseña <span class="red-text">*</span>
-          </label>
+        <div>
+          <label class="text-category required" for="member-confirm-password"> Repetir contraseña </label>
           <input
             id="member-confirm-password"
             type="password"
@@ -65,7 +63,7 @@
       </div>
       }
     </app-member-fields>
-    <fieldset class="full-width mb-16">
+    <fieldset class="choice">
       <legend class="text-category">
         ¿Coordinador? Tendrá acceso para manejar permisos de otros coordinadores, gestionar miembros y visualizar
         analíticas
@@ -77,7 +75,7 @@
         <label for="coordYes">Sí</label>
       </div>
     </fieldset>
-    <fieldset class="full-width mb-16">
+    <fieldset class="choice">
       <legend class="text-category">¿Miembro antiguo? (Ex-miembro)</legend>
       <div class="boxed">
         <input type="radio" id="formerNo" formControlName="isActive" [value]="1" />

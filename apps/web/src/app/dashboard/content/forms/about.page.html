@@ -6,29 +6,27 @@
   [busy]="saving()"
   (save)="save()"
 >
-  <form [formGroup]="form" class="mt-24">
+  <form [formGroup]="form" class="fields">
     <app-image-field label="Imagen del equipo" [current]="about().asset" (picked)="pick($event)" />
     @for (locale of locales; track locale) { @let group = form.controls[locale]!;
-    <fieldset class="locale-section full-width" [formGroup]="group">
+    <fieldset class="locale-section" [formGroup]="group">
       <legend class="locale-title">{{ label(locale) }}</legend>
-      <label class="text-category" [for]="locale + '-lead'"> Introducción <span class="red-text">*</span> </label>
+      <label class="text-category required" [for]="locale + '-lead'"> Introducción </label>
       <textarea class="input-category" [id]="locale + '-lead'" formControlName="lead"></textarea>
       <div class="field-head">
-        <div class="text-category" [id]="locale + '-description'">Descripción <span class="red-text">*</span></div>
+        <div class="text-category required" [id]="locale + '-description'">Descripción</div>
         <button type="button" class="field-action" (click)="preview(locale)">Vista previa</button>
       </div>
       <app-rich-text-editor formControlName="description" [labelledBy]="locale + '-description'" />
-      <label class="text-category" [for]="locale + '-caption'"> Pie de foto <span class="red-text">*</span> </label>
+      <label class="text-category required" [for]="locale + '-caption'"> Pie de foto </label>
       <input class="input-category" [id]="locale + '-caption'" formControlName="photoCaption" />
-      <fieldset class="mt-24">
+      <fieldset class="field-block">
         <legend class="text-category">Objetivos</legend>
         <app-text-list label="Objetivos" [list]="group.controls.objectives" />
       </fieldset>
-      <fieldset class="mt-24">
+      <fieldset class="field-block">
         <legend class="text-category">Servicios</legend>
-        <label class="text-category" [for]="locale + '-services-lead'">
-          Introducción a los servicios <span class="red-text">*</span>
-        </label>
+        <label class="text-category required" [for]="locale + '-services-lead'"> Introducción a los servicios </label>
         <textarea class="input-category" [id]="locale + '-services-lead'" formControlName="servicesLead"></textarea>
         <app-service-fields [list]="group.controls.services" />
       </fieldset>

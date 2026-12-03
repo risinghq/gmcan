@@ -84,6 +84,7 @@ import { LogoMarkComponent } from "@app/shared/components/logo-mark.component";
     .lead {
       margin: 8px 0 0;
       font-size: 15px;
+      font-weight: 300;
       line-height: 1.5;
       color: var(--text-3);
     }

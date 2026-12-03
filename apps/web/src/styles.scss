@@ -1,5 +1,5 @@
 @use "@angular/material" as mat;
-@use "bootstrap-parts";
+@use "base";
 
 @import "@fontsource/ibm-plex-sans/latin-300.css";
 @import "@fontsource/ibm-plex-sans/latin-400.css";
@@ -101,18 +101,6 @@ body {
 
 app-root {
   height: inherit;
-}
-
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
-}
-
-legend {
-  float: none;
-  font-size: inherit;
 }
 
 p,
@@ -467,14 +455,31 @@ mat-spinner {
 
 // Dashboard forms
 
-.pad {
-  padding: 32px;
+.fields {
+  margin: 24px 0 32px;
 }
 
-.add-box {
-  padding: 24px;
-  border-radius: 4px;
-  background-color: #ffffff;
+.field-row {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 8px;
+
+  > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  > .field-media {
+    flex: none;
+  }
+}
+
+.field-half {
+  width: calc(50% - 16px);
+}
+
+.field-block {
+  margin-top: 16px;
 }
 
 .text-category {
@@ -486,18 +491,14 @@ mat-spinner {
   margin-bottom: 8px;
 }
 
+.required::after {
+  content: " *";
+  color: var(--error);
+}
+
 .locale-title {
   margin-bottom: 8px;
   font-weight: 600;
-}
-
-.green-text {
-  font-weight: 600;
-  color: var(--green);
-}
-
-.red-text {
-  color: #a00000;
 }
 
 .input-category {
@@ -601,75 +602,4 @@ textarea.field-control {
   font-size: 14px;
   line-height: 1.5;
   color: var(--error);
-}
-
-// Utilities
-
-.full-width {
-  width: 100%;
-}
-
-.flex-news {
-  display: flex;
-}
-
-.auto {
-  margin: auto;
-}
-
-.middle {
-  margin-top: auto;
-  margin-bottom: auto;
-}
-
-.right {
-  margin-left: auto;
-}
-
-.center {
-  text-align: center;
-}
-
-.mt-8 {
-  margin-top: 8px;
-}
-
-.mt-16 {
-  margin-top: 16px;
-}
-
-.mt-24 {
-  margin-top: 24px;
-}
-
-.mb-8 {
-  margin-bottom: 8px;
-}
-
-.mb-16 {
-  margin-bottom: 16px;
-}
-
-.mb-24 {
-  margin-bottom: 24px;
-}
-
-.mb-32 {
-  margin-bottom: 32px;
-}
-
-.ml-16 {
-  margin-left: 16px;
-}
-
-.ml-24 {
-  margin-left: 24px;
-}
-
-.mr-16 {
-  margin-right: 16px;
-}
-
-.mr-32 {
-  margin-right: 32px;
 }

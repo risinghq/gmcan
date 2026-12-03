@@ -4,7 +4,7 @@
     label="Buscar resumen por título, fecha de publicación o evento"
     (search)="abstracts.filter($event)"
   >
-    <button type="button" class="center button" (click)="addResumen()">Agregar resumen</button>
+    <button type="button" class="button" (click)="addResumen()">Agregar resumen</button>
   </app-list-toolbar>
   <table mat-table [dataSource]="abstracts.dataSource" [hidden]="abstracts.notFound()" matSort #abstractsSort="matSort">
     <ng-container matColumnDef="titulo">

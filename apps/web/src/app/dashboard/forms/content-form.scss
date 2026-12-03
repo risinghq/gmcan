@@ -1,3 +1,13 @@
+.form-page {
+  padding: 32px;
+}
+
+.add-box {
+  padding: 24px;
+  border-radius: 4px;
+  background-color: #ffffff;
+}
+
 .form-head {
   display: flex;
   flex-wrap: wrap;
@@ -40,15 +50,43 @@
   }
 }
 
-.mid-width {
-  width: 49%;
+.obligatory-text {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 500;
+
+  &::before {
+    content: "(*) ";
+    color: var(--error);
+  }
 }
 
-.mb-12 {
+.form-actions {
+  display: flex;
+}
+
+.form-submit {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.list-label,
+.list-add {
   margin-bottom: 12px;
 }
 
-.obligatory-text {
-  font-size: 15px;
-  font-weight: 500;
+.list-item {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+
+  > legend {
+    margin-bottom: 12px;
+  }
+
+  > textarea,
+  > .list-item-fields {
+    flex: 1;
+  }
 }

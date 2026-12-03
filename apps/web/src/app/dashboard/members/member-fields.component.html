@@ -1,28 +1,28 @@
 <div [formGroup]="form()">
-  <div class="flex-news mt-24">
-    <div class="full-width">
-      <div class="flex-news mb-8">
-        <div class="mr-32 full-width">
-          <label class="text-category" for="member-first-name"> Primer nombre <span class="red-text">*</span> </label>
+  <div class="field-row">
+    <div>
+      <div class="field-row">
+        <div>
+          <label class="text-category required" for="member-first-name"> Primer nombre </label>
           <input id="member-first-name" formControlName="firstName" class="input-category" />
         </div>
-        <div class="full-width">
+        <div>
           <label class="text-category" for="member-middle-name">Segundo nombre</label>
           <input id="member-middle-name" formControlName="middleName" class="input-category" />
         </div>
       </div>
-      <div class="flex-news mb-8">
-        <div class="mr-32 full-width">
-          <label class="text-category" for="member-last-name"> Apellido paterno <span class="red-text">*</span> </label>
+      <div class="field-row">
+        <div>
+          <label class="text-category required" for="member-last-name"> Apellido paterno </label>
           <input id="member-last-name" formControlName="lastName" class="input-category" />
         </div>
-        <div class="full-width">
+        <div>
           <label class="text-category" for="member-maternal-name">Apellido materno</label>
           <input id="member-maternal-name" formControlName="maternalName" class="input-category" />
         </div>
       </div>
-      <div class="flex-news mb-8">
-        <div class="mr-32 full-width">
+      <div class="field-row">
+        <div>
           <label class="text-category" for="member-birth-date">Fecha de nacimiento</label>
           <mat-form-field class="form-field">
             <input id="member-birth-date" matInput [matDatepicker]="birth" formControlName="birthDate" />
@@ -30,8 +30,8 @@
             <mat-datepicker #birth />
           </mat-form-field>
         </div>
-        <div class="full-width">
-          <label class="text-category" for="member-email"> Correo electrónico <span class="red-text">*</span> </label>
+        <div>
+          <label class="text-category required" for="member-email"> Correo electrónico </label>
           <input
             id="member-email"
             type="email"
@@ -41,8 +41,8 @@
           />
         </div>
       </div>
-      <div class="flex-news mb-8">
-        <div class="mr-32 full-width">
+      <div class="field-row">
+        <div>
           <div class="text-category" id="member-gender-label">Género</div>
           <mat-form-field class="form-field">
             <mat-select formControlName="genderCode" aria-labelledby="member-gender-label">
@@ -52,7 +52,7 @@
             </mat-select>
           </mat-form-field>
         </div>
-        <div class="full-width">
+        <div>
           <div class="text-category" id="member-prefix-label">Máximo nivel académico alcanzado</div>
           <mat-form-field class="form-field">
             <mat-select formControlName="prefixCode" aria-labelledby="member-prefix-label">
@@ -65,13 +65,13 @@
       </div>
       <ng-content />
     </div>
-    <div class="ml-24">
+    <div class="field-media">
       <app-image-field label="Imagen de perfil" [current]="photoUrl()" (picked)="photo.emit($event)" />
     </div>
   </div>
   <div formGroupName="translations">
     @for (locale of locales; track locale) {
-      <div class="locale-section full-width" [formGroupName]="locale">
+      <div class="locale-section" [formGroupName]="locale">
         <div class="field-head">
           <label class="text-category" [for]="locale + '-bio'">Resumen profesional · {{ label(locale) }}</label>
           <span class="field-count"

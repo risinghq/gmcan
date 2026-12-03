@@ -7,24 +7,24 @@
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="mt-24">
+  <form [formGroup]="form" class="fields">
     <app-image-field [current]="item()?.asset ?? null" (picked)="pick($event)" />
     @for (locale of locales; track locale) {
-    <fieldset class="locale-section full-width" [formGroupName]="locale">
+    <fieldset class="locale-section" [formGroupName]="locale">
       <legend class="locale-title">{{ label(locale) }}</legend>
-      <label class="text-category" [for]="locale + '-name'"> Nombre del método <span class="red-text">*</span> </label>
+      <label class="text-category required" [for]="locale + '-name'"> Nombre del método </label>
       <input class="input-category" [id]="locale + '-name'" formControlName="name" />
-      <label class="text-category" [for]="locale + '-summary'"> Resumen <span class="red-text">*</span> </label>
+      <label class="text-category required" [for]="locale + '-summary'"> Resumen </label>
       <textarea class="input-category" [id]="locale + '-summary'" formControlName="summary"></textarea>
       <div class="field-head">
-        <div class="text-category" [id]="locale + '-description'">Fundamento <span class="red-text">*</span></div>
+        <div class="text-category required" [id]="locale + '-description'">Fundamento</div>
         <button type="button" class="field-action" (click)="preview(locale)">Vista previa</button>
       </div>
       <app-rich-text-editor formControlName="description" [labelledBy]="locale + '-description'" />
     </fieldset>
     }
   </form>
-  <div class="full-width mt-16">
+  <div class="field-block">
     <div class="text-category" id="method-software-label">Programas</div>
     <mat-form-field class="form-field">
       <mat-select [formControl]="softwareIds" multiple aria-labelledby="method-software-label">
@@ -34,7 +34,7 @@
       </mat-select>
     </mat-form-field>
   </div>
-  <div class="full-width mt-16">
+  <div class="field-block">
     <div class="text-category" id="method-glyph-label">Figura</div>
     <mat-form-field class="form-field">
       <mat-select [formControl]="glyph" aria-labelledby="method-glyph-label">

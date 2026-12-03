@@ -7,28 +7,28 @@
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="mt-24 mb-32">
-    <div class="flex-news">
-      <div class="mr-32 full-width">
-        <label class="text-category" for="equipment-name"> Nombre del equipo <span class="red-text">*</span> </label>
+  <form [formGroup]="form" class="fields">
+    <div class="field-row">
+      <div>
+        <label class="text-category required" for="equipment-name"> Nombre del equipo </label>
         <input id="equipment-name" class="input-category" formControlName="name" />
       </div>
-      <div class="full-width">
+      <div>
         <label class="text-category" for="equipment-cpu">CPU</label>
         <input id="equipment-cpu" class="input-category" formControlName="cpu" />
       </div>
     </div>
-    <div class="flex-news">
-      <div class="mr-32 full-width">
+    <div class="field-row">
+      <div>
         <label class="text-category" for="equipment-ram">RAM</label>
         <input id="equipment-ram" class="input-category" formControlName="ram" />
       </div>
-      <div class="full-width">
+      <div>
         <label class="text-category" for="equipment-gpu">GPU</label>
         <input id="equipment-gpu" class="input-category" formControlName="gpu" />
       </div>
     </div>
-    <div class="mr-32 mid-width">
+    <div class="field-half">
       <label class="text-category" for="equipment-storage">HD</label>
       <input id="equipment-storage" class="input-category" formControlName="storage" />
     </div>

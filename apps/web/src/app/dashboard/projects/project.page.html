@@ -7,14 +7,14 @@
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="mt-24 mb-32">
-    <div class="flex-news">
-      <div class="mr-32 full-width">
-        <label class="text-category" for="project-code">Código <span class="red-text">*</span></label>
+  <form [formGroup]="form" class="fields">
+    <div class="field-row">
+      <div>
+        <label class="text-category required" for="project-code">Código</label>
         <input id="project-code" class="input-category" formControlName="code" />
       </div>
-      <div class="full-width">
-        <div class="text-category" id="project-line-label">Línea de investigación <span class="red-text">*</span></div>
+      <div>
+        <div class="text-category required" id="project-line-label">Línea de investigación</div>
         <mat-form-field class="form-field">
           <mat-select formControlName="researchLineId" aria-labelledby="project-line-label">
             @for (line of researchLines(); track line.id) {
@@ -24,8 +24,8 @@
         </mat-form-field>
       </div>
     </div>
-    <div class="full-width mt-16">
-      <div class="text-category" id="project-members-label">Responsable(s) <span class="red-text">*</span></div>
+    <div class="field-block">
+      <div class="text-category required" id="project-members-label">Responsable(s)</div>
       <mat-form-field class="form-field">
         <mat-select formControlName="memberIds" multiple aria-labelledby="project-members-label">
           @for (member of sortedMembers(); track member.id) {
@@ -34,11 +34,9 @@
         </mat-select>
       </mat-form-field>
     </div>
-    <div class="flex-news mt-8">
-      <div class="mr-32 full-width">
-        <div class="text-category" id="project-funding-label">
-          Fuente de financiamiento <span class="red-text">*</span>
-        </div>
+    <div class="field-row">
+      <div>
+        <div class="text-category required" id="project-funding-label">Fuente de financiamiento</div>
         <mat-form-field class="form-field">
           <mat-select formControlName="fundingSourceCode" aria-labelledby="project-funding-label">
             @for (source of fundingSources(); track source.code) {
@@ -47,8 +45,8 @@
           </mat-select>
         </mat-form-field>
       </div>
-      <div class="mr-32 width-128">
-        <div class="text-category" id="project-currency-label">Moneda <span class="red-text">*</span></div>
+      <div class="currency">
+        <div class="text-category required" id="project-currency-label">Moneda</div>
         <mat-form-field class="form-field">
           <mat-select formControlName="currencyCode" aria-labelledby="project-currency-label">
             @for (currency of currencies(); track currency.code) {
@@ -57,8 +55,8 @@
           </mat-select>
         </mat-form-field>
       </div>
-      <div class="full-width">
-        <label class="text-category" for="project-amount">Monto financiado <span class="red-text">*</span></label>
+      <div>
+        <label class="text-category required" for="project-amount">Monto financiado</label>
         <input
           id="project-amount"
           class="input-category"
@@ -69,9 +67,9 @@
         />
       </div>
     </div>
-    <div class="flex-news">
-      <div class="width-479">
-        <label class="text-category" for="project-start">Fecha de inicio <span class="red-text">*</span></label>
+    <div class="field-row">
+      <div class="date">
+        <label class="text-category required" for="project-start">Fecha de inicio</label>
         <mat-form-field class="form-field">
           <input id="project-start" matInput [matDatepicker]="start" formControlName="startDate" />
           <mat-datepicker-toggle matSuffix [for]="start" />
@@ -79,8 +77,8 @@
         </mat-form-field>
       </div>
       @if (concluded()) {
-      <div class="width-479">
-        <label class="text-category" for="project-end">Fecha de fin <span class="red-text">*</span></label>
+      <div class="date">
+        <label class="text-category required" for="project-end">Fecha de fin</label>
         <mat-form-field class="form-field">
           <input id="project-end" matInput [matDatepicker]="end" formControlName="endDate" />
           <mat-datepicker-toggle matSuffix [for]="end" />
@@ -91,22 +89,18 @@
     </div>
     <div formGroupName="translations">
       @for (locale of locales; track locale) {
-      <fieldset class="locale-section full-width" [formGroupName]="locale">
+      <fieldset class="locale-section" [formGroupName]="locale">
         <legend class="locale-title">{{ label(locale) }}</legend>
-        <label class="text-category" [for]="locale + '-title'">
-          Título del proyecto <span class="red-text">*</span>
-        </label>
+        <label class="text-category required" [for]="locale + '-title'"> Título del proyecto </label>
         <input class="input-category" [id]="locale + '-title'" formControlName="title" />
-        <label class="text-category" [for]="locale + '-description'">
-          Descripción <span class="red-text">*</span>
-        </label>
+        <label class="text-category required" [for]="locale + '-description'"> Descripción </label>
         <textarea class="input-category" [id]="locale + '-description'" formControlName="description"></textarea>
       </fieldset>
       }
     </div>
   </form>
   @if (item()) {
-  <div formAction class="mr-16">
+  <div formAction>
     <button type="button" class="text-link" [disabled]="!valid() || saving()" (click)="toggleConcluded()">
       {{ concluded() ? "Reactivar proyecto" : "Concluir proyecto" }}
     </button>

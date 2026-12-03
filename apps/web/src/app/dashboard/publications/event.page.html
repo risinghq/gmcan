@@ -7,20 +7,18 @@
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="mt-24 mb-32">
+  <form [formGroup]="form" class="fields">
     @for (locale of locales; track locale) {
-    <fieldset class="locale-section full-width" [formGroupName]="locale">
+    <fieldset class="locale-section" [formGroupName]="locale">
       <legend class="locale-title">{{ label(locale) }}</legend>
-      <label class="text-category" [for]="locale + '-name'">
-        Nombre oficial del evento <span class="red-text">*</span>
-      </label>
+      <label class="text-category required" [for]="locale + '-name'"> Nombre oficial del evento </label>
       <input class="input-category" [id]="locale + '-name'" formControlName="name" />
-      <div class="flex-news mt-8">
-        <div class="mr-32 full-width">
+      <div class="field-row">
+        <div>
           <label class="text-category" [for]="locale + '-country'">País</label>
           <input class="input-category" [id]="locale + '-country'" formControlName="country" />
         </div>
-        <div class="full-width">
+        <div>
           <label class="text-category" [for]="locale + '-city'">Ciudad</label>
           <input class="input-category" [id]="locale + '-city'" formControlName="city" />
         </div>
