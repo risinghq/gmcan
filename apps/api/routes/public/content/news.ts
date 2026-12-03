@@ -1,6 +1,6 @@
 import { PublicNewsApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../../lib/bind.js";
+import { routes } from "../../../http/bind.js";
 import { found } from "../../../lib/errors/app-error.js";
 import { getPublicNewsDetail, listPublicNews } from "../../../services/news/queries.js";
 

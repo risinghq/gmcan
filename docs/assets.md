@@ -25,7 +25,7 @@ the file kind each accepts are in
 | `research_group` | `header`, `footer` | brand images |
 
 Allowed extensions per kind, checked on the uploaded file's name
-([`lib/upload.ts`](../apps/api/lib/upload.ts)):
+([`services/assets/files.ts`](../apps/api/services/assets/files.ts)):
 
 | Kind        | Extensions                   |
 | ----------- | ---------------------------- |

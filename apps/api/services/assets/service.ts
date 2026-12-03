@@ -2,9 +2,11 @@ import type { Compilable, RawBuilder } from "kysely";
 
 import { atomic, db, lastInsertId } from "../../db/client.js";
 import { invalidRequest, notFound } from "../../lib/errors/app-error.js";
-import { baseName, extensionOf, normalizeAssetKey, saveUploadedFile, sha256Buffer } from "../../lib/upload.js";
+import { extensionOf } from "../../lib/mime.js";
+import { getObject, putObject } from "../../storage/bucket.js";
+import { baseName, sha256, storageKeyFor } from "./files.js";
 import { getSlotAssetId, requireSlot, setSlotAsset } from "./repo.js";
-import type { AssetDeleteRequest, AssetWriteRequest, LiveAsset, OwnerType, SlotFile } from "./types.js";
+import type { AssetDeleteRequest, AssetWriteRequest, OpenAsset, OwnerType, SlotFile } from "./types.js";
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -37,8 +39,9 @@ export async function slotWrite(
   const previousAssetId = typeof ownerId === "number" ? await getSlotAssetId(ownerType, ownerId, slot) : null;
 
   const buffer = new Uint8Array(await upload.file.arrayBuffer());
-  const storageKey = await saveUploadedFile(upload.file, { kind, bytes: buffer });
+  const storageKey = storageKeyFor(upload.file.name, kind);
   if (!storageKey) throw invalidRequest("Invalid file type");
+  await putObject(storageKey, buffer);
 
   const queries: Compilable[] = [
     db.insertInto("asset").values({
@@ -47,7 +50,7 @@ export async function slotWrite(
       ext: extensionOf(upload.file.name),
       fileName: baseName(upload.file.name),
       sizeBytes: buffer.byteLength,
-      sha256: sha256Buffer(buffer),
+      sha256: sha256(buffer),
       createdAt: nowIso(),
       deletedAt: null,
     }),
@@ -78,7 +81,8 @@ export async function deleteCurrentAsset(input: AssetDeleteRequest): Promise<voi
   ]);
 }
 
-export async function liveAsset(assetId: number): Promise<LiveAsset> {
+/** The stored file of a live asset and the name it downloads as. */
+export async function openAsset(assetId: number): Promise<OpenAsset> {
   const row = await db
     .selectFrom("asset")
     .select(["storageKey", "fileName", "ext"])
@@ -87,7 +91,7 @@ export async function liveAsset(assetId: number): Promise<LiveAsset> {
     .executeTakeFirst();
   if (!row) throw notFound("File not found");
 
-  const key = normalizeAssetKey(row.storageKey);
-  if (!key) throw invalidRequest("Invalid asset key");
-  return { key, downloadName: row.fileName ?? (row.ext ? `${assetId}.${row.ext}` : String(assetId)) };
+  const object = await getObject(row.storageKey);
+  if (!object) throw notFound("File not found");
+  return { object, downloadName: row.fileName ?? (row.ext ? `${assetId}.${row.ext}` : String(assetId)) };
 }

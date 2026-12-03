@@ -1,8 +1,8 @@
 import { AdminResearchLinesApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../lib/bind.js";
+import { routes } from "../../http/bind.js";
+import { OK } from "../../http/respond.js";
 import { found } from "../../lib/errors/app-error.js";
-import { OK } from "../../lib/respond.js";
 import { createResearchLine, deleteResearchLine, updateResearchLine } from "../../services/research/commands.js";
 import { getResearchLine, listResearchLines, toAdminResearchLineViews } from "../../services/research/queries.js";
 

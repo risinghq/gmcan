@@ -81,9 +81,9 @@ The API enforces the permissions itself.
 
 Each admin endpoint names its permission in the endpoint tables of
 [`packages/contracts/src/api/admin.ts`](../packages/contracts/src/api/admin.ts).
-`routes()` in [`lib/bind.ts`](../apps/api/lib/bind.ts) puts `requirePermission`
-in front of the handler of every endpoint that names one. Login and logout name
-none.
+`routes()` in [`http/bind.ts`](../apps/api/http/bind.ts) puts
+`requirePermission` in front of the handler of every endpoint that names one.
+Login and logout name none.
 
 `can()` in [`authz/policy.ts`](../apps/api/authz/policy.ts) grants the
 `account.self.*` permissions to every signed-in member, whatever their role. The

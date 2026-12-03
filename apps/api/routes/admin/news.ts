@@ -1,8 +1,8 @@
 import { AdminNewsApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../lib/bind.js";
+import { routes } from "../../http/bind.js";
+import { OK } from "../../http/respond.js";
 import { notFound } from "../../lib/errors/app-error.js";
-import { OK } from "../../lib/respond.js";
 import { createNews, deleteNews, updateNews } from "../../services/news/commands.js";
 import { getNewsItem, listAdminNews, toAdminNewsView } from "../../services/news/queries.js";
 

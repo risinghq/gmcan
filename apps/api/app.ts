@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 
 import { getFrontendUrl, withRequestOrigin } from "./config.js";
-import { mount } from "./lib/bind.js";
+import { mount } from "./http/bind.js";
 import { loadActor } from "./middleware/authz.js";
 import { bumpContentVersionOnWrite } from "./middleware/content-version.js";
 import { onError, onNotFound } from "./middleware/error.js";

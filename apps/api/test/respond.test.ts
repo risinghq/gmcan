@@ -5,7 +5,7 @@ import { Glob } from "bun";
 import { Hono } from "hono";
 import { z } from "zod";
 
-import { respond } from "../lib/respond.js";
+import { respond } from "../http/respond.js";
 import { onError } from "../middleware/error.js";
 
 const Point = z.object({ x: z.number() });

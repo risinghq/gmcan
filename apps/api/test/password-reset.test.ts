@@ -6,10 +6,10 @@ import { Hono } from "hono";
 import { app } from "../app.js";
 import { db } from "../db/client.js";
 import { AppError } from "../lib/errors/app-error.js";
-import type { Mail, Mailer } from "../lib/mail.js";
 import { onError } from "../middleware/error.js";
 import { emailRoutes } from "../routes/public/operational/email.js";
 import { findMemberByResetToken, issueResetToken, sweepExpiredResets } from "../services/account/password-reset.js";
+import type { Mail, Mailer } from "../services/mail.js";
 import { seedMember } from "./factories.js";
 
 const EMAIL = "ana.torres@example.test";

@@ -1,8 +1,7 @@
 import type { AssetOwnerType, AssetSlot } from "@gmcan/contracts/admin";
 
 import type { Database } from "../../db/schema.js";
-
-type FileKind = "image" | "brandImage" | "document";
+import type { FileKind } from "./files.js";
 
 type SlotPolicy<T extends AssetOwnerType> = {
   [S in AssetSlot<T>]: { column: keyof Database[T] & `${string}AssetId`; kind: FileKind };

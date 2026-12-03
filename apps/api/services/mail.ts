@@ -1,5 +1,5 @@
 import { env } from "../config/env.js";
-import { AppError } from "./errors/app-error.js";
+import { AppError } from "../lib/errors/app-error.js";
 
 const RESEND_URL = "https://api.resend.com/emails";
 

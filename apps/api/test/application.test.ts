@@ -2,9 +2,9 @@ import { describe, expect, test } from "bun:test";
 
 import { Hono } from "hono";
 
-import type { Mail } from "../lib/mail.js";
 import { onError } from "../middleware/error.js";
 import { emailRoutes } from "../routes/public/operational/email.js";
+import type { Mail } from "../services/mail.js";
 
 const APPLICATION = {
   profile: "student",

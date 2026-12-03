@@ -1,6 +1,6 @@
 import { AdminDashboardApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../lib/bind.js";
+import { routes } from "../../http/bind.js";
 import { getDashboardSummary } from "../../services/dashboard.js";
 
 export default routes(AdminDashboardApi, {
