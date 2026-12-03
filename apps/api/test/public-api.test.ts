@@ -5,7 +5,7 @@ import { GlobalSearchResultsSchema, HOME_PUBLICATIONS, PublicHomeSchema, Sitemap
 import { app } from "../app.js";
 import { db } from "../db/client.js";
 import { createNews } from "../services/news/commands.js";
-import { storedPasswordHash } from "./fixtures.js";
+import { seedMember } from "./factories.js";
 
 const DNI = "20000001";
 const EMAIL = "ana.torres@example.test";
@@ -16,25 +16,15 @@ let memberId = 0;
 const newsIds = { published: 0, draft: 0, archived: 0 };
 
 async function insertMember(values: { dni: string; email: string; isActive: number }) {
-  const result = await db
-    .insertInto("member")
-    .values({
-      ...values,
-      slug: `ana-torres-${values.dni.slice(-1)}`,
-      passwordHash: await storedPasswordHash(PASSWORD),
-      firstName: "Ana",
-      lastName: "Torres",
-      maternalName: null,
-      birthDate: BIRTH_DATE,
-      roleCode: "researcher",
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: "female",
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .executeTakeFirstOrThrow();
-  const id = Number(result.insertId);
+  const id = await seedMember({
+    ...values,
+    slug: `ana-torres-${values.dni.slice(-1)}`,
+    password: PASSWORD,
+    firstName: "Ana",
+    lastName: "Torres",
+    birthDate: BIRTH_DATE,
+    genderCode: "female",
+  });
   await db
     .insertInto("member_translation")
     .values([

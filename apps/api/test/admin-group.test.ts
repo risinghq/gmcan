@@ -11,7 +11,7 @@ import { z } from "zod";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { storedPasswordHash } from "./fixtures.js";
+import { seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "group.admin@example.test";
@@ -71,26 +71,7 @@ function aboutText(description: string): AboutTranslation {
 }
 
 beforeAll(async () => {
-  await db
-    .insertInto("member")
-    .values({
-      dni: "40000401",
-      slug: "m-40000401",
-      email: ADMIN,
-      passwordHash: await storedPasswordHash(PASSWORD),
-      firstName: "Group",
-      lastName: "Admin",
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode: "administrator",
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: SEEDED_AT,
-      updatedAt: SEEDED_AT,
-    })
-    .execute();
+  await seedMember({ email: ADMIN, password: PASSWORD, roleCode: "administrator" });
   const group = await db
     .insertInto("research_group")
     .values({
@@ -111,13 +92,7 @@ beforeAll(async () => {
     .executeTakeFirstOrThrow();
   aboutId = Number(about.insertId);
 
-  const login = await app.request("/admin/auth/login", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: ADMIN, password: PASSWORD }),
-  });
-  expect(login.status).toBe(200);
-  admin = login.headers.get("set-cookie")!.split(";")[0]!;
+  admin = await signIn(ADMIN, PASSWORD);
 });
 
 describe("admin group", () => {

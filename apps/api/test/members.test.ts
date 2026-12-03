@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { storedPasswordHash } from "./fixtures.js";
+import { seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "members.admin@example.test";
@@ -16,28 +16,8 @@ let adminId = 0;
 let researcherId = 0;
 let otherId = 0;
 
-async function insertMember(dni: string, email: string, roleCode: "administrator" | "researcher") {
-  const { id } = await db
-    .insertInto("member")
-    .values({
-      dni,
-      slug: `m-${dni}`,
-      email,
-      passwordHash: await storedPasswordHash(PASSWORD),
-      firstName: "Test",
-      lastName: "Member",
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode,
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .returning("id")
-    .executeTakeFirstOrThrow();
+async function insertMember(email: string, roleCode: "administrator" | "researcher") {
+  const id = await seedMember({ email, password: PASSWORD, roleCode });
   await db
     .insertInto("member_translation")
     .values([
@@ -56,12 +36,6 @@ function send(method: string, path: string, body?: unknown, cookie?: string) {
   });
 }
 
-async function signIn(email: string) {
-  const res = await send("POST", "/admin/auth/login", { email, password: PASSWORD });
-  expect(res.status).toBe(200);
-  return res.headers.get("set-cookie")!.split(";")[0]!;
-}
-
 const profile = {
   email: RESEARCHER,
   firstName: "Ana María",
@@ -74,11 +48,11 @@ const profile = {
 } as const;
 
 beforeAll(async () => {
-  adminId = await insertMember("41000001", ADMIN, "administrator");
-  researcherId = await insertMember("41000002", RESEARCHER, "researcher");
-  otherId = await insertMember("41000003", OTHER, "researcher");
-  admin = await signIn(ADMIN);
-  researcher = await signIn(RESEARCHER);
+  adminId = await insertMember(ADMIN, "administrator");
+  researcherId = await insertMember(RESEARCHER, "researcher");
+  otherId = await insertMember(OTHER, "researcher");
+  admin = await signIn(ADMIN, PASSWORD);
+  researcher = await signIn(RESEARCHER, PASSWORD);
 });
 
 describe("admin member writes", () => {
@@ -152,7 +126,7 @@ describe("admin member writes", () => {
 
     await db.deleteFrom("publication").where("id", "=", publicationId).execute();
     expect((await send("DELETE", `/admin/members/${otherId}`, undefined, admin)).status).toBe(200);
-    otherId = await insertMember("41000003", OTHER, "researcher");
+    otherId = await insertMember(OTHER, "researcher");
   });
 
   test("a researcher cannot write another member", async () => {

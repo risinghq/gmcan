@@ -5,6 +5,7 @@ import { atomic, db } from "../db/client.js";
 import { hashPassword, verifyPassword } from "../lib/password.js";
 import { putObject } from "../lib/upload.js";
 import { createNews } from "../services/news/commands.js";
+import { seedMember } from "./factories.js";
 
 async function newsCount() {
   const row = await db
@@ -21,27 +22,7 @@ beforeEach(async () => {
   await db.deleteFrom("news").execute();
   await db.deleteFrom("asset").execute();
   await db.deleteFrom("member").execute();
-  const author = await db
-    .insertInto("member")
-    .values({
-      dni: "40000301",
-      slug: "m-40000301",
-      email: AUTHOR,
-      passwordHash: "x",
-      firstName: "Autor",
-      lastName: "Prueba",
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode: "researcher",
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .executeTakeFirstOrThrow();
-  authorId = Number(author.insertId);
+  authorId = await seedMember({ email: AUTHOR });
 });
 
 const insert = () => db.insertInto("locale").values({ code: "zz" });

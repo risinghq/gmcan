@@ -18,10 +18,23 @@ const env = {
   DEFAULT_LOCALE: "es",
 };
 
+let testFile: string | undefined;
+
 plugin({
   name: "cloudflare-workers",
   setup(build) {
     build.module("cloudflare:workers", () => ({ exports: { env }, loader: "object" }));
+
+    // A plain `bun test` loads every file into this one global and database, so state leaks between files.
+    build.onLoad({ filter: /\.test\.ts$/ }, async ({ path }) => {
+      if (testFile && testFile !== path) {
+        throw new Error(
+          "test files share one database: run `bun run test`, which gives each file its own (--parallel)",
+        );
+      }
+      testFile = path;
+      return { contents: await Bun.file(path).text(), loader: "ts" };
+    });
   },
 });
 

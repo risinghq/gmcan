@@ -4,11 +4,10 @@ import type { AdminPublication, PublicationWrite } from "@gmcan/contracts/admin"
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { storedPasswordHash } from "./fixtures.js";
+import { seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "publications.admin@example.test";
-const SEEDED_AT = "2026-01-01T00:00:00.000Z";
 
 let admin = "";
 let adminId = 0;
@@ -56,40 +55,14 @@ async function read(id: number): Promise<AdminPublication> {
 }
 
 beforeAll(async () => {
-  const member = await db
-    .insertInto("member")
-    .values({
-      dni: "40000701",
-      slug: "m-40000701",
-      email: ADMIN,
-      passwordHash: await storedPasswordHash(PASSWORD),
-      firstName: "Publications",
-      lastName: "Admin",
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode: "administrator",
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: SEEDED_AT,
-      updatedAt: SEEDED_AT,
-    })
-    .executeTakeFirstOrThrow();
-  adminId = Number(member.insertId);
+  adminId = await seedMember({ email: ADMIN, password: PASSWORD, roleCode: "administrator" });
   eventId = Number((await db.insertInto("event").defaultValues().executeTakeFirstOrThrow()).insertId);
   universityId = Number((await db.insertInto("university").defaultValues().executeTakeFirstOrThrow()).insertId);
   journalId = Number(
     (await db.insertInto("journal").values({ name: "Revista Andina" }).executeTakeFirstOrThrow()).insertId,
   );
 
-  const login = await app.request("/admin/auth/login", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: ADMIN, password: PASSWORD }),
-  });
-  expect(login.status).toBe(200);
-  admin = login.headers.get("set-cookie")!.split(";")[0]!;
+  admin = await signIn(ADMIN, PASSWORD);
 });
 
 describe("admin publications", () => {

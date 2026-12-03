@@ -4,7 +4,7 @@ import type { AdminProject, ProjectTranslation, ProjectWrite } from "@gmcan/cont
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { storedPasswordHash } from "./fixtures.js";
+import { seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "projects.admin@example.test";
@@ -59,33 +59,15 @@ async function read(id: number): Promise<AdminProject> {
   return (await res.json()) as AdminProject;
 }
 
-async function insertMember(dni: string, email: string, firstName: string, roleCode: "administrator" | "researcher") {
-  const row = await db
-    .insertInto("member")
-    .values({
-      dni,
-      slug: `m-${dni}`,
-      email,
-      passwordHash: await storedPasswordHash(PASSWORD),
-      firstName,
-      lastName: "Projects",
-      maternalName: null,
-      birthDate: null,
-      isActive: 1,
-      roleCode,
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      createdAt: SEEDED_AT,
-      updatedAt: SEEDED_AT,
-    })
-    .executeTakeFirstOrThrow();
-  return Number(row.insertId);
-}
-
 beforeAll(async () => {
-  adminId = await insertMember("40000601", ADMIN, "Admin", "administrator");
-  memberId = await insertMember("40000602", "projects.member@example.test", "Member", "researcher");
+  adminId = await seedMember({
+    email: ADMIN,
+    password: PASSWORD,
+    firstName: "Admin",
+    lastName: "Projects",
+    roleCode: "administrator",
+  });
+  memberId = await seedMember({ email: "projects.member@example.test", firstName: "Member", lastName: "Projects" });
 
   const group = await db
     .insertInto("research_group")
@@ -102,13 +84,7 @@ beforeAll(async () => {
     .executeTakeFirstOrThrow();
   groupId = Number(group.insertId);
 
-  const login = await app.request("/admin/auth/login", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: ADMIN, password: PASSWORD }),
-  });
-  expect(login.status).toBe(200);
-  admin = login.headers.get("set-cookie")!.split(";")[0]!;
+  admin = await signIn(ADMIN, PASSWORD);
 
   const line = await send("POST", "/admin/research-lines", {
     groupId,

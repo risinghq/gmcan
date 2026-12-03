@@ -34,15 +34,21 @@ API tests live in [`apps/api/test`](../apps/api/test) and run with
 database with the migrations applied and the lookup tables seeded, and `STORAGE`
 to an in-memory bucket. The script runs files with `--parallel`, which gives
 each file its own database and bucket, so a test file needs no cleanup for the
-next. Both are fakes in [`test/platform.ts`](../apps/api/test/platform.ts) that
-cover only the binding calls the code makes, so tests need no Cloudflare
-runtime. The D1 fake runs a batch in one transaction and refuses more than 100
-bound parameters, as D1 does. Write new API tests the same way: call the service
-or the route, and assert on the stored result.
+next. A plain `bun test` over several files fails at the second file, because
+they would share one database. A single file runs alone with
+`bun test test/<name>.test.ts`. Both bindings are fakes in
+[`test/platform.ts`](../apps/api/test/platform.ts) that cover only the binding
+calls the code makes, so tests need no Cloudflare runtime. The D1 fake runs a
+batch in one transaction and refuses more than 100 bound parameters, as D1 does.
+Write new API tests the same way: call the service or the route, and assert on
+the stored result.
 
-Store fixture passwords with `storedPasswordHash` from
-[`test/fixtures.ts`](../apps/api/test/fixtures.ts). A production-cost scrypt
-hash takes about 150ms to make and again to verify on each login.
+Seed rows with the factories in
+[`test/factories.ts`](../apps/api/test/factories.ts): `seedMember`, `seedNews`
+and `seedAsset` fill every column a test does not name. `seedMember` stores a
+given `password` with a cheap scrypt cost; a production-cost hash takes about
+150ms to make and again to verify on each login. `signIn` returns the session
+cookie.
 
 Web tests are `*.spec.ts` files next to the code and run by `ng test` (vitest).
 `bun run test:web` runs them once with `--watch=false`.

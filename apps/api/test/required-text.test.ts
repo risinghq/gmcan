@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 
 import { db } from "../db/client.js";
+import { seedMember } from "./factories.js";
 
 const STAMP = { createdAt: "2026-01-01", updatedAt: "2026-01-01" };
 
@@ -46,25 +47,7 @@ function abstract(text: string | null) {
 }
 
 function member(maternalName: string | null) {
-  return db
-    .insertInto("member")
-    .values({
-      dni: "70000001",
-      email: "blank.name@example.test",
-      passwordHash: "x",
-      firstName: "Ana",
-      lastName: "Torres",
-      maternalName,
-      birthDate: null,
-      isActive: 1,
-      roleCode: "researcher",
-      memberTypeCode: "researcher",
-      prefixCode: null,
-      genderCode: null,
-      slug: "ana-torres-blank",
-      ...STAMP,
-    })
-    .execute();
+  return seedMember({ slug: "ana-torres-blank", firstName: "Ana", lastName: "Torres", maternalName });
 }
 
 function setPublication(values: { doi?: string | null; publishedAt?: string }) {
