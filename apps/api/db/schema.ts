@@ -332,6 +332,7 @@ export interface AssetTable {
   storageKey: string;
   mimeDetected: string;
   ext: string;
+  fileName: string | null;
   sizeBytes: number;
   sha256: string;
   createdAt: DateString;

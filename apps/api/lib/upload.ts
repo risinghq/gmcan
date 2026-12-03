@@ -37,6 +37,23 @@ export function extensionOf(fileName: string): string {
   return idx === -1 ? "" : fileName.slice(idx + 1).toLowerCase();
 }
 
+/** The name after the last path separator, without control characters. */
+export function baseName(fileName: string): string | null {
+  const last = fileName.split(/[\\/]/).pop() ?? "";
+  const name = [...last]
+    .filter((char) => char >= " " && char !== "\x7f")
+    .join("")
+    .trim();
+  return name || null;
+}
+
+/** RFC 6266: a quoted ASCII fallback for old clients and the exact name in filename*. */
+export function attachmentDisposition(name: string): string {
+  const ascii = name.replace(/[^\x20-\x7e]|["\\]/g, "_");
+  const encoded = encodeURIComponent(name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encoded}`;
+}
+
 export function buildAssetKey(ext: string): string {
   return `${crypto.randomUUID()}.${ext}`;
 }
@@ -72,7 +89,11 @@ export async function saveUploadedFile(
   return key;
 }
 
-export async function assetResponse(key: string, options: { asAttachment: boolean }): Promise<Response> {
+export async function assetResponse(
+  asset: { key: string; downloadName: string },
+  options: { asAttachment: boolean },
+): Promise<Response> {
+  const { key } = asset;
   const object = await env.STORAGE.get(key);
   if (!object) throw notFound("File not found");
 
@@ -80,7 +101,7 @@ export async function assetResponse(key: string, options: { asAttachment: boolea
     "Content-Type": MIME_TYPES[extensionOf(key)] ?? "application/octet-stream",
     "Content-Length": String(object.size),
   };
-  if (options.asAttachment) headers["Content-Disposition"] = `attachment; filename="${key}"`;
+  if (options.asAttachment) headers["Content-Disposition"] = attachmentDisposition(asset.downloadName);
   if (!options.asAttachment) headers["Cache-Control"] = "public, max-age=31536000, immutable";
   // Streamed so the first byte leaves when R2 starts answering, not after the whole file has arrived.
   return new Response(object.body, { headers });
