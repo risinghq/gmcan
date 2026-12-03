@@ -1,17 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import {
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow,
-} from "@angular/material/table";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
@@ -25,21 +13,7 @@ import { projectTabs } from "../project-tabs";
   selector: "app-funding-sources",
   templateUrl: "./funding-sources.page.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ListToolbarComponent,
-    EmptyListComponent,
-    TabLinksComponent,
-    MatTable,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-  ],
+  imports: [ListToolbarComponent, EmptyListComponent, TabLinksComponent],
 })
 export default class FundingSourcesPage {
   private readonly lookup = inject(LookupService);
@@ -49,7 +23,6 @@ export default class FundingSourcesPage {
   protected readonly tabs = computed(() =>
     projectTabs("funding", this.projects(), this.lookup.fundingSources().length),
   );
-  protected readonly columns = ["name"];
   protected readonly search = signal("");
   protected readonly sources = computed(() => {
     const search = this.search();

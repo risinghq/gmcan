@@ -3,30 +3,30 @@
   <app-list-toolbar label="Buscar evento por nombre, país o ciudad" (search)="events.filter($event)">
     <button type="button" class="button" (click)="addEvento()">Agregar evento</button>
   </app-list-toolbar>
-  <table mat-table [dataSource]="events.dataSource" [hidden]="events.notFound()" matSort #eventsSort="matSort">
-    <ng-container matColumnDef="nombre">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
-      <td mat-cell *matCellDef="let row">
-        <button type="button" class="row-action">{{ row.name }}</button>
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="pais">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>País</th>
-      <td mat-cell *matCellDef="let row">{{ row.country }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="ciudad">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Ciudad</th>
-      <td mat-cell *matCellDef="let row">{{ row.city }}</td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row class="clickable-row" *matRowDef="let row; columns: displayedColumns" (click)="editEvento(row.id)"></tr>
+  @let listing = events.listing(); @if (!events.notFound()) {
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th appSortHeader="nombre" [table]="events">Nombre</th>
+        <th appSortHeader="pais" [table]="events">País</th>
+        <th appSortHeader="ciudad" [table]="events">Ciudad</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of listing.items; track row.id) {
+      <tr class="clickable-row" (click)="editEvento(row.id)">
+        <td>
+          <button type="button" class="row-action">{{ row.name }}</button>
+        </td>
+        <td>{{ row.country }}</td>
+        <td>{{ row.city }}</td>
+      </tr>
+      }
+    </tbody>
   </table>
-
-  <mat-paginator [hidden]="!events.paged()" #eventsPaginator />
-  @if (events.notFound()) {
+  @if (listing.pages > 1) {
+  <app-pagination [page]="listing.page" [pages]="listing.pages" />
+  } } @else {
   <app-empty-list [searching]="events.searching()">Todavía no hay eventos.</app-empty-list>
   }
 </div>

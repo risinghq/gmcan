@@ -1,33 +1,13 @@
-import {
-  type AfterViewInit,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  viewChild,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort, MatSortHeader } from "@angular/material/sort";
-import {
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow,
-} from "@angular/material/table";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
 import { PersonComponent } from "@app/dashboard/components/person.component";
 import { ListTable } from "@app/dashboard/lists/list-table";
+import { SortHeaderComponent } from "@app/dashboard/lists/sort-header.component";
+import { urlPage } from "@app/dashboard/lists/url-page";
+import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
@@ -51,22 +31,11 @@ const EMPTY_LABELS: Record<ProjectStatus, string> = { active: "en ejecución", f
     EmptyListComponent,
     PersonComponent,
     TabLinksComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
+    SortHeaderComponent,
+    PaginationComponent,
   ],
 })
-export default class ProjectListPage implements AfterViewInit {
+export default class ProjectListPage {
   private readonly router = inject(Router);
 
   readonly status = input<string>();
@@ -81,8 +50,8 @@ export default class ProjectListPage implements AfterViewInit {
   );
   protected readonly emptyLabel = computed(() => EMPTY_LABELS[this.current()]);
 
-  protected readonly displayedColumns = ["titulo", "primerAutor", "fechaInicio", "codigo"];
   protected readonly table = new ListTable<AdminProjectListItem>({
+    page: urlPage(),
     search: (row) => [
       row.title,
       dateLabel(row.startDate, "MMMM y", "es"),
@@ -98,17 +67,10 @@ export default class ProjectListPage implements AfterViewInit {
   });
   protected readonly monthYear = (value: string | null) => dateLabel(value, "MMMM y", "es");
 
-  private readonly paginator = viewChild.required(MatPaginator);
-  private readonly matSort = viewChild.required(MatSort);
-
   constructor() {
     effect(() =>
       this.table.show(this.projects().filter((project) => projectStatusOf(project.statusCode) === this.current())),
     );
-  }
-
-  ngAfterViewInit(): void {
-    this.table.attach(this.matSort(), this.paginator());
   }
 
   protected addProject(): void {

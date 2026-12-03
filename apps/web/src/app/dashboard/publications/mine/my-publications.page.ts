@@ -1,33 +1,13 @@
-import {
-  type AfterViewInit,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  viewChild,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort, MatSortHeader } from "@angular/material/sort";
-import {
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow,
-} from "@angular/material/table";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
 import { PersonComponent } from "@app/dashboard/components/person.component";
 import { ListTable } from "@app/dashboard/lists/list-table";
+import { SortHeaderComponent } from "@app/dashboard/lists/sort-header.component";
+import { urlPage } from "@app/dashboard/lists/url-page";
+import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
 import { ApiClient } from "@app/shared/services/api-client";
 import { AuthService } from "@app/shared/services/auth.service";
 import { LookupService } from "@app/shared/services/lookup.service";
@@ -44,8 +24,20 @@ import {
   publicationSort,
 } from "../publication-row";
 
+type MineColumn = "titulo" | "primerAutor" | "autores" | "tipo" | "universidad" | "evento" | "publicacion";
+
+const COLUMN_LABELS: Record<MineColumn, string> = {
+  titulo: "Título",
+  primerAutor: "Primer autor",
+  autores: "Autor(es)",
+  tipo: "Tipo",
+  universidad: "Universidad",
+  evento: "Evento",
+  publicacion: "Publicación",
+};
+
 interface MineCopy {
-  columns: string[];
+  columns: MineColumn[];
   search: string;
   add: string;
   empty: string;
@@ -76,26 +68,9 @@ const MINE: Record<PublicationKindCode, MineCopy> = {
   selector: "app-my-publications",
   templateUrl: "./my-publications.page.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ListToolbarComponent,
-    EmptyListComponent,
-    PersonComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
-  ],
+  imports: [ListToolbarComponent, EmptyListComponent, PersonComponent, SortHeaderComponent, PaginationComponent],
 })
-export default class MyPublicationsPage implements AfterViewInit {
+export default class MyPublicationsPage {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly lookup = inject(LookupService);
@@ -105,7 +80,12 @@ export default class MyPublicationsPage implements AfterViewInit {
   readonly list = input.required<string>();
 
   protected readonly copy = computed(() => MINE[this.kind()]);
-  protected readonly table = new ListTable<PublicationRow>({ search: publicationSearchText, sort: publicationSort });
+  protected readonly labels = COLUMN_LABELS;
+  protected readonly table = new ListTable<PublicationRow>({
+    page: urlPage(),
+    search: publicationSearchText,
+    sort: publicationSort,
+  });
   private readonly publications = toSignal(
     toObservable(this.kind).pipe(
       switchMap((kindCode) => this.api.call(PublicPublicationsApi.endpoints.list, { query: { kindCode } })),
@@ -113,18 +93,11 @@ export default class MyPublicationsPage implements AfterViewInit {
     { initialValue: [] },
   );
 
-  private readonly paginator = viewChild.required(MatPaginator);
-  private readonly matSort = viewChild.required(MatSort);
-
   constructor() {
     effect(() => {
       const user = this.auth.user();
       this.table.show(user ? publicationRows(authoredBy(this.publications(), user.id), this.lookup) : []);
     });
-  }
-
-  ngAfterViewInit(): void {
-    this.table.attach(this.matSort(), this.paginator());
   }
 
   protected add(): void {

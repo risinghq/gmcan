@@ -1,24 +1,13 @@
-import { type AfterViewInit, ChangeDetectionStrategy, Component, effect, inject, viewChild } from "@angular/core";
+import { ChangeDetectionStrategy, Component, effect, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort, MatSortHeader } from "@angular/material/sort";
-import {
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow,
-} from "@angular/material/table";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
 import { PersonComponent } from "@app/dashboard/components/person.component";
 import { ListTable } from "@app/dashboard/lists/list-table";
+import { SortHeaderComponent } from "@app/dashboard/lists/sort-header.component";
+import { urlPage } from "@app/dashboard/lists/url-page";
+import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
@@ -37,49 +26,34 @@ import { type PublicationRow, publicationRows, publicationSearchText, publicatio
     EmptyListComponent,
     PersonComponent,
     TabLinksComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
+    SortHeaderComponent,
+    PaginationComponent,
   ],
 })
-export default class ArticleListPage implements AfterViewInit {
+export default class ArticleListPage {
   private readonly router = inject(Router);
   private readonly lookup = inject(LookupService);
 
   protected readonly tabs = sectionTabs(SECTIONS.articles, LIST.articles);
-  readonly displayedColumns = ["titulo", "primerAutor", "publicacion"];
-  readonly articles = new ListTable<PublicationRow>({ search: publicationSearchText, sort: publicationSort });
+  protected readonly articles = new ListTable<PublicationRow>({
+    page: urlPage(),
+    search: publicationSearchText,
+    sort: publicationSort,
+  });
   private readonly publications = toSignal(
     inject(ApiClient).call(PublicPublicationsApi.endpoints.list, { query: { kindCode: "journal_article" } }),
     { initialValue: [] },
   );
 
-  private readonly articlesSort = viewChild.required("articlesSort", { read: MatSort });
-  private readonly articlesPaginator = viewChild.required("articlesPaginator", { read: MatPaginator });
-
   constructor() {
     effect(() => this.articles.show(publicationRows(this.publications(), this.lookup)));
   }
 
-  ngAfterViewInit(): void {
-    this.articles.attach(this.articlesSort(), this.articlesPaginator());
-  }
-
-  addArticle(): void {
+  protected addArticle(): void {
     this.router.navigateByUrl(newItem(LIST.articles));
   }
 
-  editArticulo(id: number): void {
+  protected editArticulo(id: number): void {
     this.router.navigateByUrl(item(LIST.articles, id));
   }
 }
