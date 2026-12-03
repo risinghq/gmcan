@@ -9,9 +9,11 @@ import { getResearchLine, listResearchLines, toAdminResearchLineViews } from "..
 export default routes(AdminResearchLinesApi, {
   list: async () => toAdminResearchLineViews(await listResearchLines()),
   get: async (_c, { params }) => found((await toAdminResearchLineViews([found(await getResearchLine(params.id))]))[0]),
-  create: async (_c, { body }) => ({ id: await createResearchLine(body) }),
-  update: async (_c, { params, body }) => {
-    await updateResearchLine(params.id, body);
+  create: async (c, { body, file }) => ({
+    id: await createResearchLine(body, file && { file, actorId: c.get("memberId") }),
+  }),
+  update: async (c, { params, body, file }) => {
+    await updateResearchLine(params.id, body, file && { file, actorId: c.get("memberId") });
     return OK;
   },
   remove: async (_c, { params }) => {

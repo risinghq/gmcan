@@ -21,7 +21,6 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
-import { RecordSave } from "../forms/record-save";
 import { projectForm, projectValue, toProjectWrite } from "./project-form";
 import { isOngoing, projectListUrl, projectStatusOf } from "./project-status";
 
@@ -188,11 +187,9 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
   readonly concluded = computed(() => !isOngoing(this.status()));
   readonly listPath = computed(() => projectListUrl(projectStatusOf(this.status())));
   readonly saving = signal(false);
-  private record = new RecordSave(null);
 
   ngOnInit(): void {
     const item = this.item();
-    this.record = new RecordSave(item?.id ?? null);
     if (item) {
       this.form.patchValue(projectValue(item));
       if (this.concluded()) this.form.controls.endDate.addValidators(Validators.required);
@@ -223,8 +220,8 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
   }
 
   async remove(): Promise<void> {
-    const id = this.record.savedId;
-    if (id === null) return;
+    const id = this.item()?.id;
+    if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar proyecto", "¿Estás seguro que deseas eliminar este proyecto?"))) {
       return;
     }
@@ -245,10 +242,9 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
       this.saving,
       async () => {
         const body = toProjectWrite(this.form.getRawValue(), statusCode);
-        await this.record.write(
-          () => this.projects.createProject(body),
-          (id) => this.projects.updateProject(id, body),
-        );
+        const id = this.item()?.id;
+        if (id === undefined) await firstValueFrom(this.projects.createProject(body));
+        else await firstValueFrom(this.projects.updateProject(id, body));
         this.form.markAsPristine();
       },
       success,

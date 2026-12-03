@@ -9,7 +9,6 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
-import { RecordSave } from "../forms/record-save";
 import { requiredText } from "../forms/text-fields";
 import { LIST } from "../paths";
 
@@ -58,11 +57,9 @@ export default class UniversityPage implements OnInit, HasUnsavedChanges {
     initialValue: false,
   });
   readonly saving = signal(false);
-  private record = new RecordSave(null);
 
   ngOnInit(): void {
     const item = this.item();
-    this.record = new RecordSave(item?.id ?? null);
     if (item) this.form.patchValue(item.translations);
     this.form.updateValueAndValidity();
   }
@@ -76,10 +73,9 @@ export default class UniversityPage implements OnInit, HasUnsavedChanges {
     return this.flow.run(
       this.saving,
       async () => {
-        await this.record.write(
-          () => this.refs.createUniversity(body),
-          (id) => this.refs.updateUniversity(id, body),
-        );
+        const id = this.item()?.id;
+        if (id === undefined) await firstValueFrom(this.refs.createUniversity(body));
+        else await firstValueFrom(this.refs.updateUniversity(id, body));
         this.form.markAsPristine();
       },
       this.item() ? "Universidad actualizada" : "Universidad agregada",
@@ -89,8 +85,8 @@ export default class UniversityPage implements OnInit, HasUnsavedChanges {
   }
 
   async remove(): Promise<void> {
-    const id = this.record.savedId;
-    if (id === null) return;
+    const id = this.item()?.id;
+    if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar universidad", "¿Estás seguro que deseas eliminar esta universidad?")))
       return;
     await this.flow.run(

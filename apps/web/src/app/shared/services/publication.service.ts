@@ -28,12 +28,12 @@ export class PublicationService {
     return this.api.call(AdminPublicationsApi.endpoints.get, { params: { id } });
   }
 
-  createPublication(body: PublicationWrite) {
-    return this.api.call(AdminPublicationsApi.endpoints.create, { body });
+  createPublication(body: PublicationWrite, file: File | null) {
+    return this.api.call(AdminPublicationsApi.endpoints.create, { body, file });
   }
 
-  updatePublication(id: number, body: PublicationWrite) {
-    return this.api.call(AdminPublicationsApi.endpoints.update, { params: { id }, body });
+  updatePublication(id: number, body: PublicationWrite, file: File | null) {
+    return this.api.call(AdminPublicationsApi.endpoints.update, { params: { id }, body, file });
   }
 
   deletePublication(id: number) {

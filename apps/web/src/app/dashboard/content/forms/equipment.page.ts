@@ -8,7 +8,6 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
 import { ContentFormComponent } from "../../forms/content-form.component";
-import { RecordSave } from "../../forms/record-save";
 import { optionalText, requiredText } from "../../forms/text-fields";
 import { LIST } from "../../paths";
 
@@ -80,11 +79,9 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
     initialValue: false,
   });
   readonly saving = signal(false);
-  private record = new RecordSave(null);
 
   ngOnInit(): void {
     const item = this.item();
-    this.record = new RecordSave(item?.id ?? null);
     if (item) {
       this.form.patchValue({
         name: item.name,
@@ -108,10 +105,9 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
       async () => {
         const { gpu, ...specs } = this.form.getRawValue();
         const fields = { ...specs, gpu: gpu.trim() || undefined };
-        await this.record.write(
-          () => this.group.createEquipment({ ...fields, groupId: this.groupId() }),
-          (id) => this.group.updateEquipment(id, fields),
-        );
+        const id = this.item()?.id;
+        if (id === undefined) await firstValueFrom(this.group.createEquipment({ ...fields, groupId: this.groupId() }));
+        else await firstValueFrom(this.group.updateEquipment(id, fields));
         this.form.markAsPristine();
       },
       editing ? "Equipo actualizado" : "Equipo agregado",
@@ -121,8 +117,8 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
   }
 
   async remove(): Promise<void> {
-    const id = this.record.savedId;
-    if (id === null) return;
+    const id = this.item()?.id;
+    if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar equipo", "¿Estás seguro que deseas eliminar este equipo?"))) return;
     await this.flow.run(
       this.saving,

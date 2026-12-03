@@ -17,10 +17,10 @@ import {
 export default routes(AdminMembersApi, {
   list: async (c, { query }) => listAdminMembers(c.get("locale"), query),
   get: async (_c, { params }) => found(await getAdminMember(params.id)),
-  create: async (_c, { body }) => ({ id: await createMember(body) }),
-  update: async (_c, { params, body }) => {
+  create: async (c, { body, file }) => ({ id: await createMember(body, file && { file, actorId: c.get("memberId") }) }),
+  update: async (c, { params, body, file }) => {
     if (!(await memberExists(params.id))) throw notFound();
-    await updateMember(params.id, body);
+    await updateMember(params.id, body, file && { file, actorId: c.get("memberId") });
     return OK;
   },
   remove: async (_c, { params }) => {

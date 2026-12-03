@@ -12,7 +12,6 @@ import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
-import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { PublicationService } from "@app/shared/services/publication.service";
 import type { AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
@@ -22,7 +21,6 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
-import { RecordSave } from "../forms/record-save";
 import {
   type AuthorRow,
   authorRow,
@@ -292,7 +290,6 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
   readonly researchLines = input<NamedOption[]>([]);
 
   private readonly publications = inject(PublicationService);
-  private readonly assets = inject(AssetService);
   private readonly flow = inject(ContentFormFlow);
   readonly lookup = inject(LookupService);
 
@@ -305,12 +302,10 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
   readonly copy = computed(() => KINDS[this.kind()]);
   readonly saving = signal(false);
   readonly file = signal<File | null>(null);
-  private record = new RecordSave(null);
 
   ngOnInit(): void {
     requireSubtype(this.form, this.kind());
     const item = this.item();
-    this.record = new RecordSave(item?.id ?? null);
     if (item) loadPublication(this.form, item, this.authorCandidates());
     this.form.updateValueAndValidity();
   }
@@ -361,12 +356,10 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
       this.saving,
       async () => {
         const body = toPublicationWrite(this.form.getRawValue(), this.kind(), this.authorCandidates());
-        const id = await this.record.write(
-          () => this.publications.createPublication(body),
-          (savedId) => this.publications.updatePublication(savedId, body),
-        );
         const file = this.file();
-        if (file) await firstValueFrom(this.assets.put({ ownerType: "publication", ownerId: id, slot: "file" }, file));
+        const id = this.item()?.id;
+        if (id === undefined) await firstValueFrom(this.publications.createPublication(body, file));
+        else await firstValueFrom(this.publications.updatePublication(id, body, file));
         this.form.markAsPristine();
         this.file.set(null);
       },
@@ -377,8 +370,8 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
   }
 
   async remove(): Promise<void> {
-    const id = this.record.savedId;
-    if (id === null) return;
+    const id = this.item()?.id;
+    if (id === undefined) return;
     const noun = this.copy().noun;
     if (!(await this.flow.confirmDelete(`Eliminar ${noun}`, `¿Estás seguro que deseas eliminar este ${noun}?`))) {
       return;

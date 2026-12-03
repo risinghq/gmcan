@@ -15,12 +15,12 @@ export class MethodsService {
     return this.api.call(AdminMethodsApi.endpoints.get, { params: { id } });
   }
 
-  create(body: MethodWrite & { groupId: number }) {
-    return this.api.call(AdminMethodsApi.endpoints.create, { body });
+  create(body: MethodWrite & { groupId: number }, file: File | null) {
+    return this.api.call(AdminMethodsApi.endpoints.create, { body, file });
   }
 
-  update(id: number, body: MethodWrite) {
-    return this.api.call(AdminMethodsApi.endpoints.update, { params: { id }, body });
+  update(id: number, body: MethodWrite, file: File | null) {
+    return this.api.call(AdminMethodsApi.endpoints.update, { params: { id }, body, file });
   }
 
   delete(id: number) {

@@ -68,9 +68,7 @@ function insertNews() {
 
 function assetForm(newsId: number, file: File) {
   const form = new FormData();
-  form.set("ownerType", "news");
-  form.set("ownerId", String(newsId));
-  form.set("slot", "photo");
+  form.set("data", JSON.stringify({ ownerType: "news", ownerId: newsId, slot: "photo" }));
   form.set("file", file);
   return form;
 }
@@ -240,9 +238,7 @@ describe("admin assets", () => {
       "invalid_request",
     );
     const form = new FormData();
-    form.set("ownerType", "news");
-    form.set("ownerId", "1");
-    form.set("slot", "photo");
+    form.set("data", JSON.stringify({ ownerType: "news", ownerId: 1, slot: "photo" }));
     const noFile = await app.request("/admin/assets", { method: "PUT", headers: { cookie }, body: form });
     await expectError(noFile, 400, "invalid_request");
   });

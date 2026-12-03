@@ -13,9 +13,9 @@ export default routes(AdminNewsApi, {
     if (!row) throw notFound();
     return toAdminNewsView(row);
   },
-  create: async (_c, { body }) => ({ id: await createNews(body) }),
-  update: async (_c, { params, body }) => {
-    await updateNews(params.id, body);
+  create: async (c, { body, file }) => ({ id: await createNews(body, file && { file, actorId: c.get("memberId") }) }),
+  update: async (c, { params, body, file }) => {
+    await updateNews(params.id, body, file && { file, actorId: c.get("memberId") });
     return OK;
   },
   remove: async (_c, { params }) => {

@@ -6,7 +6,6 @@ import { ImageFieldComponent } from "@app/dashboard/components/image-field/image
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
-import { AssetService } from "@app/shared/services/asset.service";
 import { GroupService } from "@app/shared/services/group.service";
 import type { AboutTranslation, AdminAbout, Translations } from "@gmcan/contracts/admin";
 import { firstValueFrom, map } from "rxjs";
@@ -108,7 +107,6 @@ export default class AboutPage implements OnInit, HasUnsavedChanges {
   readonly about = input.required<AdminAbout>();
 
   private readonly groups = inject(GroupService);
-  private readonly assets = inject(AssetService);
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = LIST.content;
   private readonly dialog = inject(MatDialog);
@@ -162,9 +160,7 @@ export default class AboutPage implements OnInit, HasUnsavedChanges {
       this.saving,
       async () => {
         const translations: Translations<AboutTranslation> = this.form.getRawValue();
-        await firstValueFrom(this.groups.updateAbout(id, { translations }));
-        const image = this.image();
-        if (image) await firstValueFrom(this.assets.put({ ownerType: "about", ownerId: id, slot: "photo" }, image));
+        await firstValueFrom(this.groups.updateAbout(id, { translations }, this.image()));
         this.form.markAsPristine();
         this.image.set(null);
       },

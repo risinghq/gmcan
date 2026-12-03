@@ -4,11 +4,13 @@ import type { Permission } from "./admin/account.js";
 
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
 
+export type FileRule = "required" | "optional";
+
 /**
  * One HTTP endpoint: the API binds its handler to it and the web calls it through it. The path is
  * relative to its resource's base and names each param as `:name`. Without a permission, any caller
- * may use it; with one, the caller's session must hold it. An upload sends its body as multipart
- * form fields next to one file.
+ * may use it; with one, the caller's session must hold it. An endpoint with a file is multipart: its
+ * body travels as JSON in the `data` field and the file in the `file` field.
  */
 export interface Endpoint {
   method: Method;
@@ -17,7 +19,7 @@ export interface Endpoint {
   params?: z.ZodType;
   query?: z.ZodType;
   body?: z.ZodType;
-  upload?: true;
+  file?: FileRule;
   response: z.ZodType;
   status?: 200 | 201 | 204;
 }
@@ -43,7 +45,7 @@ export type Route<E extends Endpoint = Endpoint> = {
   readonly path: E["path"];
   readonly base: string;
   readonly endpoint?: E;
-} & (E extends { upload: true } ? { readonly upload: true } : { readonly upload?: undefined }) &
+} & (E extends { file: infer F extends FileRule } ? { readonly file: F } : { readonly file?: undefined }) &
   (E extends { status: infer S } ? { readonly status: S } : { readonly status?: undefined });
 
 export type Routes<R extends Resource> = {
@@ -53,9 +55,9 @@ export type Routes<R extends Resource> = {
 
 /** The route of each endpoint of a resource. */
 export function routesOf(table: Resource): { base: string; endpoints: Record<string, Route> } {
-  const endpoints = Object.entries(table.endpoints).map(([name, { method, path, base, upload, status }]) => [
+  const endpoints = Object.entries(table.endpoints).map(([name, { method, path, base, file, status }]) => [
     name,
-    { method, path, base, ...(upload && { upload }), ...(status && { status }) },
+    { method, path, base, ...(file && { file }), ...(status && { status }) },
   ]);
   return { base: table.base, endpoints: Object.fromEntries(endpoints) };
 }
@@ -74,7 +76,7 @@ export type Request<E extends Endpoint> = ([ParamNames<E["path"]>] extends [neve
   : { params: Record<ParamNames<E["path"]>, string | number> }) &
   (E["query"] extends z.ZodType ? { query?: Field<E, "query"> } : unknown) &
   (E["body"] extends z.ZodType ? { body: Field<E, "body"> } : unknown) &
-  (E["upload"] extends true ? { file: Blob } : unknown);
+  (E["file"] extends "required" ? { file: Blob } : E["file"] extends "optional" ? { file?: Blob | null } : unknown);
 
 export type Response<E extends Endpoint> = z.output<E["response"]>;
 

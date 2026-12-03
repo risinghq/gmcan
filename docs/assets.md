@@ -33,15 +33,33 @@ Allowed extensions per kind, checked on the uploaded file's name
 | brand image | `png`, `svg`                 |
 | document    | `pdf`                        |
 
+## Save a record with its file
+
+The create and update endpoints of news, members, methods, research lines,
+publications and the group's about section take the record's file in the same
+request. Send multipart with the JSON body in `data` and the file in `file`:
+
+```sh
+curl -b cookies.txt -X POST http://localhost:3000/admin/news \
+  -F 'data={"statusCode":"draft","authorId":7,"newsKindCode":"general","translations":{...}}' \
+  -F file=@photo.jpg
+```
+
+The record and its file commit in one batch: a refused file or a missing owner
+leaves no record and no asset behind. Without a file, the same endpoints take
+plain JSON and leave the slot as it is.
+
 ## Upload, replace, delete
 
-All three need the `content.write` permission
+`PUT /admin/assets` sets a slot on its own: the group's header and footer, and
+any slot whose owner is already saved. `DELETE` empties a slot. Both need the
+`content.write` permission
 ([`routes/admin/assets.ts`](../apps/api/routes/admin/assets.ts)).
 
 ```sh
 # Upload, or replace the current file of a slot
 curl -b cookies.txt -X PUT http://localhost:3000/admin/assets \
-  -F ownerType=news -F ownerId=56 -F slot=photo -F file=@photo.jpg
+  -F 'data={"ownerType":"news","ownerId":56,"slot":"photo"}' -F file=@photo.jpg
 
 # Empty a slot
 curl -b cookies.txt -X DELETE http://localhost:3000/admin/assets \

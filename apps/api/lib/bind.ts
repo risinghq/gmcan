@@ -6,7 +6,6 @@ import { requirePermission } from "../middleware/authz.js";
 import { invalidRequest } from "./errors/app-error.js";
 import { respond } from "./respond.js";
 import { translationLocaleIssues } from "./translation-locales.js";
-import { extractFirstFile } from "./upload.js";
 import { validate } from "./validate.js";
 
 type Parsed<S> = S extends z.ZodType ? z.output<S> : undefined;
@@ -16,7 +15,7 @@ export interface Input<E extends Endpoint> {
   params: Parsed<E["params"]>;
   query: Parsed<E["query"]>;
   body: Parsed<E["body"]>;
-  file: E["upload"] extends true ? File : undefined;
+  file: E["file"] extends "required" ? File : E["file"] extends "optional" ? File | null : undefined;
 }
 
 export type Handler<E extends Endpoint> = (c: Context, input: Input<E>) => Promise<z.input<E["response"]>>;
@@ -34,7 +33,7 @@ export function routes<R extends Resource>(resource: R, handlers: Handlers<R>): 
   for (const [name, endpoint] of Object.entries(resource.endpoints)) {
     const handler = handlers[name as keyof Handlers<R>] as Handler<Endpoint>;
     router.on(endpoint.method, [endpoint.path], ...guards(endpoint), async (c) => {
-      const body = await handler(c, await inputOf(c, endpoint));
+      const body = await handler(c, (await inputOf(c, endpoint)) as Input<Endpoint>);
       if (endpoint.status === 204) return c.body(null, 204);
       return respond(c, endpoint.response, body, endpoint.status);
     });
@@ -55,25 +54,48 @@ function guards(endpoint: Bound): MiddlewareHandler[] {
   if (endpoint.permission) all.push(requirePermission(endpoint.permission));
   if (endpoint.params) all.push(validate("param", endpoint.params));
   if (endpoint.query) all.push(validate("query", endpoint.query));
-  if (endpoint.body && !endpoint.upload) all.push(validate("json", endpoint.body));
+  if (endpoint.body && !endpoint.file) all.push(validate("json", endpoint.body));
   return all;
 }
 
-async function inputOf(c: Context, endpoint: Bound): Promise<Input<Endpoint>> {
+type RawInput = { params: unknown; query: unknown; body: unknown; file: File | null | undefined };
+
+async function inputOf(c: Context, endpoint: Bound): Promise<RawInput> {
   const valid = (target: "param" | "query" | "json") => (c.req.valid as (target: string) => unknown)(target);
   const params = endpoint.params ? valid("param") : undefined;
   const query = endpoint.query ? valid("query") : undefined;
-  if (!endpoint.upload) {
+  if (!endpoint.file) {
     const body = endpoint.body ? valid("json") : undefined;
     return { params, query, body: withConfiguredLocales(body), file: undefined };
   }
 
-  const form = await c.req.parseBody({ all: true });
-  const parsed = endpoint.body?.safeParse(form);
-  if (parsed && !parsed.success) throw invalidRequest("Invalid request", parsed.error.issues);
-  const file = extractFirstFile(form);
-  if (!file) throw invalidRequest("No file uploaded");
-  return { params, query, body: parsed?.data, file } as unknown as Input<Endpoint>;
+  const multipart = c.req.header("content-type")?.startsWith("multipart/form-data") ?? false;
+  if (!multipart && endpoint.file === "optional") {
+    const body = endpoint.body ? withConfiguredLocales(parseBody(endpoint.body, await c.req.text())) : undefined;
+    return { params, query, body, file: null };
+  }
+
+  const form = await c.req.formData().catch(() => {
+    throw invalidRequest("Expected a multipart body");
+  });
+  const file = form.get("file");
+  if (endpoint.file === "required" && !(file instanceof File)) throw invalidRequest("No file uploaded");
+  const body = endpoint.body ? withConfiguredLocales(parseBody(endpoint.body, form.get("data"))) : undefined;
+  return { params, query, body, file: file instanceof File ? file : null };
+}
+
+/** A file endpoint's JSON body: the request itself, or the `data` field of a multipart request. */
+function parseBody(schema: z.ZodType, data: FormDataEntryValue | null): unknown {
+  if (typeof data !== "string") throw invalidRequest("Missing data field");
+  let json: unknown;
+  try {
+    json = JSON.parse(data);
+  } catch {
+    throw invalidRequest("The body is not JSON");
+  }
+  const parsed = schema.safeParse(json);
+  if (!parsed.success) throw invalidRequest("Invalid request", parsed.error.issues);
+  return parsed.data;
 }
 
 function withConfiguredLocales(body: unknown) {

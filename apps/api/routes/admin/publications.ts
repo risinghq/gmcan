@@ -9,9 +9,11 @@ import { getAdminPublication, listAdminPublications } from "../../services/publi
 export default routes(AdminPublicationsApi, {
   list: async (c, { query }) => listAdminPublications(query, c.get("locale")),
   get: async (_c, { params }) => found(await getAdminPublication(params.id)),
-  create: async (_c, { body }) => ({ id: await createPublication(body) }),
-  update: async (_c, { params, body }) => {
-    await updatePublication(params.id, body);
+  create: async (c, { body, file }) => ({
+    id: await createPublication(body, file && { file, actorId: c.get("memberId") }),
+  }),
+  update: async (c, { params, body, file }) => {
+    await updatePublication(params.id, body, file && { file, actorId: c.get("memberId") });
     return OK;
   },
   remove: async (_c, { params }) => {

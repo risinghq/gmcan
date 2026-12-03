@@ -8,7 +8,6 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
-import { RecordSave } from "../forms/record-save";
 import { requiredText } from "../forms/text-fields";
 import { LIST } from "../paths";
 
@@ -50,11 +49,9 @@ export default class JournalPage implements OnInit, HasUnsavedChanges {
     initialValue: false,
   });
   readonly saving = signal(false);
-  private record = new RecordSave(null);
 
   ngOnInit(): void {
     const item = this.item();
-    this.record = new RecordSave(item?.id ?? null);
     if (item) this.name.setValue(item.name);
     this.name.updateValueAndValidity();
   }
@@ -68,10 +65,9 @@ export default class JournalPage implements OnInit, HasUnsavedChanges {
     return this.flow.run(
       this.saving,
       async () => {
-        await this.record.write(
-          () => this.refs.createJournal(body),
-          (id) => this.refs.updateJournal(id, body),
-        );
+        const id = this.item()?.id;
+        if (id === undefined) await firstValueFrom(this.refs.createJournal(body));
+        else await firstValueFrom(this.refs.updateJournal(id, body));
         this.name.markAsPristine();
       },
       this.item() ? "Revista actualizada" : "Revista agregada",
@@ -81,8 +77,8 @@ export default class JournalPage implements OnInit, HasUnsavedChanges {
   }
 
   async remove(): Promise<void> {
-    const id = this.record.savedId;
-    if (id === null) return;
+    const id = this.item()?.id;
+    if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar revista", "¿Estás seguro que deseas eliminar esta revista?"))) return;
     await this.flow.run(
       this.saving,

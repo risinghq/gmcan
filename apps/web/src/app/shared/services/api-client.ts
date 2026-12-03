@@ -25,7 +25,7 @@ export class ApiClient {
     return defer(() =>
       this.http.request<Response<E>>(route.method, GLOBAL.url + pathOf(route, sent.params), {
         params: sent.query && definedParams(sent.query),
-        body: route.upload ? formOf(sent) : sent.body,
+        body: route.file ? formOf(sent) : sent.body,
       }),
     );
   }
@@ -36,9 +36,10 @@ function definedParams(query: object): Record<string, string | number | boolean>
   return Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined && value !== null));
 }
 
-function formOf({ body = {}, file }: Sent): FormData {
+/** A file endpoint takes the JSON body in the `data` field and the file in `file`. */
+function formOf({ body, file }: Sent): FormData {
   const form = new FormData();
-  for (const [name, value] of Object.entries(body)) form.append(name, String(value));
+  if (body) form.append("data", JSON.stringify(body));
   if (file) form.append("file", file);
   return form;
 }

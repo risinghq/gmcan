@@ -1,6 +1,8 @@
 import type { AboutWrite, EquipmentFields, GroupWrite, InGroup, SoftwareWrite } from "@gmcan/contracts/admin";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
+import { slotWrite } from "../assets/service.js";
+import type { SlotFile } from "../assets/types.js";
 
 /** Replaces the group's fields and every translation together. Returns false when the group does not exist. */
 export async function updateGroup(id: number, data: GroupWrite): Promise<boolean> {
@@ -27,7 +29,7 @@ export async function updateGroup(id: number, data: GroupWrite): Promise<boolean
 }
 
 /** Replaces every translation of the about page together. Returns false when it does not exist. */
-export async function updateAbout(id: number, data: AboutWrite): Promise<boolean> {
+export async function updateAbout(id: number, data: AboutWrite, photo: SlotFile | null = null): Promise<boolean> {
   const exists = await db.selectFrom("about").select("id").where("id", "=", id).executeTakeFirst();
   if (!exists) return false;
   await atomic([
@@ -45,6 +47,7 @@ export async function updateAbout(id: number, data: AboutWrite): Promise<boolean
         services: JSON.stringify(tr.services),
       })),
     ),
+    ...(await slotWrite("about", "photo", id, photo)),
   ]);
   return true;
 }

@@ -2,6 +2,8 @@ import type { InGroup, MethodWrite, ResearchLineWrite } from "@gmcan/contracts/a
 import type { RawBuilder } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
+import { slotWrite } from "../assets/service.js";
+import type { SlotFile } from "../assets/types.js";
 
 type RowRef = number | RawBuilder<number>;
 
@@ -40,18 +42,19 @@ function methodSoftwareInsert(methodId: RowRef, softwareIds: number[]) {
   return [db.insertInto("method_software").values(softwareIds.map((softwareId) => ({ methodId, softwareId })))];
 }
 
-export async function createResearchLine(data: InGroup<ResearchLineWrite>) {
+export async function createResearchLine(data: InGroup<ResearchLineWrite>, photo: SlotFile | null = null) {
   const now = new Date().toISOString();
   const researchLineId = lastInsertId("research_line");
   const results = await atomic([
     db.insertInto("research_line").values({ groupId: data.groupId, glyph: data.glyph, createdAt: now, updatedAt: now }),
     lineTranslationsInsert(researchLineId, data.translations),
     ...lineMethodsInsert(researchLineId, data.methodIds),
+    ...(await slotWrite("research_line", "photo", researchLineId, photo)),
   ]);
   return insertedId(results, 0);
 }
 
-export async function updateResearchLine(id: number, data: ResearchLineWrite) {
+export async function updateResearchLine(id: number, data: ResearchLineWrite, photo: SlotFile | null = null) {
   await atomic([
     db
       .updateTable("research_line")
@@ -61,6 +64,7 @@ export async function updateResearchLine(id: number, data: ResearchLineWrite) {
     lineTranslationsInsert(id, data.translations),
     db.deleteFrom("research_line_method").where("researchLineId", "=", id),
     ...lineMethodsInsert(id, data.methodIds),
+    ...(await slotWrite("research_line", "photo", id, photo)),
   ]);
 }
 
@@ -68,24 +72,26 @@ export async function deleteResearchLine(id: number) {
   await db.deleteFrom("research_line").where("id", "=", id).execute();
 }
 
-export async function createMethod(data: InGroup<MethodWrite>) {
+export async function createMethod(data: InGroup<MethodWrite>, photo: SlotFile | null = null) {
   const now = new Date().toISOString();
   const methodId = lastInsertId("method");
   const results = await atomic([
     db.insertInto("method").values({ groupId: data.groupId, glyph: data.glyph, createdAt: now, updatedAt: now }),
     methodTranslationsInsert(methodId, data.translations),
     ...methodSoftwareInsert(methodId, data.softwareIds),
+    ...(await slotWrite("method", "photo", methodId, photo)),
   ]);
   return insertedId(results, 0);
 }
 
-export async function updateMethod(id: number, data: MethodWrite) {
+export async function updateMethod(id: number, data: MethodWrite, photo: SlotFile | null = null) {
   await atomic([
     db.updateTable("method").set({ glyph: data.glyph, updatedAt: new Date().toISOString() }).where("id", "=", id),
     db.deleteFrom("method_translation").where("methodId", "=", id),
     methodTranslationsInsert(id, data.translations),
     db.deleteFrom("method_software").where("methodId", "=", id),
     ...methodSoftwareInsert(id, data.softwareIds),
+    ...(await slotWrite("method", "photo", id, photo)),
   ]);
 }
 

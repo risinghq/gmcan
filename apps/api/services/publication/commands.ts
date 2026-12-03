@@ -2,8 +2,10 @@ import type { PublicationAuthorWrite, PublicationSubtypeWrite, PublicationWrite 
 import type { RawBuilder } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
+import { slotWrite } from "../assets/service.js";
+import type { SlotFile } from "../assets/types.js";
 
-export async function createPublication(data: PublicationWrite) {
+export async function createPublication(data: PublicationWrite, file: SlotFile | null = null) {
   const publicationId = lastInsertId("publication");
   const now = new Date().toISOString();
   const results = await atomic([
@@ -19,6 +21,7 @@ export async function createPublication(data: PublicationWrite) {
     subtypeInsert(publicationId, data.subtype),
     authorsInsert(publicationId, data.authors),
     ...researchLinesInsert(publicationId, data.researchLineIds),
+    ...(await slotWrite("publication", "file", publicationId, file)),
   ]);
   return insertedId(results, 0);
 }
@@ -75,7 +78,7 @@ function researchLinesInsert(publicationId: PublicationRef, researchLineIds: num
   ];
 }
 
-export async function updatePublication(id: number, data: PublicationWrite) {
+export async function updatePublication(id: number, data: PublicationWrite, file: SlotFile | null = null) {
   await atomic([
     db
       .updateTable("publication")
@@ -97,6 +100,7 @@ export async function updatePublication(id: number, data: PublicationWrite) {
     authorsInsert(id, data.authors),
     db.deleteFrom("publication_research_line").where("publicationId", "=", id),
     ...researchLinesInsert(id, data.researchLineIds),
+    ...(await slotWrite("publication", "file", id, file)),
   ]);
 }
 
