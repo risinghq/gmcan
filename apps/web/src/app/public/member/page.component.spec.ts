@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { provideRouter, Router, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import type { ListedPublication } from "@app/public/components/publication-entry.component";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { MemberProfile } from "./data";
@@ -62,6 +63,7 @@ describe("MemberPageComponent", () => {
     shown = profile(12);
     TestBed.configureTestingModule({
       providers: [
+        provideRuntimeConfig(),
         provideRouter(
           [{ path: "members/:slug", component: MemberPageComponent, resolve: { profile: () => shown } }],
           withComponentInputBinding(),

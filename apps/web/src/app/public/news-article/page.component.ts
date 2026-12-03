@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
-import { GLOBAL } from "@app/shared/services/global";
 import { SeoService } from "@app/shared/services/seo.service";
+import { SiteUrls } from "@app/shared/services/site-urls";
 
 import { NewsArticleComponent } from "./article.component";
 import type { NewsArticle } from "./data";
@@ -47,18 +47,19 @@ import { newsArticleData } from "./structured-data";
 })
 export default class NewsArticlePageComponent {
   private readonly seo = inject(SeoService);
+  private readonly urls = inject(SiteUrls);
 
   readonly news = input.required<NewsArticle>();
 
   protected readonly trail = [{ label: $localize`Noticias`, link: "/news" }];
-  protected readonly url = computed(() => GLOBAL.app(`news/${this.news().item.slug}`));
+  protected readonly url = computed(() => this.urls.page(`news/${this.news().item.slug}`));
 
   constructor() {
     effect(() => {
       const { item } = this.news();
       this.seo.setDescription(item.summary);
       this.seo.setImage(item.asset);
-      this.seo.setStructuredData(newsArticleData(item, this.url()));
+      this.seo.setStructuredData(newsArticleData(item, this.urls));
     });
   }
 }

@@ -3,10 +3,10 @@ import { HttpTestingController, provideHttpClientTesting } from "@angular/common
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { LookupService } from "@app/shared/services/lookup.service";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import type { LookupData, PublicMember } from "@gmcan/contracts/public";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { environment } from "../../../environments/environment";
 import { MemberRowComponent } from "./member-row.component";
 
 function member(prefixCode: PublicMember["prefixCode"]): PublicMember {
@@ -32,12 +32,9 @@ async function render(prefixCode: PublicMember["prefixCode"]): Promise<HTMLEleme
 }
 
 describe("MemberRowComponent", () => {
-  const original = environment.apiUrl;
-
   beforeEach(async () => {
-    environment.apiUrl = "https://api.example.test";
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [provideRuntimeConfig(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
 
     const loaded = TestBed.inject(LookupService).load();
@@ -52,9 +49,7 @@ describe("MemberRowComponent", () => {
     await loaded;
   });
 
-  afterEach(() => {
-    environment.apiUrl = original;
-  });
+  afterEach(() => {});
 
   it("is one link to the profile that names the member", async () => {
     const row = await render("dra");

@@ -1,23 +1,18 @@
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import { AdminJournalsApi, PublicNewsApi } from "@gmcan/contracts/routes";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { environment } from "../../../environments/environment";
 import { ApiClient } from "./api-client";
 
-const original = environment.apiUrl;
-
 function connect(apiUrl: string) {
-  environment.apiUrl = apiUrl;
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({
+    providers: [provideRuntimeConfig({ apiUrl }), provideHttpClient(), provideHttpClientTesting()],
+  });
   return { api: TestBed.inject(ApiClient), http: TestBed.inject(HttpTestingController) };
 }
-
-afterEach(() => {
-  environment.apiUrl = original;
-});
 
 describe.each([
   ["without a trailing slash", "https://api.example.test"],

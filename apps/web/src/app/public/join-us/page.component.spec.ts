@@ -4,22 +4,21 @@ import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { LookupService } from "@app/shared/services/lookup.service";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { environment } from "../../../environments/environment";
 import JoinPageComponent from "./page.component";
 
 const clean = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, " ").trim();
 
 describe("JoinPageComponent", () => {
-  const original = environment.apiUrl;
   let harness: RouterTestingHarness;
   let http: HttpTestingController;
 
   beforeEach(async () => {
-    environment.apiUrl = "https://api.example.test";
     TestBed.configureTestingModule({
       providers: [
+        provideRuntimeConfig(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: "join-us", component: JoinPageComponent }]),
@@ -34,7 +33,6 @@ describe("JoinPageComponent", () => {
   });
 
   afterEach(() => {
-    environment.apiUrl = original;
     http.verify();
   });
 

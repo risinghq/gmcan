@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
+import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import type { PublicMember } from "@gmcan/contracts/public";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -37,7 +38,7 @@ function render(members: PublicMember[] = MEMBERS): HTMLElement {
 }
 
 describe("MembersPageComponent", () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRuntimeConfig(), provideRouter([])] }));
 
   it("lists each category in lookup order with its members and drops empty ones", () => {
     const page = render();

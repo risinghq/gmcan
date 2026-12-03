@@ -22,7 +22,6 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { deepestChild, deriveFromRoute, routeTitle } from "@app/shared/routing/derived-data";
 import { AuthService } from "@app/shared/services/auth.service";
 import { AuthzService } from "@app/shared/services/authz.service";
-import { GLOBAL } from "@app/shared/services/global";
 import { GroupService } from "@app/shared/services/group.service";
 import { UiStateService } from "@app/shared/services/ui-state.service";
 import { personName } from "@app/shared/utils/person-name";
@@ -72,7 +71,6 @@ export default class LogHomeComponent implements OnInit {
     if (!user) return "";
     return personName(user);
   });
-  public url: string;
   readonly grupoinfo = this.uiState.groupInfo;
   readonly nav = computed(() => visibleNav(DASHBOARD_NAV, (capability) => this.authz.can(capability)));
   protected readonly activeMatch = activeMatch;
@@ -86,10 +84,6 @@ export default class LogHomeComponent implements OnInit {
   private readonly phone = this.matches("(max-width: 959.98px)");
   private readonly enteredAnyway = signal(false);
   readonly phoneGate = computed(() => this.phone() && !this.enteredAnyway());
-
-  constructor() {
-    this.url = GLOBAL.url;
-  }
 
   private matches(query: string) {
     return toSignal(this.breakpoints.observe(query).pipe(map((state) => state.matches)), { requireSync: true });

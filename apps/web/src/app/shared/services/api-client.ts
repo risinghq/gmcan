@@ -3,7 +3,7 @@ import { Injectable, inject } from "@angular/core";
 import { type Endpoint, type Request, type Response, type Route, pathOf } from "@gmcan/contracts/endpoint";
 import { Observable, defer } from "rxjs";
 
-import { GLOBAL } from "./global";
+import { SiteUrls } from "./site-urls";
 
 type Args<E extends Endpoint> = object extends Request<E> ? [request?: Request<E>] : [request: Request<E>];
 
@@ -18,12 +18,13 @@ interface Sent {
 @Injectable({ providedIn: "root" })
 export class ApiClient {
   private http = inject(HttpClient);
+  private urls = inject(SiteUrls);
 
   /** The URL is built on subscribe, so a missing API URL reaches the subscriber as an error. */
   call<E extends Endpoint>(route: Route<E>, ...[request]: Args<E>): Observable<Response<E>> {
     const sent = (request ?? {}) as Sent;
     return defer(() =>
-      this.http.request<Response<E>>(route.method, GLOBAL.url + pathOf(route, sent.params), {
+      this.http.request<Response<E>>(route.method, this.urls.api + pathOf(route, sent.params), {
         params: sent.query && definedParams(sent.query),
         body: route.file ? formOf(sent) : sent.body,
       }),

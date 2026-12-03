@@ -4,16 +4,16 @@ import { Meta, Title } from "@angular/platform-browser";
 import { languagePath, type SiteLanguage } from "@app/shared/site-language";
 import type { PublicGroup } from "@gmcan/contracts/public";
 
-import { GLOBAL } from "./global";
 import { SessionService } from "./session.service";
+import { SiteUrls } from "./site-urls";
 
 type StructuredData = Record<string, unknown>;
 
 const OG_LOCALES: Record<SiteLanguage, string> = { es: "es_PE", en: "en_US" };
 
-function languageUrl(path: string, language: SiteLanguage): string {
-  const { pathname } = new URL(path, GLOBAL.appUrl);
-  return new URL(languagePath(pathname, language), GLOBAL.appUrl).toString();
+function languageUrl(site: string, path: string, language: SiteLanguage): string {
+  const { pathname } = new URL(path, site);
+  return new URL(languagePath(pathname, language), site).toString();
 }
 
 /** Owns the head tags that describe the current page to crawlers and link previews. */
@@ -23,6 +23,7 @@ export class SeoService {
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
   private readonly session = inject(SessionService);
+  private readonly urls = inject(SiteUrls);
   private siteDescription = "";
   private pageDescribed = false;
 
@@ -46,7 +47,7 @@ export class SeoService {
   }
 
   setImage(url: string | null | undefined): void {
-    const content = url || GLOBAL.app("img/gmcan.jpg");
+    const content = url || this.urls.page("img/gmcan.jpg");
     this.meta.updateTag({ property: "og:image", content });
     this.meta.updateTag({ name: "twitter:image", content });
   }
@@ -64,8 +65,8 @@ export class SeoService {
       "@type": "ResearchOrganization",
       name: group.fullName,
       alternateName: group.name,
-      url: GLOBAL.appUrl,
-      logo: GLOBAL.app("img/gmcan.jpg"),
+      url: this.urls.site,
+      logo: this.urls.page("img/gmcan.jpg"),
       email: group.email,
       telephone: group.phone,
       address: group.address,
@@ -76,11 +77,11 @@ export class SeoService {
   /** Resets the page-level tags for a new route; the page then overrides what it knows better. */
   startPage(path: string): void {
     const language = this.session.siteLanguage;
-    const canonical = languageUrl(path, language);
+    const canonical = languageUrl(this.urls.site, path, language);
     this.setLink("canonical", canonical);
-    this.setLink("alternate", languageUrl(path, "es"), "es");
-    this.setLink("alternate", languageUrl(path, "en"), "en");
-    this.setLink("alternate", languageUrl(path, "es"), "x-default");
+    this.setLink("alternate", languageUrl(this.urls.site, path, "es"), "es");
+    this.setLink("alternate", languageUrl(this.urls.site, path, "en"), "en");
+    this.setLink("alternate", languageUrl(this.urls.site, path, "es"), "x-default");
     this.meta.updateTag({ property: "og:url", content: canonical });
     this.meta.updateTag({ property: "og:locale", content: OG_LOCALES[language] });
     this.meta.updateTag({ property: "og:type", content: "website" });

@@ -1,8 +1,8 @@
 import { HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
 import { inject } from "@angular/core";
 import { Router } from "@angular/router";
+import { apiArea } from "@app/api-area";
 import { AuthService } from "@app/shared/services/auth.service";
-import { GLOBAL } from "@app/shared/services/global";
 import { SessionService } from "@app/shared/services/session.service";
 import { catchError, throwError } from "rxjs";
 
@@ -10,13 +10,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const auth = inject(AuthService);
   const session = inject(SessionService);
-  const isAdminRequest = req.url.includes("/admin/");
-  const isPublicApiRequest = GLOBAL.isPublicApiRequest(req.url);
+  const area = apiArea(req.url);
+  const isAdminRequest = area === "admin";
   // The dashboard is written in Spanish, so its content comes back in Spanish whatever the browser prefers.
   const language = isAdminRequest ? "es" : session.siteLanguage;
   const request = req.clone({
     withCredentials: true,
-    ...(isPublicApiRequest || isAdminRequest ? { setHeaders: { "Accept-Language": language } } : {}),
+    ...(area ? { setHeaders: { "Accept-Language": language } } : {}),
   });
 
   return next(request).pipe(
