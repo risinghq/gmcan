@@ -1,0 +1,27 @@
+<app-list-toolbar [label]="searchLabel()" (search)="table.filter($event)">
+  <a class="button" [routerLink]="newItem(list())">{{ addLabel() }}</a>
+</app-list-toolbar>
+@let listing = table.listing();
+@if (!table.notFound()) {
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th appSortHeader="nombre" [table]="table">Nombre</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of listing.items; track row.id) {
+        <tr class="clickable-row" (click)="edit(row.id)">
+          <td>
+            <button type="button" class="row-action">{{ row.name }}</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (listing.pages > 1) {
+    <app-pagination [page]="listing.page" [pages]="listing.pages" />
+  }
+} @else if (rows()) {
+  <app-empty-list [searching]="table.searching()">{{ emptyLabel() }}</app-empty-list>
+}

@@ -1,71 +1,81 @@
-import { signal } from "@angular/core";
-import type { MatPaginator, MatPaginatorDefaultOptions } from "@angular/material/paginator";
-import type { MatSort } from "@angular/material/sort";
-import { MatTableDataSource } from "@angular/material/table";
+import { computed, signal } from "@angular/core";
+import { paginate } from "@app/shared/utils/paginate";
 
-/** The smallest page a dashboard table offers, so a list no longer than this never needs a paginator. */
-export const PAGE_SIZE = 10;
+import type { Sortable, SortState } from "./sort-header.component";
+import { nextSort } from "./sort-header.component";
+import type { ListPage } from "./url-page";
 
-export const PAGINATOR_DEFAULTS: MatPaginatorDefaultOptions = {
-  pageSize: PAGE_SIZE,
-  pageSizeOptions: [PAGE_SIZE, 25, 100],
-};
+export const PAGE_SIZE = 20;
 
-/** The value a sortable column orders its rows by, keyed by the column's `matColumnDef` name. */
-export type SortValues<T> = Record<string, (row: T) => string | number>;
+/** The value a sortable column orders its rows by, keyed by the column's name. */
+export type SortValues<T> = Record<string, (row: T) => string | number | null | undefined>;
 
 export interface ListTableOptions<T> {
-  /** Without it the data source filters on every field. */
+  page: ListPage;
+  /** Without it the search matches any text or number field. */
   search?: (row: T) => (string | null | undefined)[];
   /** Columns whose name is not a row field, or whose shown text sorts wrong, such as a date label. */
   sort?: SortValues<T>;
 }
 
-/**
- * The data source lives as long as the table, so the sort and paginator the view attaches stay
- * connected when rows arrive.
- */
-export class ListTable<T> {
-  readonly dataSource = new MatTableDataSource<T>([]);
-  readonly notFound = signal(false);
-  readonly paged = signal(false);
-  readonly searching = signal(false);
+function fieldsOf(row: unknown): string[] {
+  return Object.values(row as Record<string, unknown>)
+    .filter((value) => typeof value === "string" || typeof value === "number")
+    .map(String);
+}
 
-  constructor({ search, sort }: ListTableOptions<T> = {}) {
-    if (search) {
-      this.dataSource.filterPredicate = (row, filter) =>
-        search(row).some((text) => (text ?? "").toLowerCase().includes(filter));
-    }
-    if (sort) {
-      const byField = this.dataSource.sortingDataAccessor;
-      this.dataSource.sortingDataAccessor = (row, column) => {
-        const value = sort[column]?.(row) ?? byField(row, column);
-        return typeof value === "string" ? value.toLowerCase() : value;
-      };
-    }
+function compare(a: string | number | null | undefined, b: string | number | null | undefined): number {
+  if (a == null || b == null) return a == null ? (b == null ? 0 : 1) : -1;
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  return String(a).localeCompare(String(b), "es", { sensitivity: "base", numeric: true });
+}
+
+/** Searches, orders and pages rows held in memory. */
+export class ListTable<T> implements Sortable {
+  private readonly rows = signal<T[]>([]);
+  private readonly query = signal("");
+  readonly order = signal<SortState | null>(null);
+
+  private readonly page: ListPage;
+  private readonly searchText: (row: T) => (string | null | undefined)[];
+  private readonly sortValues: SortValues<T>;
+
+  private readonly matches = computed(() => {
+    const query = this.query();
+    if (query === "") return this.rows();
+    return this.rows().filter((row) => this.searchText(row).some((text) => text?.toLowerCase().includes(query)));
+  });
+
+  private readonly ordered = computed(() => {
+    const sort = this.order();
+    if (!sort) return this.matches();
+    const value = this.sortValues[sort.column] ?? ((row: T) => (row as Record<string, string | number>)[sort.column]);
+    const sign = sort.direction === "asc" ? 1 : -1;
+    return this.matches().toSorted((a, b) => sign * compare(value(a), value(b)));
+  });
+
+  readonly listing = computed(() => paginate(this.ordered(), this.page.current(), PAGE_SIZE));
+  readonly notFound = computed(() => this.matches().length === 0);
+  readonly searching = computed(() => this.query() !== "");
+
+  constructor({ page, search, sort }: ListTableOptions<T>) {
+    this.page = page;
+    this.searchText = search ?? fieldsOf;
+    this.sortValues = sort ?? {};
   }
 
   show(rows: T[]): void {
-    this.dataSource.data = rows;
-    this.count();
-  }
-
-  attach(sort: MatSort, paginator: MatPaginator): void {
-    this.dataSource.sort = sort;
-    this.dataSource.paginator = paginator;
+    this.rows.set(rows);
   }
 
   filter(text: string): void {
-    this.dataSource.filter = text.trim().toLowerCase();
-    this.searching.set(this.dataSource.filter !== "");
-    this.dataSource.paginator?.firstPage();
-    this.count();
+    this.query.set(text.trim().toLowerCase());
+    this.page.reset();
   }
 
-  private count(): void {
-    const matches = this.dataSource.filteredData.length;
-    this.notFound.set(matches === 0);
-    this.paged.set(matches > PAGE_SIZE);
+  sortBy(column: string): void {
+    this.order.update((current) => nextSort(current, column));
+    this.page.reset();
   }
 }
 

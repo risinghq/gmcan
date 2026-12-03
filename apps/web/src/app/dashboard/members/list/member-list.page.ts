@@ -1,37 +1,17 @@
-import {
-  type AfterViewInit,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  viewChild,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { MatDialog } from "@angular/material/dialog";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort, MatSortHeader } from "@angular/material/sort";
-import {
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow,
-} from "@angular/material/table";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
 import { PersonComponent } from "@app/dashboard/components/person.component";
 import { StatusChipComponent } from "@app/dashboard/components/status-chip.component";
 import { ListTable } from "@app/dashboard/lists/list-table";
+import { SortHeaderComponent } from "@app/dashboard/lists/sort-header.component";
+import { urlPage } from "@app/dashboard/lists/url-page";
 import { PublishabilityDialogComponent } from "@app/dashboard/members/publishability/dialog.component";
 import { publishabilityStatus } from "@app/dashboard/members/publishability/utils";
+import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
 import { type TabLink, TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { ApiClient } from "@app/shared/services/api-client";
 import { personName } from "@app/shared/utils/person-name";
@@ -55,22 +35,11 @@ const EMPTY_LABELS: Record<MemberStatus, string> = { active: "activos", former: 
     EmptyListComponent,
     PersonComponent,
     TabLinksComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
+    SortHeaderComponent,
+    PaginationComponent,
   ],
 })
-export default class MemberListPage implements AfterViewInit {
+export default class MemberListPage {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
 
@@ -90,28 +59,18 @@ export default class MemberListPage implements AfterViewInit {
   protected readonly emptyLabel = computed(() => EMPTY_LABELS[this.current()]);
 
   /** Former members never reach the public site, so their publication state says nothing. */
-  protected readonly displayedColumns = computed(() => [
-    "name",
-    "memberTypeName",
-    "prefixName",
-    ...(this.current() === "active" ? ["publishability"] : []),
-  ]);
+  protected readonly showPublishability = computed(() => this.current() === "active");
 
   protected readonly fullName = personName;
   protected readonly publishabilityStatus = publishabilityStatus;
   protected readonly table = new ListTable<AdminMemberListItem>({
+    page: urlPage(),
     search: (row) => [row.firstName, row.lastName, row.maternalName, row.memberTypeName, row.prefixName, row.email],
     sort: { name: personName },
   });
-  private readonly paginator = viewChild.required(MatPaginator);
-  private readonly matSort = viewChild.required(MatSort);
 
   constructor() {
     effect(() => this.table.show(this.inStatus(this.current())));
-  }
-
-  ngAfterViewInit(): void {
-    this.table.attach(this.matSort(), this.paginator());
   }
 
   protected addMember(): void {

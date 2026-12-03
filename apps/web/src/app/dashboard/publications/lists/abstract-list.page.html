@@ -6,42 +6,34 @@
   >
     <button type="button" class="button" (click)="addResumen()">Agregar resumen</button>
   </app-list-toolbar>
-  <table mat-table [dataSource]="abstracts.dataSource" [hidden]="abstracts.notFound()" matSort #abstractsSort="matSort">
-    <ng-container matColumnDef="titulo">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>
-      <td mat-cell *matCellDef="let row">
-        <button type="button" class="row-action">{{ row.title }}</button>
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="primerAutor">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Primer autor</th>
-      <td mat-cell *matCellDef="let row">
-        <app-person [name]="row.firstAuthorName" [src]="row.firstAuthorPhotoUrl" />
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="presentacion">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Publicación</th>
-      <td mat-cell *matCellDef="let row">{{ monthYear(row.publishedAt) }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="evento">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Evento</th>
-      <td mat-cell *matCellDef="let row">{{ row.eventName }}</td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr
-      mat-row
-      class="clickable-row"
-      *matRowDef="let row; columns: displayedColumns"
-      (click)="editResumen(row.id)"
-    ></tr>
+  @let listing = abstracts.listing(); @if (!abstracts.notFound()) {
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th appSortHeader="titulo" [table]="abstracts">Título</th>
+        <th appSortHeader="primerAutor" [table]="abstracts">Primer autor</th>
+        <th appSortHeader="presentacion" [table]="abstracts">Publicación</th>
+        <th appSortHeader="evento" [table]="abstracts">Evento</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of listing.items; track row.id) {
+      <tr class="clickable-row" (click)="editResumen(row.id)">
+        <td>
+          <button type="button" class="row-action">{{ row.title }}</button>
+        </td>
+        <td>
+          <app-person [name]="row.firstAuthorName" [src]="row.firstAuthorPhotoUrl" />
+        </td>
+        <td>{{ monthYear(row.publishedAt) }}</td>
+        <td>{{ row.eventName }}</td>
+      </tr>
+      }
+    </tbody>
   </table>
-
-  <mat-paginator [hidden]="!abstracts.paged()" #abstractsPaginator />
-  @if (abstracts.notFound()) {
+  @if (listing.pages > 1) {
+  <app-pagination [page]="listing.page" [pages]="listing.pages" />
+  } } @else {
   <app-empty-list [searching]="abstracts.searching()">Todavía no hay resúmenes.</app-empty-list>
   }
 </div>

@@ -1,5 +1,5 @@
 import { fold } from "@app/public/fold";
-import { type Paged, pageNumber, paginate } from "@app/public/paginate";
+import { type Paged, pageNumber, paginate } from "@app/shared/utils/paginate";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
 
 export const PUBLICATION_KINDS = [

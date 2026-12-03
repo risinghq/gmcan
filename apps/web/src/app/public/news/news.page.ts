@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
-import { PaginationComponent } from "@app/public/components/pagination.component";
+import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
 
 import type { NewsListing } from "./data";
 import { NewsEntryComponent } from "./entry.component";

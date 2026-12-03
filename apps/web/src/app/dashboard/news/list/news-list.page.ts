@@ -1,30 +1,27 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy, computed, signal } from "@angular/core";
-import { MatPaginator, PageEvent } from "@angular/material/paginator";
-import { MatSort, MatSortHeader, Sort } from "@angular/material/sort";
-import {
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow,
-} from "@angular/material/table";
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
+import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
 import { PersonComponent } from "@app/dashboard/components/person.component";
 import { StatusChipComponent, type StatusTone } from "@app/dashboard/components/status-chip.component";
 import { PAGE_SIZE } from "@app/dashboard/lists/list-table";
+import {
+  type SortState,
+  type Sortable,
+  SortHeaderComponent,
+  nextSort,
+} from "@app/dashboard/lists/sort-header.component";
+import { urlPage } from "@app/dashboard/lists/url-page";
+import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { dateText } from "@app/shared/utils/date";
-import type { AdminNewsListItem, AdminNewsSortBy } from "@gmcan/contracts/admin";
+import { type AdminNewsListItem, AdminNewsSortBySchema } from "@gmcan/contracts/admin";
+import { NewsKindCodeSchema, NewsStatusCodeSchema } from "@gmcan/contracts/public";
 import { AdminNewsApi } from "@gmcan/contracts/routes";
+import { switchMap } from "rxjs";
 
 import { SECTIONS, sectionTabs } from "../../lists/section-tabs";
 import { LIST, item, newItem } from "../../paths";
@@ -41,7 +38,7 @@ const STATUS_LABELS: Record<AdminNewsListItem["statusCode"], string> = {
   archived: "Archivado",
 };
 
-interface NewsListItem {
+interface NewsRow {
   id: number;
   title: string;
   publishedAtLabel: string;
@@ -52,6 +49,24 @@ interface NewsListItem {
   statusLabel: string;
 }
 
+function toRow(news: AdminNewsListItem): NewsRow {
+  return {
+    id: news.id,
+    title: news.title,
+    publishedAtLabel: dateText(news.publishedAt, "mediumDate", "es"),
+    categoryName: news.categoryName,
+    authorName: news.authorName,
+    authorPhotoUrl: news.authorPhotoUrl,
+    statusTone: STATUS_TONES[news.statusCode],
+    statusLabel: STATUS_LABELS[news.statusCode],
+  };
+}
+
+function selected(event: Event): string {
+  return (event.target as HTMLSelectElement).value;
+}
+
+/** The API pages and orders the news, so this list asks for one page at a time. */
 @Component({
   selector: "app-news-list",
   templateUrl: "./news-list.page.html",
@@ -63,127 +78,71 @@ interface NewsListItem {
     EmptyListComponent,
     PersonComponent,
     TabLinksComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
+    SortHeaderComponent,
+    PaginationComponent,
   ],
 })
-export default class NewsListPage implements OnInit {
+export default class NewsListPage implements Sortable {
   private readonly api = inject(ApiClient);
-  private readonly lookup = inject(LookupService);
   private readonly router = inject(Router);
+  protected readonly page = urlPage();
 
   protected readonly tabs = sectionTabs(SECTIONS.news, LIST.news);
-  displayedColumns: string[] = ["title", "publishedAtLabel", "categoryName", "authorName", "status"];
+  private readonly lookup = inject(LookupService);
+  protected readonly newsTypes = computed(() => this.lookup.newsKinds());
 
-  readonly items = signal<NewsListItem[] | null>(null);
-  readonly total = signal(0);
-  pageSize = PAGE_SIZE;
-  readonly PAGE_SIZE = PAGE_SIZE;
-  pageIndex = 0;
-  search = "";
-  statusFilter: "" | "draft" | "published" | "archived" = "";
-  newsTypeFilter = "";
-  sortBy: AdminNewsSortBy = "publishedAt";
-  sortOrder: "asc" | "desc" = "desc";
+  private readonly search = signal("");
+  private readonly status = signal("");
+  private readonly newsType = signal("");
+  readonly order = signal<SortState | null>(null);
 
-  get filtering(): boolean {
-    return this.search !== "" || this.statusFilter !== "" || this.newsTypeFilter !== "";
-  }
+  protected readonly filtering = computed(() => this.search() !== "" || this.status() !== "" || this.newsType() !== "");
 
-  readonly newsTypes = computed(() => this.lookup.newsKinds());
-
-  private loadNews(): void {
-    this.api
-      .call(AdminNewsApi.endpoints.list, {
-        query: {
-          q: this.search || undefined,
-          statusCode: this.statusFilter === "" ? undefined : this.statusFilter,
-          newsKindCode:
-            this.newsTypeFilter === "" ? undefined : (this.newsTypeFilter as "general" | "research" | "event"),
-          sortBy: this.sortBy,
-          sortOrder: this.sortOrder,
-          page: this.pageIndex + 1,
-          pageSize: this.pageSize,
-        },
-      })
-      .subscribe((response) => {
-        this.items.set(response.items.map((news) => this.mapNewsItem(news)));
-        this.total.set(response.total);
-      });
-  }
-
-  private mapNewsItem(news: AdminNewsListItem): NewsListItem {
+  private readonly query = computed(() => {
+    const sort = this.order();
     return {
-      id: news.id,
-      title: news.title,
-      publishedAtLabel: dateText(news.publishedAt, "mediumDate", "es"),
-      categoryName: news.categoryName,
-      authorName: news.authorName,
-      authorPhotoUrl: news.authorPhotoUrl,
-      statusTone: STATUS_TONES[news.statusCode],
-      statusLabel: STATUS_LABELS[news.statusCode],
+      q: this.search() || undefined,
+      statusCode: NewsStatusCodeSchema.safeParse(this.status()).data,
+      newsKindCode: NewsKindCodeSchema.safeParse(this.newsType()).data,
+      sortBy: AdminNewsSortBySchema.safeParse(sort?.column).data ?? "publishedAt",
+      sortOrder: sort?.direction ?? "desc",
+      page: this.page.current(),
+      pageSize: PAGE_SIZE,
     };
+  });
+
+  private readonly response = toSignal(
+    toObservable(this.query).pipe(switchMap((query) => this.api.call(AdminNewsApi.endpoints.list, { query }))),
+  );
+
+  protected readonly rows = computed(() => this.response()?.items.map(toRow) ?? null);
+  protected readonly pages = computed(() => Math.max(1, Math.ceil((this.response()?.total ?? 0) / PAGE_SIZE)));
+
+  sortBy(column: string): void {
+    this.order.update((current) => nextSort(current, column));
+    this.page.reset();
   }
 
-  onSearchChange(text: string): void {
-    this.search = text.trim();
-    this.pageIndex = 0;
-    this.loadNews();
+  protected onSearch(text: string): void {
+    this.search.set(text.trim());
+    this.page.reset();
   }
 
-  onStatusChange(event: Event): void {
-    this.statusFilter = (event.target as HTMLSelectElement).value as "" | "draft" | "published" | "archived";
-    this.pageIndex = 0;
-    this.loadNews();
+  protected onStatus(event: Event): void {
+    this.status.set(selected(event));
+    this.page.reset();
   }
 
-  onNewsTypeChange(event: Event): void {
-    this.newsTypeFilter = (event.target as HTMLSelectElement).value;
-    this.pageIndex = 0;
-    this.loadNews();
+  protected onNewsType(event: Event): void {
+    this.newsType.set(selected(event));
+    this.page.reset();
   }
 
-  onSortChange(event: Sort): void {
-    const order = event.direction === "asc" || event.direction === "desc" ? event.direction : "desc";
-    const map: Record<string, AdminNewsSortBy> = {
-      title: "title",
-      publishedAtLabel: "publishedAt",
-      categoryName: "categoryName",
-      authorName: "authorName",
-      status: "statusCode",
-    };
-    this.sortBy = map[event.active] ?? "publishedAt";
-    this.sortOrder = order;
-    this.pageIndex = 0;
-    this.loadNews();
-  }
-
-  onPageChange(event: PageEvent): void {
-    this.pageIndex = event.pageIndex;
-    this.pageSize = event.pageSize;
-    this.loadNews();
-  }
-
-  addNews(): void {
+  protected addNews(): void {
     this.router.navigateByUrl(newItem(LIST.news));
   }
 
-  editNews(id: number): void {
+  protected editNews(id: number): void {
     this.router.navigateByUrl(item(LIST.news, id));
-  }
-
-  ngOnInit(): void {
-    this.loadNews();
   }
 }

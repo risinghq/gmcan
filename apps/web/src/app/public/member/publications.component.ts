@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
-import { PaginationComponent } from "@app/public/components/pagination.component";
 import { type ListedPublication, PublicationEntryComponent } from "@app/public/components/publication-entry.component";
-import { paginate } from "@app/public/paginate";
+import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
+import { paginate } from "@app/shared/utils/paginate";
 
 const PAGE_SIZE = 10;
 

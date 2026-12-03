@@ -1,18 +1,15 @@
 .title-cell {
   width: 50%;
-  letter-spacing: 0.3px;
-  color: #000000;
 }
 
 .filter-select {
   min-height: 44px;
   padding: 0 12px;
-  border: solid 1px #e8e8e8;
-  border-radius: 4px;
-  background-color: #f5f5f5;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background-color: #fff;
   font: inherit;
   font-size: 16px;
-  letter-spacing: 0.3px;
-  color: #30393a;
+  color: var(--ink);
   cursor: pointer;
 }

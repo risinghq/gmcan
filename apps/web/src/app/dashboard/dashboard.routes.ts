@@ -1,5 +1,4 @@
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from "@angular/material/form-field";
-import { MAT_PAGINATOR_DEFAULT_OPTIONS, MatPaginatorIntl } from "@angular/material/paginator";
 import { Route, Routes } from "@angular/router";
 import {
   adminAboutResolver,
@@ -34,8 +33,6 @@ import {
 } from "@app/dashboard/dashboard.route-data";
 import { adminCanActivateChildGuard, adminCanMatchGuard } from "@app/dashboard/guards/admin-auth.guard";
 import { canDeactivateGuard } from "@app/dashboard/guards/deactivate.guard";
-import { PAGINATOR_DEFAULTS } from "@app/dashboard/lists/list-table";
-import { SpanishPaginatorIntl } from "@app/dashboard/shell/paginator-intl";
 import type { Derive } from "@app/shared/routing/derived-data";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
 
@@ -105,11 +102,7 @@ export default [
     canMatch: [adminCanMatchGuard],
     canActivateChild: [adminCanActivateChildGuard],
     title: "Administrador",
-    providers: [
-      { provide: MatPaginatorIntl, useClass: SpanishPaginatorIntl },
-      { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { subscriptSizing: "dynamic" } },
-      { provide: MAT_PAGINATOR_DEFAULT_OPTIONS, useValue: PAGINATOR_DEFAULTS },
-    ],
+    providers: [{ provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { subscriptSizing: "dynamic" } }],
     children: [
       { path: "", loadComponent: () => import("./home/dashboard.page"), title: "Dashboard" },
 

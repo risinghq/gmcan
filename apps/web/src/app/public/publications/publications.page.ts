@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from "@an
 import { Router } from "@angular/router";
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
 import { PageHeaderComponent } from "@app/public/components/page-header.component";
-import { PaginationComponent } from "@app/public/components/pagination.component";
 import { PublicationEntryComponent } from "@app/public/components/publication-entry.component";
 import { WithNewsComponent } from "@app/public/components/with-news.component";
+import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
 import { LookupService } from "@app/shared/services/lookup.service";
 
 import type { PublicationsData } from "./data";
