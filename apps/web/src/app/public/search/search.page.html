@@ -1,0 +1,16 @@
+<app-breadcrumb [trail]="trail" />
+<h1 i18n>Búsqueda</h1>
+<app-search-form [query]="query()" (search)="open($event)" />
+@if (query()) {
+<p role="status" i18n>
+  {hits().length, plural, =0 {Sin resultados para} =1 {1 resultado para} other {{{ hits().length }} resultados para}}
+  <b>«{{ query() }}»</b>
+</p>
+} @if (hits().length) {
+<app-tab-links i18n-label label="Tipo de resultado" [tabs]="tabs()" />
+<ol>
+  @for (hit of shown(); track hit.key) {
+  <li><app-search-hit [hit]="hit" [query]="query()" /></li>
+  }
+</ol>
+}

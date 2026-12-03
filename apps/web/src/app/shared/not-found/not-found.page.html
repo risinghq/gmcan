@@ -1,0 +1,10 @@
+<div class="page not-found-div">
+  <img class="not-icon" src="/img/404.svg" alt="" />
+  <h1 class="not-title" i18n>Página no encontrada</h1>
+  <div class="not-text" i18n>La página que estás buscando no está disponible</div>
+  @if (dashboard) {
+  <a class="button not-btn" routerLink="/dashboard">Volver al dashboard</a>
+  } @else {
+  <a class="button not-btn" routerLink="/" i18n>Volver a inicio</a>
+  }
+</div>

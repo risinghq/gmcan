@@ -212,7 +212,11 @@ which raises `busy`, runs the write, shows `success` or `failure`, and returns
 to the list.
 
 A component keeps its template inline only when it is under 20 lines; a longer
-one lives in `<name>.html` next to it, with its styles in `<name>.scss`.
+one lives in `<name>.html` next to it, with its styles in `<name>.scss`. A
+routed component is a page, `<name>.page.ts` with a class ending in `Page`, or a
+layout that holds child routes, `<name>.layout.ts` with a class ending in
+`Layout`. Every component selector is unique. `lint:names`
+([`scripts/component-names.ts`](../scripts/component-names.ts)) checks both.
 
 [`styles.scss`](../apps/web/src/styles.scss) loads the global partials in
 [`styles/`](../apps/web/src/styles), one per concern: element defaults

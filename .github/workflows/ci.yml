@@ -38,6 +38,14 @@ jobs:
           fi
       - run: bun install --frozen-lockfile
       - run: bun run check
+      # The deploy ships the web build this job tested instead of building it again.
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-dist
+          path: apps/web/dist/tesisFront
+          if-no-files-found: error
+          retention-days: 1
 
   deploy:
     needs: check
@@ -59,6 +67,10 @@ jobs:
           fetch-depth: 2
       - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
       - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist
+          path: apps/web/dist/tesisFront
       # The schema changes before the API, and the API before the web, which binds the gmcan-api service.
       # Master takes squash merges only, so HEAD^ is the state before this pull request. A push that rewrites
       # an applied migration can only reach production by rebuilding the database from the sample data.
@@ -74,6 +86,6 @@ jobs:
           fi
       - run: bun run deploy
         working-directory: apps/api
-      - run: bun run deploy
+      - run: bunx wrangler deploy
         working-directory: apps/web
       - run: bun scripts/smoke.ts "$SITE"

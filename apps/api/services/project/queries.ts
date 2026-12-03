@@ -5,7 +5,7 @@ import { db, queryInChunks, readBatch } from "../../db/client.js";
 import type { ProjectStatusCode } from "../../db/schema.js";
 import { byLocale } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
-import { memberFullName } from "../member/photo.js";
+import { memberFullName } from "../member/name.js";
 
 async function listProjectsLocalizedRows(locale: Locale, statusCode?: ProjectStatusCode, memberId?: number) {
   let query = db
