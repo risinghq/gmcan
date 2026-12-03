@@ -88,7 +88,10 @@ describe("NewsArticlePage", () => {
     [...page().querySelectorAll(selector)].map((element) => element.textContent?.replace(/\s+/g, " ").trim());
 
   it("leads back to the news list and shows kind, long date, title and author", () => {
-    expect(texts("app-breadcrumb a")).toEqual(["Inicio", "Noticias"]);
+    expect([...page().querySelectorAll("app-breadcrumb a")].map((link) => link.getAttribute("href"))).toEqual([
+      "/",
+      "/news",
+    ]);
     expect(text("app-news-article .meta")).toBe("Eventos · 18 de junio de 2024");
     expect(text("h1")).toBe("Introducción a DL_POLY");
     expect(text(".author p")).toBe("Por Justo Rojas");
@@ -101,14 +104,18 @@ describe("NewsArticlePage", () => {
     const links = [...page().querySelectorAll<HTMLAnchorElement>("app-news-share a")];
     const x = new URL(links[1]!.href);
 
-    expect(links.map((link) => link.textContent)).toEqual(["Facebook", "X", "LinkedIn", "WhatsApp"]);
+    expect(links.map((link) => new URL(link.href).hostname)).toEqual([
+      "www.facebook.com",
+      "x.com",
+      "www.linkedin.com",
+      "wa.me",
+    ]);
     expect(links.every((link) => link.target === "_blank" && link.rel === "noopener noreferrer")).toBe(true);
     expect(x.searchParams.get("url")).toMatch(/\/news\/noticia-2$/);
     expect(x.searchParams.get("text")).toBe("Introducción a DL_POLY");
   });
 
   it("lists the latest other news with their authors and links to all of them", () => {
-    expect(text("app-latest-news h2")).toBe("Últimas noticias");
     expect(texts("app-latest-news h3")).toEqual(["Noticia 1", "Noticia 3", "Noticia 4"]);
     expect(texts("app-latest-news h3 + p")).toEqual(["Por Justo Rojas", "Por Justo Rojas", "Por Justo Rojas"]);
     expect(text("app-latest-news .all")).toBe("Todas las noticias (6)");

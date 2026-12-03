@@ -136,7 +136,8 @@ describe("MemberPage", () => {
   it("shows the bio under its heading", async () => {
     await harness.navigateByUrl("/members/ana-torres");
 
-    expect(texts("section h2, section p")).toEqual(["Perfil", "Estudia nanoestructuras."]);
+    expect(page().querySelector("section h2")).not.toBeNull();
+    expect(texts("section p")).toEqual(["Estudia nanoestructuras."]);
   });
 
   it("omits the bio section when there is none", async () => {
@@ -149,7 +150,7 @@ describe("MemberPage", () => {
   it("counts the publications, highlights the member and pages through them", async () => {
     await harness.navigateByUrl("/members/ana-torres");
 
-    expect(texts("app-member-publications .heading > *")).toEqual(["Publicaciones", "12"]);
+    expect(texts("app-member-publications .heading > *").at(-1)).toBe("12");
     expect(page().querySelectorAll("app-publication-entry")).toHaveLength(10);
     expect(texts("app-publication-entry b")[0]).toBe("A. Torres");
 

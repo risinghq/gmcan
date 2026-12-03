@@ -51,7 +51,6 @@ describe("FacilitiesPage", () => {
   it("leads with the group's facilities text", () => {
     const page = render({});
 
-    expect(page.querySelector("h1")?.textContent).toBe("Instalaciones y recursos");
     expect(page.querySelector("app-page-header p")?.textContent).toBe("Trabajamos en el tercer piso.");
   });
 

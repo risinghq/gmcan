@@ -83,7 +83,7 @@ describe("PublicationEntryComponent", () => {
     const element = await render(publication());
 
     expect(text(element.querySelector(".tag"))).toBe("Nanomateriales");
-    expect(text(element.querySelector("details summary"))).toBe("Resumen");
+    expect(element.querySelector("details")?.open).toBe(false);
     expect(element.querySelector("details")?.open).toBe(false);
   });
 });

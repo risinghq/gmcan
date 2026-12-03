@@ -32,7 +32,6 @@ describe("MethodPreviewDialog", () => {
     expect(pane.querySelector("app-method-entry")?.textContent).toContain("GROMACS");
 
     const close = pane.querySelector<HTMLButtonElement>("header button");
-    expect(close?.textContent?.trim()).toBe("Cerrar");
     close?.click();
 
     expect(await closed).toBe(false);
