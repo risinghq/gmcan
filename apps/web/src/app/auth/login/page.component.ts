@@ -13,7 +13,6 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { AuthService } from "@app/shared/services/auth.service";
 import { EmailService } from "@app/shared/services/email.service";
 import { GroupService } from "@app/shared/services/group.service";
-import { SessionService } from "@app/shared/services/session.service";
 import { finalize, map } from "rxjs";
 
 import { AuthFrameComponent } from "../auth-frame.component";
@@ -35,7 +34,6 @@ export default class LoginPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
-  protected readonly language = inject(SessionService).language;
   protected readonly groupEmail = toSignal(
     inject(GroupService)
       .getGroup()
@@ -53,18 +51,18 @@ export default class LoginPage {
   protected readonly failed = signal(false);
 
   protected readonly heading = computed(() => {
-    const language = this.language();
     const view = this.view();
-    if (view === "signIn") return language.login;
-    if (view === "reset") return language.resetPassword;
-    return language.accessText.sent;
+    if (view === "signIn") return $localize`Acceso miembros`;
+    if (view === "reset") return $localize`Restablecer contraseña`;
+    return $localize`Revisa tu correo`;
   });
 
   protected readonly lead = computed(() => {
-    const text = this.language().accessText;
     const view = this.view();
-    if (view === "signIn") return text.lead;
-    if (view === "reset") return text.resetLead;
+    if (view === "signIn") return $localize`Para integrantes del grupo que administran el sitio.`;
+    if (view === "reset") {
+      return $localize`Escribe el correo con el que ingresas. Te enviaremos un enlace para crear una contraseña nueva.`;
+    }
     return undefined;
   });
 

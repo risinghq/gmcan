@@ -1,11 +1,11 @@
-@let label = text();
-<nav [attr.aria-label]="label.label">
+<nav i18n-aria-label aria-label="Paginación">
   @if (page() > 1) {
     <a
       [routerLink]="[]"
       [queryParams]="target(page() - 1)"
       queryParamsHandling="merge"
-      [attr.aria-label]="label.previous"
+      i18n-aria-label
+      aria-label="Página anterior"
     >
       <app-icon name="chevron-left" />
     </a>
@@ -17,7 +17,8 @@
         [queryParams]="target(slot.page)"
         queryParamsHandling="merge"
         [attr.aria-current]="slot.page === page() ? 'page' : null"
-        [attr.aria-label]="label.page + ' ' + slot.page"
+        i18n-aria-label
+        aria-label="Página {{ slot.page }}"
         >{{ slot.page }}</a
       >
     } @else {
@@ -25,7 +26,13 @@
     }
   }
   @if (page() < pages()) {
-    <a [routerLink]="[]" [queryParams]="target(page() + 1)" queryParamsHandling="merge" [attr.aria-label]="label.next">
+    <a
+      [routerLink]="[]"
+      [queryParams]="target(page() + 1)"
+      queryParamsHandling="merge"
+      i18n-aria-label
+      aria-label="Página siguiente"
+    >
       <app-icon name="chevron-right" />
     </a>
   }

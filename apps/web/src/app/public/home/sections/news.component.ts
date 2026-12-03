@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { SessionService } from "@app/shared/services/session.service";
 
 import type { HomeNewsItem } from "../types";
 import { HomeSectionComponent } from "./home-section.component";
@@ -10,9 +9,8 @@ import { HomeSectionComponent } from "./home-section.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HomeSectionComponent, RouterLink],
   template: `
-    @let text = labels();
-    <app-home-section [heading]="text.news" headingId="home-news">
-      <a sectionLinks class="action-link" routerLink="/news">{{ text.homePage.allNews }} ({{ total() }})</a>
+    <app-home-section i18n-heading heading="Noticias" headingId="home-news">
+      <a sectionLinks class="action-link" routerLink="/news" i18n>Todas las noticias ({{ total() }})</a>
       <ul>
         @for (item of items(); track item.slug) {
           <li>
@@ -22,7 +20,7 @@ import { HomeSectionComponent } from "./home-section.component";
             <h3>
               <a class="stretched-link" [routerLink]="['/news', item.slug]">{{ item.title }}</a>
             </h3>
-            <p class="author">{{ text.newsText.by }} {{ item.author }}</p>
+            <p class="author" i18n>Por {{ item.author }}</p>
           </li>
         }
       </ul>
@@ -82,10 +80,6 @@ import { HomeSectionComponent } from "./home-section.component";
   `,
 })
 export class HomeNewsComponent {
-  private readonly session = inject(SessionService);
-
   readonly items = input.required<HomeNewsItem[]>();
   readonly total = input.required<number>();
-
-  protected readonly labels = computed(() => this.session.language());
 }

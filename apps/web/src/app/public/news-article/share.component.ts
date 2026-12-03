@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
-import { SessionService } from "@app/shared/services/session.service";
+import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 
 interface ShareLink {
   name: string;
@@ -22,7 +21,7 @@ function shareLinks(url: string, title: string): ShareLink[] {
   selector: "app-news-share",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span id="news-share">{{ language().newsText.share }}</span>
+    <span id="news-share" i18n>Compartir</span>
     <ul aria-labelledby="news-share">
       @for (link of links(); track link.name) {
         <li>
@@ -76,6 +75,5 @@ export class NewsShareComponent {
   readonly url = input.required<string>();
   readonly title = input.required<string>();
 
-  protected readonly language = inject(SessionService).language;
   protected readonly links = computed(() => shareLinks(this.url(), this.title()));
 }

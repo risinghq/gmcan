@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { TopicGlyphComponent } from "@app/public/components/topic-glyph.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
-import { SessionService } from "@app/shared/services/session.service";
 import type { PublicMethod } from "@gmcan/contracts/public";
 
 @Component({
@@ -14,8 +13,6 @@ import type { PublicMethod } from "@gmcan/contracts/public";
   styleUrl: "./method-entry.component.scss",
 })
 export class MethodEntryComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly method = input.required<PublicMethod>();
 
   protected readonly lineNames = computed(() =>

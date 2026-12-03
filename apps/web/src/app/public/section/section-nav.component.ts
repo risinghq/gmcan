@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { SessionService } from "@app/shared/services/session.service";
 
 import { linkMatches, type SiteSection } from "../site-map";
 
@@ -9,8 +8,7 @@ import { linkMatches, type SiteSection } from "../site-map";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    @let text = language();
-    <nav [attr.aria-label]="text[section().label]">
+    <nav [attr.aria-label]="section().label">
       <ul>
         @for (link of section().links; track link.label) {
           @let current = linkMatches(link, path());
@@ -20,7 +18,7 @@ import { linkMatches, type SiteSection } from "../site-map";
               [fragment]="link.fragment"
               [class.current]="current"
               [attr.aria-current]="current ? 'page' : null"
-              >{{ text[link.label] }}</a
+              >{{ link.label }}</a
             >
           </li>
         }
@@ -87,6 +85,5 @@ export class SectionNavComponent {
   readonly section = input.required<SiteSection>();
   readonly path = input.required<string>();
 
-  protected readonly language = inject(SessionService).language;
   protected readonly linkMatches = linkMatches;
 }

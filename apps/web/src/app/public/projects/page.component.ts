@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { PageHeaderComponent } from "@app/public/components/page-header.component";
 import { type TabLink, TabLinksComponent } from "@app/shared/components/tab-links.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 import type { ProjectsData } from "./data";
 import { ProjectEntryComponent } from "./entry.component";
@@ -12,9 +11,8 @@ import { PROJECT_STATUSES, projectStatus } from "./status";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageHeaderComponent, ProjectEntryComponent, TabLinksComponent],
   template: `
-    @let text = language().projectText;
-    <app-page-header [heading]="language().projects" [lead]="projects().lead" />
-    <app-tab-links [label]="text.status" [tabs]="tabs()" />
+    <app-page-header i18n-heading heading="Proyectos" [lead]="projects().lead" />
+    <app-tab-links i18n-label label="Estado del proyecto" [tabs]="tabs()" />
     @if (shown().length) {
       <ul>
         @for (project of shown(); track project.id) {
@@ -22,7 +20,11 @@ import { PROJECT_STATUSES, projectStatus } from "./status";
         }
       </ul>
     } @else {
-      <p class="empty">{{ text.empty[current()] }}</p>
+      @if (current() === "active") {
+        <p class="empty" i18n>No hay proyectos en ejecución.</p>
+      } @else {
+        <p class="empty" i18n>Aún no hay proyectos concluidos.</p>
+      }
     }
   `,
   styles: `
@@ -54,8 +56,6 @@ import { PROJECT_STATUSES, projectStatus } from "./status";
   `,
 })
 export default class ProjectsPageComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly projects = input.required<ProjectsData>();
   readonly status = input<string>();
 
@@ -63,7 +63,7 @@ export default class ProjectsPageComponent {
   protected readonly shown = computed(() => this.projects().projects[this.current()]);
 
   protected readonly tabs = computed((): TabLink[] => {
-    const { tabs } = this.language().projectText;
+    const tabs = { active: $localize`En ejecución`, finished: $localize`Concluidos` };
     return PROJECT_STATUSES.map((status) => ({
       label: `${tabs[status]} (${this.projects().projects[status].length})`,
       queryParams: { status: status === "active" ? null : status },

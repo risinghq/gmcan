@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { PageHeaderComponent } from "@app/public/components/page-header.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 import type { ResearchViewModel } from "../types";
 import { MethodEntryComponent } from "./method-entry.component";
@@ -10,7 +9,12 @@ import { MethodEntryComponent } from "./method-entry.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MethodEntryComponent, PageHeaderComponent],
   template: `
-    <app-page-header [heading]="language().researchText.methodsTitle" [lead]="language().researchText.methodsLead" />
+    <app-page-header
+      i18n-heading
+      heading="Métodos de simulación"
+      i18n-lead
+      lead="De la escala atómica a la magnética. Para cada método: qué calcula, en qué líneas lo usamos y con qué programas."
+    />
     @for (method of research().methods; track method.id) {
       <app-method-entry [method]="method" />
     }
@@ -23,7 +27,5 @@ import { MethodEntryComponent } from "./method-entry.component";
   `,
 })
 export default class MethodsPageComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly research = input.required<ResearchViewModel>();
 }

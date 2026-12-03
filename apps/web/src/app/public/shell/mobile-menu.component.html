@@ -1,13 +1,13 @@
 <div class="head">
   <app-language-switch />
-  <button type="button" class="close" [attr.aria-label]="text().close" (click)="closed.emit()">
+  <button type="button" class="close" i18n-aria-label aria-label="Cerrar" (click)="closed.emit()">
     <app-icon name="x" />
   </button>
 </div>
 
-<app-search-box [placeholder]="text().searchMobile" [action]="text().searchMobile" (search)="search($event)" />
+<app-search-box i18n-placeholder placeholder="Buscar" i18n-action action="Buscar" (search)="search($event)" />
 
-<nav [attr.aria-label]="text().mainNav">
+<nav i18n-aria-label aria-label="Principal">
   <a
     class="item"
     routerLink="/"
@@ -16,11 +16,11 @@
     [routerLinkActiveOptions]="{ exact: true }"
     (click)="closed.emit()"
   >
-    {{ text().home }}
+    <ng-container i18n>Inicio</ng-container>
   </a>
   @for (item of nav; track item.label) {
     @if (isSection(item)) {
-      <h2 class="section">{{ text()[item.label] }}</h2>
+      <h2 class="section">{{ item.label }}</h2>
       @for (link of item.links; track link.label) {
         <a
           class="item sub-item"
@@ -31,7 +31,7 @@
           [routerLinkActiveOptions]="{ exact: !!link.exact || !!link.fragment }"
           (click)="closed.emit()"
         >
-          {{ text()[link.label] }}
+          {{ link.label }}
         </a>
       }
     } @else {
@@ -42,16 +42,16 @@
         ariaCurrentWhenActive="page"
         (click)="closed.emit()"
       >
-        {{ text()[item.label] }}
+        {{ item.label }}
       </a>
     }
   }
 </nav>
 
 <div class="actions">
-  <a class="button button-primary" [routerLink]="join.path" (click)="closed.emit()">{{ text().join }}</a>
+  <a class="button button-primary" [routerLink]="join.path" (click)="closed.emit()">{{ join.label }}</a>
   <a class="button" [routerLink]="login.path" (click)="closed.emit()">
     <app-icon name="user" />
-    {{ text().login }}
+    {{ login.label }}
   </a>
 </div>

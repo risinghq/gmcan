@@ -12,12 +12,12 @@
   </div>
 
   <section>
-    <h2>{{ text().address }}</h2>
+    <h2 i18n>Dirección</h2>
     <address>{{ group().address }}</address>
   </section>
 
   <section>
-    <h2>{{ text().contactUs }}</h2>
+    <h2 i18n>Contacto</h2>
     <ul>
       <li>
         <a [href]="'mailto:' + group().email">{{ group().email }}</a>
@@ -26,7 +26,7 @@
         <a [href]="phoneHref()">{{ group().phone }}</a>
       </li>
       <li>
-        <a [href]="directionsUrl" target="_blank" rel="noopener">{{ text().directions }} ↗</a>
+        <a [href]="directionsUrl" target="_blank" rel="noopener" i18n>Cómo llegar (Google Maps) ↗</a>
       </li>
     </ul>
   </section>

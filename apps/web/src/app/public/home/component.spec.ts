@@ -20,8 +20,9 @@ const topic = (id: number, name: string) => ({
 const home: HomeViewModel = {
   summary: "We simulate nanomaterials.",
   counters: [
-    { value: 24, label: "investigadores y estudiantes", link: "/members" },
-    { value: 2, label: "tesis sustentadas", link: "/publications", queryParams: { type: "thesis" } },
+    { kind: "members", value: 24, link: "/members" },
+    { kind: "theses", value: 2, link: "/publications", queryParams: { type: "thesis" } },
+    { kind: "talks", value: 1, link: "/publications", queryParams: { type: "conference_paper" } },
   ],
   researchLines: [topic(1, "Nanomagnetismo")],
   methods: [topic(2, "Monte Carlo")],
@@ -105,6 +106,7 @@ describe("HomeComponent", () => {
 
     expect(link(page, "2 tesis sustentadas")?.getAttribute("href")).toBe("/publications?type=thesis");
     expect(link(page, "24 investigadores y estudiantes")?.getAttribute("href")).toBe("/members");
+    expect(link(page, "1 ponencia en congreso")?.getAttribute("href")).toBe("/publications?type=conference_paper");
   });
 
   it("opens a publication at its DOI in a new tab and a project in the project list", async () => {

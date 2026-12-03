@@ -1,34 +1,27 @@
 import { type PublicationDisplay, publicationLink } from "@app/public/components/publication-display";
 import type { WorkCard } from "@app/public/components/work-card.component";
-import type { Language } from "@app/shared/models/languages";
 import { dateText } from "@app/shared/utils/date";
 import type { PublicProject, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
 
 const LISTED_PEOPLE = 5;
 
-type Labels = Pick<Language, "locale" | "homePage">;
-
-function peopleLine(names: string[], labels: Labels): string {
+function peopleLine(names: string[]): string {
   const listed = names.slice(0, LISTED_PEOPLE).join(", ");
   const hidden = names.length - LISTED_PEOPLE;
   if (hidden <= 0) return listed;
-  return `${listed} ${labels.homePage.moreAuthors.replace("{count}", String(hidden))}`;
+  return $localize`${listed}:people: y ${hidden}:count: más`;
 }
 
-export function projectCard(project: PublicProject, labels: Labels): WorkCard {
-  const text = labels.homePage;
-  const start = dateText(project.startDate, "MMMM y", labels.locale);
+export function projectCard(project: PublicProject, locale: string): WorkCard {
+  const start = dateText(project.startDate, "MMMM y", locale);
 
   return {
     key: `project-${project.id}`,
-    kind: text.ongoingProject,
-    date: `${text.since} ${start}`,
+    kind: $localize`Proyecto en curso`,
+    date: $localize`desde ${start}:start:`,
     title: project.title,
-    source: `${text.fundedBy} ${project.fundingSource}`,
-    people: peopleLine(
-      project.members.map((member) => member.name),
-      labels,
-    ),
+    source: $localize`Financiado por ${project.fundingSource}:source:`,
+    people: peopleLine(project.members.map((member) => member.name)),
     tag: project.researchLine,
     reference: project.code,
     link: { kind: "route", path: "/projects" },
@@ -37,20 +30,17 @@ export function projectCard(project: PublicProject, labels: Labels): WorkCard {
 
 export function publicationCard(
   publication: PublicationDisplay<PublicPublicationWithAuthors>,
-  labels: Labels,
+  locale: string,
 ): WorkCard {
   const url = publicationLink(publication);
 
   return {
     key: `publication-${publication.id}`,
     kind: publication.kindLabel,
-    date: dateText(publication.publishedAt, "MMMM y", labels.locale),
+    date: dateText(publication.publishedAt, "MMMM y", locale),
     title: publication.title,
     source: publication.venue,
-    people: peopleLine(
-      publication.authors.map((author) => author.name),
-      labels,
-    ),
+    people: peopleLine(publication.authors.map((author) => author.name)),
     tag: null,
     reference: publication.doi ? `doi:${publication.doi}` : null,
     link: url ? { kind: "external", url } : { kind: "route", path: "/publications" },

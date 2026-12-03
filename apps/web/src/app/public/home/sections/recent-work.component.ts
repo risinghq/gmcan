@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { type WorkCard, WorkCardComponent } from "@app/public/components/work-card.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 import { HomeSectionComponent } from "./home-section.component";
 
@@ -10,11 +9,10 @@ import { HomeSectionComponent } from "./home-section.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HomeSectionComponent, RouterLink, WorkCardComponent],
   template: `
-    @let text = labels();
-    <app-home-section [heading]="text.recentWork" headingId="home-recent-work">
-      <nav sectionLinks class="links" [attr.aria-label]="text.recentWork">
-        <a class="action-link" routerLink="/publications">{{ text.allPublications }} ({{ publicationTotal() }})</a>
-        <a class="action-link" routerLink="/projects">{{ text.allProjects }}</a>
+    <app-home-section i18n-heading heading="Publicaciones y proyectos recientes" headingId="home-recent-work">
+      <nav sectionLinks class="links" i18n-aria-label aria-label="Publicaciones y proyectos recientes">
+        <a class="action-link" routerLink="/publications" i18n>Todas las publicaciones ({{ publicationTotal() }})</a>
+        <a class="action-link" routerLink="/projects" i18n>Todos los proyectos</a>
       </nav>
       <ul class="card-grid">
         @for (card of cards(); track card.key) {
@@ -33,10 +31,6 @@ import { HomeSectionComponent } from "./home-section.component";
   `,
 })
 export class HomeRecentWorkComponent {
-  private readonly session = inject(SessionService);
-
   readonly cards = input.required<WorkCard[]>();
   readonly publicationTotal = input.required<number>();
-
-  protected readonly labels = computed(() => this.session.language().homePage);
 }

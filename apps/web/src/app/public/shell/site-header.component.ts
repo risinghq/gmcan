@@ -36,7 +36,6 @@ import { LanguageSwitchComponent } from "./language-switch.component";
   styleUrl: "./site-header.component.scss",
 })
 export class SiteHeaderComponent {
-  private readonly session = inject(SessionService);
   private readonly url = injectCurrentUrl();
   private readonly path = computed(() => pathOf(this.url()));
 
@@ -44,15 +43,16 @@ export class SiteHeaderComponent {
   readonly menuExpanded = input(false);
   readonly menuRequested = output<void>();
 
-  readonly text = this.session.language;
-  readonly otherLanguage = this.session.siteLanguage === "es" ? "en" : "es";
+  readonly otherLanguage = inject(SessionService).siteLanguage === "es" ? "en" : "es";
   readonly languageHrefs = injectLanguageHrefs();
   readonly nav = MAIN_NAV;
   readonly join = JOIN_LINK;
   readonly login = LOGIN_LINK;
   readonly isSection = isSection;
 
-  readonly affiliation = computed(() => [this.groupName(), this.text().faculty].filter(Boolean).join(" · "));
+  readonly affiliation = computed(() =>
+    [this.groupName(), $localize`Facultad de Ciencias Físicas, UNMSM`].filter(Boolean).join(" · "),
+  );
 
   sectionActive(section: SiteSection): boolean {
     return sectionMatches(section, this.path());

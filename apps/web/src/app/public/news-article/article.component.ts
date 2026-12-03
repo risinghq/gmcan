@@ -28,10 +28,10 @@ export type ArticleContent = Pick<
   styleUrl: "./article.component.scss",
 })
 export class NewsArticleComponent {
-  protected readonly language = inject(SessionService).language;
+  private readonly locale = inject(SessionService).siteLanguage;
 
   readonly news = input.required<ArticleContent>();
   readonly url = input<string | null>(null);
 
-  protected readonly date = computed(() => dateText(this.news().publishedAt, "longDate", this.language().locale));
+  protected readonly date = computed(() => dateText(this.news().publishedAt, "longDate", this.locale));
 }

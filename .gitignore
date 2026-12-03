@@ -11,3 +11,6 @@ node_modules/
 
 # Angular CLI cache
 /.angular
+
+# Source messages written by `bun run i18n`
+/apps/web/src/locale/messages.json

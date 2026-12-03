@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import type { FacilitiesData } from "@app/public/about/data";
 import { PageHeaderComponent } from "@app/public/components/page-header.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 import { EquipmentTableComponent } from "./equipment-table.component";
 import { ProgramListComponent } from "./program-list.component";
@@ -12,7 +11,7 @@ import { ProgramListComponent } from "./program-list.component";
   imports: [EquipmentTableComponent, PageHeaderComponent, ProgramListComponent],
   template: `
     @let data = facilities();
-    <app-page-header [heading]="language().resources" [lead]="data.group.facilities" />
+    <app-page-header i18n-heading heading="Instalaciones y recursos" [lead]="data.group.facilities" />
     @if (data.equipment.length > 0) {
       <app-equipment-table [equipment]="data.equipment" />
     }
@@ -27,7 +26,5 @@ import { ProgramListComponent } from "./program-list.component";
   `,
 })
 export default class FacilitiesPageComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly facilities = input.required<FacilitiesData>();
 }

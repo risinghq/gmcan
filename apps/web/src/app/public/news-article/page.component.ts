@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input } f
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
 import { GLOBAL } from "@app/shared/services/global";
 import { SeoService } from "@app/shared/services/seo.service";
-import { SessionService } from "@app/shared/services/session.service";
 
 import { NewsArticleComponent } from "./article.component";
 import type { NewsArticle } from "./data";
@@ -15,7 +14,7 @@ import { newsArticleData } from "./structured-data";
   imports: [BreadcrumbComponent, MoreNewsComponent, NewsArticleComponent],
   template: `
     @let article = news();
-    <app-breadcrumb [trail]="[{ label: language().news, link: '/news' }]" />
+    <app-breadcrumb [trail]="trail" />
     <app-news-article [news]="article.item" [url]="url()" />
     @if (article.more.length) {
       <app-more-news [items]="article.more" [total]="article.total" />
@@ -51,7 +50,7 @@ export default class NewsArticlePageComponent {
 
   readonly news = input.required<NewsArticle>();
 
-  protected readonly language = inject(SessionService).language;
+  protected readonly trail = [{ label: $localize`Noticias`, link: "/news" }];
   protected readonly url = computed(() => GLOBAL.app(`news/${this.news().item.slug}`));
 
   constructor() {

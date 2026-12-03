@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { SessionService } from "@app/shared/services/session.service";
 
 export interface Crumb {
   label: string;
@@ -12,7 +11,7 @@ export interface Crumb {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <nav [attr.aria-label]="language.breadcrumb">
+    <nav i18n-aria-label aria-label="Ruta de navegación">
       <ol>
         @for (crumb of crumbs(); track $index; let last = $last) {
           <li>
@@ -63,10 +62,8 @@ export interface Crumb {
 export class BreadcrumbComponent {
   readonly trail = input.required<readonly Crumb[]>();
 
-  protected readonly language = inject(SessionService).language();
-
   protected readonly crumbs = computed<readonly Crumb[]>(() => [
-    { label: this.language.home, link: "/" },
+    { label: $localize`Inicio`, link: "/" },
     ...this.trail(),
   ]);
 }

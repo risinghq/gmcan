@@ -26,9 +26,34 @@ vary: Accept-Language, Origin
 Services pick the matching `<table>_translation` rows for that locale, for
 example `news_translation` and `member_translation`.
 
-The web app sends `Accept-Language: en` or `es` on every public API request,
-following the language the visitor selected
+The web app sends `Accept-Language` on every public API request with the
+language of the build that serves the page, and `es` on admin requests
 ([`token.interceptor.ts`](../apps/web/src/app/token.interceptor.ts)).
+
+## Interface text
+
+The web app uses Angular's build-time i18n. Spanish is the source locale and is
+served at the root; English is built from the same code and served under `/en`
+(`i18n` in [`angular.json`](../apps/web/angular.json)). Each build inlines only
+its own strings, and its `LOCALE_ID` formats dates and numbers.
+
+Templates mark text with `i18n` (`i18n-<attribute>` for an attribute), code uses
+`` $localize`…` ``, and counts are ICU plural messages. A word with two senses
+carries a meaning, as in `i18n="computer|"`, so each sense gets its own
+translation.
+
+After changing interface text, extract the messages from `apps/web`:
+
+```sh
+bun run i18n
+```
+
+It writes `src/locale/messages.json`, which git ignores. Copy each new or
+changed id into
+[`src/locale/messages.en.json`](../apps/web/src/locale/messages.en.json) with
+its English text, and delete ids that no longer exist. Message ids come from the
+Spanish text, so editing a Spanish string gives it a new id. The build sets
+`i18nMissingTranslation` to `error`, so it fails until the English is written.
 
 ## Writing localized content
 
@@ -52,7 +77,7 @@ validation with a 400.
 ## Add a locale
 
 1. Add its code to `LOCALES`. Type checks then point at every place that lists
-   text per locale, such as the seed and the web app's languages.
+   text per locale, such as the seed.
 2. Put the code in the `locale` table. Every translation table references it, so
    a translation row for an unlisted locale is refused. Only `seedLocales` in
    [`db/seed/lookups.ts`](../apps/api/db/seed/lookups.ts) fills the table from
@@ -66,9 +91,11 @@ validation with a 400.
 
 3. Write translation rows for it. Admin writes now require them, and existing
    rows have none.
-4. The web app's languages and interface strings are in
-   [`shared/models/languages.ts`](../apps/web/src/app/shared/models/languages.ts);
-   add an entry there to let visitors choose it.
+4. Add the locale to `i18n.locales` in
+   [`angular.json`](../apps/web/angular.json) with its `subPath` and a
+   translation file written as in [Interface text](#interface-text). The path
+   prefix of each build is mapped in
+   [`shared/site-language.ts`](../apps/web/src/app/shared/site-language.ts).
 
 Lookup values such as news kinds and member types have their own translation
 tables, filled by the seed

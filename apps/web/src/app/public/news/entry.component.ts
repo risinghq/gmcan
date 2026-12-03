@@ -78,9 +78,9 @@ import type { PublicNewsListItem } from "@gmcan/contracts/public";
   `,
 })
 export class NewsEntryComponent {
-  private readonly language = inject(SessionService).language;
+  private readonly locale = inject(SessionService).siteLanguage;
 
   readonly news = input.required<PublicNewsListItem>();
 
-  protected readonly date = computed(() => dateText(this.news().publishedAt, "d MMM y", this.language().locale));
+  protected readonly date = computed(() => dateText(this.news().publishedAt, "d MMM y", this.locale));
 }

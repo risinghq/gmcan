@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
 import { BreadcrumbComponent, type Crumb } from "@app/public/components/breadcrumb.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 import { injectCurrentUrl, pathOf } from "../shell/current-url";
 import { linkMatches, sectionOf } from "../site-map";
@@ -56,7 +55,6 @@ import { SectionNavComponent } from "./section-nav.component";
   `,
 })
 export default class SectionLayoutComponent {
-  private readonly language = inject(SessionService).language;
   private readonly url = injectCurrentUrl();
 
   protected readonly path = computed(() => pathOf(this.url()));
@@ -65,8 +63,7 @@ export default class SectionLayoutComponent {
   protected readonly trail = computed<Crumb[]>(() => {
     const section = this.section();
     if (!section) return [];
-    const text = this.language();
     const page = section.links.find((link) => linkMatches(link, this.path()));
-    return [{ label: text[section.label] }, ...(page ? [{ label: text[page.label] }] : [])];
+    return [{ label: section.label }, ...(page ? [{ label: page.label }] : [])];
   });
 }

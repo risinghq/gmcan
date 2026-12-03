@@ -1,15 +1,14 @@
-@let text = language().facilitiesText;
-<h2 id="equipment-title">{{ text.equipment }}</h2>
-<p class="count">{{ equipment().length }} {{ text.machineCount }}</p>
+<h2 id="equipment-title" i18n>Equipos de cómputo</h2>
+<p class="count" i18n>{{ equipment().length }} estaciones de trabajo y servidores.</p>
 <div class="frame" role="region" aria-labelledby="equipment-title" tabindex="0">
   <table>
     <thead>
       <tr>
-        <th scope="col">{{ text.machine }}</th>
-        <th scope="col">{{ text.cpu }}</th>
-        <th scope="col">{{ text.ram }}</th>
-        <th scope="col">{{ text.gpu }}</th>
-        <th scope="col">{{ text.storage }}</th>
+        <th scope="col" i18n="computer|">Equipo</th>
+        <th scope="col" i18n>Procesador (núcleos / hilos)</th>
+        <th scope="col">RAM</th>
+        <th scope="col">GPU</th>
+        <th scope="col" i18n>Almacenamiento</th>
       </tr>
     </thead>
     <tbody>

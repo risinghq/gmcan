@@ -2,37 +2,25 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from "@an
 import { Router } from "@angular/router";
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
 import { type TabLink, TabLinksComponent } from "@app/shared/components/tab-links.component";
-import { SessionService } from "@app/shared/services/session.service";
 import type { GlobalSearchResults } from "@gmcan/contracts/public";
 
 import { SearchHitComponent } from "./hit.component";
 import { SearchHits } from "./hits";
-import { SEARCH_GROUPS, searchGroup } from "./query";
+import { SEARCH_GROUPS, type SearchGroup, searchGroup } from "./query";
 import { SearchFormComponent } from "./search-form.component";
+
+const GROUP_LABEL: Record<SearchGroup, string> = {
+  publications: $localize`Publicaciones`,
+  projects: $localize`Proyectos`,
+  members: $localize`Miembros`,
+  news: $localize`Noticias`,
+};
 
 @Component({
   selector: "app-search-page",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BreadcrumbComponent, SearchFormComponent, SearchHitComponent, TabLinksComponent],
-  template: `
-    @let text = language().searchText;
-    <app-breadcrumb [trail]="[{ label: text.title }]" />
-    <h1>{{ text.title }}</h1>
-    <app-search-form [query]="query()" (search)="open($event)" />
-    @if (query()) {
-      <p role="status">
-        {{ status() }} <b>«{{ query() }}»</b>
-      </p>
-    }
-    @if (hits().length) {
-      <app-tab-links [label]="text.groups" [tabs]="tabs()" />
-      <ol>
-        @for (hit of shown(); track hit.key) {
-          <li><app-search-hit [hit]="hit" [query]="query()" /></li>
-        }
-      </ol>
-    }
-  `,
+  templateUrl: "./page.component.html",
   styles: `
     :host {
       display: block;
@@ -96,7 +84,7 @@ export default class SearchPageComponent {
   readonly q = input<string>();
   readonly type = input<string>();
 
-  protected readonly language = inject(SessionService).language;
+  protected readonly trail = [{ label: $localize`Búsqueda` }];
   protected readonly query = computed(() => this.q()?.trim() ?? "");
   protected readonly hits = computed(() => this.searchHits.build(this.search()));
 
@@ -115,26 +103,17 @@ export default class SearchPageComponent {
     return group ? this.hits().filter((hit) => hit.group === group) : this.hits();
   });
 
-  protected readonly status = computed(() => {
-    const count = this.hits().length;
-    const { locale, searchText } = this.language();
-    if (!count) return searchText.none;
-    const found = new Intl.PluralRules(locale).select(count) === "one" ? searchText.found.one : searchText.found.other;
-    return `${count} ${found}`;
-  });
-
   protected readonly tabs = computed<TabLink[]>(() => {
-    const text = this.language();
     const group = this.group();
     const all: TabLink = {
-      label: `${text.searchText.all} (${this.hits().length})`,
+      label: `${$localize`:all search results:Todo`} (${this.hits().length})`,
       queryParams: { type: null },
       current: !group,
     };
     const groups = this.counts()
       .filter((entry) => entry.count)
       .map((entry) => ({
-        label: `${text[entry.group]} (${entry.count})`,
+        label: `${GROUP_LABEL[entry.group]} (${entry.count})`,
         queryParams: { type: entry.group },
         current: entry.group === group,
       }));

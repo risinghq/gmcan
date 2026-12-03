@@ -1,8 +1,7 @@
 import { NgTemplateOutlet } from "@angular/common";
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { PublicationAuthorsComponent } from "@app/public/components/publication-authors.component";
 import { type PublicationDisplay, publicationLink } from "@app/public/components/publication-display";
-import { SessionService } from "@app/shared/services/session.service";
 import type { PublicationAuthor, PublicPublication } from "@gmcan/contracts/public";
 
 export type ListedPublication = PublicationDisplay<
@@ -17,9 +16,6 @@ export type ListedPublication = PublicationDisplay<
   styleUrl: "./publication-entry.component.scss",
 })
 export class PublicationEntryComponent {
-  private readonly language = inject(SessionService).language;
-  protected readonly text = computed(() => this.language().publicationsText);
-
   readonly publication = input.required<ListedPublication>();
   readonly level = input<2 | 3>(2);
   readonly withKind = input(false, { transform: booleanAttribute });

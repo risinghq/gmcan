@@ -5,7 +5,6 @@ import { PageHeaderComponent } from "@app/public/components/page-header.componen
 import { PaginationComponent } from "@app/public/components/pagination.component";
 import { PublicationEntryComponent } from "@app/public/components/publication-entry.component";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { SessionService } from "@app/shared/services/session.service";
 
 import type { PublicationsData } from "./data";
 import { PublicationFiltersComponent } from "./filters.component";
@@ -29,7 +28,7 @@ import { readQuery, selectPublications } from "./query";
 export default class PublicationsPageComponent {
   private readonly router = inject(Router);
   private readonly lookup = inject(LookupService);
-  protected readonly language = inject(SessionService).language;
+  protected readonly trail = [{ label: $localize`Publicaciones` }];
 
   readonly publications = input.required<PublicationsData>();
   readonly type = input<string>();

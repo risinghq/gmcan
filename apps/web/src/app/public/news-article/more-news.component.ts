@@ -12,12 +12,12 @@ import type { PublicNewsListItem } from "@gmcan/contracts/public";
   styleUrl: "./more-news.component.scss",
 })
 export class MoreNewsComponent {
-  protected readonly language = inject(SessionService).language;
+  private readonly locale = inject(SessionService).siteLanguage;
 
   readonly items = input.required<PublicNewsListItem[]>();
   readonly total = input.required<number>();
 
   protected date(value: string): string {
-    return dateText(value, "d MMM y", this.language().locale);
+    return dateText(value, "d MMM y", this.locale);
   }
 }

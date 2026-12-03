@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, OnInit, output, signal } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
-import { SessionService } from "@app/shared/services/session.service";
-
-import { fieldProblem } from "../field-problem";
+import { fieldProblem } from "@app/shared/field-problem";
 
 @Component({
   selector: "app-reset-form",
@@ -20,7 +18,6 @@ export class ResetFormComponent implements OnInit {
   readonly requestLink = output<string>();
   readonly back = output<string>();
 
-  protected readonly language = inject(SessionService).language;
   protected readonly form = inject(FormBuilder).nonNullable.group({
     email: ["", [Validators.required, Validators.email]],
   });

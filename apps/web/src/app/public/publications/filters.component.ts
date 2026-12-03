@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 import { OLDER } from "./query";
 
@@ -18,8 +17,6 @@ export interface LineOption {
   styleUrl: "./filters.component.scss",
 })
 export class PublicationFiltersComponent {
-  private readonly language = inject(SessionService).language;
-  protected readonly text = computed(() => this.language().publicationsText);
   protected readonly older = OLDER;
 
   readonly q = input.required<string>();

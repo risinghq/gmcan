@@ -37,17 +37,17 @@
     @if (pub.doi) {
       <a class="doi" [href]="'https://doi.org/' + pub.doi" target="_blank" rel="noopener">doi:{{ pub.doi }}</a>
     } @else if (pub.url) {
-      <a [href]="pub.url" target="_blank" rel="noopener">{{ text().record }}</a>
+      <a [href]="pub.url" target="_blank" rel="noopener" i18n>Repositorio</a>
     }
     @if (pdf(); as pdf) {
-      <a [href]="pdf" target="_blank" rel="noopener">{{ text().pdf }}</a>
+      <a [href]="pdf" target="_blank" rel="noopener">PDF</a>
     }
   </div>
 }
 
 @if (pub.abstract) {
   <details>
-    <summary>{{ text().abstract }}</summary>
+    <summary i18n>Resumen</summary>
     <p>{{ pub.abstract }}</p>
   </details>
 }

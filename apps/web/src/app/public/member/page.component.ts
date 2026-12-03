@@ -3,7 +3,6 @@ import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component
 import { pageNumber } from "@app/public/paginate";
 import { GLOBAL } from "@app/shared/services/global";
 import { SeoService } from "@app/shared/services/seo.service";
-import { SessionService } from "@app/shared/services/session.service";
 import { personName } from "@app/shared/utils/person-name";
 
 import type { MemberProfile } from "./data";
@@ -16,11 +15,11 @@ import { MemberPublicationsComponent } from "./publications.component";
   imports: [BreadcrumbComponent, MemberHeaderComponent, MemberPublicationsComponent],
   template: `
     @let shown = profile();
-    <app-breadcrumb [trail]="[{ label: language().members, link: '/members' }, { label: shown.name }]" />
+    <app-breadcrumb [trail]="[{ label: membersLabel, link: '/members' }, { label: shown.name }]" />
     <app-member-header [profile]="shown" />
     @if (shown.member.bio) {
       <section>
-        <h2>{{ language().profileText.profile }}</h2>
+        <h2 i18n>Perfil</h2>
         <p>{{ shown.member.bio }}</p>
       </section>
     }
@@ -75,7 +74,7 @@ import { MemberPublicationsComponent } from "./publications.component";
 })
 export default class MemberPageComponent {
   private readonly seo = inject(SeoService);
-  protected readonly language = inject(SessionService).language;
+  protected readonly membersLabel = $localize`Miembros`;
 
   readonly profile = input.required<MemberProfile>();
   readonly page = input<string>();

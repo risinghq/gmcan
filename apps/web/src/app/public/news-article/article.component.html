@@ -7,8 +7,8 @@
 @if (item.authorName) {
   <div class="author">
     <app-avatar [src]="item.authorPhotoUrl" [name]="item.authorName" loading="eager" />
-    <p>
-      {{ language().newsText.by }}
+    <p i18n>
+      Por
       @if (item.authorSlug) {
         <a [routerLink]="['/members', item.authorSlug]">{{ item.authorName }}</a>
       } @else {

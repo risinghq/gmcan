@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
 import { PaginationComponent } from "@app/public/components/pagination.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 import type { NewsListing } from "./data";
 import { NewsEntryComponent } from "./entry.component";
@@ -13,8 +12,8 @@ import { NewsKindChipsComponent } from "./kind-chips.component";
   imports: [BreadcrumbComponent, NewsEntryComponent, NewsKindChipsComponent, PaginationComponent],
   template: `
     @let listing = news();
-    <app-breadcrumb [trail]="[{ label: language().news }]" />
-    <h1>{{ language().news }}</h1>
+    <app-breadcrumb [trail]="trail" />
+    <h1 i18n>Noticias</h1>
     <app-news-kind-chips [active]="listing.kind" [counts]="listing.counts" />
     @if (listing.items.length) {
       <ol>
@@ -26,7 +25,7 @@ import { NewsKindChipsComponent } from "./kind-chips.component";
         <app-pagination [page]="listing.page" [pages]="listing.pages" />
       }
     } @else {
-      <p class="empty">{{ language().newsListText.empty }}</p>
+      <p class="empty" i18n>No hay noticias en esta categoría.</p>
     }
   `,
   styles: `
@@ -77,7 +76,7 @@ import { NewsKindChipsComponent } from "./kind-chips.component";
   `,
 })
 export default class NewsPageComponent {
-  protected readonly language = inject(SessionService).language;
+  protected readonly trail = [{ label: $localize`Noticias` }];
 
   readonly news = input.required<NewsListing>();
 }

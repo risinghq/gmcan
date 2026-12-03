@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject, output } from "@angular/cor
 import { Router, RouterLink, RouterLinkActive } from "@angular/router";
 import { SearchBoxComponent } from "@app/public/components/search-box.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 import { isSection, JOIN_LINK, LOGIN_LINK, MAIN_NAV } from "../site-map";
 import { LanguageSwitchComponent } from "./language-switch.component";
@@ -19,7 +18,6 @@ export class MobileMenuComponent {
 
   readonly closed = output<void>();
 
-  readonly text = inject(SessionService).language;
   readonly nav = MAIN_NAV;
   readonly join = JOIN_LINK;
   readonly login = LOGIN_LINK;

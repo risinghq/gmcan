@@ -32,8 +32,3 @@ export function toContactRequest(form: ApplicationForm): ContactRequest {
     message: value.message.trim(),
   };
 }
-
-export function errorKind(errors: ValidationErrors | null): "required" | "invalidEmail" | null {
-  if (!errors) return null;
-  return errors["required"] ? "required" : "invalidEmail";
-}

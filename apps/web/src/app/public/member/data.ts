@@ -40,7 +40,7 @@ export class MemberProfileDataService {
     const profile = await firstValueFrom(this.memberService.getMemberProfile(slug));
     const { member } = profile;
     const type = this.lookup.memberTypes().find((memberType) => memberType.code === member.memberTypeCode);
-    const display = publicationDisplay(this.lookup, this.session.language().locale);
+    const display = publicationDisplay(this.lookup, this.session.siteLanguage);
     const newest = profile.publications.toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
     return {

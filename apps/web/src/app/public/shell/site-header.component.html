@@ -5,22 +5,22 @@
     <span class="divider"></span>
     <a class="member-link" [routerLink]="login.path">
       <app-icon name="user" />
-      {{ text().login }}
+      {{ login.label }}
     </a>
   </div>
 </div>
 
 <div class="bar">
-  <a class="home-link" routerLink="/" [attr.aria-label]="text().homeLink">
+  <a class="home-link" routerLink="/" i18n-aria-label aria-label="GMCAN, página de inicio">
     <app-logo-mark />
     <span class="wordmark">GMCAN</span>
   </a>
 
-  <nav class="main-nav" [attr.aria-label]="text().mainNav">
+  <nav class="main-nav" i18n-aria-label aria-label="Principal">
     @for (item of nav; track item.label) {
       @if (isSection(item)) {
         <button type="button" class="nav-item" [class.active]="sectionActive(item)" [matMenuTriggerFor]="sectionMenu">
-          {{ text()[item.label] }}
+          {{ item.label }}
           <app-icon name="chevron-down" />
         </button>
         <mat-menu #sectionMenu="matMenu" class="section-menu">
@@ -32,43 +32,45 @@
               [class.active]="linkActive(link)"
               [attr.aria-current]="linkActive(link) ? 'page' : null"
             >
-              {{ text()[link.label] }}
+              {{ link.label }}
             </a>
           }
         </mat-menu>
       } @else {
         <a class="nav-item" [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
-          {{ text()[item.label] }}
+          {{ item.label }}
         </a>
       }
     }
   </nav>
 
-  <a class="icon-link desktop-only" routerLink="/search" [attr.aria-label]="text().searchSite">
+  <a class="icon-link desktop-only" routerLink="/search" i18n-aria-label aria-label="Buscar en el sitio">
     <app-icon name="search" />
   </a>
-  <a class="button button-primary desktop-only" [routerLink]="join.path">{{ text().join }}</a>
+  <a class="button button-primary desktop-only" [routerLink]="join.path">{{ join.label }}</a>
 
   <a
     class="icon-link mobile-only"
     [href]="languageHrefs()[otherLanguage]"
     [attr.hreflang]="otherLanguage"
     [attr.lang]="otherLanguage"
-    [attr.aria-label]="text().otherLanguage"
+    i18n-aria-label
+    aria-label="English version"
   >
     {{ otherLanguage.toUpperCase() }}
   </a>
-  <a class="icon-link mobile-only" [routerLink]="login.path" [attr.aria-label]="text().login">
+  <a class="icon-link mobile-only" [routerLink]="login.path" [attr.aria-label]="login.label">
     <app-icon name="user" />
   </a>
   <button
     type="button"
     class="menu-button mobile-only"
-    [attr.aria-label]="text().openMenu"
+    i18n-aria-label
+    aria-label="Abrir menú"
     [attr.aria-expanded]="menuExpanded()"
     (click)="menuRequested.emit()"
   >
     <app-icon name="menu" />
-    {{ text().menu }}
+    <ng-container i18n>Menú</ng-container>
   </button>
 </div>

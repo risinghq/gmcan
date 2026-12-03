@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { EmailService } from "@app/shared/services/email.service";
-import { SessionService } from "@app/shared/services/session.service";
 import { finalize } from "rxjs";
 
 import { AuthFrameComponent } from "../auth-frame.component";
@@ -19,22 +18,15 @@ export default class ChangePasswordPage implements OnInit {
   private readonly emails = inject(EmailService);
   private readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get("token");
 
-  protected readonly language = inject(SessionService).language;
   protected readonly state = signal<State>("verifying");
   protected readonly pending = signal(false);
   protected readonly failed = signal(false);
 
   protected readonly heading = computed(() => {
-    const language = this.language();
     const state = this.state();
-    if (state === "saved") return language.accessText.saved;
-    if (state === "incompleteLink" || state === "expiredLink") return language.accessText.badLink;
-    return language.resetPassword;
-  });
-
-  protected readonly linkProblem = computed(() => {
-    const text = this.language().accessText;
-    return this.state() === "incompleteLink" ? text.incompleteLink : text.expiredLink;
+    if (state === "saved") return $localize`Contraseña guardada`;
+    if (state === "incompleteLink" || state === "expiredLink") return $localize`El enlace no es válido`;
+    return $localize`Restablecer contraseña`;
   });
 
   ngOnInit(): void {
