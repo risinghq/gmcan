@@ -1,6 +1,6 @@
 import { AdminAuthApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../lib/bind.js";
+import { routes } from "../../http/bind.js";
 import { unauthorized } from "../../lib/errors/app-error.js";
 import { verifyPassword } from "../../lib/password.js";
 import { endSession, startSession } from "../../middleware/session.js";

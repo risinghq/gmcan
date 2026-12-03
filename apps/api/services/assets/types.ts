@@ -12,6 +12,6 @@ export type AssetLinks = {
   download: string;
 };
 
-export type LiveAsset = { key: string; downloadName: string };
+export type OpenAsset = { object: R2ObjectBody; downloadName: string };
 
 export type AssetDeleteRequest = AssetTarget & { actorId: number | null };

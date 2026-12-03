@@ -1,8 +1,8 @@
 import { AdminPublicationsApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../lib/bind.js";
+import { routes } from "../../http/bind.js";
+import { OK } from "../../http/respond.js";
 import { found } from "../../lib/errors/app-error.js";
-import { OK } from "../../lib/respond.js";
 import { createPublication, deletePublication, updatePublication } from "../../services/publication/commands.js";
 import { getAdminPublication, listAdminPublications } from "../../services/publication/queries.js";
 

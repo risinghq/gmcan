@@ -1,7 +1,7 @@
 import { AdminAssetsApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../lib/bind.js";
-import { OK } from "../../lib/respond.js";
+import { routes } from "../../http/bind.js";
+import { OK } from "../../http/respond.js";
 import { deleteCurrentAsset, putAsset } from "../../services/assets/service.js";
 
 export default routes(AdminAssetsApi, {

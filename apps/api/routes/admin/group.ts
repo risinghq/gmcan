@@ -1,8 +1,8 @@
 import { AdminEquipmentApi, AdminGroupApi, AdminSoftwareApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../lib/bind.js";
+import { routes } from "../../http/bind.js";
+import { OK } from "../../http/respond.js";
 import { found, notFound } from "../../lib/errors/app-error.js";
-import { OK } from "../../lib/respond.js";
 import {
   createEquipment,
   createSoftware,

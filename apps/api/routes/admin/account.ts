@@ -1,8 +1,8 @@
 import { AdminAccountApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../lib/bind.js";
+import { routes } from "../../http/bind.js";
+import { OK } from "../../http/respond.js";
 import { found } from "../../lib/errors/app-error.js";
-import { OK } from "../../lib/respond.js";
 import { getAccountView } from "../../services/account/queries.js";
 import { putAsset } from "../../services/assets/service.js";
 import { updateMemberProfile, updatePassword } from "../../services/member/commands.js";

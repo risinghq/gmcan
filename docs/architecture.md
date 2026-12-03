@@ -69,7 +69,9 @@ to bottom:
 | Routes     | [`routes/`](../apps/api/routes)         | One handler per endpoint of a contracts table                    |
 | Services   | [`services/`](../apps/api/services)     | Reads and writes: an aggregate's `queries.ts` and `commands.ts`  |
 | Database   | [`db/`](../apps/api/db)                 | Kysely client on D1, schema types, seed, shared column lists     |
-| Library    | [`lib/`](../apps/api/lib)               | Pure helpers: binding, validation, slugs, HTML, mail, uploads    |
+| HTTP       | [`http/`](../apps/api/http)             | Binding, validation, responses through contracts, file responses |
+| Storage    | [`storage/`](../apps/api/storage)       | The R2 bucket                                                    |
+| Library    | [`lib/`](../apps/api/lib)               | Pure helpers: errors, slugs, HTML, passwords, content types      |
 
 The layers are strict: a route calls services, and a service calls `db/`. A
 route never imports `db/`. The `no-restricted-imports` override for
@@ -81,7 +83,8 @@ Each service owns every query of its aggregate in its own folder, such as
 them calls the owning service, as search calls `newsSearchFilter` from the news
 service. A file at the top of `services/` is a read that spans aggregates (the
 home page, search, sitemap, dashboard counts, content version) or a helper that
-several aggregates share (slugs, application mail). `lib/` imports no `db/`.
+several aggregates share (slugs, mail). `lib/` imports nothing outside itself,
+no `hono` and no bucket; the `apps/api/lib/**` override fails the lint on it.
 
 ### Route tree
 
@@ -98,7 +101,7 @@ request, then mounts three trees:
 ([`middleware/auth-exempt.ts`](../apps/api/middleware/auth-exempt.ts)).
 
 A route file binds handlers to one resource of the endpoint tables with
-`routes(Resource, handlers)` from [`lib/bind.ts`](../apps/api/lib/bind.ts).
+`routes(Resource, handlers)` from [`http/bind.ts`](../apps/api/http/bind.ts).
 `routes()` adds the permission guard and input validation each endpoint declares
 and writes the result through its response schema. `mount()` puts each resource
 at its base path. Endpoints are listed in [API](api.md).
@@ -135,8 +138,8 @@ may move them is in [state](state.md#sessions-and-reset-tokens).
 Files are stored in an R2 bucket. The database holds one `asset` row per file,
 and each record that shows a file has a `<slot>AssetId` column that points at
 its current row. [`services/assets/`](../apps/api/services/assets) owns the
-rules, and [`lib/upload.ts`](../apps/api/lib/upload.ts) owns the bucket. See
-[assets](assets.md).
+rules and file kinds, and [`storage/bucket.ts`](../apps/api/storage/bucket.ts)
+owns the bucket. See [assets](assets.md).
 
 ### Locale
 

@@ -1,8 +1,8 @@
 import { AdminProjectsApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../lib/bind.js";
+import { routes } from "../../http/bind.js";
+import { OK } from "../../http/respond.js";
 import { found } from "../../lib/errors/app-error.js";
-import { OK } from "../../lib/respond.js";
 import { createProject, deleteProject, updateProject } from "../../services/project/commands.js";
 import { getAdminProject, listAdminProjects } from "../../services/project/queries.js";
 

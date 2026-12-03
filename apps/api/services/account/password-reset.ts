@@ -5,7 +5,7 @@ import { sql } from "kysely";
 import { getFrontendUrl } from "../../config.js";
 import { atomic, db } from "../../db/client.js";
 import { escapeHtml } from "../../lib/html.js";
-import type { Mail } from "../../lib/mail.js";
+import type { Mail } from "../../services/mail.js";
 import { passwordChangeQueries } from "../member/commands.js";
 import { getMemberByEmail } from "../member/queries.js";
 

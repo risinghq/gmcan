@@ -1,15 +1,15 @@
 import { EmailApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../../lib/bind.js";
+import { routes } from "../../../http/bind.js";
+import { OK } from "../../../http/respond.js";
 import { invalidRequest } from "../../../lib/errors/app-error.js";
-import { institutionalAddress, type Mailer, resendMailer } from "../../../lib/mail.js";
-import { OK } from "../../../lib/respond.js";
 import {
   findMemberByResetToken,
   resetPasswordWithToken,
   sendPasswordReset,
 } from "../../../services/account/password-reset.js";
 import { applicationMail } from "../../../services/application-mail.js";
+import { institutionalAddress, type Mailer, resendMailer } from "../../../services/mail.js";
 
 export function emailRoutes(mailer: Mailer = resendMailer) {
   return routes(EmailApi, {

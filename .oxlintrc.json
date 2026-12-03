@@ -31,6 +31,22 @@
       }
     },
     {
+      "files": ["apps/api/lib/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**", "hono", "hono/*", "cloudflare:workers"],
+                "message": "lib/ holds pure helpers. Move code with I/O or HTTP to storage/, http/ or a service."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["apps/api/services/**"],
       "rules": {
         "no-restricted-imports": [

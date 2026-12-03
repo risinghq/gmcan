@@ -1,8 +1,8 @@
 import { AdminMethodsApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../lib/bind.js";
+import { routes } from "../../http/bind.js";
+import { OK } from "../../http/respond.js";
 import { found } from "../../lib/errors/app-error.js";
-import { OK } from "../../lib/respond.js";
 import { createMethod, deleteMethod, updateMethod } from "../../services/research/commands.js";
 import { getMethod, listMethods, toAdminMethodViews } from "../../services/research/queries.js";
 

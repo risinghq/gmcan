@@ -6,9 +6,10 @@ bunx wrangler secret put RESEND_API_KEY
 ```
 
 The API sends the contact form and password reset links through
-[Resend](https://resend.com) ([`lib/mail.ts`](../apps/api/lib/mail.ts)). It
-needs `RESEND_API_KEY` and `EMAIL_FROM`. The contact form also needs
-`INSTITUTIONAL_EMAIL` ([configuration](configuration.md#variables)).
+[Resend](https://resend.com)
+([`services/mail.ts`](../apps/api/services/mail.ts)). It needs `RESEND_API_KEY`
+and `EMAIL_FROM`. The contact form also needs `INSTITUTIONAL_EMAIL`
+([configuration](configuration.md#variables)).
 
 When one is missing, `POST /api/email/contact` and
 `POST /api/email/password-reset/request` answer 503 and change nothing:

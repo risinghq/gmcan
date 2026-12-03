@@ -1,8 +1,8 @@
 import { AdminJournalsApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../lib/bind.js";
+import { routes } from "../../http/bind.js";
+import { OK } from "../../http/respond.js";
 import { found } from "../../lib/errors/app-error.js";
-import { OK } from "../../lib/respond.js";
 import { createJournal, deleteJournal, updateJournal } from "../../services/journal/commands.js";
 import { getJournal, listJournals } from "../../services/journal/queries.js";
 

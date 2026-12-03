@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { app } from "../app.js";
 import { atomic, db } from "../db/client.js";
 import { hashPassword, verifyPassword } from "../lib/password.js";
-import { putObject } from "../lib/upload.js";
 import { createNews } from "../services/news/commands.js";
+import { putObject } from "../storage/bucket.js";
 import { seedMember } from "./factories.js";
 
 async function newsCount() {

@@ -4,8 +4,10 @@ import path from "node:path";
 
 import type { AssetTarget } from "@gmcan/contracts/admin";
 
-import { assetExists, putObject, sha256Buffer } from "../../lib/upload.js";
+import { contentTypeOf } from "../../lib/mime.js";
+import { sha256 } from "../../services/assets/files.js";
 import { setSlotAsset } from "../../services/assets/repo.js";
+import { hasObject, putObject } from "../../storage/bucket.js";
 import { db } from "../client.js";
 import { seedData } from "./data.js";
 import { memberIdsByEmail } from "./members.js";
@@ -68,26 +70,17 @@ function resolveSeedPath(source: string): string {
   return candidate;
 }
 
-function guessMimeByExt(ext: string): string {
-  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
-  if (ext === "png") return "image/png";
-  if (ext === "webp") return "image/webp";
-  if (ext === "svg") return "image/svg+xml";
-  if (ext === "pdf") return "application/pdf";
-  return "application/octet-stream";
-}
-
 export async function seedAssets() {
   const now = new Date().toISOString();
   for (const slot of await seedSlots()) {
     const filePath = resolveSeedPath(slot.source);
     const buffer = fs.readFileSync(filePath);
     const ext = path.extname(filePath).slice(1).toLowerCase();
-    const sha256 = sha256Buffer(buffer);
-    const storageKey = `${sha256}.${ext}`;
-    const mimeDetected = guessMimeByExt(ext);
+    const hash = sha256(buffer);
+    const storageKey = `${hash}.${ext}`;
+    const mimeDetected = contentTypeOf(filePath);
 
-    if (!(await assetExists(storageKey))) await putObject(storageKey, buffer);
+    if (!(await hasObject(storageKey))) await putObject(storageKey, buffer);
 
     await db
       .insertInto("asset")
@@ -97,7 +90,7 @@ export async function seedAssets() {
         ext,
         fileName: path.basename(filePath),
         sizeBytes: buffer.byteLength,
-        sha256,
+        sha256: hash,
         createdAt: now,
         deletedAt: null,
       })
@@ -107,7 +100,7 @@ export async function seedAssets() {
           ext,
           fileName: path.basename(filePath),
           sizeBytes: buffer.byteLength,
-          sha256,
+          sha256: hash,
           deletedAt: null,
         }),
       )

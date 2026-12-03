@@ -22,9 +22,9 @@ A repeat read skips the hop to the API Worker and every query behind it.
 | Visible to client | `X-Cache: HIT`, `STALE` or `MISS` on a response that was shareable or came from the cache. Other API responses carry no `X-Cache` header.                                           |
 
 Inline public files answer `public, max-age=31536000, immutable`
-([`lib/upload.ts`](../apps/api/lib/upload.ts)). The edge still holds their copy
-for 60 seconds only, but a browser that already loaded a file keeps it for a
-year, so deleting a file does not remove it from that browser.
+([`http/file-response.ts`](../apps/api/http/file-response.ts)). The edge still
+holds their copy for 60 seconds only, but a browser that already loaded a file
+keeps it for a year, so deleting a file does not remove it from that browser.
 
 ## Entry states
 

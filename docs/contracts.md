@@ -10,11 +10,11 @@ admin form in `apps/web`. Each section names the test that enforces it.
 Each endpoint is one entry in the tables of
 [`packages/contracts/src/api`](../packages/contracts/src/api): its method, path,
 permission, and the schemas of its params, query, body and response. `routes()`
-in [`lib/bind.ts`](../apps/api/lib/bind.ts) binds a handler to each entry. It
-validates the input with [`lib/validate.ts`](../apps/api/lib/validate.ts), and
+in [`http/bind.ts`](../apps/api/http/bind.ts) binds a handler to each entry. It
+validates the input with [`http/validate.ts`](../apps/api/http/validate.ts), and
 input that fails answers 400 `invalid_request` ([API errors](api.md#errors)). It
 writes the handler's result through `respond()` in
-[`lib/respond.ts`](../apps/api/lib/respond.ts), which parses it with the
+[`http/respond.ts`](../apps/api/http/respond.ts), which parses it with the
 response schema, strips undeclared keys, and turns a body that breaks its
 contract into a 500. [`respond.test.ts`](../apps/api/test/respond.test.ts) fails
 when a route calls `c.json()` directly.

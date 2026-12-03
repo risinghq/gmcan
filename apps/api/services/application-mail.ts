@@ -1,7 +1,7 @@
 import type { ApplicantProfile, ContactRequest } from "@gmcan/contracts/public";
 
 import { escapeHtml } from "../lib/html.js";
-import type { Mail } from "../lib/mail.js";
+import type { Mail } from "../services/mail.js";
 
 const PROFILE_NAMES: Record<ApplicantProfile, string> = {
   student: "Estudiante o tesista",

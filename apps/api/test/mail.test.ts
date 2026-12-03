@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { sendResend } from "../lib/mail.js";
+import { sendResend } from "../services/mail.js";
 
 const config = { apiKey: "re_test_key", from: "onboarding@resend.dev" };
 const mail = { to: ["owner@example.test"], subject: "Hola", html: "<p>Hola</p>" };

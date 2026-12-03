@@ -1,6 +1,6 @@
 import { PublicSearchApi } from "@gmcan/contracts/api";
 
-import { routes } from "../../../lib/bind.js";
+import { routes } from "../../../http/bind.js";
 import { globalSearch } from "../../../services/search.js";
 
 export default routes(PublicSearchApi, {
