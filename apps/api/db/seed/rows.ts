@@ -1,7 +1,7 @@
-import type { LocaleCode } from "../schema.js";
+import { LOCALES, type Locale } from "@gmcan/contracts/locale";
 
 export const today = new Date().toISOString().split("T")[0];
 
-export function localeRows<T, R>(byLocale: Record<LocaleCode, T>, row: (locale: LocaleCode, value: T) => R): R[] {
-  return Object.entries(byLocale).map(([locale, value]) => row(locale, value));
+export function localeRows<T, R>(byLocale: Record<Locale, T>, row: (locale: Locale, value: T) => R): R[] {
+  return LOCALES.map((locale) => row(locale, byLocale[locale]));
 }

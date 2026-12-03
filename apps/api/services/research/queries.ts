@@ -1,12 +1,16 @@
 import type { AdminMethod, AdminResearchLine } from "@gmcan/contracts/admin";
 import type { Locale } from "@gmcan/contracts/locale";
 import type { PublicGroupTopic } from "@gmcan/contracts/public";
+import type { Selectable } from "kysely";
 
 import { db, queryInChunks } from "../../db/client.js";
-import type { MethodRow, ResearchLineRow } from "../../db/schema.js";
+import type { MethodTable, ResearchLineTable } from "../../db/schema.js";
 import { byLocale } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
 import { parseThesisTopics } from "./thesis-topics.js";
+
+type ResearchLineRow = Selectable<ResearchLineTable>;
+type MethodRow = Selectable<MethodTable>;
 
 function topic({ photoAssetId, ...row }: Omit<PublicGroupTopic, "asset"> & { photoAssetId: number | null }) {
   return { ...row, asset: assetUrl(photoAssetId) } satisfies PublicGroupTopic;
