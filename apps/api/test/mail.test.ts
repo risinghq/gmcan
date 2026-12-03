@@ -27,11 +27,11 @@ describe("sendResend", () => {
     expect(JSON.parse(String(call?.init.body))).toEqual({ from: "onboarding@resend.dev", ...mail });
   });
 
-  test("a rejected message becomes a 502 that does not echo the key", async () => {
+  test("a rejected message becomes an upstream failure that does not echo the key", async () => {
     const { send } = recordingFetch(new Response('{"message":"not allowed"}', { status: 403 }));
-    const failure = await sendResend(config, mail, send).catch((error: unknown) => error as Error & { status: number });
+    const failure = await sendResend(config, mail, send).catch((error: unknown) => error as Error & { code: string });
 
-    expect(failure).toMatchObject({ message: "Email could not be sent", status: 502 });
+    expect(failure).toMatchObject({ message: "Email could not be sent", code: "upstream_failure" });
     expect(String(failure)).not.toContain("re_test_key");
   });
 });

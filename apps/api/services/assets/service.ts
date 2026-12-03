@@ -1,7 +1,7 @@
 import type { Compilable } from "kysely";
 
 import { atomic, db, lastInsertId } from "../../db/client.js";
-import { badRequest, notFound } from "../../lib/errors/app-error.js";
+import { invalidRequest, notFound } from "../../lib/errors/app-error.js";
 import { extensionOf, normalizeAssetKey, saveUploadedFile, sha256Buffer } from "../../lib/upload.js";
 import { getSlotAssetId, requireSlot, setSlotAsset } from "./repo.js";
 import type { AssetDeleteRequest, AssetWriteRequest } from "./types.js";
@@ -23,7 +23,7 @@ export async function putAsset(input: AssetWriteRequest): Promise<void> {
 
   const buffer = new Uint8Array(await input.file.arrayBuffer());
   const storageKey = await saveUploadedFile(input.file, { kind, bytes: buffer });
-  if (!storageKey) throw badRequest("Invalid file type");
+  if (!storageKey) throw invalidRequest("Invalid file type");
 
   const queries: Compilable[] = [
     db.insertInto("asset").values({
@@ -72,6 +72,6 @@ export async function liveAssetKey(assetId: number): Promise<string> {
   if (!row) throw notFound("File not found");
 
   const key = normalizeAssetKey(row.storageKey);
-  if (!key) throw badRequest("Invalid asset key");
+  if (!key) throw invalidRequest("Invalid asset key");
   return key;
 }

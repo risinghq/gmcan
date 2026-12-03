@@ -5,6 +5,7 @@ export const APP_ERROR_CODES = [
   "not_found",
   "conflict",
   "upstream_failure",
+  "unavailable",
   "invariant_violation",
   "internal_error",
 ] as const;

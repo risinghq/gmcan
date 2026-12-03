@@ -122,7 +122,7 @@ describe("public email", () => {
     );
   });
 
-  test("unconfigured email is upstream_failure 503", async () => {
+  test("unconfigured email is unavailable 503", async () => {
     const res = await send("POST", "/api/email/contact", {
       profile: "researcher",
       name: "Ana",
@@ -132,7 +132,7 @@ describe("public email", () => {
       researchLine: null,
       message: "Quiero colaborar",
     });
-    await expectError(res, 503, "upstream_failure");
+    await expectError(res, 503, "unavailable");
   });
 });
 

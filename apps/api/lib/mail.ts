@@ -10,10 +10,10 @@ export interface Mail {
 }
 
 function notConfigured(): never {
-  throw new AppError("upstream_failure", "Email is not configured", 503);
+  throw new AppError("unavailable", "Email is not configured");
 }
 
-/** Throws a 503 AppError unless email can be sent, so callers can refuse before changing any state. */
+/** Throws an unavailable AppError unless email can be sent, so callers can refuse before changing any state. */
 export function assertMailConfigured(): void {
   if (!env.EMAIL_FROM || !env.RESEND_API_KEY) notConfigured();
 }
@@ -36,7 +36,7 @@ export async function sendResend(
   });
   if (!response.ok) {
     console.error(`Resend rejected the message: ${response.status} ${await response.text()}`);
-    throw new AppError("upstream_failure", "Email could not be sent", 502);
+    throw new AppError("upstream_failure", "Email could not be sent");
   }
 }
 
