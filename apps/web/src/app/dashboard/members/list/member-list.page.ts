@@ -1,6 +1,6 @@
+import { Dialog } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { MatDialog } from "@angular/material/dialog";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
@@ -9,7 +9,7 @@ import { StatusChipComponent } from "@app/dashboard/components/status-chip.compo
 import { ListTable } from "@app/dashboard/lists/list-table";
 import { SortHeaderComponent } from "@app/dashboard/lists/sort-header.component";
 import { urlPage } from "@app/dashboard/lists/url-page";
-import { PublishabilityDialogComponent } from "@app/dashboard/members/publishability/dialog.component";
+import { openPublishability } from "@app/dashboard/members/publishability/dialog.component";
 import { publishabilityStatus } from "@app/dashboard/members/publishability/utils";
 import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
 import { type TabLink, TabLinksComponent } from "@app/shared/components/tab-links.component";
@@ -41,7 +41,7 @@ const EMPTY_LABELS: Record<MemberStatus, string> = { active: "activos", former: 
 })
 export default class MemberListPage {
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(Dialog);
 
   readonly status = input<string>();
 
@@ -83,12 +83,9 @@ export default class MemberListPage {
 
   protected openPublishability(row: AdminMemberListItem, event: Event): void {
     event.stopPropagation();
-    this.dialog.open(PublishabilityDialogComponent, {
-      width: "560px",
-      data: {
-        memberName: `${row.firstName} ${row.lastName}`.trim(),
-        publishability: row.publishability,
-      },
+    openPublishability(this.dialog, {
+      memberName: `${row.firstName} ${row.lastName}`.trim(),
+      publishability: row.publishability,
     });
   }
 

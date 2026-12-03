@@ -8,7 +8,7 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
   imports: [IconComponent],
   template: `
     <form role="search" (submit)="submit($event)">
-      <label class="field">
+      <label class="query">
         <app-icon name="search" />
         <input
           #field
@@ -35,7 +35,7 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
       gap: 16px;
     }
 
-    .field {
+    .query {
       display: flex;
       flex: 1;
       align-items: center;

@@ -1,9 +1,10 @@
+import { Dialog } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, DestroyRef, type OnInit, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
-import { MatDialog } from "@angular/material/dialog";
 import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
+import { openPreview } from "@app/dashboard/components/preview/preview-frame.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
@@ -45,7 +46,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = METHOD_LIST;
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(Dialog);
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
@@ -96,7 +97,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
       lines: [],
       software: this.software().filter((program) => selected.has(program.id)),
     };
-    this.dialog.open(MethodPreviewDialog, { width: "920px", maxWidth: "92vw", autoFocus: "dialog", data: method });
+    openPreview(this.dialog, MethodPreviewDialog, method);
   }
 
   save(): Promise<void> {

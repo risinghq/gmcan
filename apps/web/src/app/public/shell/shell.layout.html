@@ -1,14 +1,6 @@
-<mat-sidenav-container>
-  <mat-sidenav #drawer mode="over" position="end" fixedInViewport>
-    <app-mobile-menu (closed)="drawer.close()" />
-  </mat-sidenav>
-
-  <mat-sidenav-content>
-    <a class="skip-link" href="#content"><ng-container i18n>Ir al contenido</ng-container></a>
-    <app-site-header [groupName]="group().fullName" [menuExpanded]="drawer.opened" (menuRequested)="drawer.open()" />
-    <main id="content" tabindex="-1">
-      <router-outlet />
-    </main>
-    <app-site-footer [group]="group()" />
-  </mat-sidenav-content>
-</mat-sidenav-container>
+<a class="skip-link" href="#content"><ng-container i18n>Ir al contenido</ng-container></a>
+<app-site-header [groupName]="group().fullName" [menuExpanded]="menuOpen()" (menuRequested)="openMenu()" />
+<main id="content" tabindex="-1">
+  <router-outlet />
+</main>
+<app-site-footer [group]="group()" />

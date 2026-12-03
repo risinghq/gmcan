@@ -1,5 +1,5 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from "@angular/cdk/menu";
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from "@angular/core";
-import { MatMenu, MatMenuItem, MatMenuTrigger } from "@angular/material/menu";
 import { RouterLink, RouterLinkActive } from "@angular/router";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { LogoMarkComponent } from "@app/shared/components/logo-mark.component";
@@ -25,9 +25,9 @@ import { LanguageSwitchComponent } from "./language-switch.component";
   imports: [
     RouterLink,
     RouterLinkActive,
-    MatMenu,
-    MatMenuItem,
-    MatMenuTrigger,
+    CdkMenu,
+    CdkMenuItem,
+    CdkMenuTrigger,
     IconComponent,
     LogoMarkComponent,
     LanguageSwitchComponent,

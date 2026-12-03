@@ -1,7 +1,7 @@
+import { Dialog } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, type OnInit, computed, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule, Validators } from "@angular/forms";
-import { MatDialog } from "@angular/material/dialog";
 import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
@@ -36,7 +36,7 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
 
   private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(Dialog);
   private readonly lookup = inject(LookupService);
 
   readonly locales = LOCALES;

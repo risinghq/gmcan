@@ -1,3 +1,4 @@
+import { Dialog } from "@angular/cdk/dialog";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,8 +11,8 @@ import {
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
-import { MatDialog } from "@angular/material/dialog";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
+import { openPreview } from "@app/dashboard/components/preview/preview-frame.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
@@ -48,7 +49,7 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
 
   private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(Dialog);
   private readonly lookup = inject(LookupService);
 
   readonly locales = LOCALES;
@@ -97,7 +98,7 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
       kindName: this.kinds().find((kind) => kind.code === value.newsKindCode)?.name ?? "",
       asset: file ? this.imageUrl : (this.item()?.asset ?? null),
     });
-    this.dialog.open(NewsPreviewDialog, { width: "920px", maxWidth: "92vw", autoFocus: "dialog", data });
+    openPreview(this.dialog, NewsPreviewDialog, data);
   }
 
   async publish(): Promise<void> {

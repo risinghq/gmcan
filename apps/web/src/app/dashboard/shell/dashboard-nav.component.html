@@ -1,0 +1,26 @@
+<a class="home-link" [routerLink]="home" aria-label="GMCAN, inicio del administrador" (click)="followed()">
+  <app-logo-mark />
+  <span class="wordmark">GMCAN</span>
+</a>
+<nav class="sections" aria-label="Administrador">
+  @for (section of sections(); track $index) {
+    <div class="section">
+      @if (section.title) {
+        <h2 class="section-title">{{ section.title }}</h2>
+      }
+      @for (link of section.links; track link.path) {
+        <a
+          class="nav-link"
+          [routerLink]="link.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="activeMatch(link.path)"
+          (click)="followed()"
+        >
+          <app-icon [name]="link.icon" />
+          {{ link.label }}
+        </a>
+      }
+    </div>
+  }
+</nav>

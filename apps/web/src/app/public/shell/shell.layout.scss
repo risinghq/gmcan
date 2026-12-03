@@ -1,17 +1,8 @@
-mat-sidenav-container {
-  overflow: visible;
-  background-color: #ffffff;
-}
-
-mat-sidenav {
-  width: min(360px, 88vw);
-}
-
-mat-sidenav-content {
+:host {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  overflow: visible;
+  background-color: #ffffff;
 }
 
 main {

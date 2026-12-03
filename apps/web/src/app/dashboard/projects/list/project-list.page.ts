@@ -24,7 +24,6 @@ const EMPTY_LABELS: Record<ProjectStatus, string> = { active: "en ejecución", f
 @Component({
   selector: "app-project-list",
   templateUrl: "./project-list.page.html",
-  styleUrl: "./project-list.page.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ListToolbarComponent,

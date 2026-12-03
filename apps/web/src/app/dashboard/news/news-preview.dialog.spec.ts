@@ -1,6 +1,8 @@
+import { Dialog } from "@angular/cdk/dialog";
+import { ApplicationRef } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { MAT_DIALOG_DATA } from "@angular/material/dialog";
 import { provideRouter } from "@angular/router";
+import { openPreview } from "@app/dashboard/components/preview/preview-frame.component";
 import type { ArticleContent } from "@app/public/news-article/article.component";
 import { describe, expect, it } from "vitest";
 
@@ -18,20 +20,18 @@ const PREVIEW: ArticleContent = {
   authorPhotoUrl: null,
 };
 
+const squash = (node: Element | null) => node?.textContent?.replace(/\s+/g, " ").trim();
+
 describe("NewsPreviewDialog", () => {
   it("shows the draft as the public article, without share links", async () => {
-    TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: MAT_DIALOG_DATA, useValue: PREVIEW }],
-    });
-    const fixture = TestBed.createComponent(NewsPreviewDialog);
-    await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    openPreview(TestBed.inject(Dialog), NewsPreviewDialog, PREVIEW);
+    await TestBed.inject(ApplicationRef).whenStable();
+    const pane = document.querySelector("[role=dialog]") as HTMLElement;
 
-    expect(element.querySelector("h1")?.textContent).toBe("Integración de Dinámica Molecular");
-    expect(element.querySelector(".meta")?.textContent?.replace(/\s+/g, " ").trim()).toBe(
-      "Eventos · 11 de junio de 2024",
-    );
-    expect(element.querySelector(".author p")?.textContent?.replace(/\s+/g, " ").trim()).toBe("Por Justo Rojas");
-    expect(element.querySelector("app-news-share")).toBeNull();
+    expect(pane.querySelector("h1")?.textContent).toBe("Integración de Dinámica Molecular");
+    expect(squash(pane.querySelector(".meta"))).toBe("Eventos · 11 de junio de 2024");
+    expect(squash(pane.querySelector(".author p"))).toBe("Por Justo Rojas");
+    expect(pane.querySelector("app-news-share")).toBeNull();
   });
 });

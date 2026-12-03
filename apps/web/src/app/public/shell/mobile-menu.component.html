@@ -1,6 +1,6 @@
 <div class="head">
   <app-language-switch />
-  <button type="button" class="close" i18n-aria-label aria-label="Cerrar" (click)="closed.emit()">
+  <button type="button" class="close" i18n-aria-label aria-label="Cerrar" (click)="close()">
     <app-icon name="x" />
   </button>
 </div>
@@ -14,7 +14,7 @@
     routerLinkActive="active"
     ariaCurrentWhenActive="page"
     [routerLinkActiveOptions]="{ exact: true }"
-    (click)="closed.emit()"
+    (click)="close()"
   >
     <ng-container i18n>Inicio</ng-container>
   </a>
@@ -29,19 +29,13 @@
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
           [routerLinkActiveOptions]="{ exact: !!link.exact || !!link.fragment }"
-          (click)="closed.emit()"
+          (click)="close()"
         >
           {{ link.label }}
         </a>
       }
     } @else {
-      <a
-        class="item"
-        [routerLink]="item.path"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        (click)="closed.emit()"
-      >
+      <a class="item" [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="close()">
         {{ item.label }}
       </a>
     }
@@ -49,8 +43,8 @@
 </nav>
 
 <div class="actions">
-  <a class="button button-primary" [routerLink]="join.path" (click)="closed.emit()">{{ join.label }}</a>
-  <a class="button" [routerLink]="login.path" (click)="closed.emit()">
+  <a class="button button-primary" [routerLink]="join.path" (click)="close()">{{ join.label }}</a>
+  <a class="button" [routerLink]="login.path" (click)="close()">
     <app-icon name="user" />
     {{ login.label }}
   </a>
