@@ -4,6 +4,9 @@ import { Database, type SQLQueryBindings } from "bun:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+/** R2's page size for `list`. */
+const R2_LIST_LIMIT = 1000;
+
 /** D1's limit on bound parameters per statement. SQLite allows far more, so the fake enforces it. */
 const D1_MAX_PARAMETERS = 100;
 
@@ -69,12 +72,14 @@ export function applyMigrations(sqlite: Database, dir: string): void {
 interface Stored {
   bytes: Uint8Array<ArrayBuffer>;
   httpMetadata?: R2HTTPMetadata;
+  uploaded: Date;
 }
 
 function objectOf(key: string, stored: Stored) {
   return {
     key,
     size: stored.bytes.byteLength,
+    uploaded: stored.uploaded,
     httpMetadata: stored.httpMetadata,
     get body() {
       return new Blob([stored.bytes]).stream();
@@ -89,7 +94,27 @@ export function memoryBucket(): R2Bucket {
   return {
     put: async (key: string, value: ArrayBuffer | Uint8Array, options?: R2PutOptions) => {
       const bytes = new Uint8Array(value).slice();
-      objects.set(key, { bytes, httpMetadata: options?.httpMetadata as R2HTTPMetadata | undefined });
+      objects.set(key, {
+        bytes,
+        httpMetadata: options?.httpMetadata as R2HTTPMetadata | undefined,
+        uploaded: new Date(),
+      });
+    },
+    list: async (options?: R2ListOptions) => {
+      // The cursor is the last key listed, so deleting listed keys does not shift the next page, as on R2.
+      const after = options?.cursor ?? "";
+      const keys = [...objects.keys()].filter((key) => key > after).toSorted();
+      const page = keys.slice(0, options?.limit ?? R2_LIST_LIMIT);
+      const truncated = page.length < keys.length;
+      return {
+        objects: page.map((key) => objectOf(key, objects.get(key)!)),
+        truncated,
+        cursor: truncated ? page.at(-1) : undefined,
+        delimitedPrefixes: [],
+      };
+    },
+    delete: async (keys: string | string[]) => {
+      for (const key of [keys].flat()) objects.delete(key);
     },
     get: async (key: string) => {
       const stored = objects.get(key);
