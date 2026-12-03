@@ -18,7 +18,9 @@ $ curl -b cookies.txt http://localhost:3000/admin/dashboard/summary
 
 A successful login creates a row in the `session` table and sets the `sid`
 cookie: `HttpOnly`, `SameSite=Strict`, `Secure` when `NODE_ENV` is `production`.
-The logic is in [`middleware/session.ts`](../apps/api/middleware/session.ts).
+The cookie is in [`middleware/session.ts`](../apps/api/middleware/session.ts);
+the session rows are in
+[`services/session.ts`](../apps/api/services/session.ts).
 
 | Limit        | Value                                                    |
 | ------------ | -------------------------------------------------------- |

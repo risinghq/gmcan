@@ -1,5 +1,4 @@
 import { AdminMembersApi } from "@gmcan/contracts/api";
-import { getCookie } from "hono/cookie";
 
 import { routes } from "../../lib/bind.js";
 import { found, notFound } from "../../lib/errors/app-error.js";
@@ -33,7 +32,7 @@ export default routes(AdminMembersApi, {
   setPassword: async (c, { params, body }) => {
     if (!(await memberExists(params.id))) throw notFound();
     // An administrator changing their own password keeps the session that did it.
-    const keep = params.id === c.get("memberId") ? getCookie(c, "sid") : undefined;
+    const keep = params.id === c.get("memberId") ? c.get("sessionId") : undefined;
     await updatePassword(params.id, body.password, keep);
     return OK;
   },

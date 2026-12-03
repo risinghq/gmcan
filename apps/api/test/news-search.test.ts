@@ -4,10 +4,10 @@ import type { Locale } from "@gmcan/contracts/locale";
 import { sql } from "kysely";
 
 import { db } from "../db/client.js";
-import { sweepExpiredSessions } from "../middleware/session.js";
 import { createNews, deleteNews, updateNews } from "../services/news/commands.js";
 import { listAdminNews, listPublicNews } from "../services/news/queries.js";
 import { globalSearch } from "../services/search.js";
+import { sweepExpiredSessions } from "../services/session.js";
 import { seedMember } from "./factories.js";
 
 type NewsInput = Parameters<typeof createNews>[0];

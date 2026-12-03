@@ -1,6 +1,6 @@
 import { app } from "./app.js";
-import { sweepExpiredSessions } from "./middleware/session.js";
 import { sweepExpiredResets } from "./services/account/password-reset.js";
+import { sweepExpiredSessions } from "./services/session.js";
 
 export default {
   fetch: app.fetch,
