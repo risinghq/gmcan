@@ -1,4 +1,3 @@
-@let text = language().researchText;
 @let entry = line();
 <article [attr.aria-labelledby]="'line-' + entry.id">
   <header>
@@ -16,7 +15,7 @@
   <dl class="facts">
     @if (entry.methods.length) {
       <div>
-        <dt>{{ text.methods }}</dt>
+        <dt i18n>Métodos</dt>
         <dd class="chips">
           @for (method of entry.methods; track method.id) {
             <a class="chip" routerLink="/about/methods" [fragment]="'method-' + method.id">{{ method.name }}</a>
@@ -26,14 +25,14 @@
     }
     @if (entry.systems) {
       <div>
-        <dt>{{ text.systems }}</dt>
+        <dt i18n>Sistemas estudiados</dt>
         <dd>{{ entry.systems }}</dd>
       </div>
     }
   </dl>
 
   @if (entry.publications.length) {
-    <h3>{{ text.publications }}</h3>
+    <h3 i18n>Publicaciones de esta línea</h3>
     <ul class="publications">
       @for (publication of entry.publications; track publication.id) {
         <li>
@@ -46,7 +45,7 @@
 
   @for (project of entry.ongoingProjects; track project.code) {
     <p class="project">
-      {{ text.ongoingProject }}:
+      <ng-container i18n>Proyecto en curso</ng-container>:
       <a routerLink="/projects">{{ project.title }} ({{ project.code }})</a>
     </p>
   }

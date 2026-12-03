@@ -4,7 +4,7 @@
   </mat-sidenav>
 
   <mat-sidenav-content>
-    <a class="skip-link" href="#content">{{ text().skipToContent }}</a>
+    <a class="skip-link" href="#content"><ng-container i18n>Ir al contenido</ng-container></a>
     <app-site-header [groupName]="group().fullName" [menuExpanded]="drawer.opened" (menuRequested)="drawer.open()" />
     <main id="content" tabindex="-1">
       <router-outlet />

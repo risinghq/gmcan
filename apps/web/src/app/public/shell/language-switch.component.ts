@@ -1,16 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { SessionService } from "@app/shared/services/session.service";
-import type { SiteLanguage } from "@app/shared/site-language";
+import { LOCALES } from "@gmcan/contracts/locale";
 
 import { injectLanguageHrefs } from "./language-hrefs";
-
-const OPTIONS: readonly SiteLanguage[] = ["es", "en"];
 
 @Component({
   selector: "app-language-switch",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div role="group" [attr.aria-label]="text().languageNav">
+    <div role="group" i18n-aria-label aria-label="Idioma">
       @for (option of options; track option) {
         <a
           [href]="hrefs()[option]"
@@ -59,10 +57,7 @@ const OPTIONS: readonly SiteLanguage[] = ["es", "en"];
   `,
 })
 export class LanguageSwitchComponent {
-  private readonly session = inject(SessionService);
-
-  readonly text = this.session.language;
-  readonly current = this.session.siteLanguage;
+  readonly current = inject(SessionService).siteLanguage;
   readonly hrefs = injectLanguageHrefs();
-  readonly options = OPTIONS;
+  readonly options = LOCALES;
 }

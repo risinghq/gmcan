@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from "@angular/core";
-import { SessionService } from "@app/shared/services/session.service";
+import { ChangeDetectionStrategy, Component, computed, input, signal } from "@angular/core";
 
 /** Wraps a password input and toggles it between hidden and plain text. Bind the input's type to `type()`. */
 @Component({
@@ -8,7 +7,11 @@ import { SessionService } from "@app/shared/services/session.service";
   template: `
     <ng-content />
     <button type="button" [attr.aria-controls]="controls()" (click)="shown.set(!shown())">
-      {{ shown() ? text().hide : text().show }}
+      @if (shown()) {
+        <ng-container i18n>Ocultar</ng-container>
+      } @else {
+        <ng-container i18n>Mostrar</ng-container>
+      }
     </button>
   `,
   styles: `
@@ -48,8 +51,6 @@ import { SessionService } from "@app/shared/services/session.service";
 export class PasswordRevealComponent {
   readonly controls = input.required<string>();
 
-  private readonly language = inject(SessionService).language;
-  protected readonly text = computed(() => this.language().accessText);
   protected readonly shown = signal(false);
   readonly type = computed(() => (this.shown() ? "text" : "password"));
 }

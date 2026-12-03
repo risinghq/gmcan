@@ -1,13 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
-import { SessionService } from "@app/shared/services/session.service";
+import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import type { AboutService } from "@gmcan/contracts/public";
 
 @Component({
   selector: "app-service-list",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @let text = language().aboutText;
-    <h2>{{ text.services }}</h2>
+    <h2 i18n>Servicios</h2>
     <p class="lead">{{ lead() }}</p>
     <ul>
       @for (service of services(); track $index) {
@@ -17,7 +15,7 @@ import type { AboutService } from "@gmcan/contracts/public";
         </li>
       }
     </ul>
-    <a class="button button-outline" [href]="mailto()">{{ text.askService }}</a>
+    <a class="button button-outline" [href]="mailto()" i18n>Consultar por un servicio</a>
   `,
   styles: `
     :host {
@@ -84,13 +82,11 @@ import type { AboutService } from "@gmcan/contracts/public";
   `,
 })
 export class ServiceListComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly lead = input.required<string>();
   readonly services = input.required<AboutService[]>();
   readonly email = input.required<string>();
 
   protected readonly mailto = computed(
-    () => `mailto:${this.email()}?subject=${encodeURIComponent(this.language().aboutText.serviceSubject)}`,
+    () => `mailto:${this.email()}?subject=${encodeURIComponent($localize`Consulta sobre servicios`)}`,
   );
 }

@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { PageHeaderComponent } from "@app/public/components/page-header.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 import type { ResearchViewModel } from "../types";
 import { LineEntryComponent } from "./line-entry.component";
@@ -10,7 +9,12 @@ import { LineEntryComponent } from "./line-entry.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LineEntryComponent, PageHeaderComponent],
   template: `
-    <app-page-header [heading]="language().linesInvestigation" [lead]="language().researchText.linesLead" />
+    <app-page-header
+      i18n-heading
+      heading="Líneas de investigación"
+      i18n-lead
+      lead="Líneas unidas por la simulación computacional. Cada una indica los métodos que usa y su producción publicada."
+    />
     @for (line of research().lines; track line.id) {
       <app-line-entry [line]="line" />
     }
@@ -23,7 +27,5 @@ import { LineEntryComponent } from "./line-entry.component";
   `,
 })
 export default class ResearchLinesPageComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly research = input.required<ResearchViewModel>();
 }

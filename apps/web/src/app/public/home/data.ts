@@ -24,23 +24,23 @@ export class HomeDataService {
       firstValueFrom(this.groupService.getGroup()),
       firstValueFrom(this.api.call(PublicHomeApi.endpoints.get)),
     ]);
-    const language = this.session.language();
-    const display = publicationDisplay(this.lookup, language.locale);
+    const locale = this.session.siteLanguage;
+    const display = publicationDisplay(this.lookup, locale);
     const publicationTotal = Object.values(home.publicationCounts).reduce((sum, count) => sum + count, 0);
 
     return {
       summary: group.summary,
-      counters: homeCounters(home, language),
+      counters: homeCounters(home),
       researchLines: home.researchLines.slice(0, 3),
       methods: home.methods,
       recentWork: [
-        ...home.ongoingProjects.map((project) => projectCard(project, language)),
-        ...home.publications.map((publication) => publicationCard(display(publication), language)),
+        ...home.ongoingProjects.map((project) => projectCard(project, locale)),
+        ...home.publications.map((publication) => publicationCard(display(publication), locale)),
       ],
       publicationTotal,
       groupPhoto: home.groupPhoto,
       groupEmail: group.email,
-      news: home.news.map((item) => homeNewsItem(item, language.locale)),
+      news: home.news.map((item) => homeNewsItem(item, locale)),
       newsTotal: home.newsCount,
     };
   }

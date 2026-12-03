@@ -1,8 +1,7 @@
-@let text = language().publicationsText;
 @let current = query();
 @let found = view();
-<app-breadcrumb [trail]="[{ label: language().publications }]" />
-<app-page-header [heading]="language().publications" [lead]="publications().intro" />
+<app-breadcrumb [trail]="trail" />
+<app-page-header i18n-heading heading="Publicaciones" [lead]="publications().intro" />
 <app-kind-tabs [active]="current.type" [counts]="found.counts" />
 <app-publication-filters
   [q]="current.q"
@@ -14,9 +13,7 @@
   (line)="navigate({ line: $event || null })"
 />
 @if (found.total) {
-  <p class="count" aria-live="polite">
-    {{ text.showing }} {{ found.first }}–{{ found.last }} {{ text.of }} {{ found.total }}
-  </p>
+  <p class="count" aria-live="polite" i18n>Mostrando {{ found.first }}–{{ found.last }} de {{ found.total }}</p>
   <ol>
     @for (pub of found.items; track pub.id) {
       <li><app-publication-entry [publication]="pub" /></li>
@@ -26,5 +23,5 @@
     <app-pagination [page]="found.page" [pages]="found.pages" />
   }
 } @else {
-  <p class="count" aria-live="polite">{{ text.empty }}</p>
+  <p class="count" aria-live="polite" i18n>Ninguna publicación coincide con la búsqueda.</p>
 }

@@ -1,6 +1,5 @@
-@let text = language();
 <section aria-labelledby="more-news">
-  <h2 id="more-news">{{ text.moreNews }}</h2>
+  <h2 id="more-news" i18n>Más noticias</h2>
   <ul>
     @for (item of items(); track item.id) {
       <li>
@@ -14,5 +13,5 @@
       </li>
     }
   </ul>
-  <a class="all" routerLink="/news">{{ text.homePage.allNews }} ({{ total() }})</a>
+  <a class="all" routerLink="/news" i18n>Todas las noticias ({{ total() }})</a>
 </section>

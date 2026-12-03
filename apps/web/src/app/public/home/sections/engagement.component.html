@@ -1,27 +1,26 @@
-@let text = labels();
-<app-home-section [heading]="text.engagement" headingId="home-engagement">
+<app-home-section i18n-heading heading="Tesis, colaboraciones y servicios" headingId="home-engagement">
   <div class="layout">
     @if (photo(); as photo) {
       <figure>
         <img [src]="photo" alt="" loading="lazy" />
-        <figcaption>{{ text.photoCaption }}</figcaption>
+        <figcaption i18n>Integrantes del GMCAN en la Ciudad Universitaria.</figcaption>
       </figure>
     }
     <ul>
       <li>
-        <h3>{{ text.students.title }}</h3>
-        <p>{{ text.students.text }}</p>
-        <a class="action-link" routerLink="/about/future-work">{{ text.students.action }}</a>
+        <h3 i18n>Estudiantes y tesistas</h3>
+        <p i18n>Temas abiertos para tesis de pregrado, maestría y doctorado en simulación de nanomateriales.</p>
+        <a class="action-link" routerLink="/about/future-work" i18n>Ver temas de tesis abiertos</a>
       </li>
       <li>
-        <h3>{{ text.researchers.title }}</h3>
-        <p>{{ text.researchers.text }}</p>
-        <a class="action-link" [href]="'mailto:' + email()">{{ text.researchers.action }}</a>
+        <h3 i18n>Investigadores</h3>
+        <p i18n>Colaboramos con grupos de modelado y laboratorios experimentales. Somos parte de la red NANODYF.</p>
+        <a class="action-link" [href]="'mailto:' + email()" i18n>Escribir para proponer una colaboración</a>
       </li>
       <li>
-        <h3>{{ text.institutions.title }}</h3>
-        <p>{{ text.institutions.text }}</p>
-        <a class="action-link" routerLink="/about" fragment="servicios">{{ text.institutions.action }}</a>
+        <h3 i18n>Empresas e instituciones</h3>
+        <p i18n>Simulación y asesoría computacional, desarrollo de programas especializados y capacitación.</p>
+        <a class="action-link" routerLink="/about" fragment="servicios" i18n>Ver servicios</a>
       </li>
     </ul>
   </div>

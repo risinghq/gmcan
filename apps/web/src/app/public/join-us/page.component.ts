@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/cor
 import { RouterLink } from "@angular/router";
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
 import { EmailService } from "@app/shared/services/email.service";
-import { SessionService } from "@app/shared/services/session.service";
 import type { ContactRequest } from "@gmcan/contracts/public";
 
 import { ApplicationFormComponent } from "./application-form.component";
@@ -12,19 +11,20 @@ import { ApplicationFormComponent } from "./application-form.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ApplicationFormComponent, BreadcrumbComponent, RouterLink],
   template: `
-    @let text = language().joinText;
-    <app-breadcrumb [trail]="[{ label: language().join }]" />
+    <app-breadcrumb [trail]="trail" />
     <div class="content">
-      <h1>{{ language().join }}</h1>
+      <h1 i18n>Investiga con nosotros</h1>
       <div role="status">
         @if (sent()) {
-          <h2>{{ text.sent }}</h2>
-          <p>{{ text.sentText }}</p>
-          <a class="action-link" routerLink="/">{{ text.home }}</a>
+          <h2 i18n>Solicitud enviada</h2>
+          <p i18n>Gracias. Te responderemos por correo en un plazo de dos semanas.</p>
+          <a class="action-link" routerLink="/" i18n>Volver al inicio</a>
         }
       </div>
       @if (!sent()) {
-        <p class="lead">{{ text.lead }}</p>
+        <p class="lead" i18n>
+          Cuéntanos quién eres y qué te interesa. Respondemos por correo en un plazo de dos semanas.
+        </p>
         <app-application-form [sending]="sending()" [failed]="failed()" (apply)="send($event)" />
       }
     </div>
@@ -88,7 +88,7 @@ import { ApplicationFormComponent } from "./application-form.component";
 export default class JoinPageComponent {
   private readonly email = inject(EmailService);
 
-  protected readonly language = inject(SessionService).language;
+  protected readonly trail = [{ label: $localize`Investiga con nosotros` }];
   protected readonly sending = signal(false);
   protected readonly failed = signal(false);
   protected readonly sent = signal(false);

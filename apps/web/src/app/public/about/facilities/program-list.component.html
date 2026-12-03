@@ -1,4 +1,4 @@
-<h2>{{ language().facilitiesText.software }}</h2>
+<h2 i18n>Programas</h2>
 <ul>
   @for (program of software(); track program.id) {
     <li [id]="'program-' + program.id">

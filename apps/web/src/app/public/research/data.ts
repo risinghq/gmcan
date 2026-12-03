@@ -16,7 +16,7 @@ export class ResearchDataService {
 
   async load(): Promise<ResearchViewModel> {
     const { lines, methods } = await firstValueFrom(this.research.get());
-    const display = publicationDisplay(this.lookup, this.session.language().locale);
+    const display = publicationDisplay(this.lookup, this.session.siteLanguage);
 
     return {
       lines: lines.map((line) =>

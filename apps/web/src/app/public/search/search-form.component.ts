@@ -1,15 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from "@angular/core";
-import { SessionService } from "@app/shared/services/session.service";
+import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 
 @Component({
   selector: "app-search-form",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @let text = language().searchText;
     <form role="search" method="get" (submit)="submit($event, field.value)">
-      <label for="search-query">{{ text.label }}</label>
+      <label for="search-query" i18n>Buscar en publicaciones, proyectos, miembros y noticias</label>
       <input #field id="search-query" type="search" name="q" [value]="query()" enterkeyhint="search" />
-      <button type="submit">{{ text.submit }}</button>
+      <button type="submit" i18n>Buscar</button>
     </form>
   `,
   styles: `
@@ -62,8 +60,6 @@ import { SessionService } from "@app/shared/services/session.service";
   `,
 })
 export class SearchFormComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly query = input("");
   readonly search = output<string>();
 

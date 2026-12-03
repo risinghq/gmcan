@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { fieldProblem } from "@app/shared/field-problem";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { SessionService } from "@app/shared/services/session.service";
 import { APPLICANT_PROFILES, type ContactRequest } from "@gmcan/contracts/public";
 
-import { type ApplicationField, applicationForm, errorKind, toContactRequest } from "./application";
+import { type ApplicationField, applicationForm, toContactRequest } from "./application";
+import { PROFILE_TEXT } from "./profiles";
 
 @Component({
   selector: "app-application-form",
@@ -20,16 +21,15 @@ export class ApplicationFormComponent {
   readonly failed = input(false);
   readonly apply = output<ContactRequest>();
 
-  protected readonly language = inject(SessionService).language;
   private readonly lookup = inject(LookupService);
   protected readonly researchLines = computed(() => this.lookup.researchLines());
   protected readonly profiles = APPLICANT_PROFILES;
+  protected readonly profileText = PROFILE_TEXT;
   protected readonly form = applicationForm(inject(FormBuilder));
   private readonly attempted = signal(false);
 
   protected error(field: ApplicationField): string | null {
-    const kind = this.attempted() ? errorKind(this.form.controls[field].errors) : null;
-    return kind && this.language().joinText[kind];
+    return this.attempted() ? fieldProblem(this.form.controls[field]) : null;
   }
 
   protected submit(): void {

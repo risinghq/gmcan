@@ -1,20 +1,19 @@
 @let item = project();
-@let text = language().projectText;
 <p class="meta">
   <span class="code">{{ item.code }}</span> · {{ period() }}
 </p>
 <h2>{{ item.title }}</h2>
 <dl>
   @if (item.researchLine) {
-    <dt>{{ text.line }}</dt>
+    <dt i18n>Línea</dt>
     <dd>
       <a routerLink="/about/research-lines" [fragment]="'line-' + item.researchLineId">{{ item.researchLine }}</a>
     </dd>
   }
-  <dt>{{ text.funding }}</dt>
+  <dt i18n>Financiamiento</dt>
   <dd>{{ funding() }}</dd>
   @if (item.members.length) {
-    <dt>{{ text.team }}</dt>
+    <dt i18n="project team|">Equipo</dt>
     <dd>
       @for (member of item.members; track member.memberId; let last = $last) {
         <a [routerLink]="['/members', member.memberSlug]">{{ member.name }}</a>{{ last ? "" : "," }}
@@ -24,7 +23,7 @@
 </dl>
 @if (item.description) {
   <details>
-    <summary>{{ text.summary }}</summary>
+    <summary i18n>Resumen del proyecto</summary>
     <p>{{ item.description }}</p>
   </details>
 }

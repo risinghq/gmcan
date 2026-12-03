@@ -19,6 +19,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "i18n": "ng extract-i18n --format json --output-path src/locale --out-file messages.json",
     "preview": "ng build && wrangler dev -c wrangler.jsonc -c ../api/wrangler.jsonc --port 4200 --persist-to ../api/.wrangler/state",
     "deploy": "ng build && wrangler deploy"
   },

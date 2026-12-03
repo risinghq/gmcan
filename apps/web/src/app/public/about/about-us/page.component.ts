@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import type { AboutView } from "@app/public/about/data";
 import { PageHeaderComponent } from "@app/public/components/page-header.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 import { ObjectiveListComponent } from "./objective-list.component";
 import { ServiceListComponent } from "./service-list.component";
@@ -12,7 +11,7 @@ import { ServiceListComponent } from "./service-list.component";
   imports: [ObjectiveListComponent, PageHeaderComponent, ServiceListComponent],
   template: `
     @let page = about();
-    <app-page-header [heading]="language().who" [lead]="page.lead" />
+    <app-page-header i18n-heading heading="Quiénes somos" [lead]="page.lead" />
     @if (page.photo) {
       <figure>
         <img [src]="page.photo" [alt]="page.photoCaption" width="750" height="500" fetchpriority="high" />
@@ -74,7 +73,5 @@ import { ServiceListComponent } from "./service-list.component";
   `,
 })
 export default class AboutPageComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly about = input.required<AboutView>();
 }

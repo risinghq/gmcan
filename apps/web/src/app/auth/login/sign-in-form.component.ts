@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
-import { SessionService } from "@app/shared/services/session.service";
+import { fieldProblem } from "@app/shared/field-problem";
 
-import { fieldProblem } from "../field-problem";
 import { PasswordRevealComponent } from "../password-reveal.component";
 
 export interface Credentials {
@@ -25,7 +24,6 @@ export class SignInFormComponent {
   readonly signIn = output<Credentials>();
   readonly forgot = output<string>();
 
-  protected readonly language = inject(SessionService).language;
   protected readonly form = inject(FormBuilder).nonNullable.group({
     email: ["", [Validators.required, Validators.email]],
     password: ["", Validators.required],

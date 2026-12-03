@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
-import { SessionService } from "@app/shared/services/session.service";
+import { fieldProblem } from "@app/shared/field-problem";
 
-import { fieldProblem } from "../field-problem";
 import { PasswordRevealComponent } from "../password-reveal.component";
 
 @Component({
@@ -19,7 +18,6 @@ export class NewPasswordFormComponent {
   readonly failed = input(false);
   readonly save = output<string>();
 
-  protected readonly language = inject(SessionService).language;
   protected readonly form = inject(FormBuilder).nonNullable.group({
     password: ["", [Validators.required, Validators.minLength(8)]],
   });

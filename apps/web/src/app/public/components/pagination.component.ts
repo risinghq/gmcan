@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 type Slot = { page: number } | { gap: string };
 
@@ -24,9 +23,6 @@ export function pageSlots(page: number, pages: number): Slot[] {
   styleUrl: "./pagination.component.scss",
 })
 export class PaginationComponent {
-  private readonly language = inject(SessionService).language;
-  protected readonly text = computed(() => this.language().paginationText);
-
   readonly page = input.required<number>();
   readonly pages = input.required<number>();
 

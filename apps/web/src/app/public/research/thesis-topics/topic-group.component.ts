@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
-import { SessionService } from "@app/shared/services/session.service";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 import type { ResearchLineView } from "../types";
 
@@ -11,7 +10,9 @@ import type { ResearchLineView } from "../types";
     <section [attr.aria-labelledby]="'topics-' + entry.id">
       <header>
         <h2 [id]="'topics-' + entry.id">{{ entry.name }}</h2>
-        <p class="count">{{ count() }}</p>
+        <p class="count" i18n>
+          {entry.thesisTopics.length, plural, =1 {1 tema} other {{{ entry.thesisTopics.length }} temas}}
+        </p>
       </header>
       <ol>
         @for (topic of entry.thesisTopics; track $index) {
@@ -68,13 +69,5 @@ import type { ResearchLineView } from "../types";
   `,
 })
 export class TopicGroupComponent {
-  private readonly language = inject(SessionService).language;
-
   readonly line = input.required<ResearchLineView>();
-
-  protected readonly count = computed(() => {
-    const total = this.line().thesisTopics.length;
-    const text = this.language().thesisText;
-    return `${total} ${total === 1 ? text.topic : text.topics}`;
-  });
 }

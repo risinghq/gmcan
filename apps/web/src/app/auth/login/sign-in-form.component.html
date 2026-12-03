@@ -1,9 +1,8 @@
-@let text = language().accessText;
 @let emailProblem = problem("email");
 @let passwordProblem = problem("password");
 <form [formGroup]="form" novalidate (ngSubmit)="submit()">
   <div class="field">
-    <label class="field-label" for="sign-in-email">{{ text.email }}</label>
+    <label class="field-label" for="sign-in-email" i18n>Correo electrónico</label>
     <input
       class="field-control"
       id="sign-in-email"
@@ -14,12 +13,12 @@
       [attr.aria-describedby]="emailProblem ? 'sign-in-email-error' : null"
     />
     @if (emailProblem) {
-      <p class="field-error" id="sign-in-email-error">{{ text[emailProblem] }}</p>
+      <p class="field-error" id="sign-in-email-error">{{ emailProblem }}</p>
     }
   </div>
 
   <div class="field">
-    <label class="field-label" for="sign-in-password">{{ text.password }}</label>
+    <label class="field-label" for="sign-in-password" i18n>Contraseña</label>
     <app-password-reveal #reveal controls="sign-in-password">
       <input
         class="field-control"
@@ -32,15 +31,15 @@
       />
     </app-password-reveal>
     @if (passwordProblem) {
-      <p class="field-error" id="sign-in-password-error">{{ text[passwordProblem] }}</p>
+      <p class="field-error" id="sign-in-password-error">{{ passwordProblem }}</p>
     }
   </div>
 
   @if (rejected()) {
-    <p class="field-error" role="alert">{{ text.rejected }}</p>
+    <p class="field-error" role="alert" i18n>El correo o la contraseña no coinciden.</p>
   }
-  <button class="button button-primary" type="submit" [disabled]="pending()">{{ text.signIn }}</button>
+  <button class="button button-primary" type="submit" [disabled]="pending()" i18n>Ingresar</button>
 </form>
-<button class="text-link action-link hit-area" type="button" (click)="forgot.emit(form.controls.email.value)">
-  {{ text.forgot }}
+<button class="text-link action-link hit-area" type="button" (click)="forgot.emit(form.controls.email.value)" i18n>
+  ¿Olvidaste tu contraseña?
 </button>

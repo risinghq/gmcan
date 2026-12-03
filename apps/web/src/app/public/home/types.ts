@@ -2,8 +2,8 @@ import type { WorkCard } from "@app/public/components/work-card.component";
 import type { PublicGroupTopic, PublicationKindCode } from "@gmcan/contracts/public";
 
 export type HomeCounter = {
+  kind: "members" | "articles" | "theses" | "talks";
   value: number;
-  label: string;
   link: string;
   queryParams?: { type: PublicationKindCode };
 };

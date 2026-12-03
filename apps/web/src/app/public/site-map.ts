@@ -1,54 +1,48 @@
-import type { Languages } from "@app/shared/models/languages";
-
-type SiteText = (typeof Languages)[number];
-
-export type LabelKey = { [K in keyof SiteText]: SiteText[K] extends string ? K : never }[keyof SiteText];
-
 export interface SiteLink {
   readonly path: string;
-  readonly label: LabelKey;
+  readonly label: string;
   readonly fragment?: string;
   /** The link is active only on its own path, not on the paths below it. */
   readonly exact?: boolean;
 }
 
 export interface SiteSection {
-  readonly label: LabelKey;
+  readonly label: string;
   readonly links: readonly SiteLink[];
 }
 
 export type NavItem = SiteLink | SiteSection;
 
 const ABOUT_SECTION: SiteSection = {
-  label: "aboutUs",
+  label: $localize`Nosotros`,
   links: [
-    { path: "/about", label: "who", exact: true },
-    { path: "/about", label: "services", fragment: "servicios", exact: true },
-    { path: "/about/facilities", label: "resources" },
+    { path: "/about", label: $localize`Quiénes somos`, exact: true },
+    { path: "/about", label: $localize`Servicios`, fragment: "servicios", exact: true },
+    { path: "/about/facilities", label: $localize`Instalaciones y recursos` },
   ],
 };
 
 const RESEARCH_SECTION: SiteSection = {
-  label: "research",
+  label: $localize`Investigación`,
   links: [
-    { path: "/about/research-lines", label: "linesInvestigation" },
-    { path: "/about/methods", label: "methods" },
-    { path: "/projects", label: "projects" },
-    { path: "/about/future-work", label: "thesisTopics" },
+    { path: "/about/research-lines", label: $localize`Líneas de investigación` },
+    { path: "/about/methods", label: $localize`Métodos` },
+    { path: "/projects", label: $localize`Proyectos` },
+    { path: "/about/future-work", label: $localize`Temas de tesis abiertos` },
   ],
 };
 
 export const MAIN_NAV: readonly NavItem[] = [
   ABOUT_SECTION,
   RESEARCH_SECTION,
-  { path: "/members", label: "members" },
-  { path: "/publications", label: "publications" },
-  { path: "/news", label: "news" },
+  { path: "/members", label: $localize`Miembros` },
+  { path: "/publications", label: $localize`Publicaciones` },
+  { path: "/news", label: $localize`Noticias` },
 ];
 
-export const JOIN_LINK: SiteLink = { path: "/join-us", label: "join" };
+export const JOIN_LINK: SiteLink = { path: "/join-us", label: $localize`Investiga con nosotros` };
 
-export const LOGIN_LINK: SiteLink = { path: "/login", label: "login" };
+export const LOGIN_LINK: SiteLink = { path: "/login", label: $localize`Acceso miembros` };
 
 export function isSection(item: NavItem): item is SiteSection {
   return "links" in item;

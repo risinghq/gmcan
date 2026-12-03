@@ -13,20 +13,19 @@ import type { PublicProject } from "@gmcan/contracts/public";
   styleUrl: "./entry.component.scss",
 })
 export class ProjectEntryComponent {
-  protected readonly language = inject(SessionService).language;
+  private readonly locale = inject(SessionService).siteLanguage;
 
   readonly project = input.required<PublicProject>();
 
   protected readonly period = computed(() => {
     const { startDate, endDate } = this.project();
-    const { locale, projectText } = this.language();
-    const start = dateText(startDate, "MMMM y", locale);
-    return endDate ? `${start} – ${dateText(endDate, "MMMM y", locale)}` : `${projectText.since} ${start}`;
+    const start = dateText(startDate, "MMMM y", this.locale);
+    return endDate ? `${start} – ${dateText(endDate, "MMMM y", this.locale)}` : $localize`desde ${start}:start:`;
   });
 
   protected readonly funding = computed(() => {
     const { fundingSource, fundingSourceCode, fundedAmountMinor, currencyCode } = this.project();
-    const amount = moneyLabel(fundedAmountMinor, currencyCode, this.language().locale);
+    const amount = moneyLabel(fundedAmountMinor, currencyCode, this.locale);
     return fundingSourceCode === "none" ? amount : `${fundingSource} · ${amount}`;
   });
 }

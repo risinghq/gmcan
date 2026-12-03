@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
-import { SessionService } from "@app/shared/services/session.service";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import type { PublicEquipment } from "@gmcan/contracts/public";
 
 @Component({
@@ -9,7 +8,5 @@ import type { PublicEquipment } from "@gmcan/contracts/public";
   styleUrl: "./equipment-table.component.scss",
 })
 export class EquipmentTableComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly equipment = input.required<PublicEquipment[]>();
 }

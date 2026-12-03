@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { SessionService } from "@app/shared/services/session.service";
 import { type NewsKindCode, NewsKindCodeSchema } from "@gmcan/contracts/public";
 
 interface Chip {
@@ -15,7 +14,7 @@ interface Chip {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <nav [attr.aria-label]="language().newsListText.kinds">
+    <nav i18n-aria-label aria-label="Categoría">
       @for (chip of chips(); track chip.kind) {
         <a
           [routerLink]="[]"
@@ -70,7 +69,6 @@ interface Chip {
 })
 export class NewsKindChipsComponent {
   private readonly lookup = inject(LookupService);
-  protected readonly language = inject(SessionService).language;
 
   readonly active = input.required<NewsKindCode | null>();
   readonly counts = input.required<Record<NewsKindCode, number>>();
@@ -82,6 +80,6 @@ export class NewsKindChipsComponent {
       .filter((kind) => counts[kind] > 0 || kind === this.active())
       .map((kind) => ({ label: names.get(kind) ?? kind, count: counts[kind], kind }));
     const total = kinds.reduce((sum, chip) => sum + chip.count, 0);
-    return [{ label: this.language().newsListText.all, count: total, kind: null }, ...kinds];
+    return [{ label: $localize`:all news kinds:Todas`, count: total, kind: null }, ...kinds];
   });
 }

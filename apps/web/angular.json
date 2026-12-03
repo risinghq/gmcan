@@ -15,7 +15,12 @@
       "prefix": "app",
       "i18n": {
         "sourceLocale": { "code": "es-PE", "subPath": "" },
-        "locales": { "en-US": { "translation": [], "subPath": "en" } }
+        "locales": {
+          "en-US": {
+            "translation": "src/locale/messages.en.json",
+            "subPath": "en"
+          }
+        }
       },
       "architect": {
         "build": {
@@ -27,6 +32,7 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "localize": true,
+            "i18nMissingTranslation": "error",
             "ssr": {
               "entry": "src/server.ts",
               "platform": "neutral"

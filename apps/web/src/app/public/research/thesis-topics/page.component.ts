@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { PageHeaderComponent } from "@app/public/components/page-header.component";
 import { JOIN_LINK } from "@app/public/site-map";
-import { SessionService } from "@app/shared/services/session.service";
 
 import type { ResearchViewModel } from "../types";
 import { TopicGroupComponent } from "./topic-group.component";
@@ -12,14 +11,18 @@ import { TopicGroupComponent } from "./topic-group.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageHeaderComponent, RouterLink, TopicGroupComponent],
   template: `
-    @let text = language().thesisText;
-    <app-page-header [heading]="language().thesisTopics" [lead]="text.lead" />
+    <app-page-header
+      i18n-heading
+      heading="Temas de tesis abiertos"
+      i18n-lead
+      lead="Temas disponibles para tesis de pregrado y posgrado. Si uno te interesa, escríbenos indicando el tema y tu nivel de estudios."
+    />
     @for (line of lines(); track line.id) {
       <app-topic-group [line]="line" />
     }
     <aside>
-      <p>{{ text.closing }}</p>
-      <a class="button button-primary" [routerLink]="joinPath">{{ text.action }}</a>
+      <p i18n>¿Te interesa un tema? Indica cuál en el formulario y te responderá un investigador de esa línea.</p>
+      <a class="button button-primary" [routerLink]="joinPath" i18n>Ir al formulario de contacto</a>
     </aside>
   `,
   styles: `
@@ -50,7 +53,6 @@ import { TopicGroupComponent } from "./topic-group.component";
   `,
 })
 export default class ThesisTopicsPageComponent {
-  protected readonly language = inject(SessionService).language;
   protected readonly joinPath = JOIN_LINK.path;
 
   readonly research = input.required<ResearchViewModel>();

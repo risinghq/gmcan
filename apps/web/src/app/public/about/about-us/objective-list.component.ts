@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
-import { SessionService } from "@app/shared/services/session.service";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 @Component({
   selector: "app-objective-list",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h2>{{ language().aboutText.objectives }}</h2>
+    <h2 i18n>Objetivos</h2>
     <ol>
       @for (objective of objectives(); track $index) {
         <li>
@@ -60,7 +59,5 @@ import { SessionService } from "@app/shared/services/session.service";
   `,
 })
 export class ObjectiveListComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly objectives = input.required<string[]>();
 }

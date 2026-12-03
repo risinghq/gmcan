@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { PaginationComponent } from "@app/public/components/pagination.component";
 import { type ListedPublication, PublicationEntryComponent } from "@app/public/components/publication-entry.component";
 import { paginate } from "@app/public/paginate";
-import { SessionService } from "@app/shared/services/session.service";
 
 const PAGE_SIZE = 10;
 
@@ -13,7 +12,7 @@ const PAGE_SIZE = 10;
   template: `
     @let shown = paged();
     <div class="heading">
-      <h2>{{ language().profileText.publications }}</h2>
+      <h2 i18n>Publicaciones</h2>
       <span>{{ publications().length }}</span>
     </div>
     <ol>
@@ -64,8 +63,6 @@ const PAGE_SIZE = 10;
   `,
 })
 export class MemberPublicationsComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly publications = input.required<ListedPublication[]>();
   readonly memberId = input.required<number>();
   readonly page = input.required<number>();

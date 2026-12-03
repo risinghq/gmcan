@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { LogoMarkComponent } from "@app/shared/components/logo-mark.component";
-import { SessionService } from "@app/shared/services/session.service";
 import type { PublicGroup } from "@gmcan/contracts/public";
 
 const DIRECTIONS_URL =
@@ -16,7 +15,6 @@ const DIRECTIONS_URL =
 export class SiteFooterComponent {
   readonly group = input.required<PublicGroup>();
 
-  readonly text = inject(SessionService).language;
   readonly directionsUrl = DIRECTIONS_URL;
   readonly year = new Date().getFullYear();
 

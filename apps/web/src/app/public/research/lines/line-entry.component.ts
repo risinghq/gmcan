@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { TopicGlyphComponent } from "@app/public/components/topic-glyph.component";
-import { SessionService } from "@app/shared/services/session.service";
 
 import type { ResearchLineView } from "../types";
 
@@ -13,7 +12,5 @@ import type { ResearchLineView } from "../types";
   styleUrl: "./line-entry.component.scss",
 })
 export class LineEntryComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly line = input.required<ResearchLineView>();
 }

@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { SessionService } from "@app/shared/services/session.service";
 
 import type { MemberGroup } from "./data";
 
@@ -9,7 +8,7 @@ import type { MemberGroup } from "./data";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <nav [attr.aria-label]="language().membersText.groups">
+    <nav i18n-aria-label aria-label="Categorías de miembros">
       <ul>
         @for (group of groups(); track group.code) {
           <li>
@@ -58,7 +57,5 @@ import type { MemberGroup } from "./data";
   `,
 })
 export class GroupNavComponent {
-  protected readonly language = inject(SessionService).language;
-
   readonly groups = input.required<MemberGroup[]>();
 }

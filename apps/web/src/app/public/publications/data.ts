@@ -28,7 +28,7 @@ export class PublicationsDataService {
       firstValueFrom(this.groupService.getGroup()),
     ]);
 
-    const display = publicationDisplay(this.lookup, this.session.language().locale);
+    const display = publicationDisplay(this.lookup, this.session.siteLanguage);
     const newest = publications.toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
     return { publications: newest.map(display), intro: group.publicationsSection ?? "" };

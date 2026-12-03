@@ -1,0 +1,34 @@
+<div class="intro">
+  <h1 i18n>Métodos computacionales aplicados a nanomateriales</h1>
+  <p class="lead">{{ summary() }}</p>
+  <a class="button button-inverse" routerLink="/about/research-lines" i18n>Ver líneas de investigación</a>
+</div>
+<ul class="counters">
+  @for (counter of counters(); track counter.kind) {
+    <li>
+      <a [routerLink]="counter.link" [queryParams]="counter.queryParams">
+        <strong>{{ counter.value }}</strong>&ngsp;
+        @switch (counter.kind) {
+          @case ("members") {
+            <span i18n>{counter.value, plural,
+              one {investigador o estudiante}
+              other {investigadores y estudiantes}
+            }</span>
+          }
+          @case ("articles") {
+            <span i18n>{counter.value, plural,
+              one {artículo en revista indexada}
+              other {artículos en revistas indexadas}
+            }</span>
+          }
+          @case ("theses") {
+            <span i18n>{counter.value, plural, one {tesis sustentada} other {tesis sustentadas}}</span>
+          }
+          @case ("talks") {
+            <span i18n>{counter.value, plural, one {ponencia en congreso} other {ponencias en congresos}}</span>
+          }
+        }
+      </a>
+    </li>
+  }
+</ul>

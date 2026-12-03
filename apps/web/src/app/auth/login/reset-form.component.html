@@ -1,8 +1,7 @@
-@let text = language().accessText;
 @let emailProblem = problem();
 <form [formGroup]="form" novalidate (ngSubmit)="submit()">
   <div class="field">
-    <label class="field-label" for="reset-email">{{ text.email }}</label>
+    <label class="field-label" for="reset-email" i18n>Correo electrónico</label>
     <input
       class="field-control"
       id="reset-email"
@@ -13,15 +12,15 @@
       [attr.aria-describedby]="emailProblem ? 'reset-email-error' : null"
     />
     @if (emailProblem) {
-      <p class="field-error" id="reset-email-error">{{ text[emailProblem] }}</p>
+      <p class="field-error" id="reset-email-error">{{ emailProblem }}</p>
     }
   </div>
 
   @if (failed()) {
-    <p class="field-error" role="alert">{{ text.sendFailed }}</p>
+    <p class="field-error" role="alert" i18n>No pudimos enviar el enlace. Inténtalo de nuevo más tarde.</p>
   }
-  <button class="button button-primary" type="submit" [disabled]="pending()">{{ text.sendLink }}</button>
+  <button class="button button-primary" type="submit" [disabled]="pending()" i18n>Enviar enlace</button>
 </form>
-<button class="text-link action-link hit-area" type="button" (click)="back.emit(form.controls.email.value)">
-  {{ text.backToSignIn }}
+<button class="text-link action-link hit-area" type="button" (click)="back.emit(form.controls.email.value)" i18n>
+  Volver a ingresar
 </button>

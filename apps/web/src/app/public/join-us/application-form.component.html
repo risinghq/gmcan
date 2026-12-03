@@ -1,16 +1,15 @@
-@let text = language().joinText;
-@let profile = text.profiles[form.controls.profile.value];
+@let profile = profileText[form.controls.profile.value];
 <form [formGroup]="form" novalidate (ngSubmit)="submit()">
   <fieldset>
-    <legend>{{ text.profile }}</legend>
+    <legend i18n>¿Cuál es tu perfil?</legend>
     <div class="profiles">
       @for (code of profiles; track code) {
         <label class="profile">
           <span class="profile-title">
             <input type="radio" formControlName="profile" [value]="code" />
-            {{ text.profiles[code].title }}
+            {{ profileText[code].title }}
           </span>
-          <span class="profile-description">{{ text.profiles[code].description }}</span>
+          <span class="profile-description">{{ profileText[code].description }}</span>
         </label>
       }
     </div>
@@ -19,7 +18,7 @@
   <div class="fields">
     @let nameError = error("name");
     <div class="field wide">
-      <label class="field-label" for="join-name">{{ text.name }}</label>
+      <label class="field-label" for="join-name" i18n>Nombre completo</label>
       <input
         class="field-control"
         id="join-name"
@@ -35,7 +34,7 @@
 
     @let emailError = error("email");
     <div class="field">
-      <label class="field-label" for="join-email">{{ text.email }}</label>
+      <label class="field-label" for="join-email" i18n>Correo electrónico</label>
       <input
         class="field-control"
         id="join-email"
@@ -52,7 +51,7 @@
 
     <div class="field">
       <label class="field-label" for="join-phone">
-        {{ text.phone }} <span class="optional">{{ text.optional }}</span>
+        <ng-container i18n>Teléfono</ng-container> <span class="optional" i18n>Opcional</span>
       </label>
       <input class="field-control" id="join-phone" type="tel" formControlName="phone" autocomplete="tel" />
     </div>
@@ -74,9 +73,9 @@
     </div>
 
     <div class="field">
-      <label class="field-label" for="join-researchLine">{{ text.researchLine }}</label>
+      <label class="field-label" for="join-researchLine" i18n>Línea de interés</label>
       <select class="field-control" id="join-researchLine" formControlName="researchLine">
-        <option value="">{{ text.undecided }}</option>
+        <option value="" i18n>Aún no lo sé</option>
         @for (line of researchLines(); track line.id) {
           <option [value]="line.name">{{ line.name }}</option>
         }
@@ -85,7 +84,7 @@
 
     @let messageError = error("message");
     <div class="field wide">
-      <label class="field-label" for="join-message">{{ text.message }}</label>
+      <label class="field-label" for="join-message" i18n>Mensaje</label>
       <p class="field-hint" id="join-message-help">{{ profile.help }}</p>
       <textarea
         class="field-control"
@@ -101,11 +100,14 @@
     </div>
   </div>
 
-  <p class="notice">{{ text.notice }}</p>
+  <p class="notice" i18n>
+    Todos los campos son obligatorios salvo los marcados como opcionales. Usaremos tus datos solo para responder a esta
+    solicitud.
+  </p>
   @if (failed()) {
-    <p class="field-error" role="alert">{{ text.sendFailed }}</p>
+    <p class="field-error" role="alert" i18n>No pudimos enviar tu solicitud. Inténtalo de nuevo más tarde.</p>
   }
   <div>
-    <button class="button button-primary" type="submit" [disabled]="sending()">{{ text.submit }}</button>
+    <button class="button button-primary" type="submit" [disabled]="sending()" i18n>Enviar solicitud</button>
   </div>
 </form>

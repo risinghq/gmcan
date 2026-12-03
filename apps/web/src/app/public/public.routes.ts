@@ -2,7 +2,6 @@ import { inject } from "@angular/core";
 import { type ActivatedRouteSnapshot, Routes } from "@angular/router";
 import { slugParam } from "@app/public/slug-param";
 import type { Derive } from "@app/shared/routing/derived-data";
-import { pageTitle } from "@app/shared/routing/page-title";
 import { personName } from "@app/shared/utils/person-name";
 
 import { AboutDataService } from "./about/data";
@@ -36,7 +35,7 @@ export default [
         path: "publications",
         loadComponent: () => import("./publications/page.component"),
         resolve: { publications: () => inject(PublicationsDataService).load() },
-        title: pageTitle("publications"),
+        title: $localize`Publicaciones`,
       },
       {
         path: "news",
@@ -45,13 +44,13 @@ export default [
           news: (route: ActivatedRouteSnapshot) => inject(NewsListingService).load(readNewsQuery(route.queryParamMap)),
         },
         runGuardsAndResolvers: "paramsOrQueryParamsChange",
-        title: pageTitle("news"),
+        title: $localize`Noticias`,
       },
       {
         path: "members",
         loadComponent: () => import("./members/page.component"),
         resolve: { groups: () => inject(MembersDataService).load() },
-        title: pageTitle("members"),
+        title: $localize`Miembros`,
       },
       {
         path: "",
@@ -61,37 +60,37 @@ export default [
             path: "about",
             loadComponent: () => import("./about/about-us/page.component"),
             resolve: { about: () => inject(AboutDataService).getAbout() },
-            title: pageTitle("who"),
+            title: $localize`Quiénes somos`,
           },
           {
             path: "about/research-lines",
             loadComponent: () => import("./research/lines/page.component"),
             resolve: { research: researchResolver },
-            title: pageTitle("linesInvestigation"),
+            title: $localize`Líneas de investigación`,
           },
           {
             path: "about/methods",
             loadComponent: () => import("./research/methods/page.component"),
             resolve: { research: researchResolver },
-            title: pageTitle("methods"),
+            title: $localize`Métodos`,
           },
           {
             path: "about/facilities",
             loadComponent: () => import("./about/facilities/page.component"),
             resolve: { facilities: () => inject(AboutDataService).getFacilities() },
-            title: pageTitle("resources"),
+            title: $localize`Instalaciones y recursos`,
           },
           {
             path: "about/future-work",
             loadComponent: () => import("./research/thesis-topics/page.component"),
             resolve: { research: researchResolver },
-            title: pageTitle("thesisTopics"),
+            title: $localize`Temas de tesis abiertos`,
           },
           {
             path: "projects",
             loadComponent: () => import("./projects/page.component"),
             resolve: { projects: () => inject(ProjectsDataService).load() },
-            title: pageTitle("projects"),
+            title: $localize`Proyectos`,
           },
         ],
       },
@@ -116,11 +115,15 @@ export default [
         runGuardsAndResolvers: (from, to) => from.queryParamMap.get("q") !== to.queryParamMap.get("q"),
         data: { pageTitle: searchTitle },
       },
-      { path: "join-us", loadComponent: () => import("./join-us/page.component"), title: pageTitle("join") },
+      {
+        path: "join-us",
+        loadComponent: () => import("./join-us/page.component"),
+        title: $localize`Investiga con nosotros`,
+      },
       {
         path: "**",
         loadComponent: () => import("@app/shared/not-found/not-found.component"),
-        title: pageTitle("notFound"),
+        title: $localize`Página no encontrada`,
       },
     ],
   },
