@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import type { Locale } from "@gmcan/contracts/locale";
 import type { AboutContent, LineGlyph, MethodGlyph } from "@gmcan/contracts/public";
 
 import type {
   CurrencyCode,
   FundingSourceCode,
-  LocaleCode,
   MemberTypeCode,
   NewsKindCode,
   NewsStatusCode,
@@ -18,7 +18,7 @@ import type {
 
 const DATA_ROOT = path.resolve(process.cwd(), "db/seed/data");
 
-type Localized<T> = Record<LocaleCode, T>;
+type Localized<T> = Record<Locale, T>;
 
 export interface SeedGroup {
   id: number;

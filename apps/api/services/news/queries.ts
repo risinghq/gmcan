@@ -1,10 +1,10 @@
 import type { AdminNewsListItem, AdminNewsListQuery, AdminNewsListResponse } from "@gmcan/contracts/admin";
 import type { Locale } from "@gmcan/contracts/locale";
 import { NewsKindCodeSchema, type NewsKindCode, type PublicNewsListQuery } from "@gmcan/contracts/public";
-import { sql } from "kysely";
+import { sql, type Selectable } from "kysely";
 
 import { db } from "../../db/client.js";
-import type { NewsRow } from "../../db/schema.js";
+import type { NewsTable } from "../../db/schema.js";
 import { ftsPrefixQuery } from "../../lib/fts.js";
 import { byLocale } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
@@ -231,7 +231,7 @@ export async function getNewsItem(id: number) {
   return db.selectFrom("news").selectAll().where("id", "=", id).executeTakeFirst();
 }
 
-export async function toAdminNewsView(row: NewsRow) {
+export async function toAdminNewsView(row: Selectable<NewsTable>) {
   const translations = await db
     .selectFrom("news_translation")
     .select(["locale", "title", "summary", "body"])

@@ -18,10 +18,11 @@ bun run --filter api migrate:remote   # the deployed database
 ```
 
 To change the schema, add the next numbered file (`<number>_<name>.sql`, after
-the highest in the directory) and update the matching interface in
-[`db/schema.ts`](../apps/api/db/schema.ts), which only types the queries. CI
-fails a pull request that edits, renames or deletes an applied migration,
-because production would never run the edit.
+the highest in the directory), then run `bun run schema`. It migrates an
+in-memory database and writes [`db/schema.ts`](../apps/api/db/schema.ts), the
+types of the queries, from it. A test fails while that file is stale. CI fails a
+pull request that edits, renames or deletes an applied migration, because
+production would never run the edit.
 
 While the data is disposable, a pull request may rewrite the migrations instead,
 for example to squash them into one. Label it `schema-reset`, which skips that
@@ -81,7 +82,11 @@ longer name. Both print the accounts to sign in with.
 ## Tables
 
 [`db/schema.ts`](../apps/api/db/schema.ts) declares one TypeScript interface per
-table, and the `Database` interface that Kysely uses to type queries. Groups:
+table, and the `Database` interface that Kysely uses to type queries.
+[`scripts/schema.ts`](../apps/api/scripts/schema.ts) writes it: a
+`check (col in ('a', 'b'))` becomes a union type, a column that references a
+checked column takes that union, and an autoincrement key or a column with a
+default is `Generated`. Groups:
 
 | Group        | Tables                                                                                                                            |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
