@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { applyMigrations } from "../test/platform.js";
@@ -124,5 +124,12 @@ export function renderSchema(sqlite: Database): string {
 if (import.meta.main) {
   const sqlite = new Database(":memory:");
   applyMigrations(sqlite, MIGRATIONS);
-  writeFileSync(SCHEMA_FILE, renderSchema(sqlite));
+  const schema = renderSchema(sqlite);
+
+  if (!process.argv.includes("--check")) {
+    writeFileSync(SCHEMA_FILE, schema);
+  } else if (readFileSync(SCHEMA_FILE, "utf8") !== schema) {
+    console.error("apps/api/db/schema.ts does not match the migrations; run `bun run schema`.");
+    process.exit(1);
+  }
 }

@@ -79,7 +79,7 @@ describe("RichTextEditorComponent", () => {
 
   it("offers no h1, so the content never repeats the title of the page that shows it", () => {
     const options = [...(fixture.nativeElement as HTMLElement).querySelectorAll("select option")];
-    expect(options.map((option) => option.textContent?.trim())).toEqual(["Párrafo", "Título", "Subtítulo"]);
+    expect(options.map((option) => option.getAttribute("value"))).toEqual(["paragraph", "heading-2", "heading-3"]);
 
     const editorComponent = fixture.componentInstance.editorComponent;
     editorComponent.editor.commands.setContent("<h1>Pegado</h1>");

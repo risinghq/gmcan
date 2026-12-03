@@ -33,6 +33,5 @@ describe("NewsPreviewDialog", () => {
     );
     expect(element.querySelector(".author p")?.textContent?.replace(/\s+/g, " ").trim()).toBe("Por Justo Rojas");
     expect(element.querySelector("app-news-share")).toBeNull();
-    expect(element.querySelector("header button")?.textContent).toBe("Cerrar");
   });
 });

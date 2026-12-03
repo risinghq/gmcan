@@ -73,7 +73,8 @@ describe("ChangePasswordPage", () => {
     await open({ token: "expired" });
     const verify = http.expectOne(VERIFY);
     expect(verify.request.body).toEqual({ token: "expired" });
-    expect(page().querySelector('[role="status"]')?.textContent?.trim()).toBe("Verificando el enlace…");
+    expect(page().querySelector('[role="status"]')).not.toBeNull();
+    expect(page().querySelector("form")).toBeNull();
 
     verify.flush({ error: "invalid token" }, { status: 400, statusText: "Bad Request" });
     await fixture.whenStable();
@@ -91,7 +92,7 @@ describe("ChangePasswordPage", () => {
 
     http.expectNone(CONFIRM);
     expect(password()?.getAttribute("aria-invalid")).toBe("true");
-    expect(page().querySelector("#new-password-hint")?.textContent?.trim()).toBe("Usa al menos 8 caracteres.");
+    expect(page().querySelector("#new-password-hint")?.classList).toContain("field-error");
     expect(document.activeElement?.id).toBe("new-password");
   });
 

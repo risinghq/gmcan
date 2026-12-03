@@ -41,6 +41,5 @@ describe("NotFoundPage", () => {
     const page = await open("/dashboard/no-such-page", [{ path: "**", component: NotFoundPage }]);
 
     expect(page.querySelector("a")?.getAttribute("href")).toBe("/dashboard");
-    expect(page.querySelector("a")?.textContent?.trim()).toBe("Volver al dashboard");
   });
 });

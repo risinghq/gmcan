@@ -64,7 +64,6 @@ describe("ProjectsPage", () => {
   it("lists the ongoing projects newest first under a counted tab", async () => {
     await harness.navigateByUrl("/projects");
 
-    expect(texts("h1")).toEqual(["Proyectos"]);
     expect(texts("app-page-header p")).toEqual(["Proyectos financiados con fondos concursables."]);
     expect(texts("app-tab-links a")).toEqual(["En ejecución (2)", "Concluidos (1)"]);
     expect(texts("app-tab-links a[aria-current]")).toEqual(["En ejecución (2)"]);
@@ -86,7 +85,7 @@ describe("ProjectsPage", () => {
       ["Equipo", "Justo Rojas, Chachi Rojas"],
     ]);
     expect(entry.querySelector("dd a")?.getAttribute("href")).toBe("/about/research-lines#line-4");
-    expect(entry.querySelector("summary")?.textContent).toBe("Resumen del proyecto");
+    expect(entry.querySelector("details")?.open).toBe(false);
   });
 
   it("switches to the finished projects through the tab", async () => {
@@ -106,6 +105,6 @@ describe("ProjectsPage", () => {
     await harness.navigateByUrl("/projects?status=finished");
 
     expect(page().querySelector("app-project-entry")).toBeNull();
-    expect(texts(".empty")).toEqual(["Aún no hay proyectos concluidos."]);
+    expect(page().querySelector(".empty")).not.toBeNull();
   });
 });

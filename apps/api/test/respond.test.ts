@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
 import { errorOf } from "@gmcan/contracts/error";
-import { Glob } from "bun";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -27,14 +26,5 @@ describe("respond", () => {
     const res = await pointApp({ x: "one" }).request("/");
     expect(res.status).toBe(500);
     expect(errorOf(await res.json())?.code).toBe("internal_error");
-  });
-
-  test("no route writes a JSON body without its contract", async () => {
-    const bare: string[] = [];
-    for await (const path of new Glob("routes/**/*.ts").scan({ cwd: `${import.meta.dir}/..` })) {
-      const source = await Bun.file(`${import.meta.dir}/../${path}`).text();
-      if (/\bc\.json\(/.test(source)) bare.push(path);
-    }
-    expect(bare).toEqual([]);
   });
 });

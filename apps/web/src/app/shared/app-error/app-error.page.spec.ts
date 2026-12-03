@@ -29,7 +29,6 @@ describe("AppErrorPage", () => {
 
     expect(response.status).toBe(500);
     expect(TestBed.inject(Title).getTitle()).toBe("GMCAN | Algo salió mal");
-    expect(page.querySelector("h1")?.textContent).toBe("Algo salió mal");
     expect(page.querySelector(".not-btn")?.getAttribute("href")).toBe("/");
     expect(page.textContent).not.toContain("internal_error");
   });

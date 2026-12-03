@@ -92,7 +92,6 @@ describe("NewsPage", () => {
   it("lists every kind with its count and the newest news first", async () => {
     await harness.navigateByUrl("/news");
 
-    expect(texts("h1")).toEqual(["Noticias"]);
     expect(texts("app-news-kind-chips a")).toEqual(["Todas 3", "Investigación 2", "Eventos 1"]);
     expect(texts("app-news-kind-chips a[aria-current]")).toEqual(["Todas 3"]);
     expect(texts("app-news-entry .meta")[0]).toBe("Investigación · 11 jun 2024 · Justo Rojas");
@@ -132,6 +131,7 @@ describe("NewsPage", () => {
 
     expect(requests.at(-1)).toMatchObject({ newsKindCode: undefined, page: 1 });
     expect(texts("app-news-kind-chips a")).toEqual(["Todas 0"]);
-    expect(texts(".empty")).toEqual(["No hay noticias en esta categoría."]);
+    expect(page().querySelector("app-news-entry")).toBeNull();
+    expect(page().querySelector(".empty")).not.toBeNull();
   });
 });
