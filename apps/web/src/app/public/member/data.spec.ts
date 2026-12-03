@@ -1,8 +1,8 @@
 import { TestBed } from "@angular/core/testing";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { MemberService } from "@app/shared/services/member.service";
+import { answer, provideFakeApi } from "@app/shared/testing/fake-api";
 import type { PublicMemberProfile } from "@gmcan/contracts/public";
-import { of } from "rxjs";
+import { PublicMembersApi } from "@gmcan/contracts/routes";
 import { describe, expect, it } from "vitest";
 
 import { MemberProfileDataService, memberLines } from "./data";
@@ -69,7 +69,7 @@ describe("MemberProfileDataService", () => {
   it("names the member and type and lists the publications newest first", async () => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: MemberService, useValue: { getMemberProfile: () => of(PROFILE) } },
+        provideFakeApi(answer(PublicMembersApi.endpoints.get, () => PROFILE)),
         { provide: LookupService, useValue: LOOKUP },
       ],
     });

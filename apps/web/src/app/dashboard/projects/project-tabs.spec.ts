@@ -2,10 +2,10 @@ import { TestBed } from "@angular/core/testing";
 import { provideRouter, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { ProjectService } from "@app/shared/services/project.service";
+import { answer, provideFakeApi } from "@app/shared/testing/fake-api";
 import type { AdminProjectListItem } from "@gmcan/contracts/admin";
 import type { ProjectStatusCode } from "@gmcan/contracts/public";
-import { of } from "rxjs";
+import { AdminProjectsApi } from "@gmcan/contracts/routes";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import FundingSourcesPage from "./funding/funding-sources.page";
@@ -47,7 +47,7 @@ describe("project tabs", () => {
           ],
           withComponentInputBinding(),
         ),
-        { provide: ProjectService, useValue: { listAdminProjects: () => of(projects) } },
+        provideFakeApi(answer(AdminProjectsApi.endpoints.list, () => projects)),
         { provide: LookupService, useValue: { fundingSources: () => fundingSources } },
       ],
     });

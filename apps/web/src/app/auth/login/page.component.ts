@@ -10,9 +10,10 @@ import {
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
+import { ApiClient } from "@app/shared/services/api-client";
 import { AuthService } from "@app/shared/services/auth.service";
-import { EmailService } from "@app/shared/services/email.service";
 import { GroupService } from "@app/shared/services/group.service";
+import { EmailApi } from "@gmcan/contracts/routes";
 import { finalize, map } from "rxjs";
 
 import { AuthFrameComponent } from "../auth-frame.component";
@@ -29,7 +30,7 @@ type View = "signIn" | "reset" | "sent";
 })
 export default class LoginPage {
   private readonly auth = inject(AuthService);
-  private readonly emails = inject(EmailService);
+  private readonly api = inject(ApiClient);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -81,8 +82,8 @@ export default class LoginPage {
   protected requestLink(email: string): void {
     this.failed.set(false);
     this.pending.set(true);
-    this.emails
-      .requestPasswordReset(email)
+    this.api
+      .call(EmailApi.endpoints.requestReset, { body: { email } })
       .pipe(finalize(() => this.pending.set(false)))
       .subscribe({
         next: () => this.switchTo("sent", email),

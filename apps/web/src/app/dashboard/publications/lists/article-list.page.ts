@@ -20,8 +20,9 @@ import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.com
 import { PersonComponent } from "@app/dashboard/components/person.component";
 import { ListTable } from "@app/dashboard/lists/list-table";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { PublicationService } from "@app/shared/services/publication.service";
+import { PublicPublicationsApi } from "@gmcan/contracts/routes";
 
 import { SECTIONS, sectionTabs } from "../../lists/section-tabs";
 import { LIST, item, newItem } from "../../paths";
@@ -59,7 +60,7 @@ export default class ArticleListPage implements AfterViewInit {
   readonly displayedColumns = ["titulo", "primerAutor", "publicacion"];
   readonly articles = new ListTable<PublicationRow>({ search: publicationSearchText, sort: publicationSort });
   private readonly publications = toSignal(
-    inject(PublicationService).listPublications({ kindCode: "journal_article" }),
+    inject(ApiClient).call(PublicPublicationsApi.endpoints.list, { query: { kindCode: "journal_article" } }),
     { initialValue: [] },
   );
 

@@ -1,9 +1,9 @@
 import { TestBed } from "@angular/core/testing";
 import { provideRouter, Router, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
-import { MemberService } from "@app/shared/services/member.service";
+import { answer, provideFakeApi } from "@app/shared/testing/fake-api";
 import type { AdminMemberListItem } from "@gmcan/contracts/admin";
-import { of } from "rxjs";
+import { AdminMembersApi } from "@gmcan/contracts/routes";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import MemberListPage from "./member-list.page";
@@ -39,7 +39,7 @@ describe("MemberListPage", () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: "dashboard/members", component: MemberListPage }], withComponentInputBinding()),
-        { provide: MemberService, useValue: { listAdminMembers: () => of(members) } },
+        provideFakeApi(answer(AdminMembersApi.endpoints.list, () => members)),
       ],
     });
     harness = await RouterTestingHarness.create();

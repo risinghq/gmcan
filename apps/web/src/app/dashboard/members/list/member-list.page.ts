@@ -33,9 +33,10 @@ import { ListTable } from "@app/dashboard/lists/list-table";
 import { PublishabilityDialogComponent } from "@app/dashboard/members/publishability/dialog.component";
 import { publishabilityStatus } from "@app/dashboard/members/publishability/utils";
 import { type TabLink, TabLinksComponent } from "@app/shared/components/tab-links.component";
-import { MemberService } from "@app/shared/services/member.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminMemberListItem } from "@gmcan/contracts/admin";
+import { AdminMembersApi } from "@gmcan/contracts/routes";
 
 import { LIST, item, newItem } from "../../paths";
 import { MEMBER_STATUSES, type MemberStatus, memberStatus, memberStatusOf } from "../member-status";
@@ -76,7 +77,7 @@ export default class MemberListPage implements AfterViewInit {
   readonly status = input<string>();
 
   protected readonly current = computed(() => memberStatus(this.status()));
-  private readonly members = toSignal(inject(MemberService).listAdminMembers(), { initialValue: [] });
+  private readonly members = toSignal(inject(ApiClient).call(AdminMembersApi.endpoints.list), { initialValue: [] });
 
   protected readonly tabs = computed((): TabLink[] =>
     MEMBER_STATUSES.map((status) => ({

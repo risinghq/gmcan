@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
-import { DashboardService } from "@app/dashboard/services/dashboard.service";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import type { IconName } from "@app/shared/components/icon/icons";
+import { ApiClient } from "@app/shared/services/api-client";
 import { AuthzService } from "@app/shared/services/authz.service";
 import { GLOBAL } from "@app/shared/services/global";
 import type { DashboardCount } from "@gmcan/contracts/admin";
 import type { Permission } from "@gmcan/contracts/admin";
+import { AdminDashboardApi } from "@gmcan/contracts/routes";
 import { ArcElement, type ChartDataset, type ChartOptions, PieController, Tooltip } from "chart.js";
 import { BaseChartDirective, provideCharts } from "ng2-charts";
 import { EMPTY } from "rxjs";
@@ -113,7 +114,9 @@ export default class DashboardComponent {
   );
 
   /** Only an analytics reader sees the charts, so nobody else asks for the summary. */
-  private readonly summary = toSignal(this.analytics() ? inject(DashboardService).getSummary() : EMPTY);
+  private readonly summary = toSignal(
+    this.analytics() ? inject(ApiClient).call(AdminDashboardApi.endpoints.summary) : EMPTY,
+  );
 
   readonly manualUrl = GLOBAL.app("grupo/get-manual");
   readonly googleAnalyticsUrl = "https://analytics.google.com/analytics/web/?authuser=2#/a181640955p250909666/admin";

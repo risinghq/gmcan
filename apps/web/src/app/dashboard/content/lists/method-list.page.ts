@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { primaryName } from "@app/dashboard/forms/locale-form";
-import { MethodsService } from "@app/dashboard/services/methods.service";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { ApiClient } from "@app/shared/services/api-client";
+import { AdminMethodsApi } from "@gmcan/contracts/routes";
 import { map } from "rxjs";
 
 import { NameListComponent } from "../../lists/name-list.component";
@@ -30,8 +31,8 @@ export default class MethodListPage {
   protected readonly list = LIST.methods;
   protected readonly tabs = sectionTabs(SECTIONS.content, LIST.methods);
   protected readonly methods = toSignal(
-    inject(MethodsService)
-      .listAdmin()
+    inject(ApiClient)
+      .call(AdminMethodsApi.endpoints.list)
       .pipe(map((rows) => rows.map(({ id, translations }) => ({ id, name: primaryName(translations) })))),
     { initialValue: null },
   );

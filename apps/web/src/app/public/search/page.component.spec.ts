@@ -4,10 +4,10 @@ import { inject } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { type ActivatedRouteSnapshot, provideRouter, Router, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
-import { SearchService } from "@app/public/services/search.service";
 import { LookupService } from "@app/shared/services/lookup.service";
+import { answer, provideFakeApi } from "@app/shared/testing/fake-api";
 import type { GlobalSearchResults } from "@gmcan/contracts/public";
-import { of } from "rxjs";
+import { PublicSearchApi } from "@gmcan/contracts/routes";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SearchPageService } from "./data";
@@ -89,7 +89,7 @@ const clean = (element: Element | null | undefined) => element?.textContent?.rep
 
 describe("SearchPageComponent", () => {
   let harness: RouterTestingHarness;
-  const search = vi.fn(() => of(RESULTS));
+  const search = vi.fn((_q: string) => RESULTS);
 
   beforeEach(async () => {
     search.mockClear();
@@ -111,7 +111,7 @@ describe("SearchPageComponent", () => {
           ],
           withComponentInputBinding(),
         ),
-        { provide: SearchService, useValue: { search } },
+        provideFakeApi(answer(PublicSearchApi.endpoints.get, ({ query }) => search(query?.q ?? ""))),
       ],
     });
     const lookup = TestBed.inject(LookupService);

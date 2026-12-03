@@ -3,9 +3,10 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
 import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
-import { EventService } from "@app/dashboard/services/event.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminEvent, EventTranslation } from "@gmcan/contracts/admin";
 import { LOCALES, type Translations, translationsBy } from "@gmcan/contracts/locale";
+import { AdminEventsApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
@@ -34,7 +35,7 @@ export default class EventPage implements OnInit, HasUnsavedChanges {
   protected readonly list = EVENT_LIST;
   readonly item = input<AdminEvent | null>(null);
 
-  private readonly events = inject(EventService);
+  private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
 
   readonly locales = LOCALES;
@@ -61,8 +62,8 @@ export default class EventPage implements OnInit, HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         const id = this.item()?.id;
-        if (id === undefined) await firstValueFrom(this.events.create(body));
-        else await firstValueFrom(this.events.update(id, body));
+        if (id === undefined) await firstValueFrom(this.api.call(AdminEventsApi.endpoints.create, { body }));
+        else await firstValueFrom(this.api.call(AdminEventsApi.endpoints.update, { params: { id }, body }));
         this.form.markAsPristine();
       },
       success: this.item() ? "Evento actualizado" : "Evento agregado",
@@ -78,7 +79,7 @@ export default class EventPage implements OnInit, HasUnsavedChanges {
     await this.flow.run({
       busy: this.saving,
       work: async () => {
-        await firstValueFrom(this.events.delete(id));
+        await firstValueFrom(this.api.call(AdminEventsApi.endpoints.remove, { params: { id } }));
         this.form.markAsPristine();
       },
       success: "Evento eliminado",

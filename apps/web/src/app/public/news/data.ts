@@ -1,6 +1,7 @@
 import { Injectable, inject } from "@angular/core";
-import { NewsService } from "@app/shared/services/news.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { NewsKindCode, PublicNewsListItem } from "@gmcan/contracts/public";
+import { PublicNewsApi } from "@gmcan/contracts/routes";
 import { firstValueFrom } from "rxjs";
 
 import { NEWS_PAGE_SIZE, type NewsQuery } from "./query";
@@ -15,16 +16,18 @@ export interface NewsListing {
 
 @Injectable({ providedIn: "root" })
 export class NewsListingService {
-  private readonly newsService = inject(NewsService);
+  private readonly api = inject(ApiClient);
 
   async load({ kind, page }: NewsQuery): Promise<NewsListing> {
     const response = await firstValueFrom(
-      this.newsService.listNews({
-        newsKindCode: kind ?? undefined,
-        sortBy: "publishedAt",
-        sortOrder: "desc",
-        page,
-        pageSize: NEWS_PAGE_SIZE,
+      this.api.call(PublicNewsApi.endpoints.list, {
+        query: {
+          newsKindCode: kind ?? undefined,
+          sortBy: "publishedAt",
+          sortOrder: "desc",
+          page,
+          pageSize: NEWS_PAGE_SIZE,
+        },
       }),
     );
     return {

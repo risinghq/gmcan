@@ -1,7 +1,9 @@
 import { Injectable, inject } from "@angular/core";
 import { RouteDataError } from "@app/shared/errors/app-error";
+import { ApiClient } from "@app/shared/services/api-client";
 import { GroupService } from "@app/shared/services/group.service";
 import type { AboutContent, PublicEquipment, PublicGroup, PublicSoftware } from "@gmcan/contracts/public";
+import { PublicGroupApi } from "@gmcan/contracts/routes";
 import { firstValueFrom } from "rxjs";
 
 export type AboutView = AboutContent & { photo: string | null; email: string };
@@ -14,6 +16,7 @@ function failInvariant(message: string, details?: unknown): never {
 @Injectable({ providedIn: "root" })
 export class AboutDataService {
   private readonly groupService = inject(GroupService);
+  private readonly api = inject(ApiClient);
 
   private async getGroup(): Promise<PublicGroup> {
     return firstValueFrom(this.groupService.getGroup());
@@ -21,7 +24,7 @@ export class AboutDataService {
 
   async getAbout(): Promise<AboutView> {
     const group = await this.getGroup();
-    const items = await firstValueFrom(this.groupService.listPublicAbout(group.id));
+    const items = await firstValueFrom(this.api.call(PublicGroupApi.endpoints.about, { params: { id: group.id } }));
     const about = items[0];
     if (!about) failInvariant("About section is required");
     return { ...about, photo: about.asset, email: group.email };
@@ -30,8 +33,8 @@ export class AboutDataService {
   async getFacilities(): Promise<FacilitiesData> {
     const group = await this.getGroup();
     const [equipment, software] = await Promise.all([
-      firstValueFrom(this.groupService.listPublicEquipment(group.id)),
-      firstValueFrom(this.groupService.listPublicSoftware(group.id)),
+      firstValueFrom(this.api.call(PublicGroupApi.endpoints.equipment, { params: { groupId: group.id } })),
+      firstValueFrom(this.api.call(PublicGroupApi.endpoints.software, { params: { groupId: group.id } })),
     ]);
     return { group, equipment, software };
   }

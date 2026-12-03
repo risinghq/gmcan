@@ -10,10 +10,11 @@ import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-edi
 import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
-import { MethodsService } from "@app/dashboard/services/methods.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminMethod } from "@gmcan/contracts/admin";
 import { LOCALES, type Locale } from "@gmcan/contracts/locale";
 import type { MethodGlyph, PublicMethod } from "@gmcan/contracts/public";
+import { AdminMethodsApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
@@ -45,7 +46,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   readonly groupId = input.required<number>();
   readonly software = input.required<NamedOption[]>();
 
-  private readonly methods = inject(MethodsService);
+  private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = METHOD_LIST;
   private readonly dialog = inject(MatDialog);
@@ -114,8 +115,15 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
         };
         const image = this.image();
         const id = this.item()?.id;
-        if (id === undefined) await firstValueFrom(this.methods.create({ ...body, groupId: this.groupId() }, image));
-        else await firstValueFrom(this.methods.update(id, body, image));
+        if (id === undefined)
+          await firstValueFrom(
+            this.api.call(AdminMethodsApi.endpoints.create, {
+              body: { ...body, groupId: this.groupId() },
+              file: image,
+            }),
+          );
+        else
+          await firstValueFrom(this.api.call(AdminMethodsApi.endpoints.update, { params: { id }, body, file: image }));
         this.settle();
       },
       success: editing ? "Método actualizado" : "Método agregado",
@@ -131,7 +139,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
     await this.flow.run({
       busy: this.saving,
       work: async () => {
-        await firstValueFrom(this.methods.delete(id));
+        await firstValueFrom(this.api.call(AdminMethodsApi.endpoints.remove, { params: { id } }));
         this.settle();
       },
       success: "Método eliminado",

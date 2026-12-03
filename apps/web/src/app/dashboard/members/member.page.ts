@@ -6,10 +6,11 @@ import { MatFormField } from "@angular/material/form-field";
 import { MatSelect } from "@angular/material/select";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { PublishabilityChipComponent } from "@app/dashboard/members/publishability/chip.component";
+import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { MemberService } from "@app/shared/services/member.service";
 import type { AdminMember } from "@gmcan/contracts/admin";
 import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
+import { AdminMembersApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
@@ -36,7 +37,7 @@ import { memberListUrl, memberStatusOf } from "./member-status";
 export default class MemberPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminMember | null>(null);
 
-  private readonly members = inject(MemberService);
+  private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
   readonly lookup = inject(LookupService);
 
@@ -75,9 +76,13 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
         const id = this.item()?.id;
         if (id === undefined)
           await firstValueFrom(
-            this.members.createMember({ ...body, dni: value.dni, password: value.credentials.password }, image),
+            this.api.call(AdminMembersApi.endpoints.create, {
+              body: { ...body, dni: value.dni, password: value.credentials.password },
+              file: image,
+            }),
           );
-        else await firstValueFrom(this.members.updateMember(id, body, image));
+        else
+          await firstValueFrom(this.api.call(AdminMembersApi.endpoints.update, { params: { id }, body, file: image }));
         this.settle();
       },
       success: this.item() ? "Miembro actualizado" : "Miembro registrado",
@@ -99,7 +104,7 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
     await this.flow.run({
       busy: this.saving,
       work: async () => {
-        await firstValueFrom(this.members.deleteMember(id));
+        await firstValueFrom(this.api.call(AdminMembersApi.endpoints.remove, { params: { id } }));
         this.settle();
       },
       success: "Miembro eliminado",
@@ -113,7 +118,7 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
     if (email === this.item()?.email) return true;
     let exists: boolean;
     try {
-      ({ exists } = await firstValueFrom(this.members.verifyEmail(email)));
+      ({ exists } = await firstValueFrom(this.api.call(AdminMembersApi.endpoints.emailExists, { query: { email } })));
     } catch {
       this.flow.notify("No se pudo verificar el correo");
       return false;

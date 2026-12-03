@@ -167,20 +167,23 @@ the real public component.
 [`scripts/area-imports.ts`](../scripts/area-imports.ts) fails `bun run lint` on
 any other import.
 
+A page, resolver or data loader calls `ApiClient.call` with an endpoint from
+`@gmcan/contracts/routes` in its own area. A service exists only where it holds
+state across calls, as `GroupService` caches the group.
+
 | Directory                                                           | Owns                                                                       |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | [`public/`](../apps/web/src/app/public)                             | Public pages, routed at the root (`/`, `/news`, …)                         |
 | [`public/components/`](../apps/web/src/app/public/components)       | UI that only public pages render: headers, pagination, publication entries |
-| [`public/services/`](../apps/web/src/app/public/services)           | Public-only API reads: research and search                                 |
 | [`dashboard/`](../apps/web/src/app/dashboard)                       | Dashboard pages, routed under `/dashboard`, one folder per section         |
 | [`dashboard/content/`](../apps/web/src/app/dashboard/content)       | Group content: group, about, research lines, methods, equipment, software  |
 | [`dashboard/forms/`](../apps/web/src/app/dashboard/forms)           | The form shell, save flow, locale form and unsaved-changes guard data      |
 | [`dashboard/lists/`](../apps/web/src/app/dashboard/lists)           | The list table and name list                                               |
 | [`dashboard/components/`](../apps/web/src/app/dashboard/components) | Dashboard-only UI: image field, rich text editor, toolbars, chips          |
-| [`dashboard/services/`](../apps/web/src/app/dashboard/services)     | Admin-only API calls: events, methods, research lines, references          |
 | [`dashboard/guards/`](../apps/web/src/app/dashboard/guards)         | Dashboard route guards                                                     |
 | [`auth/`](../apps/web/src/app/auth)                                 | Login and password reset pages                                             |
-| [`shared/services/`](../apps/web/src/app/shared/services)           | `ApiClient`, the services more than one area calls, session and authz      |
+| [`shared/services/`](../apps/web/src/app/shared/services)           | `ApiClient` and the services that hold state: group, session, auth, SEO    |
+| [`shared/testing/`](../apps/web/src/app/shared/testing)             | The fake `ApiClient` specs answer endpoints with                           |
 | [`shared/components/`](../apps/web/src/app/shared/components)       | UI more than one area renders: avatar, icon, logo, tab links               |
 | [`shared/routing/`](../apps/web/src/app/shared/routing)             | Page title strategy and route-derived data                                 |
 | [`shared/utils/`](../apps/web/src/app/shared/utils)                 | Pure formatting: dates, money, person names                                |
@@ -194,7 +197,7 @@ An edit screen is split in four files, each with one job:
 | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | [`dashboard.resolvers.ts`](../apps/web/src/app/dashboard/dashboard.resolvers.ts)         | Loading the record and the options before the page renders              |
 | [`projects/project-form.ts`](../apps/web/src/app/dashboard/projects/project-form.ts)     | The `FormGroup`, the record-to-form mapper and the form-to-write mapper |
-| [`projects/project.page.ts`](../apps/web/src/app/dashboard/projects/project.page.ts)     | Page state, confirm dialogs and service calls                           |
+| [`projects/project.page.ts`](../apps/web/src/app/dashboard/projects/project.page.ts)     | Page state, confirm dialogs and API calls                               |
 | [`projects/project.page.html`](../apps/web/src/app/dashboard/projects/project.page.html) | The template                                                            |
 
 The members, news and publications sections follow the same shape. The mappers

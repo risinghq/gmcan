@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { AdminGroupApi } from "@gmcan/contracts/routes";
 import { map } from "rxjs";
 
 import { NameListComponent } from "../../lists/name-list.component";
@@ -29,8 +30,10 @@ export default class EquipmentListPage {
   protected readonly list = LIST.equipment;
   protected readonly tabs = sectionTabs(SECTIONS.content, LIST.equipment);
   protected readonly equipment = toSignal(
-    groupRows((groups, groupId) =>
-      groups.listEquipment(groupId).pipe(map((rows) => rows.map(({ id, name }) => ({ id, name })))),
+    groupRows((api, groupId) =>
+      api
+        .call(AdminGroupApi.endpoints.equipment, { params: { groupId } })
+        .pipe(map((rows) => rows.map(({ id, name }) => ({ id, name })))),
     ),
     { initialValue: null },
   );

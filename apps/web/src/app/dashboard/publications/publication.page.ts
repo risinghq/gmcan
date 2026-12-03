@@ -12,12 +12,13 @@ import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
+import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { PublicationService } from "@app/shared/services/publication.service";
 import type { AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
 import { LOCALES } from "@gmcan/contracts/locale";
 import type { PublicEvent } from "@gmcan/contracts/public";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
+import { AdminPublicationsApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
@@ -75,7 +76,7 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
   readonly events = input<PublicEvent[]>([]);
   readonly researchLines = input<NamedOption[]>([]);
 
-  private readonly publications = inject(PublicationService);
+  private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
   readonly lookup = inject(LookupService);
 
@@ -144,8 +145,9 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
         const body = toPublicationWrite(this.form.getRawValue(), this.kind(), this.authorCandidates());
         const file = this.file();
         const id = this.item()?.id;
-        if (id === undefined) await firstValueFrom(this.publications.createPublication(body, file));
-        else await firstValueFrom(this.publications.updatePublication(id, body, file));
+        if (id === undefined)
+          await firstValueFrom(this.api.call(AdminPublicationsApi.endpoints.create, { body, file }));
+        else await firstValueFrom(this.api.call(AdminPublicationsApi.endpoints.update, { params: { id }, body, file }));
         this.form.markAsPristine();
         this.file.set(null);
       },
@@ -165,7 +167,7 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
     await this.flow.run({
       busy: this.saving,
       work: async () => {
-        await firstValueFrom(this.publications.deletePublication(id));
+        await firstValueFrom(this.api.call(AdminPublicationsApi.endpoints.remove, { params: { id } }));
         this.form.markAsPristine();
       },
       success: "Publicación eliminada",

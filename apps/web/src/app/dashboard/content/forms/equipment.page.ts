@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal 
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
-import { GroupService } from "@app/shared/services/group.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminEquipment } from "@gmcan/contracts/admin";
+import { AdminEquipmentApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
@@ -25,7 +26,7 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminEquipment | null>(null);
   readonly groupId = input.required<number>();
 
-  private readonly group = inject(GroupService);
+  private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = EQUIPMENT_LIST;
 
@@ -67,8 +68,11 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
         const { gpu, ...specs } = this.form.getRawValue();
         const fields = { ...specs, gpu: gpu.trim() || undefined };
         const id = this.item()?.id;
-        if (id === undefined) await firstValueFrom(this.group.createEquipment({ ...fields, groupId: this.groupId() }));
-        else await firstValueFrom(this.group.updateEquipment(id, fields));
+        if (id === undefined)
+          await firstValueFrom(
+            this.api.call(AdminEquipmentApi.endpoints.create, { body: { ...fields, groupId: this.groupId() } }),
+          );
+        else await firstValueFrom(this.api.call(AdminEquipmentApi.endpoints.update, { params: { id }, body: fields }));
         this.form.markAsPristine();
       },
       success: editing ? "Equipo actualizado" : "Equipo agregado",
@@ -84,7 +88,7 @@ export default class EquipmentPage implements OnInit, HasUnsavedChanges {
     await this.flow.run({
       busy: this.saving,
       work: async () => {
-        await firstValueFrom(this.group.deleteEquipment(id));
+        await firstValueFrom(this.api.call(AdminEquipmentApi.endpoints.remove, { params: { id } }));
         this.form.markAsPristine();
       },
       success: "Equipo eliminado",

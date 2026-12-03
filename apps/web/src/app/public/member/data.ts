@@ -1,10 +1,11 @@
 import { Injectable, inject } from "@angular/core";
 import { publicationDisplay } from "@app/public/components/publication-display";
 import type { ListedPublication } from "@app/public/components/publication-entry.component";
+import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { MemberService } from "@app/shared/services/member.service";
 import { SessionService } from "@app/shared/services/session.service";
 import type { LookupData, PublicMember, PublicMemberProfile } from "@gmcan/contracts/public";
+import { PublicMembersApi } from "@gmcan/contracts/routes";
 import { firstValueFrom } from "rxjs";
 
 export type ResearchLine = LookupData["researchLines"][number];
@@ -32,12 +33,12 @@ export function memberLines(
 
 @Injectable({ providedIn: "root" })
 export class MemberProfileDataService {
-  private readonly memberService = inject(MemberService);
+  private readonly api = inject(ApiClient);
   private readonly lookup = inject(LookupService);
   private readonly session = inject(SessionService);
 
   async load(slug: string): Promise<MemberProfile> {
-    const profile = await firstValueFrom(this.memberService.getMemberProfile(slug));
+    const profile = await firstValueFrom(this.api.call(PublicMembersApi.endpoints.get, { params: { slug } }));
     const { member } = profile;
     const type = this.lookup.memberTypes().find((memberType) => memberType.code === member.memberTypeCode);
     const display = publicationDisplay(this.lookup, this.session.siteLanguage);

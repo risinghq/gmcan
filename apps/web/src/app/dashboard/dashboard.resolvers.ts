@@ -1,17 +1,22 @@
 import { inject } from "@angular/core";
 import type { ActivatedRouteSnapshot, ResolveFn } from "@angular/router";
 import { type NamedOption, toOptions } from "@app/dashboard/forms/named-option";
-import { EventService } from "@app/dashboard/services/event.service";
-import { RefService } from "@app/dashboard/services/ref.service";
-import { ResearchLinesService } from "@app/dashboard/services/research-lines.service";
-import { MemberService } from "@app/shared/services/member.service";
-import { NewsService } from "@app/shared/services/news.service";
-import { ProjectService } from "@app/shared/services/project.service";
-import { PublicationService } from "@app/shared/services/publication.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminEvent, AdminUniversity, Journal } from "@gmcan/contracts/admin";
 import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 import type { AdminMember, AdminNews, AdminProject, AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
 import type { PublicEvent } from "@gmcan/contracts/public";
+import {
+  AdminAccountApi,
+  AdminEventsApi,
+  AdminJournalsApi,
+  AdminMembersApi,
+  AdminNewsApi,
+  AdminProjectsApi,
+  AdminPublicationsApi,
+  AdminResearchLinesApi,
+  AdminUniversitiesApi,
+} from "@gmcan/contracts/routes";
 import { type Observable, map, of } from "rxjs";
 
 /** Returns null on the add route, which has no `:id`. */
@@ -21,45 +26,49 @@ export function byId<T>(route: ActivatedRouteSnapshot, load: (id: number) => Obs
 }
 
 export const memberResolver: ResolveFn<AdminMember> = (route) =>
-  inject(MemberService).getAdminMember(Number(route.paramMap.get("id")));
+  inject(ApiClient).call(AdminMembersApi.endpoints.get, { params: { id: Number(route.paramMap.get("id")) } });
 
-export const ownProfileResolver: ResolveFn<AdminMember> = () => inject(MemberService).getOwnProfile();
+export const ownProfileResolver: ResolveFn<AdminMember> = () =>
+  inject(ApiClient).call(AdminAccountApi.endpoints.profile);
 
-export const adminMembersResolver: ResolveFn<AdminMemberListItem[]> = () => inject(MemberService).listAdminMembers();
+export const adminMembersResolver: ResolveFn<AdminMemberListItem[]> = () =>
+  inject(ApiClient).call(AdminMembersApi.endpoints.list);
 
-export const authorCandidatesResolver: ResolveFn<AuthorCandidate[]> = () => inject(MemberService).searchAuthors("");
+export const authorCandidatesResolver: ResolveFn<AuthorCandidate[]> = () =>
+  inject(ApiClient).call(AdminMembersApi.endpoints.searchAuthors, { query: { q: "" } });
 
-export const adminEventsResolver: ResolveFn<PublicEvent[]> = () => inject(EventService).listAdmin();
+export const adminEventsResolver: ResolveFn<PublicEvent[]> = () =>
+  inject(ApiClient).call(AdminEventsApi.endpoints.list);
 
 export const adminResearchLinesResolver: ResolveFn<NamedOption[]> = () =>
-  inject(ResearchLinesService).listAdmin().pipe(map(toOptions));
+  inject(ApiClient).call(AdminResearchLinesApi.endpoints.list).pipe(map(toOptions));
 
 export const journalItemResolver: ResolveFn<Journal | null> = (route) => {
-  const refs = inject(RefService);
-  return byId(route, (id) => refs.getJournal(id));
+  const api = inject(ApiClient);
+  return byId(route, (id) => api.call(AdminJournalsApi.endpoints.get, { params: { id } }));
 };
 
 export const universityItemResolver: ResolveFn<AdminUniversity | null> = (route) => {
-  const refs = inject(RefService);
-  return byId(route, (id) => refs.getUniversity(id));
+  const api = inject(ApiClient);
+  return byId(route, (id) => api.call(AdminUniversitiesApi.endpoints.get, { params: { id } }));
 };
 
 export const eventItemResolver: ResolveFn<AdminEvent | null> = (route) => {
-  const events = inject(EventService);
-  return byId(route, (id) => events.get(id));
+  const api = inject(ApiClient);
+  return byId(route, (id) => api.call(AdminEventsApi.endpoints.get, { params: { id } }));
 };
 
 export const projectItemResolver: ResolveFn<AdminProject | null> = (route) => {
-  const projects = inject(ProjectService);
-  return byId(route, (id) => projects.getAdminProject(id));
+  const api = inject(ApiClient);
+  return byId(route, (id) => api.call(AdminProjectsApi.endpoints.get, { params: { id } }));
 };
 
 export const publicationItemResolver: ResolveFn<AdminPublication | null> = (route) => {
-  const publications = inject(PublicationService);
-  return byId(route, (id) => publications.getAdminPublication(id));
+  const api = inject(ApiClient);
+  return byId(route, (id) => api.call(AdminPublicationsApi.endpoints.get, { params: { id } }));
 };
 
 export const newsItemResolver: ResolveFn<AdminNews | null> = (route) => {
-  const news = inject(NewsService);
-  return byId(route, (id) => news.getAdminNews(id));
+  const api = inject(ApiClient);
+  return byId(route, (id) => api.call(AdminNewsApi.endpoints.get, { params: { id } }));
 };

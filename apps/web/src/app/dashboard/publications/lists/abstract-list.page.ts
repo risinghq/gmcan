@@ -19,9 +19,10 @@ import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.com
 import { PersonComponent } from "@app/dashboard/components/person.component";
 import { ListTable } from "@app/dashboard/lists/list-table";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
-import { PublicationService } from "@app/shared/services/publication.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import { dateLabel } from "@app/shared/utils/date";
 import type { AdminPublicationListItem } from "@gmcan/contracts/admin";
+import { AdminPublicationsApi } from "@gmcan/contracts/routes";
 
 import { SECTIONS, sectionTabs } from "../../lists/section-tabs";
 import { LIST, item, newItem } from "../../paths";
@@ -70,8 +71,8 @@ export default class AbstractListPage implements AfterViewInit {
   private readonly abstractsPaginator = viewChild.required("abstractsPaginator", { read: MatPaginator });
 
   constructor() {
-    inject(PublicationService)
-      .listAdminPublications({ kindCode: "conference_paper" })
+    inject(ApiClient)
+      .call(AdminPublicationsApi.endpoints.list, { query: { kindCode: "conference_paper" } })
       .subscribe((rows) => this.abstracts.show(rows));
   }
 

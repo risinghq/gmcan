@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal 
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
-import { RefService } from "@app/dashboard/services/ref.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { Journal } from "@gmcan/contracts/admin";
+import { AdminJournalsApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
@@ -39,7 +40,7 @@ export default class JournalPage implements OnInit, HasUnsavedChanges {
   protected readonly list = JOURNAL_LIST;
   readonly item = input<Journal | null>(null);
 
-  private readonly refs = inject(RefService);
+  private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
 
   readonly name = requiredText();
@@ -64,8 +65,8 @@ export default class JournalPage implements OnInit, HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         const id = this.item()?.id;
-        if (id === undefined) await firstValueFrom(this.refs.createJournal(body));
-        else await firstValueFrom(this.refs.updateJournal(id, body));
+        if (id === undefined) await firstValueFrom(this.api.call(AdminJournalsApi.endpoints.create, { body }));
+        else await firstValueFrom(this.api.call(AdminJournalsApi.endpoints.update, { params: { id }, body }));
         this.name.markAsPristine();
       },
       success: this.item() ? "Revista actualizada" : "Revista agregada",
@@ -81,7 +82,7 @@ export default class JournalPage implements OnInit, HasUnsavedChanges {
     await this.flow.run({
       busy: this.saving,
       work: async () => {
-        await firstValueFrom(this.refs.deleteJournal(id));
+        await firstValueFrom(this.api.call(AdminJournalsApi.endpoints.remove, { params: { id } }));
         this.name.markAsPristine();
       },
       success: "Revista eliminada",

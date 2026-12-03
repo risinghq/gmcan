@@ -3,9 +3,10 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
 import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
-import { RefService } from "@app/dashboard/services/ref.service";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminUniversity } from "@gmcan/contracts/admin";
 import { LOCALES } from "@gmcan/contracts/locale";
+import { AdminUniversitiesApi } from "@gmcan/contracts/routes";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
@@ -26,7 +27,7 @@ export default class UniversityPage implements OnInit, HasUnsavedChanges {
   protected readonly list = UNIVERSITY_LIST;
   readonly item = input<AdminUniversity | null>(null);
 
-  private readonly refs = inject(RefService);
+  private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
 
   readonly locales = LOCALES;
@@ -53,8 +54,8 @@ export default class UniversityPage implements OnInit, HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         const id = this.item()?.id;
-        if (id === undefined) await firstValueFrom(this.refs.createUniversity(body));
-        else await firstValueFrom(this.refs.updateUniversity(id, body));
+        if (id === undefined) await firstValueFrom(this.api.call(AdminUniversitiesApi.endpoints.create, { body }));
+        else await firstValueFrom(this.api.call(AdminUniversitiesApi.endpoints.update, { params: { id }, body }));
         this.form.markAsPristine();
       },
       success: this.item() ? "Universidad actualizada" : "Universidad agregada",
@@ -71,7 +72,7 @@ export default class UniversityPage implements OnInit, HasUnsavedChanges {
     await this.flow.run({
       busy: this.saving,
       work: async () => {
-        await firstValueFrom(this.refs.deleteUniversity(id));
+        await firstValueFrom(this.api.call(AdminUniversitiesApi.endpoints.remove, { params: { id } }));
         this.form.markAsPristine();
       },
       success: "Universidad eliminada",

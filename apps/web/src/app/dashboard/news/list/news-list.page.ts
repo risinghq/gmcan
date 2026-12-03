@@ -20,10 +20,11 @@ import { PersonComponent } from "@app/dashboard/components/person.component";
 import { StatusChipComponent, type StatusTone } from "@app/dashboard/components/status-chip.component";
 import { PAGE_SIZE } from "@app/dashboard/lists/list-table";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { NewsService } from "@app/shared/services/news.service";
 import { dateText } from "@app/shared/utils/date";
 import type { AdminNewsListItem, AdminNewsSortBy } from "@gmcan/contracts/admin";
+import { AdminNewsApi } from "@gmcan/contracts/routes";
 
 import { SECTIONS, sectionTabs } from "../../lists/section-tabs";
 import { LIST, item, newItem } from "../../paths";
@@ -78,7 +79,7 @@ interface NewsListItem {
   ],
 })
 export default class NewsListPage implements OnInit {
-  private readonly newsService = inject(NewsService);
+  private readonly api = inject(ApiClient);
   private readonly lookup = inject(LookupService);
   private readonly router = inject(Router);
 
@@ -103,16 +104,18 @@ export default class NewsListPage implements OnInit {
   readonly newsTypes = computed(() => this.lookup.newsKinds());
 
   private loadNews(): void {
-    this.newsService
-      .listAdminNews({
-        q: this.search || undefined,
-        statusCode: this.statusFilter === "" ? undefined : this.statusFilter,
-        newsKindCode:
-          this.newsTypeFilter === "" ? undefined : (this.newsTypeFilter as "general" | "research" | "event"),
-        sortBy: this.sortBy,
-        sortOrder: this.sortOrder,
-        page: this.pageIndex + 1,
-        pageSize: this.pageSize,
+    this.api
+      .call(AdminNewsApi.endpoints.list, {
+        query: {
+          q: this.search || undefined,
+          statusCode: this.statusFilter === "" ? undefined : this.statusFilter,
+          newsKindCode:
+            this.newsTypeFilter === "" ? undefined : (this.newsTypeFilter as "general" | "research" | "event"),
+          sortBy: this.sortBy,
+          sortOrder: this.sortOrder,
+          page: this.pageIndex + 1,
+          pageSize: this.pageSize,
+        },
       })
       .subscribe((response) => {
         this.items.set(response.items.map((news) => this.mapNewsItem(news)));
