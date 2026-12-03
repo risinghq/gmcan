@@ -1,0 +1,19 @@
+// Design tokens every stylesheet reads.
+
+:root {
+  --green: #1a7f1f;
+  --green-dark: #0f5c14;
+  --green-light: #e3efe3;
+  --green-faint: #eef4ee;
+  --ink: #141a16;
+  --text-2: #3d443f;
+  --text-3: #535b55;
+  --field-border: #8a938c;
+  --rule: #dde3de;
+  --band: #f5f7f5;
+  --footer: #242a2b;
+  --error: #a8261b;
+  --radius: 4px;
+  --container: 1280px;
+  --page-gutter: max(clamp(16px, 3.4vw, 48px), calc((100% - var(--container)) / 2 + 48px));
+}

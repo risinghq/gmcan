@@ -1,0 +1,124 @@
+@use "@angular/material" as mat;
+
+// Page-wide element rules and the Material theme.
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$green-palette,
+        theme-type: light,
+      ),
+      typography: (
+        "IBM Plex Sans",
+        sans-serif,
+      ),
+      density: 0,
+    )
+  );
+  @include mat.sidenav-overrides(
+    (
+      container-shape: 0,
+    )
+  );
+  @include mat.theme-overrides(
+    (
+      background: #fafafa,
+      surface: #ffffff,
+      surface-container-low: #ffffff,
+      surface-container: #ffffff,
+      surface-container-high: #ffffff,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      container-height: 42px,
+      container-vertical-padding: 9px,
+      filled-container-color: #f4f5f4,
+      filled-container-shape: 0,
+      filled-active-indicator-color: transparent,
+      filled-hover-active-indicator-color: transparent,
+      filled-focus-active-indicator-color: var(--green-dark),
+      filled-input-text-placeholder-color: var(--text-3),
+    )
+  );
+  @include mat.datepicker-overrides(
+    (
+      calendar-date-selected-state-background-color: var(--green-dark),
+    )
+  );
+  @include mat.select-overrides(
+    (
+      placeholder-text-color: var(--text-3),
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--band);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: "IBM Plex Sans", sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+app-root {
+  height: inherit;
+}
+
+p,
+li,
+blockquote {
+  overflow-wrap: anywhere;
+}
+
+::placeholder {
+  color: var(--text-3);
+}
+
+:where(:has(> .input-search-text:focus-visible)) {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.input-search-text:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+app-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  font-size: 24px;
+  line-height: 1;
+  user-select: none;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    stroke-width: var(--icon-stroke, 2);
+  }
+}

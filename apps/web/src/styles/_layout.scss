@@ -1,0 +1,52 @@
+// Page and card layout shared across routes.
+
+.list-card > app-tab-links {
+  margin-bottom: 24px;
+}
+
+.surface-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: #ffffff;
+  transition: border-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  &:hover {
+    border-color: var(--green);
+  }
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page {
+  padding: 12px var(--page-gutter) 20px;
+
+  @media (min-width: 961px) {
+    padding-block: 24px 40px;
+  }
+}
+
+.not-found {
+  text-align: center;
+  padding: 24px 8px;
+  color: #000000;
+}
+
+.list-card {
+  display: block;
+  margin: 32px;
+  padding: 24px;
+  overflow-x: auto;
+  border-radius: 4px;
+  background-color: #ffffff;
+}
