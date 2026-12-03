@@ -30,8 +30,8 @@ export const AdminGroupRoutes = routes(AdminGroupApi, {
     return OK;
   },
   about: async (_c, { params }) => listAdminAbout(params.id),
-  updateAbout: async (_c, { params, body }) => {
-    if (!(await updateAbout(params.id, body))) throw notFound();
+  updateAbout: async (c, { params, body, file }) => {
+    if (!(await updateAbout(params.id, body, file && { file, actorId: c.get("memberId") }))) throw notFound();
     return OK;
   },
   software: async (_c, { params }) => toAdminSoftwareViews(await listSoftware(params.groupId)),

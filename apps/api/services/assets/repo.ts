@@ -1,4 +1,4 @@
-import { type Compilable, sql } from "kysely";
+import { type Compilable, type RawBuilder, sql } from "kysely";
 
 import { db } from "../../db/client.js";
 import { invalidRequest, notFound } from "../../lib/errors/app-error.js";
@@ -21,7 +21,12 @@ export async function getSlotAssetId(ownerType: OwnerType, ownerId: number, slot
 }
 
 /** A statement that points the slot at `assetId`, for an `atomic()` batch. */
-export function setSlotAsset(ownerType: OwnerType, ownerId: number, slot: string, assetId: unknown): Compilable {
+export function setSlotAsset(
+  ownerType: OwnerType,
+  ownerId: number | RawBuilder<number>,
+  slot: string,
+  assetId: unknown,
+): Compilable {
   const { column } = requireSlot(ownerType, slot);
   const query = sql`update ${sql.table(ownerType)} set ${sql.ref(column)} = ${assetId} where id = ${ownerId}`;
   return { compile: () => query.compile(db) };

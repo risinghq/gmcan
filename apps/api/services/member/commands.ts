@@ -3,6 +3,8 @@ import type { Compilable, Expression, RawBuilder, SqlBool } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
 import { hashPassword } from "../../lib/password.js";
+import { slotWrite } from "../assets/service.js";
+import type { SlotFile } from "../assets/types.js";
 import { newSlug } from "../slug.js";
 
 function memberTranslationRows(memberId: number | RawBuilder<number>, translations: MemberWrite["translations"]) {
@@ -27,7 +29,7 @@ function adminRow(data: MemberWrite) {
   return { ...profileRow(data), isActive: data.isActive, roleCode: data.roleCode, memberTypeCode: data.memberTypeCode };
 }
 
-export async function createMember(data: MemberCreate) {
+export async function createMember(data: MemberCreate, photo: SlotFile | null = null) {
   const now = new Date().toISOString();
   const memberId = lastInsertId("member");
   const results = await atomic([
@@ -40,11 +42,12 @@ export async function createMember(data: MemberCreate) {
       updatedAt: now,
     }),
     memberTranslationRows(memberId, data.translations),
+    ...(await slotWrite("member", "photo", memberId, photo)),
   ]);
   return insertedId(results, 0);
 }
 
-export async function updateMember(id: number, data: MemberWrite) {
+export async function updateMember(id: number, data: MemberWrite, photo: SlotFile | null = null) {
   await atomic([
     db
       .updateTable("member")
@@ -52,6 +55,7 @@ export async function updateMember(id: number, data: MemberWrite) {
       .where("id", "=", id),
     db.deleteFrom("member_translation").where("memberId", "=", id),
     memberTranslationRows(id, data.translations),
+    ...(await slotWrite("member", "photo", id, photo)),
   ]);
 }
 

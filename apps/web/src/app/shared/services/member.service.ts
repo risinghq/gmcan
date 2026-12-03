@@ -25,12 +25,12 @@ export class MemberService {
     return this.api.call(AdminMembersApi.endpoints.get, { params: { id } });
   }
 
-  createMember(body: MemberCreate) {
-    return this.api.call(AdminMembersApi.endpoints.create, { body });
+  createMember(body: MemberCreate, file: File | null) {
+    return this.api.call(AdminMembersApi.endpoints.create, { body, file });
   }
 
-  updateMember(id: number, body: MemberWrite) {
-    return this.api.call(AdminMembersApi.endpoints.update, { params: { id }, body });
+  updateMember(id: number, body: MemberWrite, file: File | null) {
+    return this.api.call(AdminMembersApi.endpoints.update, { params: { id }, body, file });
   }
 
   deleteMember(id: number) {

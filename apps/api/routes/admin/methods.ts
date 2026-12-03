@@ -9,9 +9,9 @@ import { getMethod, listMethods, toAdminMethodViews } from "../../services/resea
 export default routes(AdminMethodsApi, {
   list: async () => toAdminMethodViews(await listMethods()),
   get: async (_c, { params }) => found((await toAdminMethodViews([found(await getMethod(params.id))]))[0]),
-  create: async (_c, { body }) => ({ id: await createMethod(body) }),
-  update: async (_c, { params, body }) => {
-    await updateMethod(params.id, body);
+  create: async (c, { body, file }) => ({ id: await createMethod(body, file && { file, actorId: c.get("memberId") }) }),
+  update: async (c, { params, body, file }) => {
+    await updateMethod(params.id, body, file && { file, actorId: c.get("memberId") });
     return OK;
   },
   remove: async (_c, { params }) => {

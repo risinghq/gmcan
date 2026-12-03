@@ -10,7 +10,6 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
 import { ContentFormComponent } from "../../forms/content-form.component";
-import { RecordSave } from "../../forms/record-save";
 import { optionalText, requiredText } from "../../forms/text-fields";
 import { LIST } from "../../paths";
 
@@ -76,11 +75,9 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
     initialValue: false,
   });
   readonly saving = signal(false);
-  private record = new RecordSave(null);
 
   ngOnInit(): void {
     const item = this.item();
-    this.record = new RecordSave(item?.id ?? null);
     if (item) {
       this.form.patchValue({ translations: item.translations, moreInfo: item.moreInfo ?? "" });
     }
@@ -98,10 +95,9 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
       async () => {
         const { translations, moreInfo } = this.form.getRawValue();
         const body = { translations, moreInfo: moreInfo.trim() || null };
-        await this.record.write(
-          () => this.group.createSoftware({ ...body, groupId: this.groupId() }),
-          (id) => this.group.updateSoftware(id, body),
-        );
+        const id = this.item()?.id;
+        if (id === undefined) await firstValueFrom(this.group.createSoftware({ ...body, groupId: this.groupId() }));
+        else await firstValueFrom(this.group.updateSoftware(id, body));
         this.settle();
       },
       editing ? "Software actualizado" : "Software agregado",
@@ -111,8 +107,8 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
   }
 
   async remove(): Promise<void> {
-    const id = this.record.savedId;
-    if (id === null) return;
+    const id = this.item()?.id;
+    if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar software", "¿Estás seguro que deseas eliminar este software?")))
       return;
     await this.flow.run(

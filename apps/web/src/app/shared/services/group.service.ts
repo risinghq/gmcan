@@ -51,8 +51,8 @@ export class GroupService {
     return this.api.call(AdminGroupApi.endpoints.about, { params: { id } });
   }
 
-  updateAbout(id: number, body: AboutWrite) {
-    return this.api.call(AdminGroupApi.endpoints.updateAbout, { params: { id }, body });
+  updateAbout(id: number, body: AboutWrite, file: File | null) {
+    return this.api.call(AdminGroupApi.endpoints.updateAbout, { params: { id }, body, file });
   }
 
   listSoftware(groupId: number) {

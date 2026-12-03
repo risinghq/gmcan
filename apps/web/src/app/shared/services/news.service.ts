@@ -25,12 +25,12 @@ export class NewsService {
     return this.api.call(AdminNewsApi.endpoints.get, { params: { id } });
   }
 
-  createNews(body: NewsWrite) {
-    return this.api.call(AdminNewsApi.endpoints.create, { body });
+  createNews(body: NewsWrite, file: File | null) {
+    return this.api.call(AdminNewsApi.endpoints.create, { body, file });
   }
 
-  updateNews(id: number, body: NewsWrite) {
-    return this.api.call(AdminNewsApi.endpoints.update, { params: { id }, body });
+  updateNews(id: number, body: NewsWrite, file: File | null) {
+    return this.api.call(AdminNewsApi.endpoints.update, { params: { id }, body, file });
   }
 
   deleteNews(id: number) {

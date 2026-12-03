@@ -15,12 +15,12 @@ export class ResearchLinesService {
     return this.api.call(AdminResearchLinesApi.endpoints.get, { params: { id } });
   }
 
-  create(body: ResearchLineWrite & { groupId: number }) {
-    return this.api.call(AdminResearchLinesApi.endpoints.create, { body });
+  create(body: ResearchLineWrite & { groupId: number }, file: File | null) {
+    return this.api.call(AdminResearchLinesApi.endpoints.create, { body, file });
   }
 
-  update(id: number, body: ResearchLineWrite) {
-    return this.api.call(AdminResearchLinesApi.endpoints.update, { params: { id }, body });
+  update(id: number, body: ResearchLineWrite, file: File | null) {
+    return this.api.call(AdminResearchLinesApi.endpoints.update, { params: { id }, body, file });
   }
 
   delete(id: number) {

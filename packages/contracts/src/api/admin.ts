@@ -65,7 +65,8 @@ const ok = OkStatusSchema;
 
 /**
  * The five endpoints of a collection whose reads need `read` and whose writes need `write`. A
- * create body may carry fields an update never changes, such as the owning group.
+ * create body may carry fields an update never changes, such as the owning group. A collection whose
+ * records own a file slot takes the file with the create and the update.
  */
 function crud<
   const L extends z.ZodType,
@@ -73,7 +74,8 @@ function crud<
   const W extends z.ZodType,
   const C extends z.ZodType = W,
   const Q extends z.ZodType | undefined = undefined,
->(read: Permission, write: Permission, schemas: { list: L; item: G; write: W; create?: C; query?: Q }) {
+  const F extends "optional" | undefined = undefined,
+>(read: Permission, write: Permission, schemas: { list: L; item: G; write: W; create?: C; query?: Q; file?: F }) {
   return {
     list: {
       method: "GET",
@@ -88,10 +90,19 @@ function crud<
       path: "/",
       permission: write,
       body: (schemas.create ?? schemas.write) as C,
+      file: schemas.file as F,
       response: CreatedSchema,
       status: 201,
     },
-    update: { method: "PUT", path: "/:id", permission: write, params, body: schemas.write, response: ok },
+    update: {
+      method: "PUT",
+      path: "/:id",
+      permission: write,
+      params,
+      body: schemas.write,
+      file: schemas.file as F,
+      response: ok,
+    },
     remove: { method: "DELETE", path: "/:id", permission: write, params, response: ok },
   } as const satisfies Record<string, Endpoint>;
 }
@@ -117,7 +128,13 @@ export const AdminAccountApi = resource("/admin/account", {
     body: MemberProfileWriteSchema,
     response: ok,
   },
-  uploadPhoto: { method: "PUT", path: "/profile/photo", permission: "account.self.write", upload: true, response: ok },
+  uploadPhoto: {
+    method: "PUT",
+    path: "/profile/photo",
+    permission: "account.self.write",
+    file: "required",
+    response: ok,
+  },
   changePassword: {
     method: "PUT",
     path: "/password",
@@ -132,7 +149,7 @@ export const AdminAssetsApi = resource("/admin/assets", {
     method: "PUT",
     path: "/",
     permission: "content.write",
-    upload: true,
+    file: "required",
     body: AssetTargetSchema,
     response: ok,
   },
@@ -150,6 +167,7 @@ export const AdminNewsApi = resource(
     list: AdminNewsListResponseSchema,
     item: AdminNewsSchema,
     write: NewsWriteSchema,
+    file: "optional",
   }),
 );
 
@@ -160,6 +178,7 @@ export const AdminMembersApi = resource("/admin/members", {
     item: AdminMemberSchema,
     write: MemberWriteSchema,
     create: MemberCreateSchema,
+    file: "optional",
   }),
   emailExists: {
     method: "GET",
@@ -199,6 +218,7 @@ export const AdminPublicationsApi = resource(
     list: z.array(AdminPublicationListItemSchema),
     item: AdminPublicationSchema,
     write: PublicationWriteSchema,
+    file: "optional",
   }),
 );
 
@@ -242,6 +262,7 @@ export const AdminResearchLinesApi = resource(
     item: AdminResearchLineSchema,
     write: ResearchLineWriteSchema,
     create: inGroup(ResearchLineWriteSchema),
+    file: "optional",
   }),
 );
 
@@ -252,6 +273,7 @@ export const AdminMethodsApi = resource(
     item: AdminMethodSchema,
     write: MethodWriteSchema,
     create: inGroup(MethodWriteSchema),
+    file: "optional",
   }),
 );
 
@@ -265,6 +287,7 @@ export const AdminGroupApi = resource("/admin/group", {
     permission: "content.write",
     params,
     body: AboutWriteSchema,
+    file: "optional",
     response: ok,
   },
   software: {

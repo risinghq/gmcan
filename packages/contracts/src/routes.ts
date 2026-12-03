@@ -9,7 +9,7 @@ export const AdminAccountApi: Routes<typeof Tables.AdminAccountApi> = {
     profile: { method: "GET", path: "/profile", base: "/admin/account" },
     publishability: { method: "GET", path: "/profile/publishability", base: "/admin/account" },
     updateProfile: { method: "PUT", path: "/profile", base: "/admin/account" },
-    uploadPhoto: { method: "PUT", path: "/profile/photo", base: "/admin/account", upload: true },
+    uploadPhoto: { method: "PUT", path: "/profile/photo", base: "/admin/account", file: "required" },
     changePassword: { method: "PUT", path: "/password", base: "/admin/account" },
   },
 };
@@ -17,7 +17,7 @@ export const AdminAccountApi: Routes<typeof Tables.AdminAccountApi> = {
 export const AdminAssetsApi: Routes<typeof Tables.AdminAssetsApi> = {
   base: "/admin/assets",
   endpoints: {
-    upload: { method: "PUT", path: "/", base: "/admin/assets", upload: true },
+    upload: { method: "PUT", path: "/", base: "/admin/assets", file: "required" },
     remove: { method: "DELETE", path: "/", base: "/admin/assets" },
   },
 };
@@ -62,7 +62,7 @@ export const AdminGroupApi: Routes<typeof Tables.AdminGroupApi> = {
     list: { method: "GET", path: "/", base: "/admin/group" },
     update: { method: "PUT", path: "/:id", base: "/admin/group" },
     about: { method: "GET", path: "/:id/about", base: "/admin/group" },
-    updateAbout: { method: "PUT", path: "/about/:id", base: "/admin/group" },
+    updateAbout: { method: "PUT", path: "/about/:id", base: "/admin/group", file: "optional" },
     software: { method: "GET", path: "/:groupId/software", base: "/admin/group" },
     equipment: { method: "GET", path: "/:groupId/equipment", base: "/admin/group" },
   },
@@ -84,8 +84,8 @@ export const AdminMembersApi: Routes<typeof Tables.AdminMembersApi> = {
   endpoints: {
     list: { method: "GET", path: "/", base: "/admin/members" },
     get: { method: "GET", path: "/:id", base: "/admin/members" },
-    create: { method: "POST", path: "/", base: "/admin/members", status: 201 },
-    update: { method: "PUT", path: "/:id", base: "/admin/members" },
+    create: { method: "POST", path: "/", base: "/admin/members", file: "optional", status: 201 },
+    update: { method: "PUT", path: "/:id", base: "/admin/members", file: "optional" },
     remove: { method: "DELETE", path: "/:id", base: "/admin/members" },
     emailExists: { method: "GET", path: "/exists/email", base: "/admin/members" },
     searchAuthors: { method: "GET", path: "/authors/search", base: "/admin/members" },
@@ -99,8 +99,8 @@ export const AdminMethodsApi: Routes<typeof Tables.AdminMethodsApi> = {
   endpoints: {
     list: { method: "GET", path: "/", base: "/admin/methods" },
     get: { method: "GET", path: "/:id", base: "/admin/methods" },
-    create: { method: "POST", path: "/", base: "/admin/methods", status: 201 },
-    update: { method: "PUT", path: "/:id", base: "/admin/methods" },
+    create: { method: "POST", path: "/", base: "/admin/methods", file: "optional", status: 201 },
+    update: { method: "PUT", path: "/:id", base: "/admin/methods", file: "optional" },
     remove: { method: "DELETE", path: "/:id", base: "/admin/methods" },
   },
 };
@@ -110,8 +110,8 @@ export const AdminNewsApi: Routes<typeof Tables.AdminNewsApi> = {
   endpoints: {
     list: { method: "GET", path: "/", base: "/admin/news" },
     get: { method: "GET", path: "/:id", base: "/admin/news" },
-    create: { method: "POST", path: "/", base: "/admin/news", status: 201 },
-    update: { method: "PUT", path: "/:id", base: "/admin/news" },
+    create: { method: "POST", path: "/", base: "/admin/news", file: "optional", status: 201 },
+    update: { method: "PUT", path: "/:id", base: "/admin/news", file: "optional" },
     remove: { method: "DELETE", path: "/:id", base: "/admin/news" },
   },
 };
@@ -132,8 +132,8 @@ export const AdminPublicationsApi: Routes<typeof Tables.AdminPublicationsApi> = 
   endpoints: {
     list: { method: "GET", path: "/", base: "/admin/publications" },
     get: { method: "GET", path: "/:id", base: "/admin/publications" },
-    create: { method: "POST", path: "/", base: "/admin/publications", status: 201 },
-    update: { method: "PUT", path: "/:id", base: "/admin/publications" },
+    create: { method: "POST", path: "/", base: "/admin/publications", file: "optional", status: 201 },
+    update: { method: "PUT", path: "/:id", base: "/admin/publications", file: "optional" },
     remove: { method: "DELETE", path: "/:id", base: "/admin/publications" },
   },
 };
@@ -143,8 +143,8 @@ export const AdminResearchLinesApi: Routes<typeof Tables.AdminResearchLinesApi> 
   endpoints: {
     list: { method: "GET", path: "/", base: "/admin/research-lines" },
     get: { method: "GET", path: "/:id", base: "/admin/research-lines" },
-    create: { method: "POST", path: "/", base: "/admin/research-lines", status: 201 },
-    update: { method: "PUT", path: "/:id", base: "/admin/research-lines" },
+    create: { method: "POST", path: "/", base: "/admin/research-lines", file: "optional", status: 201 },
+    update: { method: "PUT", path: "/:id", base: "/admin/research-lines", file: "optional" },
     remove: { method: "DELETE", path: "/:id", base: "/admin/research-lines" },
   },
 };

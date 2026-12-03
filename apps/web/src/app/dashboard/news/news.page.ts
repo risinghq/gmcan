@@ -22,7 +22,6 @@ import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { CONTENT_LOCALES, localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { AvatarComponent } from "@app/shared/components/avatar.component";
-import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { NewsService } from "@app/shared/services/news.service";
 import { personName } from "@app/shared/utils/person-name";
@@ -32,7 +31,6 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
-import { RecordSave } from "../forms/record-save";
 import { LIST } from "../paths";
 import { newsForm, newsValue, toArticleContent, toNewsWrite } from "./news-form";
 import { NewsPreviewDialog } from "./news-preview.dialog";
@@ -161,7 +159,6 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
   readonly authors = input.required<AdminMemberListItem[]>();
 
   private readonly news = inject(NewsService);
-  private readonly assets = inject(AssetService);
   private readonly flow = inject(ContentFormFlow);
   private readonly dialog = inject(MatDialog);
   private readonly lookup = inject(LookupService);
@@ -178,7 +175,6 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
   readonly hasImage = computed(() => this.image() !== null || !!this.item()?.asset);
   readonly published = computed(() => this.item()?.statusCode === "published");
   readonly saving = signal(false);
-  private record = new RecordSave(null);
   private imageUrl: string | null = null;
 
   constructor() {
@@ -187,7 +183,6 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
 
   ngOnInit(): void {
     const item = this.item();
-    this.record = new RecordSave(item?.id ?? null);
     if (item) {
       this.form.patchValue(newsValue(item));
     } else {
@@ -243,8 +238,8 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
   }
 
   async remove(): Promise<void> {
-    const id = this.record.savedId;
-    if (id === null) return;
+    const id = this.item()?.id;
+    if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar noticia", "¿Estás seguro que deseas eliminar esta noticia?"))) return;
     await this.flow.run(
       this.saving,
@@ -263,12 +258,10 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
       this.saving,
       async () => {
         const body = toNewsWrite(this.form.getRawValue(), statusCode);
-        const id = await this.record.write(
-          () => this.news.createNews(body),
-          (savedId) => this.news.updateNews(savedId, body),
-        );
         const image = this.image();
-        if (image) await firstValueFrom(this.assets.put({ ownerType: "news", ownerId: id, slot: "photo" }, image));
+        const id = this.item()?.id;
+        if (id === undefined) await firstValueFrom(this.news.createNews(body, image));
+        else await firstValueFrom(this.news.updateNews(id, body, image));
         this.settle();
       },
       success,

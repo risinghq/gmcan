@@ -2,7 +2,10 @@ import type { AssetOwnerType, AssetTarget } from "@gmcan/contracts/admin";
 
 export type OwnerType = AssetOwnerType;
 
-export type AssetWriteRequest = AssetTarget & { file: File; actorId: number | null };
+/** A file sent for a slot, and the member who sent it. */
+export type SlotFile = { file: File; actorId: number | null };
+
+export type AssetWriteRequest = AssetTarget & SlotFile;
 
 export type AssetLinks = {
   inline: string;

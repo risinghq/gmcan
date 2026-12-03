@@ -58,17 +58,6 @@ export function buildAssetKey(ext: string): string {
   return `${crypto.randomUUID()}.${ext}`;
 }
 
-export function extractFirstFile(body: Record<string, string | File | (string | File)[]>): File | undefined {
-  for (const value of Object.values(body)) {
-    if (value instanceof File) return value;
-    if (Array.isArray(value)) {
-      const file = value.find((v): v is File => v instanceof File);
-      if (file) return file;
-    }
-  }
-  return undefined;
-}
-
 export async function putObject(key: string, bytes: ArrayBuffer | Uint8Array): Promise<void> {
   await env.STORAGE.put(key, bytes, { httpMetadata: { contentType: MIME_TYPES[extensionOf(key)] } });
 }

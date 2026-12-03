@@ -9,7 +9,6 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
-import { RecordSave } from "../forms/record-save";
 import { requiredText } from "../forms/text-fields";
 import { LIST } from "../paths";
 
@@ -77,11 +76,9 @@ export default class EventPage implements OnInit, HasUnsavedChanges {
     initialValue: false,
   });
   readonly saving = signal(false);
-  private record = new RecordSave(null);
 
   ngOnInit(): void {
     const item = this.item();
-    this.record = new RecordSave(item?.id ?? null);
     if (item) this.form.patchValue(item.translations);
     this.form.updateValueAndValidity();
   }
@@ -95,10 +92,9 @@ export default class EventPage implements OnInit, HasUnsavedChanges {
     return this.flow.run(
       this.saving,
       async () => {
-        await this.record.write(
-          () => this.events.create(body),
-          (id) => this.events.update(id, body),
-        );
+        const id = this.item()?.id;
+        if (id === undefined) await firstValueFrom(this.events.create(body));
+        else await firstValueFrom(this.events.update(id, body));
         this.form.markAsPristine();
       },
       this.item() ? "Evento actualizado" : "Evento agregado",
@@ -108,8 +104,8 @@ export default class EventPage implements OnInit, HasUnsavedChanges {
   }
 
   async remove(): Promise<void> {
-    const id = this.record.savedId;
-    if (id === null) return;
+    const id = this.item()?.id;
+    if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar evento", "¿Estás seguro que deseas eliminar este evento?"))) return;
     await this.flow.run(
       this.saving,

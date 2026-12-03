@@ -59,7 +59,9 @@ answers four empty lists. `types` is a comma-separated subset of
 
 All paths start with `/admin`. Every path except `/auth/login` and
 `/auth/logout` needs the `sid` cookie ([authorization](authorization.md)).
-Writes use JSON bodies, except file uploads.
+Writes use JSON bodies. An endpoint that takes a file is multipart: the JSON
+body in the `data` field and the file in `file`
+([assets](assets.md#save-a-record-with-its-file)).
 
 | Path              | Permission (read / write)                  | Resource                                                                                                                                  |
 | ----------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |

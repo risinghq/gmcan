@@ -11,14 +11,12 @@ import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/l
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { MethodsService } from "@app/dashboard/services/methods.service";
-import { AssetService } from "@app/shared/services/asset.service";
 import type { AdminMethod } from "@gmcan/contracts/admin";
 import type { MethodGlyph, PublicMethod } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
 import { ContentFormComponent } from "../../forms/content-form.component";
-import { RecordSave } from "../../forms/record-save";
 import { requiredText } from "../../forms/text-fields";
 import { LIST } from "../../paths";
 import { METHOD_GLYPH_OPTIONS } from "./glyph-options";
@@ -98,7 +96,6 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   readonly software = input.required<NamedOption[]>();
 
   private readonly methods = inject(MethodsService);
-  private readonly assets = inject(AssetService);
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = METHOD_LIST;
   private readonly dialog = inject(MatDialog);
@@ -114,7 +111,6 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   });
   readonly image = signal<File | null>(null);
   readonly saving = signal(false);
-  private record = new RecordSave(null);
   private imageUrl: string | null = null;
 
   constructor() {
@@ -123,7 +119,6 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
 
   ngOnInit(): void {
     const item = this.item();
-    this.record = new RecordSave(item?.id ?? null);
     if (item) {
       this.form.patchValue(item.translations);
       this.softwareIds.setValue(item.softwareIds);
@@ -167,12 +162,10 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
           glyph: this.glyph.value,
           softwareIds: this.softwareIds.value,
         };
-        const id = await this.record.write(
-          () => this.methods.create({ ...body, groupId: this.groupId() }),
-          (savedId) => this.methods.update(savedId, body),
-        );
         const image = this.image();
-        if (image) await firstValueFrom(this.assets.put({ ownerType: "method", ownerId: id, slot: "photo" }, image));
+        const id = this.item()?.id;
+        if (id === undefined) await firstValueFrom(this.methods.create({ ...body, groupId: this.groupId() }, image));
+        else await firstValueFrom(this.methods.update(id, body, image));
         this.settle();
       },
       editing ? "Método actualizado" : "Método agregado",
@@ -182,8 +175,8 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   }
 
   async remove(): Promise<void> {
-    const id = this.record.savedId;
-    if (id === null) return;
+    const id = this.item()?.id;
+    if (id === undefined) return;
     if (!(await this.flow.confirmDelete("Eliminar método", "¿Estás seguro que deseas eliminar este método?"))) return;
     await this.flow.run(
       this.saving,

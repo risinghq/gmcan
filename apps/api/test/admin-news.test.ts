@@ -47,6 +47,23 @@ async function create(body: NewsWrite): Promise<number> {
   return ((await res.json()) as { id: number }).id;
 }
 
+function sendWithFile(method: string, path: string, body: NewsWrite, file: File) {
+  const form = new FormData();
+  form.set("data", JSON.stringify(body));
+  form.set("file", file);
+  return app.request(path, { method, headers: { cookie: admin }, body: form });
+}
+
+const photo = () => new File([new Uint8Array([1, 2, 3])], "foto.png", { type: "image/png" });
+
+async function rowCount(table: "news" | "asset"): Promise<number> {
+  const { count } = await db
+    .selectFrom(table)
+    .select((eb) => eb.fn.countAll<number>().as("count"))
+    .executeTakeFirstOrThrow();
+  return Number(count);
+}
+
 async function read(id: number): Promise<AdminNews> {
   const res = await send("GET", `/admin/news/${id}`);
   expect(res.status).toBe(200);
@@ -110,6 +127,36 @@ describe("admin news", () => {
 
     const item = await read(id);
     expect(item.translations).toEqual(changed.translations);
+  });
+
+  test("an item and its photo save in one request", async () => {
+    const res = await sendWithFile("POST", "/admin/news", write(), photo());
+    expect(res.status).toBe(201);
+    const { id } = (await res.json()) as { id: number };
+
+    const row = await db.selectFrom("news").select("photoAssetId").where("id", "=", id).executeTakeFirstOrThrow();
+    const asset = await db
+      .selectFrom("asset")
+      .selectAll()
+      .where("id", "=", row.photoAssetId!)
+      .executeTakeFirstOrThrow();
+    expect(asset).toMatchObject({ fileName: "foto.png", deletedAt: null });
+    expect((await read(id)).asset).not.toBeNull();
+  });
+
+  test("a photo the slot refuses leaves no item behind", async () => {
+    const before = await rowCount("news");
+    const note = new File(["not an image"], "nota.txt", { type: "text/plain" });
+
+    expect((await sendWithFile("POST", "/admin/news", write(), note)).status).toBe(400);
+    expect(await rowCount("news")).toBe(before);
+  });
+
+  test("an update of a missing item stores no photo", async () => {
+    const before = await rowCount("asset");
+
+    expect((await sendWithFile("PUT", "/admin/news/999999", write(), photo())).status).toBe(404);
+    expect(await rowCount("asset")).toBe(before);
   });
 
   test("refuses an item without every locale or with an empty title", async () => {

@@ -6,7 +6,6 @@ import { MatFormField } from "@angular/material/form-field";
 import { MatSelect } from "@angular/material/select";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { PublishabilityChipComponent } from "@app/dashboard/members/publishability/chip.component";
-import { AssetService } from "@app/shared/services/asset.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { MemberService } from "@app/shared/services/member.service";
 import type { AdminMember } from "@gmcan/contracts/admin";
@@ -15,7 +14,6 @@ import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
-import { RecordSave } from "../forms/record-save";
 import { MemberFieldsComponent } from "./member-fields.component";
 import { memberForm, memberValue, toMemberWrite } from "./member-form";
 import { memberListUrl, memberStatusOf } from "./member-status";
@@ -130,7 +128,6 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
   readonly item = input<AdminMember | null>(null);
 
   private readonly members = inject(MemberService);
-  private readonly assets = inject(AssetService);
   private readonly flow = inject(ContentFormFlow);
   readonly lookup = inject(LookupService);
 
@@ -143,11 +140,9 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
   readonly image = signal<File | null>(null);
   readonly emailTaken = signal(false);
   readonly saving = signal(false);
-  private record = new RecordSave(null);
 
   ngOnInit(): void {
     const item = this.item();
-    this.record = new RecordSave(item?.id ?? null);
     if (item) {
       this.form.patchValue(memberValue(item));
       this.form.controls.dni.disable();
@@ -167,12 +162,13 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
     await this.flow.run(
       this.saving,
       async () => {
-        const id = await this.record.write(
-          () => this.members.createMember({ ...body, dni: value.dni, password: value.credentials.password }),
-          (savedId) => this.members.updateMember(savedId, body),
-        );
         const image = this.image();
-        if (image) await firstValueFrom(this.assets.put({ ownerType: "member", ownerId: id, slot: "photo" }, image));
+        const id = this.item()?.id;
+        if (id === undefined)
+          await firstValueFrom(
+            this.members.createMember({ ...body, dni: value.dni, password: value.credentials.password }, image),
+          );
+        else await firstValueFrom(this.members.updateMember(id, body, image));
         this.settle();
       },
       this.item() ? "Miembro actualizado" : "Miembro registrado",
@@ -182,8 +178,8 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
   }
 
   async remove(): Promise<void> {
-    const id = this.record.savedId;
-    if (id === null) return;
+    const id = this.item()?.id;
+    if (id === undefined) return;
     if (
       !(await this.flow.confirmDelete(
         "Eliminar miembro",

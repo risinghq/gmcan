@@ -22,7 +22,7 @@ function ownerTarget<T extends AssetOwnerType>(ownerType: T) {
   });
 }
 
-/** An upload sends these as multipart fields. A delete sends them as JSON. */
+/** The slot an upload or a delete names. */
 export const AssetTargetSchema = z.discriminatedUnion("ownerType", [
   ownerTarget("member"),
   ownerTarget("news"),

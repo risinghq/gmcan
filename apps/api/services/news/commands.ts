@@ -3,6 +3,8 @@ import type { RawBuilder } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
 import { defaultLocaleValue } from "../../lib/locales.js";
+import { slotWrite } from "../assets/service.js";
+import type { SlotFile } from "../assets/types.js";
 import { newSlug } from "../slug.js";
 
 function toNewsRow(data: NewsWrite) {
@@ -26,7 +28,7 @@ function insertNewsTranslations(newsId: number | RawBuilder<number>, translation
   );
 }
 
-export async function createNews(data: NewsWrite) {
+export async function createNews(data: NewsWrite, photo: SlotFile | null = null) {
   const now = new Date().toISOString();
   const slug = await newSlug("news", defaultLocaleValue(data.translations)?.title ?? "");
   const results = await atomic([
@@ -38,11 +40,12 @@ export async function createNews(data: NewsWrite) {
       updatedAt: now,
     }),
     insertNewsTranslations(lastInsertId("news"), data.translations),
+    ...(await slotWrite("news", "photo", lastInsertId("news"), photo)),
   ]);
   return insertedId(results, 0);
 }
 
-export async function updateNews(id: number, data: NewsWrite) {
+export async function updateNews(id: number, data: NewsWrite, photo: SlotFile | null = null) {
   const now = new Date().toISOString();
   await atomic([
     db
@@ -51,6 +54,7 @@ export async function updateNews(id: number, data: NewsWrite) {
       .where("id", "=", id),
     db.deleteFrom("news_translation").where("newsId", "=", id),
     insertNewsTranslations(id, data.translations),
+    ...(await slotWrite("news", "photo", id, photo)),
   ]);
 }
 

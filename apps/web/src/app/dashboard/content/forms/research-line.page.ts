@@ -9,14 +9,12 @@ import { CONTENT_LOCALES, localeForm, localeLabel } from "@app/dashboard/forms/l
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { ResearchLinesService } from "@app/dashboard/services/research-lines.service";
-import { AssetService } from "@app/shared/services/asset.service";
 import type { AdminResearchLine } from "@gmcan/contracts/admin";
 import type { LineGlyph } from "@gmcan/contracts/public";
 import { firstValueFrom, map } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
 import { ContentFormComponent } from "../../forms/content-form.component";
-import { RecordSave } from "../../forms/record-save";
 import { requiredText, textList } from "../../forms/text-fields";
 import { LIST } from "../../paths";
 import { LINE_GLYPH_OPTIONS } from "./glyph-options";
@@ -106,7 +104,6 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   readonly methods = input.required<NamedOption[]>();
 
   private readonly lines = inject(ResearchLinesService);
-  private readonly assets = inject(AssetService);
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = RESEARCH_LINE_LIST;
 
@@ -126,11 +123,9 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   });
   readonly image = signal<File | null>(null);
   readonly saving = signal(false);
-  private record = new RecordSave(null);
 
   ngOnInit(): void {
     const item = this.item();
-    this.record = new RecordSave(item?.id ?? null);
     if (item) {
       for (const locale of CONTENT_LOCALES) {
         const topics = textList(item.translations[locale]?.thesisTopics ?? []);
@@ -161,13 +156,10 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
           glyph: this.glyph.value,
           methodIds: this.methodIds.value,
         };
-        const id = await this.record.write(
-          () => this.lines.create({ ...body, groupId: this.groupId() }),
-          (savedId) => this.lines.update(savedId, body),
-        );
         const image = this.image();
-        if (image)
-          await firstValueFrom(this.assets.put({ ownerType: "research_line", ownerId: id, slot: "photo" }, image));
+        const id = this.item()?.id;
+        if (id === undefined) await firstValueFrom(this.lines.create({ ...body, groupId: this.groupId() }, image));
+        else await firstValueFrom(this.lines.update(id, body, image));
         this.settle();
       },
       editing ? "Línea de investigación actualizada" : "Línea de investigación agregada",
@@ -177,8 +169,8 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   }
 
   async remove(): Promise<void> {
-    const id = this.record.savedId;
-    if (id === null) return;
+    const id = this.item()?.id;
+    if (id === undefined) return;
     if (
       !(await this.flow.confirmDelete(
         "Eliminar línea de investigación",
