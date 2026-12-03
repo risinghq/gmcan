@@ -8,7 +8,7 @@ figure {
 
 .frame {
   position: relative;
-  aspect-ratio: 8 / 5;
+  aspect-ratio: var(--map-ratio, 8 / 5);
   overflow: hidden;
   border: 1px solid #3a4243;
   border-radius: var(--radius);
