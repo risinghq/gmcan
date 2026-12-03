@@ -9,7 +9,13 @@ import { HomeSectionComponent } from "./home-section.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HomeSectionComponent, RouterLink, WorkCardComponent],
   template: `
-    <app-home-section i18n-heading heading="Publicaciones y proyectos recientes" headingId="home-recent-work">
+    <app-home-section
+      i18n-heading
+      i18n-lead
+      lead="Conoce nuestras"
+      heading="publicaciones y proyectos recientes"
+      headingId="home-recent-work"
+    >
       <nav sectionLinks class="links" i18n-aria-label aria-label="Publicaciones y proyectos recientes">
         <a class="action-link" routerLink="/publications" i18n>Todas las publicaciones ({{ publicationTotal() }})</a>
         <a class="action-link" routerLink="/projects" i18n>Todos los proyectos</a>

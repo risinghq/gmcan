@@ -1,3 +1,26 @@
+.statement {
+  display: grid;
+  gap: 20px 56px;
+  margin-bottom: 56px;
+
+  @media (min-width: 961px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  li {
+    font-size: clamp(19px, 1.7vw, 23px);
+    font-weight: 300;
+    line-height: 1.45;
+    color: var(--text-3);
+    text-wrap: pretty;
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+}
+
 .layout {
   display: grid;
   gap: 40px 56px;
@@ -33,12 +56,12 @@ ul {
   list-style: none;
 }
 
-li {
+.layout li {
   padding: 28px 0;
   border-top: 1px solid var(--rule);
 }
 
-li:last-child {
+.layout li:last-child {
   border-bottom: 1px solid var(--rule);
 }
 
