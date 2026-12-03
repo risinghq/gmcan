@@ -12,12 +12,8 @@
   </div>
 
   <section>
-    <h2 i18n>Dirección</h2>
-    <address>{{ group().address }}</address>
-  </section>
-
-  <section>
     <h2 i18n>Contacto</h2>
+    <address>{{ group().address }}</address>
     <ul>
       <li>
         <a [href]="'mailto:' + group().email">{{ group().email }}</a>
