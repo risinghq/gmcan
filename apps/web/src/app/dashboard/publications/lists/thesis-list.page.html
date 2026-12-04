@@ -1,4 +1,4 @@
-<div class="list-card">
+<div class="list-page">
   <app-tab-links label="Tesis" [tabs]="tabs" />
   <app-list-toolbar
     label="Buscar tesis por título, universidad o fecha de publicación"
@@ -7,34 +7,36 @@
     <button type="button" class="button" (click)="addThesis()">Agregar tesis</button>
   </app-list-toolbar>
   @let listing = theses.listing(); @if (!theses.notFound()) {
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th appSortHeader="titulo" [table]="theses">Título</th>
-        <th appSortHeader="tipo" [table]="theses">Tipo</th>
-        <th appSortHeader="autores" [table]="theses">Autor(es)</th>
-        <th appSortHeader="universidad" [table]="theses">Universidad</th>
-        <th appSortHeader="publicacion" [table]="theses">Publicación</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of listing.items; track row.id) {
-      <tr class="clickable-row" (click)="editThesis(row.id)">
-        <td>
-          <button type="button" class="row-action">{{ row.title }}</button>
-        </td>
-        <td>{{ row.thesisTypeName }}</td>
-        <td>
-          @for (author of row.authors; track $index) {
-          <app-person [name]="author.name" [src]="author.kind === 'registered' ? author.photoUrl : null" />
-          }
-        </td>
-        <td>{{ row.universityName }}</td>
-        <td>{{ row.fecha }}</td>
-      </tr>
-      }
-    </tbody>
-  </table>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th appSortHeader="titulo" [table]="theses">Título</th>
+          <th appSortHeader="tipo" [table]="theses">Tipo</th>
+          <th appSortHeader="autores" [table]="theses">Autor(es)</th>
+          <th appSortHeader="universidad" [table]="theses">Universidad</th>
+          <th appSortHeader="publicacion" [table]="theses">Publicación</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of listing.items; track row.id) {
+        <tr class="clickable-row" (click)="editThesis(row.id)">
+          <td>
+            <button type="button" class="row-action">{{ row.title }}</button>
+          </td>
+          <td>{{ row.thesisTypeName }}</td>
+          <td>
+            @for (author of row.authors; track $index) {
+            <app-person [name]="author.name" [src]="author.kind === 'registered' ? author.photoUrl : null" />
+            }
+          </td>
+          <td>{{ row.universityName }}</td>
+          <td>{{ row.fecha }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
   @if (listing.pages > 1) {
   <app-pagination [page]="listing.page" [pages]="listing.pages" />
   } } @else {

@@ -1,24 +1,25 @@
 <div class="home">
-  <section class="dashboard-card actions">
+  <section class="actions">
     <p class="dashboard-title">¡Bienvenido al administrador del sistema!</p>
     <h2 class="dashboard-subtitle">¿Qué deseas hacer?</h2>
-    <ul class="action-list">
+    <ul class="link-list">
       @for (action of actions(); track action.path) {
       <li>
-        <a class="action" [routerLink]="action.path">
-          <app-icon class="action-icon" [name]="action.icon" />
-          <span>
-            <span class="item-title">{{ action.title }}</span>
-            <span class="item-subtitle">{{ action.text }}</span>
+        <a class="link-row" [routerLink]="action.path">
+          <app-icon class="link-row-icon" [name]="action.icon" />
+          <span class="link-row-body">
+            <span class="link-row-title">{{ action.title }}</span>
+            <span class="link-row-text">{{ action.text }}</span>
           </span>
+          <app-icon class="link-row-chevron" name="chevron-right" />
         </a>
       </li>
       } @if (analytics()) {
-      <li class="action">
-        <app-icon class="action-icon" name="chart-bar" />
-        <span>
-          <span class="item-title">Visualizar analíticas de uso</span>
-          <span class="item-subtitle">Puedes visualizar cómo está siendo utilizada la plataforma.</span>
+      <li class="link-row">
+        <app-icon class="link-row-icon" name="chart-bar" />
+        <span class="link-row-body">
+          <span class="link-row-title">Visualizar analíticas de uso</span>
+          <span class="link-row-text">Puedes visualizar cómo está siendo utilizada la plataforma.</span>
           <span class="tools">
             <a class="button" [href]="googleAnalyticsUrl" target="_blank" rel="noopener">
               Google Analytics <app-icon name="external-link" />
@@ -31,18 +32,22 @@
       </li>
       }
       <li>
-        <a class="action" [href]="manualUrl" target="_blank" rel="noopener">
-          <app-icon class="action-icon" name="book" />
-          <span class="item-title manual">Ver manual de usuario</span>
+        <a class="link-row" [href]="manualUrl" target="_blank" rel="noopener">
+          <app-icon class="link-row-icon" name="book" />
+          <span class="link-row-body">
+            <span class="link-row-title">Ver manual de usuario</span>
+            <span class="link-row-text">Se abre en una pestaña nueva.</span>
+          </span>
+          <app-icon class="link-row-chevron" name="external-link" />
         </a>
       </li>
     </ul>
   </section>
   @if (analytics()) {
   <div class="charts">
-    <section class="dashboard-card chart-card">
+    <section class="chart-card">
       <header class="chart-header">
-        <h3 class="item-title">Miembros activos</h3>
+        <h3 class="chart-title">Miembros activos</h3>
         <span class="chart-total">{{ members().total }}</span>
       </header>
       <div class="pie">
@@ -66,9 +71,9 @@
         }
       </ul>
     </section>
-    <section class="dashboard-card chart-card">
+    <section class="chart-card">
       <header class="chart-header">
-        <h3 class="item-title">Publicaciones</h3>
+        <h3 class="chart-title">Publicaciones</h3>
         <span class="chart-total">{{ publications().total }}</span>
       </header>
       <ul class="bar-list">

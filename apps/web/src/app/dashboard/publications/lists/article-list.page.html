@@ -1,43 +1,45 @@
-<div class="list-card">
+<div class="list-page">
   <app-tab-links label="Artículos" [tabs]="tabs" />
   <app-list-toolbar label="Buscar artículos por título o fecha de publicación" (search)="articles.filter($event)">
     <button type="button" class="button" (click)="addArticle()">Agregar artículo</button>
   </app-list-toolbar>
   @let listing = articles.listing(); @if (!articles.notFound()) {
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th appSortHeader="titulo" [table]="articles">Título</th>
-        <th appSortHeader="primerAutor" [table]="articles">Primer autor</th>
-        <th appSortHeader="publicacion" [table]="articles">Publicación</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of listing.items; track row.id) {
-      <tr class="clickable-row" (click)="editArticulo(row.id)">
-        <td>
-          <button type="button" class="row-action">{{ row.title }}</button>
-          @if (row.doi) {
-          <a
-            class="doi-link"
-            href="https://doi.org/{{ row.doi }}"
-            target="_blank"
-            rel="noopener"
-            (click)="$event.stopPropagation()"
-            >{{ row.doi }}</a
-          >
-          }
-        </td>
-        <td>
-          @if (row.authors.length !== 0) { @let principal = row.authors[0];
-          <app-person [name]="principal.name" [src]="principal.kind === 'registered' ? principal.photoUrl : null" />
-          }
-        </td>
-        <td>{{ row.fecha }}</td>
-      </tr>
-      }
-    </tbody>
-  </table>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th appSortHeader="titulo" [table]="articles">Título</th>
+          <th appSortHeader="primerAutor" [table]="articles">Primer autor</th>
+          <th appSortHeader="publicacion" [table]="articles">Publicación</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of listing.items; track row.id) {
+        <tr class="clickable-row" (click)="editArticulo(row.id)">
+          <td>
+            <button type="button" class="row-action">{{ row.title }}</button>
+            @if (row.doi) {
+            <a
+              class="doi-link"
+              href="https://doi.org/{{ row.doi }}"
+              target="_blank"
+              rel="noopener"
+              (click)="$event.stopPropagation()"
+              >{{ row.doi }}</a
+            >
+            }
+          </td>
+          <td>
+            @if (row.authors.length !== 0) { @let principal = row.authors[0];
+            <app-person [name]="principal.name" [src]="principal.kind === 'registered' ? principal.photoUrl : null" />
+            }
+          </td>
+          <td>{{ row.fecha }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
   @if (listing.pages > 1) {
   <app-pagination [page]="listing.page" [pages]="listing.pages" />
   } } @else {

@@ -3,22 +3,24 @@
 </app-list-toolbar>
 @let listing = table.listing();
 @if (!table.notFound()) {
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th appSortHeader="nombre" [table]="table">Nombre</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of listing.items; track row.id) {
-        <tr class="clickable-row" (click)="edit(row.id)">
-          <td>
-            <button type="button" class="row-action">{{ row.name }}</button>
-          </td>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th appSortHeader="nombre" [table]="table">Nombre</th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (row of listing.items; track row.id) {
+          <tr class="clickable-row" (click)="edit(row.id)">
+            <td>
+              <button type="button" class="row-action">{{ row.name }}</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
   @if (listing.pages > 1) {
     <app-pagination [page]="listing.page" [pages]="listing.pages" />
   }

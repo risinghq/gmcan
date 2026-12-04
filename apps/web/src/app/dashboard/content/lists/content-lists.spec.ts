@@ -7,6 +7,7 @@ import type { AdminMethod, AdminResearchLine } from "@gmcan/contracts/admin";
 import { AdminMethodsApi, AdminResearchLinesApi } from "@gmcan/contracts/routes";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import ContentIndexPage from "../content-index.page";
 import MethodListPage from "./method-list.page";
 import ResearchLineListPage from "./research-line-list.page";
 
@@ -27,6 +28,8 @@ describe("content lists", () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
+          { path: "dashboard/content", component: ContentIndexPage },
+          { path: "dashboard/content/group", component: FormStub },
           { path: "dashboard/content/lines", component: ResearchLineListPage },
           { path: "dashboard/content/methods", component: MethodListPage },
           { path: "dashboard/content/methods/:id", component: FormStub },
@@ -43,25 +46,50 @@ describe("content lists", () => {
   const page = () => harness.routeNativeElement as HTMLElement;
   const texts = (selector: string) =>
     [...page().querySelectorAll(selector)].map((element) => element.textContent?.trim());
-  const tab = (label: string) =>
-    [...page().querySelectorAll<HTMLAnchorElement>("app-tab-links a")].find((link) => link.textContent === label)!;
+  const link = (label: string) =>
+    [...page().querySelectorAll<HTMLAnchorElement>("a")].find((anchor) =>
+      anchor.textContent?.trim().startsWith(label),
+    )!;
+  const follow = async (label: string) => {
+    link(label).click();
+    await harness.fixture.whenStable();
+  };
 
-  it("opens each list at its own address and marks its tab", async () => {
-    await harness.navigateByUrl("/dashboard/content/lines");
+  it("lists the group's pages and collections under their headings", async () => {
+    await harness.navigateByUrl("/dashboard/content");
 
-    expect(texts("app-tab-links a")).toEqual(["Grupo", "Líneas de investigación", "Métodos", "Equipos", "Software"]);
-    expect(texts("app-tab-links a[aria-current]")).toEqual(["Líneas de investigación"]);
-    expect(texts("td .row-action")).toEqual(["Geodesia", "Sismología"]);
+    expect(texts("h2")).toEqual(["Páginas", "Listas"]);
+    expect(texts(".link-row-title")).toEqual([
+      "Grupo",
+      "¿Quiénes somos?",
+      "Líneas de investigación",
+      "Métodos",
+      "Equipos",
+      "Software",
+    ]);
   });
 
-  it("moves between lists through the tabs and opens a row's form under its list", async () => {
-    await harness.navigateByUrl("/dashboard/content/lines");
+  it("opens a page's form from the index", async () => {
+    await harness.navigateByUrl("/dashboard/content");
 
-    tab("Métodos").click();
-    await harness.fixture.whenStable();
+    await follow("Grupo");
+    expect(url()).toBe("/dashboard/content/group");
+  });
+
+  it("opens a list from the index, a row's form from the list, and returns through the back link", async () => {
+    await harness.navigateByUrl("/dashboard/content");
+
+    await follow("Métodos");
     expect(url()).toBe("/dashboard/content/methods");
     expect(texts("td .row-action")).toEqual(["Receiver functions"]);
 
+    await follow("Contenidos");
+    expect(url()).toBe("/dashboard/content");
+
+    await follow("Líneas de investigación");
+    expect(texts("td .row-action")).toEqual(["Geodesia", "Sismología"]);
+
+    await harness.navigateByUrl("/dashboard/content/methods");
     (page().querySelector("tr.clickable-row") as HTMLElement).click();
     await harness.fixture.whenStable();
     expect(url()).toBe("/dashboard/content/methods/7");

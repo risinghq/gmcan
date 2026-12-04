@@ -1,22 +1,22 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
+import { RouterLink } from "@angular/router";
 import { primaryName } from "@app/dashboard/forms/locale-form";
-import { TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { BackLinkComponent } from "@app/shared/components/back-link.component";
 import { ApiClient } from "@app/shared/services/api-client";
 import { AdminMethodsApi } from "@gmcan/contracts/routes";
 import { map } from "rxjs";
 
 import { NameListComponent } from "../../lists/name-list.component";
-import { SECTIONS, sectionTabs } from "../../lists/section-tabs";
 import { LIST } from "../../paths";
 
 @Component({
   selector: "app-method-list",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TabLinksComponent, NameListComponent],
+  imports: [RouterLink, BackLinkComponent, NameListComponent],
   template: `
-    <div class="list-card">
-      <app-tab-links label="Contenidos" [tabs]="tabs" />
+    <div class="list-page">
+      <a app-back-link class="list-back" [routerLink]="index">Contenidos</a>
       <app-name-list
         [list]="list"
         [rows]="methods()"
@@ -29,7 +29,7 @@ import { LIST } from "../../paths";
 })
 export default class MethodListPage {
   protected readonly list = LIST.methods;
-  protected readonly tabs = sectionTabs(SECTIONS.content, LIST.methods);
+  protected readonly index = LIST.content;
   protected readonly methods = toSignal(
     inject(ApiClient)
       .call(AdminMethodsApi.endpoints.list)

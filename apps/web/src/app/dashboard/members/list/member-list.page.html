@@ -1,45 +1,47 @@
-<div class="list-card">
+<div class="list-page">
   <app-tab-links label="Estado de los miembros" [tabs]="tabs()" />
   <app-list-toolbar label="Buscar miembro por nombre, apellido, grado, cargo o correo." (search)="table.filter($event)">
     <button type="button" class="button" (click)="addMember()">Agregar miembro al grupo</button>
   </app-list-toolbar>
   @let listing = table.listing(); @if (!table.notFound()) {
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th appSortHeader="name" [table]="table">Miembro</th>
-        <th appSortHeader="memberTypeName" [table]="table">Cargo</th>
-        <th appSortHeader="prefixName" [table]="table">Grado académico</th>
-        @if (showPublishability()) {
-        <th>Estado</th>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th appSortHeader="name" [table]="table">Miembro</th>
+          <th appSortHeader="memberTypeName" [table]="table">Cargo</th>
+          <th appSortHeader="prefixName" [table]="table">Grado académico</th>
+          @if (showPublishability()) {
+          <th>Estado</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of listing.items; track row.id) {
+        <tr class="clickable-row" (click)="editMember(row.id)">
+          <td>
+            <app-person [name]="fullName(row)" [src]="row.photoUrl">
+              <span class="member">
+                <button type="button" class="row-action">{{ fullName(row) }}</button>
+                <span class="member-email">{{ row.email }}</span>
+              </span>
+            </app-person>
+          </td>
+          <td>{{ row.memberTypeName }}</td>
+          <td>{{ row.prefixName }}</td>
+          @if (showPublishability()) {
+          <td>
+            @let status = publishabilityStatus(row.publishability);
+            <button type="button" appStatusChip [tone]="status.tone" (click)="openPublishability(row, $event)">
+              {{ status.label }}
+            </button>
+          </td>
+          }
+        </tr>
         }
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of listing.items; track row.id) {
-      <tr class="clickable-row" (click)="editMember(row.id)">
-        <td>
-          <app-person [name]="fullName(row)" [src]="row.photoUrl">
-            <span class="member">
-              <button type="button" class="row-action">{{ fullName(row) }}</button>
-              <span class="member-email">{{ row.email }}</span>
-            </span>
-          </app-person>
-        </td>
-        <td>{{ row.memberTypeName }}</td>
-        <td>{{ row.prefixName }}</td>
-        @if (showPublishability()) {
-        <td>
-          @let status = publishabilityStatus(row.publishability);
-          <button type="button" appStatusChip [tone]="status.tone" (click)="openPublishability(row, $event)">
-            {{ status.label }}
-          </button>
-        </td>
-        }
-      </tr>
-      }
-    </tbody>
-  </table>
+      </tbody>
+    </table>
+  </div>
   @if (listing.pages > 1) {
   <app-pagination [page]="listing.page" [pages]="listing.pages" />
   } } @else {

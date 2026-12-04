@@ -1,10 +1,5 @@
 .form-page {
   max-width: 960px;
-  padding: 32px;
-
-  @media (max-width: 720px) {
-    padding: 24px 16px;
-  }
 }
 
 .form-head {
@@ -49,7 +44,7 @@
 }
 
 .required-note {
-  margin-left: auto;
+  margin: 0 0 0 auto;
   font-size: 14px;
   color: var(--text-3);
 
@@ -69,8 +64,26 @@
 
 .form-submit {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 16px;
   margin-left: auto;
+}
+
+@media (width < 720px) {
+  .form-actions,
+  .form-submit {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions {
+    gap: 24px;
+  }
+
+  .form-submit {
+    margin-left: 0;
+  }
 }
 
 .list-item {

@@ -1,35 +1,37 @@
-<div class="list-card">
+<div class="list-page">
   <app-tab-links label="Proyectos" [tabs]="tabs()" />
   <app-list-toolbar label="Buscar proyecto por título, fecha, código" (search)="table.filter($event)">
     <button type="button" class="button" (click)="addProject()">Agregar proyecto</button>
   </app-list-toolbar>
   @let listing = table.listing(); @if (!table.notFound()) {
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th appSortHeader="titulo" [table]="table">Título</th>
-        <th appSortHeader="primerAutor" [table]="table">Responsable(s)</th>
-        <th appSortHeader="fechaInicio" [table]="table">Fecha de inicio</th>
-        <th appSortHeader="codigo" [table]="table">Código</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of listing.items; track row.id) {
-      <tr class="clickable-row" (click)="editProject(row.id)">
-        <td>
-          <button type="button" class="row-action">{{ row.title }}</button>
-        </td>
-        <td>
-          @for (member of row.members; track member.memberId) {
-          <app-person [name]="member.name" [src]="member.photoUrl" />
-          }
-        </td>
-        <td>{{ monthYear(row.startDate) }}</td>
-        <td>{{ row.code }}</td>
-      </tr>
-      }
-    </tbody>
-  </table>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th appSortHeader="titulo" [table]="table">Título</th>
+          <th appSortHeader="primerAutor" [table]="table">Responsable(s)</th>
+          <th appSortHeader="fechaInicio" [table]="table">Fecha de inicio</th>
+          <th appSortHeader="codigo" [table]="table">Código</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of listing.items; track row.id) {
+        <tr class="clickable-row" (click)="editProject(row.id)">
+          <td>
+            <button type="button" class="row-action">{{ row.title }}</button>
+          </td>
+          <td>
+            @for (member of row.members; track member.memberId) {
+            <app-person [name]="member.name" [src]="member.photoUrl" />
+            }
+          </td>
+          <td>{{ monthYear(row.startDate) }}</td>
+          <td>{{ row.code }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
   @if (listing.pages > 1) {
   <app-pagination [page]="listing.page" [pages]="listing.pages" />
   } } @else {

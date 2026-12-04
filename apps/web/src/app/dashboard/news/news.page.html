@@ -67,9 +67,7 @@
     </fieldset>
     }
   </form>
-  <div formAction>
-    <button type="button" class="text-link" [disabled]="!form().valid() || saving()" (click)="saveDraft()">
-      {{ published() ? "Dejar de publicar y guardar cambios" : "Guardar sin publicar" }}
-    </button>
-  </div>
+  <button secondaryAction type="button" class="button" [disabled]="!form().valid() || saving()" (click)="saveDraft()">
+    {{ published() ? "Dejar de publicar y guardar cambios" : "Guardar sin publicar" }}
+  </button>
 </app-content-form>

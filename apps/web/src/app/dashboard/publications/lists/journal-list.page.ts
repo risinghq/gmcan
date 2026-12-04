@@ -13,7 +13,7 @@ import { LIST } from "../../paths";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TabLinksComponent, NameListComponent],
   template: `
-    <div class="list-card">
+    <div class="list-page">
       <app-tab-links label="Artículos" [tabs]="tabs" />
       <app-name-list
         [list]="list"

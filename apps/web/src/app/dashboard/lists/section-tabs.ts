@@ -25,13 +25,6 @@ export const SECTIONS = {
     { label: "Resúmenes", path: LIST.abstracts },
     { label: "Eventos", path: LIST.events },
   ],
-  content: [
-    { label: "Grupo", path: LIST.content },
-    { label: "Líneas de investigación", path: LIST.researchLines },
-    { label: "Métodos", path: LIST.methods },
-    { label: "Equipos", path: LIST.equipment },
-    { label: "Software", path: LIST.software },
-  ],
 } as const satisfies Record<string, readonly Section[]>;
 
 export function sectionTabs(sections: readonly Section[], current: string): TabLink[] {

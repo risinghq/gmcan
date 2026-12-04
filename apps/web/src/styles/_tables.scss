@@ -31,9 +31,12 @@
   }
 }
 
-.list-card app-pagination {
-  display: block;
-  margin-top: 16px;
+.table-scroll {
+  overflow-x: auto;
+}
+
+.data-table:has(th + th) td:first-child {
+  min-width: 16rem;
 }
 
 .doi-link {

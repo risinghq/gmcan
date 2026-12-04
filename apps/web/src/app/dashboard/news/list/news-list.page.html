@@ -1,4 +1,4 @@
-<div class="list-card">
+<div class="list-page">
   <app-tab-links label="Noticias" [tabs]="tabs" />
   <app-list-toolbar label="Buscar noticias" (search)="onSearch($event)">
     <select class="filter-select" aria-label="Filtrar por estado" (change)="onStatus($event)">
@@ -17,34 +17,36 @@
   </app-list-toolbar>
 
   @let list = rows(); @if (list && list.length > 0) {
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th appSortHeader="title" [table]="this">Título</th>
-        <th appSortHeader="publishedAt" [table]="this">Publicación</th>
-        <th appSortHeader="categoryName" [table]="this">Categoría</th>
-        <th appSortHeader="authorName" [table]="this">Autor</th>
-        <th appSortHeader="statusCode" [table]="this">Estado</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of list; track row.id) {
-      <tr class="clickable-row" (click)="editNews(row.id)">
-        <td class="title-cell">
-          <button type="button" class="row-action">{{ row.title }}</button>
-        </td>
-        <td>{{ row.publishedAtLabel }}</td>
-        <td>{{ row.categoryName }}</td>
-        <td>
-          <app-person [name]="row.authorName" [src]="row.authorPhotoUrl" />
-        </td>
-        <td>
-          <app-status-chip [tone]="row.statusTone">{{ row.statusLabel }}</app-status-chip>
-        </td>
-      </tr>
-      }
-    </tbody>
-  </table>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th appSortHeader="title" [table]="this">Título</th>
+          <th appSortHeader="publishedAt" [table]="this">Publicación</th>
+          <th appSortHeader="categoryName" [table]="this">Categoría</th>
+          <th appSortHeader="authorName" [table]="this">Autor</th>
+          <th appSortHeader="statusCode" [table]="this">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of list; track row.id) {
+        <tr class="clickable-row" (click)="editNews(row.id)">
+          <td class="title-cell">
+            <button type="button" class="row-action">{{ row.title }}</button>
+          </td>
+          <td>{{ row.publishedAtLabel }}</td>
+          <td>{{ row.categoryName }}</td>
+          <td>
+            <app-person [name]="row.authorName" [src]="row.authorPhotoUrl" />
+          </td>
+          <td>
+            <app-status-chip [tone]="row.statusTone">{{ row.statusLabel }}</app-status-chip>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
   @if (pages() > 1) {
   <app-pagination [page]="page.current()" [pages]="pages()" />
   } } @else if (list) {
