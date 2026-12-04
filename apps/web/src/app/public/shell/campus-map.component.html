@@ -9,7 +9,11 @@
       loading="lazy"
       decoding="async"
     />
-    <div #canvas class="canvas" [class.live]="live()"></div>
+    @defer (on viewport({ rootMargin: "400px" })) {
+      <app-live-campus-map class="canvas" />
+    } @placeholder {
+      <div class="canvas"></div>
+    }
   </div>
   <figcaption>
     <span>© OpenStreetMap · © CARTO</span>
