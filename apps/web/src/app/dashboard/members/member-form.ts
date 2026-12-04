@@ -25,6 +25,10 @@ export interface PasswordFields {
   confirmPassword: string;
 }
 
+export interface PasswordChangeFields extends PasswordFields {
+  currentPassword: string;
+}
+
 export interface MemberFields {
   profile: ProfileFields;
   memberTypeCode: string;
@@ -54,6 +58,10 @@ export function passwordFields(): PasswordFields {
   return { password: "", confirmPassword: "" };
 }
 
+export function passwordChangeFields(): PasswordChangeFields {
+  return { currentPassword: "", ...passwordFields() };
+}
+
 export function memberFields(member: AdminMember | null): MemberFields {
   return {
     profile: profileFields(member),
@@ -80,6 +88,11 @@ export function passwordRules(pair: SchemaPathTree<PasswordFields>): void {
   validate(pair.confirmPassword, ({ value, valueOf }) =>
     value() === valueOf(pair.password) ? undefined : { kind: "mismatch" },
   );
+}
+
+export function passwordChangeRules(change: SchemaPathTree<PasswordChangeFields>): void {
+  filled(change.currentPassword);
+  passwordRules(change);
 }
 
 /** The DNI and the password are set once, when the member is registered. */

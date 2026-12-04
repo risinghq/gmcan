@@ -2,7 +2,7 @@ import { AdminMembersApi } from "@gmcan/contracts/api";
 
 import { routes } from "../../http/bind.js";
 import { OK } from "../../http/respond.js";
-import { found, notFound } from "../../lib/errors/app-error.js";
+import { forbidden, found, notFound } from "../../lib/errors/app-error.js";
 import { createMember, deleteMember, updateMember, updatePassword } from "../../services/member/commands.js";
 import {
   getAdminMember,
@@ -30,10 +30,10 @@ export default routes(AdminMembersApi, {
   searchAuthors: async (_c, { query }) => searchAuthorPool(query.q),
   publishability: async (_c, { params }) => getMemberPublishability(params.id),
   setPassword: async (c, { params, body }) => {
+    if (params.id === c.get("memberId")) throw forbidden("Change your own password with PUT /admin/account/password");
     if (!(await memberExists(params.id))) throw notFound();
-    // An administrator changing their own password keeps the session that did it.
-    const keep = params.id === c.get("memberId") ? c.get("sessionId") : undefined;
-    await updatePassword(params.id, body.password, keep);
+
+    await updatePassword(params.id, body.password);
     return OK;
   },
 });

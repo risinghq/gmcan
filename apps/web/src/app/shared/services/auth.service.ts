@@ -40,8 +40,10 @@ export class AuthService {
     return this.api.call(AdminAccountApi.endpoints.me).pipe(tap((user) => this.signIn(user)));
   }
 
-  updateMyPassword(params: { newPassword: string }) {
-    return this.api.call(AdminAccountApi.endpoints.changePassword, { body: { password: params.newPassword } });
+  updateMyPassword(params: { currentPassword: string; newPassword: string }) {
+    return this.api.call(AdminAccountApi.endpoints.changePassword, {
+      body: { currentPassword: params.currentPassword, password: params.newPassword },
+    });
   }
 
   tryRestoreSession(): Observable<Account | null> {

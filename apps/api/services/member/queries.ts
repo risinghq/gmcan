@@ -110,13 +110,19 @@ export async function getAccountMember(id: number) {
     .executeTakeFirst();
 }
 
-/** Sign-in and password reset use this read. It is the only read that returns `passwordHash`. */
+/** Sign-in and password reset use this read. It and `getPasswordHash` are the only reads that return `passwordHash`. */
 export async function getMemberByEmail(email: string) {
   return db
     .selectFrom("member")
     .select(["id", "firstName", "isActive", "roleCode", "passwordHash"])
     .where("email", "=", email)
     .executeTakeFirst();
+}
+
+/** A signed-in member proves their current password with this read before they change it. */
+export async function getPasswordHash(id: number) {
+  const row = await db.selectFrom("member").select("passwordHash").where("id", "=", id).executeTakeFirst();
+  return row?.passwordHash;
 }
 
 export async function getMemberProfileLocalized(slug: string, locale: Locale) {

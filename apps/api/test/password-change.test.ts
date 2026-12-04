@@ -44,7 +44,12 @@ describe("a member changing their own password", () => {
     const phone = await signIn(ANA, PASSWORD);
     const someoneElse = await signIn(LUIS, PASSWORD);
 
-    const res = await send("PUT", "/admin/account/password", { password: NEW_PASSWORD }, laptop);
+    const res = await send(
+      "PUT",
+      "/admin/account/password",
+      { currentPassword: PASSWORD, password: NEW_PASSWORD },
+      laptop,
+    );
     expect(res.status).toBe(200);
 
     expect(await isSignedIn(laptop)).toBe(true);
@@ -52,6 +57,28 @@ describe("a member changing their own password", () => {
     expect(await isSignedIn(someoneElse)).toBe(true);
     expect((await send("POST", "/admin/auth/login", { email: ANA, password: PASSWORD })).status).toBe(401);
     expect((await send("POST", "/admin/auth/login", { email: ANA, password: NEW_PASSWORD })).status).toBe(200);
+  });
+
+  test("is refused when the current password is wrong or missing, and nothing changes", async () => {
+    const laptop = await signIn(ANA, PASSWORD);
+    const phone = await signIn(ANA, PASSWORD);
+
+    const wrong = await send(
+      "PUT",
+      "/admin/account/password",
+      { currentPassword: "a guess", password: NEW_PASSWORD },
+      laptop,
+    );
+    expect(wrong.status).toBe(400);
+    expect(errorOf(await wrong.json())).toMatchObject({
+      code: "invalid_request",
+      details: [{ path: ["currentPassword"] }],
+    });
+    expect((await send("PUT", "/admin/account/password", { password: NEW_PASSWORD }, laptop)).status).toBe(400);
+
+    expect(await isSignedIn(laptop)).toBe(true);
+    expect(await isSignedIn(phone)).toBe(true);
+    expect((await send("POST", "/admin/auth/login", { email: ANA, password: PASSWORD })).status).toBe(200);
   });
 });
 
@@ -73,15 +100,15 @@ describe("an administrator changing another member's password", () => {
     expect((await send("POST", "/admin/auth/login", { email: ANA, password: NEW_PASSWORD })).status).toBe(200);
   });
 
-  test("keeps their own session when they change their own password this way", async () => {
+  test("cannot set their own password this way, which would skip the current-password check", async () => {
     const here = await signIn(ADMIN, PASSWORD);
     const elsewhere = await signIn(ADMIN, PASSWORD);
 
     const res = await send("PUT", `/admin/members/${ids[ADMIN]}/password`, { password: NEW_PASSWORD }, here);
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(403);
 
-    expect(await isSignedIn(here)).toBe(true);
-    expect(await isSignedIn(elsewhere)).toBe(false);
+    expect(await isSignedIn(elsewhere)).toBe(true);
+    expect((await send("POST", "/admin/auth/login", { email: ADMIN, password: PASSWORD })).status).toBe(200);
   });
 
   test("changes nothing for an unknown member", async () => {
@@ -109,7 +136,10 @@ describe("a password change while a reset link is outstanding", () => {
     await issueResetToken(luis);
     const cookie = await signIn(ANA, PASSWORD);
 
-    expect((await send("PUT", "/admin/account/password", { password: NEW_PASSWORD }, cookie)).status).toBe(200);
+    expect(
+      (await send("PUT", "/admin/account/password", { currentPassword: PASSWORD, password: NEW_PASSWORD }, cookie))
+        .status,
+    ).toBe(200);
 
     expect(await outstanding(ana)).toEqual([]);
     expect(await outstanding(luis)).toHaveLength(1);
@@ -141,7 +171,9 @@ describe("a password being set", () => {
     const ana = await signIn(ANA, PASSWORD);
     const token = await issueResetToken(await idOf(ANA));
 
-    expect((await send("PUT", "/admin/account/password", { password: "short" }, ana)).status).toBe(400);
+    expect(
+      (await send("PUT", "/admin/account/password", { currentPassword: PASSWORD, password: "short" }, ana)).status,
+    ).toBe(400);
     const adminSet = await send("PUT", `/admin/members/${ids[ANA]}/password`, { password: "short" }, admin);
     expect(adminSet.status).toBe(400);
     expect((await post("/api/email/password-reset/confirm", { token, newPassword: "short" })).status).toBe(400);

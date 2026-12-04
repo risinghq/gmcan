@@ -3,10 +3,16 @@ import { AdminAccountApi } from "@gmcan/contracts/api";
 import { routes } from "../../http/bind.js";
 import { OK } from "../../http/respond.js";
 import { found, invalidRequest } from "../../lib/errors/app-error.js";
+import { verifyPassword } from "../../lib/password.js";
 import { getAccountView } from "../../services/account/queries.js";
 import { putAsset } from "../../services/assets/service.js";
 import { updateMemberProfile, updatePassword } from "../../services/member/commands.js";
-import { getAccountMember, getAdminMember, getMemberPublishability } from "../../services/member/queries.js";
+import {
+  getAccountMember,
+  getAdminMember,
+  getMemberPublishability,
+  getPasswordHash,
+} from "../../services/member/queries.js";
 import { registrationOptions, verifyRegistration } from "../../services/passkey/ceremony.js";
 import { saveChallenge, takeChallenge } from "../../services/passkey/challenge.js";
 import { addPasskey, listPasskeys, passkeyIds, removePasskey } from "../../services/passkey/store.js";
@@ -25,7 +31,12 @@ export default routes(AdminAccountApi, {
     return OK;
   },
   changePassword: async (c, { body }) => {
-    await updatePassword(c.get("memberId"), body.password, c.get("sessionId"));
+    const memberId = c.get("memberId");
+    const hash = found(await getPasswordHash(memberId));
+    if (!(await verifyPassword(body.currentPassword, hash)))
+      throw invalidRequest("The current password is wrong", [{ path: ["currentPassword"], message: "Wrong password" }]);
+
+    await updatePassword(memberId, body.password, c.get("sessionId"));
     return OK;
   },
   passkeys: async (c) => listPasskeys(c.get("memberId")),
