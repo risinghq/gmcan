@@ -36,6 +36,5 @@ export default class SoftwareListPage {
         .call(AdminGroupApi.endpoints.software, { params: { groupId } })
         .pipe(map((rows) => rows.map(({ id, translations }) => ({ id, name: primaryName(translations) })))),
     ),
-    { initialValue: null },
   );
 }

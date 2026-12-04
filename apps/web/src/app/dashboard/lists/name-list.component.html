@@ -22,6 +22,6 @@
   @if (listing.pages > 1) {
     <app-pagination [page]="listing.page" [pages]="listing.pages" />
   }
-} @else if (rows()) {
+} @else {
   <app-empty-list [searching]="table.searching()">{{ emptyLabel() }}</app-empty-list>
 }

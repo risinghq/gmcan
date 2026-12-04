@@ -1,16 +1,7 @@
 import { Dialog, type DialogRef } from "@angular/cdk/dialog";
 import { BreakpointObserver } from "@angular/cdk/layout";
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from "@angular/cdk/menu";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Injector,
-  type OnInit,
-  computed,
-  effect,
-  inject,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, Injector, computed, effect, inject, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from "@angular/router";
 import type { ToolbarBadge } from "@app/dashboard/dashboard.route-data";
@@ -47,7 +38,7 @@ import { DashboardNavComponent } from "./dashboard-nav.component";
     ToastComponent,
   ],
 })
-export default class DashboardShellLayout implements OnInit {
+export default class DashboardShellLayout {
   private readonly authService = inject(AuthService);
   protected readonly authz = inject(AuthzService);
   private readonly router = inject(Router);
@@ -63,8 +54,15 @@ export default class DashboardShellLayout implements OnInit {
   });
   protected readonly profilePath = LIST.profile;
 
-  readonly dashboardTitle = signal("Dashboard");
-  readonly toolbarBadge = signal<ToolbarBadge | null>(null);
+  private readonly page = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.currentPage()),
+    ),
+    { initialValue: this.currentPage() },
+  );
+  readonly dashboardTitle = computed(() => routeTitle(this.page()) ?? "Dashboard");
+  readonly toolbarBadge = computed(() => deriveFromRoute<ToolbarBadge>(this.page(), "toolbarBadge") ?? null);
 
   readonly wide = toSignal(
     inject(BreakpointObserver)
@@ -79,12 +77,7 @@ export default class DashboardShellLayout implements OnInit {
     effect(() => {
       if (this.wide()) this.drawer?.close();
     });
-  }
-
-  ngOnInit(): void {
     this.loadGroup();
-    this.syncToolbarTitle();
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => this.syncToolbarTitle());
   }
 
   openDrawer(): void {
@@ -127,9 +120,7 @@ export default class DashboardShellLayout implements OnInit {
     });
   }
 
-  private syncToolbarTitle(): void {
-    const route = deepestChild(this.router.routerState.snapshot.root);
-    this.dashboardTitle.set(routeTitle(route) ?? "Dashboard");
-    this.toolbarBadge.set(deriveFromRoute<ToolbarBadge>(route, "toolbarBadge") ?? null);
+  private currentPage() {
+    return deepestChild(this.router.routerState.snapshot.root);
   }
 }

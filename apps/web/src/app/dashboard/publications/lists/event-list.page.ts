@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
@@ -25,15 +26,10 @@ export default class EventListPage {
 
   protected readonly tabs = sectionTabs(SECTIONS.abstracts, LIST.events);
   protected readonly events = new ListTable<PublicEvent>({
+    rows: toSignal(inject(ApiClient).call(AdminEventsApi.endpoints.list)),
     page: urlPage(),
     sort: { ...byName, pais: (row) => row.country, ciudad: (row) => row.city },
   });
-
-  constructor() {
-    inject(ApiClient)
-      .call(AdminEventsApi.endpoints.list)
-      .subscribe((rows) => this.events.show(rows));
-  }
 
   protected addEvento(): void {
     this.router.navigateByUrl(newItem(LIST.events));

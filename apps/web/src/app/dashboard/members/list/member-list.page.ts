@@ -1,5 +1,5 @@
 import { Dialog } from "@angular/cdk/dialog";
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
@@ -46,7 +46,7 @@ export default class MemberListPage {
   readonly status = input<string>();
 
   protected readonly current = computed(() => memberStatus(this.status()));
-  private readonly members = toSignal(inject(ApiClient).call(AdminMembersApi.endpoints.list), { initialValue: [] });
+  private readonly members = toSignal(inject(ApiClient).call(AdminMembersApi.endpoints.list));
 
   protected readonly tabs = computed((): TabLink[] =>
     MEMBER_STATUSES.map((status) => ({
@@ -64,14 +64,11 @@ export default class MemberListPage {
   protected readonly fullName = personName;
   protected readonly publishabilityStatus = publishabilityStatus;
   protected readonly table = new ListTable<AdminMemberListItem>({
+    rows: () => (this.members() ? this.inStatus(this.current()) : undefined),
     page: urlPage(),
     search: (row) => [row.firstName, row.lastName, row.maternalName, row.memberTypeName, row.prefixName, row.email],
     sort: { name: personName },
   });
-
-  constructor() {
-    effect(() => this.table.show(this.inStatus(this.current())));
-  }
 
   protected addMember(): void {
     this.router.navigateByUrl(newItem(LIST.members));
@@ -90,6 +87,6 @@ export default class MemberListPage {
   }
 
   private inStatus(status: MemberStatus): AdminMemberListItem[] {
-    return this.members().filter((member) => memberStatusOf(member.isActive) === status);
+    return (this.members() ?? []).filter((member) => memberStatusOf(member.isActive) === status);
   }
 }

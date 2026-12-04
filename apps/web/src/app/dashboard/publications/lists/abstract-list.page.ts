@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
@@ -34,6 +35,9 @@ export default class AbstractListPage {
 
   protected readonly tabs = sectionTabs(SECTIONS.abstracts, LIST.abstracts);
   protected readonly abstracts = new ListTable<AdminPublicationListItem>({
+    rows: toSignal(
+      inject(ApiClient).call(AdminPublicationsApi.endpoints.list, { query: { kindCode: "conference_paper" } }),
+    ),
     page: urlPage(),
     search: (row) => [row.title, row.firstAuthorName, dateLabel(row.publishedAt, "MMMM y", "es"), row.eventName],
     sort: {
@@ -44,12 +48,6 @@ export default class AbstractListPage {
     },
   });
   protected readonly monthYear = (value: string | null) => dateLabel(value, "MMMM y", "es");
-
-  constructor() {
-    inject(ApiClient)
-      .call(AdminPublicationsApi.endpoints.list, { query: { kindCode: "conference_paper" } })
-      .subscribe((rows) => this.abstracts.show(rows));
-  }
 
   protected addResumen(): void {
     this.router.navigateByUrl(newItem(LIST.abstracts));

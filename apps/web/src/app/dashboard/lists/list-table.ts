@@ -11,6 +11,8 @@ export const PAGE_SIZE = 20;
 export type SortValues<T> = Record<string, (row: T) => string | number | null | undefined>;
 
 export interface ListTableOptions<T> {
+  /** Undefined while the rows load, so the list is not reported empty before they arrive. */
+  rows: () => readonly T[] | undefined;
   page: ListPage;
   /** Without it the search matches any text or number field. */
   search?: (row: T) => (string | null | undefined)[];
@@ -32,7 +34,7 @@ function compare(a: string | number | null | undefined, b: string | number | nul
 
 /** Searches, orders and pages rows held in memory. */
 export class ListTable<T> implements Sortable {
-  private readonly rows = signal<T[]>([]);
+  private readonly rows: () => readonly T[] | undefined;
   private readonly query = signal("");
   readonly order = signal<SortState | null>(null);
 
@@ -42,8 +44,9 @@ export class ListTable<T> implements Sortable {
 
   private readonly matches = computed(() => {
     const query = this.query();
-    if (query === "") return this.rows();
-    return this.rows().filter((row) => this.searchText(row).some((text) => text?.toLowerCase().includes(query)));
+    const rows = this.rows() ?? [];
+    if (query === "") return rows;
+    return rows.filter((row) => this.searchText(row).some((text) => text?.toLowerCase().includes(query)));
   });
 
   private readonly ordered = computed(() => {
@@ -55,17 +58,14 @@ export class ListTable<T> implements Sortable {
   });
 
   readonly listing = computed(() => paginate(this.ordered(), this.page.current(), PAGE_SIZE));
-  readonly notFound = computed(() => this.matches().length === 0);
+  readonly notFound = computed(() => this.rows() !== undefined && this.matches().length === 0);
   readonly searching = computed(() => this.query() !== "");
 
-  constructor({ page, search, sort }: ListTableOptions<T>) {
+  constructor({ rows, page, search, sort }: ListTableOptions<T>) {
+    this.rows = rows;
     this.page = page;
     this.searchText = search ?? fieldsOf;
     this.sortValues = sort ?? {};
-  }
-
-  show(rows: T[]): void {
-    this.rows.set(rows);
   }
 
   filter(text: string): void {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
@@ -25,18 +25,18 @@ export class NameListComponent {
   private readonly router = inject(Router);
 
   readonly list = input.required<string>();
-  /** Null while the rows load, so the empty state waits for them. */
-  readonly rows = input.required<NameRow[] | null>();
+  /** Undefined while the rows load. */
+  readonly rows = input.required<NameRow[] | undefined>();
   readonly searchLabel = input.required<string>();
   readonly addLabel = input.required<string>();
   readonly emptyLabel = input.required<string>();
 
-  protected readonly table = new ListTable<NameRow>({ page: urlPage(), sort: byName });
+  protected readonly table = new ListTable<NameRow>({
+    rows: () => this.rows()?.toSorted((a, b) => a.name.localeCompare(b.name)),
+    page: urlPage(),
+    sort: byName,
+  });
   protected readonly newItem = newItem;
-
-  constructor() {
-    effect(() => this.table.show((this.rows() ?? []).toSorted((a, b) => a.name.localeCompare(b.name))));
-  }
 
   protected edit(id: number): void {
     this.router.navigateByUrl(item(this.list(), id));

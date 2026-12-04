@@ -34,6 +34,5 @@ export default class ResearchLineListPage {
     inject(ApiClient)
       .call(AdminResearchLinesApi.endpoints.list)
       .pipe(map((rows) => rows.map(({ id, translations }) => ({ id, name: primaryName(translations) })))),
-    { initialValue: null },
   );
 }

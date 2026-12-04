@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
@@ -40,16 +40,17 @@ export default class ProjectListPage {
   readonly status = input<string>();
 
   protected readonly current = computed(() => projectStatus(this.status()));
-  private readonly projects = toSignal(inject(ApiClient).call(AdminProjectsApi.endpoints.list), { initialValue: [] });
+  private readonly projects = toSignal(inject(ApiClient).call(AdminProjectsApi.endpoints.list));
 
   private readonly lookup = inject(LookupService);
 
   protected readonly tabs = computed(() =>
-    projectTabs(this.current(), this.projects(), this.lookup.fundingSources().length),
+    projectTabs(this.current(), this.projects() ?? [], this.lookup.fundingSources().length),
   );
   protected readonly emptyLabel = computed(() => EMPTY_LABELS[this.current()]);
 
   protected readonly table = new ListTable<AdminProjectListItem>({
+    rows: () => this.projects()?.filter((project) => projectStatusOf(project.statusCode) === this.current()),
     page: urlPage(),
     search: (row) => [
       row.title,
@@ -65,12 +66,6 @@ export default class ProjectListPage {
     },
   });
   protected readonly monthYear = (value: string | null) => dateLabel(value, "MMMM y", "es");
-
-  constructor() {
-    effect(() =>
-      this.table.show(this.projects().filter((project) => projectStatusOf(project.statusCode) === this.current())),
-    );
-  }
 
   protected addProject(): void {
     this.router.navigateByUrl(newItem(LIST.projects));

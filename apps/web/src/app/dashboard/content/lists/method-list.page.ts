@@ -34,6 +34,5 @@ export default class MethodListPage {
     inject(ApiClient)
       .call(AdminMethodsApi.endpoints.list)
       .pipe(map((rows) => rows.map(({ id, translations }) => ({ id, name: primaryName(translations) })))),
-    { initialValue: null },
   );
 }
