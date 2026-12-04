@@ -10,8 +10,10 @@ import {
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
+import { toNavigationAppError } from "@app/shared/errors/app-error";
 import { ApiClient } from "@app/shared/services/api-client";
 import { AuthService } from "@app/shared/services/auth.service";
+import { Authenticator } from "@app/shared/services/authenticator";
 import { GroupService } from "@app/shared/services/group.service";
 import { EmailApi } from "@gmcan/contracts/routes";
 import { finalize, map } from "rxjs";
@@ -21,6 +23,16 @@ import { ResetFormComponent } from "./reset-form.component";
 import { Credentials, SignInFormComponent } from "./sign-in-form.component";
 
 type View = "signIn" | "reset" | "sent";
+
+function passkeyRejection(error: unknown): string {
+  if (error instanceof Error && error.name === "NotAllowedError") {
+    return $localize`Cancelaste o se acabó el tiempo. Inténtalo de nuevo.`;
+  }
+  if (toNavigationAppError(error).code === "unauthorized") {
+    return $localize`Esa passkey no corresponde a una cuenta activa.`;
+  }
+  return $localize`No se pudo ingresar con la passkey. Inténtalo de nuevo.`;
+}
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +62,8 @@ export default class LoginPage {
   protected readonly email = signal("");
   protected readonly pending = signal(false);
   protected readonly failed = signal(false);
+  protected readonly rejection = signal<string | null>(null);
+  protected readonly offerPasskey = inject(Authenticator).supported();
 
   protected readonly heading = computed(() => {
     const view = this.view();
@@ -68,15 +82,28 @@ export default class LoginPage {
   });
 
   protected signIn(credentials: Credentials): void {
-    this.failed.set(false);
+    this.rejection.set(null);
     this.pending.set(true);
     this.auth
       .login(credentials)
       .pipe(finalize(() => this.pending.set(false)))
       .subscribe({
         next: () => void this.router.navigate(["/dashboard"]),
-        error: () => this.failed.set(true),
+        error: () => this.rejection.set($localize`El correo o la contraseña no coinciden.`),
       });
+  }
+
+  protected async passkeySignIn(): Promise<void> {
+    this.rejection.set(null);
+    this.pending.set(true);
+    try {
+      await this.auth.loginWithPasskey();
+      await this.router.navigate(["/dashboard"]);
+    } catch (error) {
+      this.rejection.set(passkeyRejection(error));
+    } finally {
+      this.pending.set(false);
+    }
   }
 
   protected requestLink(email: string): void {
@@ -94,6 +121,7 @@ export default class LoginPage {
   protected switchTo(view: View, email: string): void {
     this.email.set(email);
     this.failed.set(false);
+    this.rejection.set(null);
     this.view.set(view);
     afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>("h1")?.focus(), {
       injector: this.injector,

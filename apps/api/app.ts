@@ -77,7 +77,7 @@ mount(publicContentApi, "/api", [
 ]);
 publicContentApi.route("/assets", PublicAssetsRoutes);
 
-// The session middleware exempts only login and logout under /admin/*.
+// The session middleware exempts only sign-in and logout under /admin/*.
 adminApi.use("*", requireRequestLocale);
 adminApi.use("*", requireSession);
 adminApi.use("*", loadActor);

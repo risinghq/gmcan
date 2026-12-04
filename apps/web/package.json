@@ -36,6 +36,7 @@
     "@angular/ssr": "^22.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@gmcan/contracts": "workspace:*",
+    "@simplewebauthn/browser": "^14",
     "@tabler/icons": "^3.53.0",
     "@tiptap/core": "^3.35.0",
     "@tiptap/starter-kit": "^3.35.0",

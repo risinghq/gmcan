@@ -23,10 +23,11 @@ import { firstValueFrom } from "rxjs";
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { MemberFieldsComponent } from "../members/member-fields.component";
 import { passwordFields, passwordRules, profileFields, profileRules, toProfileWrite } from "../members/member-form";
+import { PasskeysComponent } from "./passkeys.component";
 
 @Component({
   selector: "app-profile-page",
-  imports: [FormRoot, FormField, MemberFieldsComponent, PublishabilityChipComponent],
+  imports: [FormRoot, FormField, MemberFieldsComponent, PasskeysComponent, PublishabilityChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../forms/content-form.scss",
   templateUrl: "./profile.page.html",

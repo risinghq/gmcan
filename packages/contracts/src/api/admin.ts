@@ -1,6 +1,14 @@
 import { z } from "zod";
 
-import { AccountSchema, LoginRequestSchema, LoginResponseSchema } from "../admin/account.js";
+import {
+  AccountSchema,
+  LoginRequestSchema,
+  LoginResponseSchema,
+  PasskeyAnswerSchema,
+  PasskeyIdParamSchema,
+  PasskeyOptionsSchema,
+  PasskeySchema,
+} from "../admin/account.js";
 import type { Permission } from "../admin/account.js";
 import { AssetTargetSchema } from "../admin/assets.js";
 import {
@@ -110,6 +118,8 @@ function crud<
 export const AdminAuthApi = resource("/admin/auth", {
   login: { method: "POST", path: "/login", body: LoginRequestSchema, response: LoginResponseSchema },
   logout: { method: "POST", path: "/logout", response: NoContentSchema, status: 204 },
+  passkeyOptions: { method: "POST", path: "/passkey/options", response: PasskeyOptionsSchema },
+  passkeyLogin: { method: "POST", path: "/passkey", body: PasskeyAnswerSchema, response: LoginResponseSchema },
 });
 
 export const AdminAccountApi = resource("/admin/account", {
@@ -140,6 +150,27 @@ export const AdminAccountApi = resource("/admin/account", {
     path: "/password",
     permission: "account.self.write",
     body: PasswordWriteSchema,
+    response: ok,
+  },
+  passkeys: { method: "GET", path: "/passkeys", permission: "account.self.read", response: z.array(PasskeySchema) },
+  passkeyOptions: {
+    method: "POST",
+    path: "/passkeys/options",
+    permission: "account.self.write",
+    response: PasskeyOptionsSchema,
+  },
+  addPasskey: {
+    method: "POST",
+    path: "/passkeys",
+    permission: "account.self.write",
+    body: PasskeyAnswerSchema,
+    response: ok,
+  },
+  removePasskey: {
+    method: "DELETE",
+    path: "/passkeys/:id",
+    permission: "account.self.write",
+    params: PasskeyIdParamSchema,
     response: ok,
   },
 });

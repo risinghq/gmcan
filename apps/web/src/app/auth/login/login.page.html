@@ -2,8 +2,10 @@
   @switch (view()) { @case ("signIn") {
   <app-sign-in-form
     [pending]="pending()"
-    [rejected]="failed()"
+    [rejection]="rejection()"
+    [offerPasskey]="offerPasskey"
     (signIn)="signIn($event)"
+    (passkey)="passkeySignIn()"
     (forgot)="switchTo('reset', $event)"
   />
   } @case ("reset") {

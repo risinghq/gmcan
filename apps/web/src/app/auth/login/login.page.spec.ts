@@ -1,20 +1,32 @@
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
+import { Component } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
-import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/router";
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from "@angular/router";
+import { Authenticator } from "@app/shared/services/authenticator";
 import { GroupService } from "@app/shared/services/group.service";
 import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import { of } from "rxjs";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import LoginPage from "./login.page";
 
 const LOGIN = "https://api.example.test/admin/auth/login";
 const REQUEST_RESET = "https://api.example.test/api/email/password-reset/request";
+const PASSKEY_OPTIONS = "https://api.example.test/admin/auth/passkey/options";
+const PASSKEY_LOGIN = "https://api.example.test/admin/auth/passkey";
+
+@Component({ template: "" })
+class Stub {}
+
+function refusal(status: 401, code: "unauthorized") {
+  return { body: { ok: false, error: { code, status, message: "Invalid credentials" } }, status };
+}
 
 describe("LoginPage", () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<LoginPage>;
+  let authenticator: { supported: () => boolean; get: ReturnType<typeof vi.fn> };
 
   const page = () => fixture.nativeElement as HTMLElement;
   const heading = () => page().querySelector("h1")?.textContent?.trim();
@@ -26,14 +38,16 @@ describe("LoginPage", () => {
     return describedBy ? (page().querySelector(`#${describedBy}`)?.textContent?.trim() ?? null) : null;
   };
 
-  async function open(query: Record<string, string> = {}) {
+  async function open(query: Record<string, string> = {}, passkeys = true) {
+    authenticator = { supported: () => passkeys, get: vi.fn(async () => ({ id: "cred-1", type: "public-key" })) };
     TestBed.configureTestingModule({
       imports: [LoginPage],
       providers: [
         provideRuntimeConfig(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([]),
+        provideRouter([{ path: "dashboard", component: Stub }]),
+        { provide: Authenticator, useValue: authenticator },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
         { provide: GroupService, useValue: { getGroup: () => of({ email: "grupo@example.test" }) } },
       ],
@@ -53,6 +67,19 @@ describe("LoginPage", () => {
   async function click(label: string) {
     button(label)?.click();
     await fixture.whenStable();
+  }
+
+  async function settle() {
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+  }
+
+  const alert = () => page().querySelector('[role="alert"]')?.textContent?.trim();
+
+  async function startPasskey() {
+    await click("Ingresar con passkey");
+    http.expectOne(PASSKEY_OPTIONS).flush({ challengeId: "c-1", options: { challenge: "abc" } });
+    await settle();
   }
 
   afterEach(() => {
@@ -148,5 +175,46 @@ describe("LoginPage", () => {
     expect(page().querySelector('[role="alert"]')?.textContent?.trim()).toBe(
       "No pudimos enviar el enlace. Inténtalo de nuevo más tarde.",
     );
+  });
+
+  it("signs in with a passkey and opens the dashboard", async () => {
+    await open();
+
+    await startPasskey();
+    expect(authenticator.get).toHaveBeenCalledWith({ challenge: "abc" });
+    const login = http.expectOne(PASSKEY_LOGIN);
+    expect(login.request.body).toEqual({ challengeId: "c-1", credential: { id: "cred-1", type: "public-key" } });
+
+    login.flush({ user: { id: 1, email: "ana@example.test", capabilities: [] } });
+    await settle();
+    expect(TestBed.inject(Router).url).toBe("/dashboard");
+  });
+
+  it("tells the member a cancelled passkey prompt did not sign in", async () => {
+    await open();
+    authenticator.get.mockRejectedValueOnce(Object.assign(new Error("cancelled"), { name: "NotAllowedError" }));
+
+    await startPasskey();
+    http.expectNone(PASSKEY_LOGIN);
+    expect(alert()).toBe("Cancelaste o se acabó el tiempo. Inténtalo de nuevo.");
+    expect(button("Ingresar con passkey")?.disabled).toBe(false);
+  });
+
+  it("reports a passkey that belongs to no active account", async () => {
+    await open();
+
+    await startPasskey();
+    const { body, status } = refusal(401, "unauthorized");
+    http.expectOne(PASSKEY_LOGIN).flush(body, { status, statusText: "Unauthorized" });
+    await settle();
+
+    expect(alert()).toBe("Esa passkey no corresponde a una cuenta activa.");
+    expect(TestBed.inject(Router).url).toBe("/");
+  });
+
+  it("offers no passkey button where the browser has no passkeys", async () => {
+    await open({}, false);
+
+    expect(button("Ingresar con passkey")).toBeUndefined();
   });
 });

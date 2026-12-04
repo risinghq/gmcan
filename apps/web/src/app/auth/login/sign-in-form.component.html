@@ -35,10 +35,21 @@
     }
   </div>
 
-  @if (rejected()) {
-    <p class="field-error" role="alert" i18n>El correo o la contraseña no coinciden.</p>
+  @if (rejection(); as rejection) {
+    <p class="field-error" role="alert">{{ rejection }}</p>
   }
   <button class="button button-primary" type="submit" [disabled]="pending()" i18n>Ingresar</button>
+  @if (offerPasskey()) {
+    <button
+      class="button button-outline passkey-button"
+      type="button"
+      [disabled]="pending()"
+      (click)="passkey.emit()"
+      i18n
+    >
+      Ingresar con passkey
+    </button>
+  }
 </form>
 <button class="text-link action-link hit-area" type="button" (click)="forgot.emit(form.email().value())" i18n>
   ¿Olvidaste tu contraseña?

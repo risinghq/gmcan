@@ -203,6 +203,10 @@
     "1761004457893755428": "Go home",
     "2783326959312735271": "Fill in this field.",
     "2285815618895392925": "Enter a valid email, such as name@domain.com.",
-    "5917840109467051916": "The page you are looking for is not available"
+    "5917840109467051916": "The page you are looking for is not available",
+    "7324724941436469185": "You cancelled or the time ran out. Try again.",
+    "1045106780184706981": "That passkey does not belong to an active account.",
+    "4303873892408222292": "Could not sign in with the passkey. Try again.",
+    "988627002428981835": " Sign in with a passkey "
   }
 }

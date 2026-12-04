@@ -1,0 +1,31 @@
+<section class="passkeys" aria-labelledby="passkeys-title">
+  <h2 class="locale-title" id="passkeys-title">Passkeys</h2>
+  @if (passkeys().length) {
+    <ul class="passkey-list">
+      @for (passkey of passkeys(); track passkey.id) {
+        <li class="passkey">
+          <div class="passkey-dates">
+            <span>Agregada el {{ passkey.createdAt | date: "d MMM y" }}</span>
+            <span class="passkey-used">
+              @if (passkey.lastUsedAt) {
+                Último uso: {{ passkey.lastUsedAt | date: "d MMM y" }}
+              } @else {
+                Sin usar
+              }
+            </span>
+          </div>
+          <button type="button" class="passkey-remove" [disabled]="busy()" (click)="remove(passkey)">Quitar</button>
+        </li>
+      }
+    </ul>
+  } @else if (list.hasValue()) {
+    <p class="passkeys-empty">
+      Ingresa con la huella, el rostro o el PIN de tu dispositivo, sin escribir tu contraseña.
+    </p>
+  }
+  @if (supported) {
+    <div class="passkeys-actions">
+      <button type="button" class="button button-outline" [disabled]="busy()" (click)="add()">Agregar passkey</button>
+    </div>
+  }
+</section>
