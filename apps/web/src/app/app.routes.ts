@@ -1,8 +1,14 @@
 import { Routes } from "@angular/router";
+import { signedOutGuard } from "@app/dashboard/guards/admin-auth.guard";
 
 export const routes: Routes = [
   { path: "dashboard", loadChildren: () => import("./dashboard/dashboard.routes") },
-  { path: "login", loadComponent: () => import("./auth/login/login.page"), title: $localize`Acceso miembros` },
+  {
+    path: "login",
+    loadComponent: () => import("./auth/login/login.page"),
+    canActivate: [signedOutGuard],
+    title: $localize`Acceso miembros`,
+  },
   {
     path: "error",
     loadComponent: () => import("./shared/app-error/app-error.page"),
