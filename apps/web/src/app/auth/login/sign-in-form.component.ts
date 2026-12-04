@@ -18,8 +18,10 @@ export interface Credentials {
 })
 export class SignInFormComponent {
   readonly pending = input(false);
-  readonly rejected = input(false);
+  readonly rejection = input<string | null>(null);
+  readonly offerPasskey = input(false);
   readonly signIn = output<Credentials>();
+  readonly passkey = output();
   readonly forgot = output<string>();
 
   protected readonly form = form(

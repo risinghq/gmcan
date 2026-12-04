@@ -35,6 +35,24 @@ export const AccountSchema = z.object({
 export const LoginRequestSchema = z.object({ email: z.email(), password: z.string().min(1) });
 export const LoginResponseSchema = z.object({ user: AccountSchema });
 
+/** The options that start a WebAuthn ceremony, and the id the browser sends back with its answer. */
+export const PasskeyOptionsSchema = z.object({
+  challengeId: z.string(),
+  options: z.looseObject({ challenge: z.string() }),
+});
+
+/** The browser's answer to a ceremony. The WebAuthn verifier checks its shape. */
+export const PasskeyAnswerSchema = z.object({
+  challengeId: z.string().min(1),
+  credential: z.looseObject({ id: z.string().min(1) }),
+});
+
+export const PasskeySchema = z.object({ id: z.string(), createdAt: z.string(), lastUsedAt: z.string().nullable() });
+export const PasskeyIdParamSchema = z.object({ id: z.string().min(1) });
+
 export type Permission = z.infer<typeof PermissionSchema>;
 export type Account = z.infer<typeof AccountSchema>;
+export type PasskeyOptions = z.infer<typeof PasskeyOptionsSchema>;
+export type PasskeyAnswer = z.infer<typeof PasskeyAnswerSchema>;
+export type Passkey = z.infer<typeof PasskeySchema>;
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;

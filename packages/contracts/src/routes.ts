@@ -11,6 +11,10 @@ export const AdminAccountApi: Routes<typeof Tables.AdminAccountApi> = {
     updateProfile: { method: "PUT", path: "/profile", base: "/admin/account" },
     uploadPhoto: { method: "PUT", path: "/profile/photo", base: "/admin/account", file: "required" },
     changePassword: { method: "PUT", path: "/password", base: "/admin/account" },
+    passkeys: { method: "GET", path: "/passkeys", base: "/admin/account" },
+    passkeyOptions: { method: "POST", path: "/passkeys/options", base: "/admin/account" },
+    addPasskey: { method: "POST", path: "/passkeys", base: "/admin/account" },
+    removePasskey: { method: "DELETE", path: "/passkeys/:id", base: "/admin/account" },
   },
 };
 
@@ -27,6 +31,8 @@ export const AdminAuthApi: Routes<typeof Tables.AdminAuthApi> = {
   endpoints: {
     login: { method: "POST", path: "/login", base: "/admin/auth" },
     logout: { method: "POST", path: "/logout", base: "/admin/auth", status: 204 },
+    passkeyOptions: { method: "POST", path: "/passkey/options", base: "/admin/auth" },
+    passkeyLogin: { method: "POST", path: "/passkey", base: "/admin/auth" },
   },
 };
 

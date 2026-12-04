@@ -395,6 +395,23 @@ export interface AssetAuditTable {
   createdAt: string;
 }
 
+export interface PasskeyTable {
+  id: string;
+  memberId: number;
+  publicKey: string;
+  counter: number;
+  transports: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+export interface PasskeyChallengeTable {
+  id: string;
+  challenge: string;
+  memberId: number | null;
+  expiresAt: string;
+}
+
 export interface Database {
   locale: LocaleTable;
   gender: GenderTable;
@@ -448,4 +465,6 @@ export interface Database {
   method_software: MethodSoftwareTable;
   publication_research_line: PublicationResearchLineTable;
   asset_audit: AssetAuditTable;
+  passkey: PasskeyTable;
+  passkey_challenge: PasskeyChallengeTable;
 }

@@ -5,10 +5,14 @@ form {
   margin-top: 28px;
 }
 
-.button-primary {
+.button-primary,
+.passkey-button {
   min-height: 48px;
-  margin-top: 6px;
   font-size: 16px;
+}
+
+.button-primary {
+  margin-top: 6px;
 }
 
 .action-link {

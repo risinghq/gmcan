@@ -1,0 +1,74 @@
+.passkeys {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.passkey-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passkey {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--rule);
+
+  &:first-child {
+    border-top: 1px solid var(--rule);
+  }
+}
+
+.passkey-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.passkey-used,
+.passkeys-empty {
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.passkeys-empty {
+  max-width: 65ch;
+  margin: 0;
+  font-size: 15px;
+}
+
+.passkey-remove {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--error);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    color: var(--text-3);
+    cursor: default;
+  }
+}
+
+.passkeys-actions {
+  display: flex;
+  justify-content: flex-end;
+}
