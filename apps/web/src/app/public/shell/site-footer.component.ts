@@ -4,9 +4,6 @@ import type { PublicGroup } from "@gmcan/contracts/public";
 
 import { CampusMapComponent } from "./campus-map.component";
 
-const DIRECTIONS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Facultad%20de%20Ciencias%20F%C3%ADsicas%20UNMSM";
-
 @Component({
   selector: "app-site-footer",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,7 +14,6 @@ const DIRECTIONS_URL =
 export class SiteFooterComponent {
   readonly group = input.required<PublicGroup>();
 
-  readonly directionsUrl = DIRECTIONS_URL;
   readonly year = new Date().getFullYear();
 
   readonly phoneHref = computed(() => `tel:${this.group().phone.replace(/[^\d+]/g, "")}`);

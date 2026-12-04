@@ -1,8 +1,8 @@
 <figure>
   <div class="frame">
     <img
-      src="/img/campus-map.avif"
-      alt="Mapa de la Ciudad Universitaria de San Marcos con la ubicación del GMCAN"
+      src="/img/campus-lab-map.avif"
+      alt="Mapa de la Ciudad Universitaria de San Marcos con el GMCAN y la Puerta 2"
       i18n-alt
       width="1118"
       height="698"
@@ -11,5 +11,8 @@
     />
     <div #canvas class="canvas" [class.live]="live()"></div>
   </div>
-  <figcaption>© OpenStreetMap · © CARTO</figcaption>
+  <figcaption>
+    <span>© OpenStreetMap · © CARTO</span>
+    <a [href]="googleMapsUrl" target="_blank" rel="noopener" i18n>Abrir en Google Maps ↗</a>
+  </figcaption>
 </figure>

@@ -1,0 +1,53 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+.faces {
+  display: flex;
+  flex: none;
+
+  a + a {
+    margin-left: -6px;
+  }
+}
+
+app-avatar {
+  width: 32px;
+  height: 32px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: inline;
+}
+
+li:not(:last-child)::after {
+  content: ", ";
+}
+
+a {
+  color: var(--green-dark);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+b {
+  font-weight: 600;
+  color: var(--ink);
+}

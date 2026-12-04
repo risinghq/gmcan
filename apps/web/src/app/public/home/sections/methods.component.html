@@ -7,7 +7,7 @@
 >
   <ul class="card-grid">
     @for (method of methods(); track method.id) {
-      <li class="surface-card">
+      <li class="surface-card" data-glyph-trigger>
         <div class="banner">
           @if (method.glyph) {
             <app-topic-glyph [glyph]="method.glyph" />

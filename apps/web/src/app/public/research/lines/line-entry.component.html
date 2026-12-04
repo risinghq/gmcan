@@ -1,5 +1,5 @@
 @let entry = line();
-<article [attr.aria-labelledby]="'line-' + entry.id">
+<article [attr.aria-labelledby]="'line-' + entry.id" data-glyph-trigger>
   <header>
     <div class="tile">
       @if (entry.glyph) {

@@ -8,7 +8,7 @@ import type { PublicMethod } from "@gmcan/contracts/public";
   selector: "app-method-entry",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IconComponent, RouterLink, TopicGlyphComponent],
-  host: { "[id]": "'method-' + method().id" },
+  host: { "[id]": "'method-' + method().id", "data-glyph-trigger": "" },
   templateUrl: "./method-entry.component.html",
   styleUrl: "./method-entry.component.scss",
 })
