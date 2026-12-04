@@ -56,24 +56,28 @@ joins the base and the path with exactly one slash. Both read the
 
 ## Analytics
 
-The public site loads Google Analytics 4 and Hotjar when the `gmcan-web` Worker
-has their ids. Set them in `vars` of
-[`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc); delete one to turn that
-tracker off.
+The site counts visits with Cloudflare Web Analytics, which sets no cookies.
+`CF_ANALYTICS_TOKEN` in `vars` of
+[`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc) holds the site token;
+delete it to stop counting. A token that is not 32 hex digits is ignored
+([`analytics-token.ts`](../apps/web/src/app/analytics/analytics-token.ts)).
 
-| Variable            | Example        | Meaning                                        |
-| ------------------- | -------------- | ---------------------------------------------- |
-| `GA_MEASUREMENT_ID` | `G-BN0V0ZPQPP` | GA4 measurement id. Other formats are ignored. |
-| `HOTJAR_SITE_ID`    | `2162971`      | Hotjar site id, digits only.                   |
+The token belongs to the Web Analytics site for the Worker's host in the rising
+Cloudflare account. A new host, such as a custom domain, needs its own site:
 
-The ids reach the browser in the runtime config
-([`analytics-ids.ts`](../apps/web/src/app/analytics/analytics-ids.ts)).
-[`AnalyticsService`](../apps/web/src/app/analytics/analytics.service.ts) starts
-the trackers when a public page opens. It skips a browser that sends Global
-Privacy Control or Do Not Track. The dashboard, login and password reset pages
-never run them: a page that already tracks opens those as a new page load. The
-dashboard home links an `analytics.read` member to the report of each configured
-tracker.
+```sh
+CLOUDFLARE_ACCOUNT_ID=87dbfa4b79d775c28dda68b15f58a0cb \
+  cf rum site-info create --host <host> --auto-install false
+```
+
+Its `site_token` goes in `CF_ANALYTICS_TOKEN`. The reports are under Web
+Analytics in the Cloudflare dashboard.
+
+The token reaches the browser in the runtime config.
+[`AnalyticsService`](../apps/web/src/app/analytics/analytics.service.ts) loads
+the beacon when a public page opens, and the beacon counts every later in-app
+navigation. It skips a browser that sends Global Privacy Control or Do Not
+Track.
 
 Server-side rendering accepts the hosts listed under `security.allowedHosts` in
 [`angular.json`](../apps/web/angular.json): `localhost` and `*.workers.dev`. Add

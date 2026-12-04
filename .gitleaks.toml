@@ -4,3 +4,8 @@ useDefault = true
 [[allowlists]]
 description = "generated build output and caches"
 paths = ['''(^|/)\.angular/''', '''(^|/)\.wrangler/''', '''(^|/)\.perf/''', '''(^|/)dist/''', '''(^|/)node_modules/''']
+
+[[allowlists]]
+description = "the Cloudflare Web Analytics site token, which every public page carries"
+regexTarget = "line"
+regexes = ['''"CF_ANALYTICS_TOKEN": "[0-9a-f]{32}"''']

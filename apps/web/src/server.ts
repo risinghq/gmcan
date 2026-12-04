@@ -1,6 +1,6 @@
 import { AngularAppEngine, createRequestHandler } from "@angular/ssr";
 
-import { type AnalyticsSettings, analyticsIds } from "./app/analytics/analytics-ids";
+import { type AnalyticsSettings, analyticsToken } from "./app/analytics/analytics-token";
 import { apiArea } from "./app/api-area";
 import type { RenderContext } from "./app/render-context";
 import { runtimeConfigFor } from "./app/runtime-config";
@@ -46,7 +46,7 @@ async function renderPage(request: Request, env: WebEnv, context: RenderContext)
 async function handle(request: Request, env: WebEnv = {}, ctx?: WorkerContext): Promise<Response> {
   const url = new URL(request.url);
   const origin = env.APP_URL ?? url.origin;
-  const context: RenderContext = { api: env.API, origin, analytics: analyticsIds(env) };
+  const context: RenderContext = { api: env.API, origin, analyticsToken: analyticsToken(env) };
 
   if (url.pathname === "/config.json") {
     return Response.json(runtimeConfigFor(context), { headers: { "Cache-Control": "no-store" } });

@@ -11,7 +11,6 @@ import book from "@tabler/icons/outline/book.svg";
 import briefcase from "@tabler/icons/outline/briefcase.svg";
 import bulb from "@tabler/icons/outline/bulb.svg";
 import calendarEvent from "@tabler/icons/outline/calendar-event.svg";
-import chartBar from "@tabler/icons/outline/chart-bar.svg";
 import chevronDown from "@tabler/icons/outline/chevron-down.svg";
 import chevronLeft from "@tabler/icons/outline/chevron-left.svg";
 import chevronRight from "@tabler/icons/outline/chevron-right.svg";
@@ -41,7 +40,6 @@ export const ICONS = {
   "calendar-event": calendarEvent,
   "caret-down": caretDown,
   "caret-right": caretRight,
-  "chart-bar": chartBar,
   "chevron-down": chevronDown,
   "chevron-left": chevronLeft,
   "chevron-right": chevronRight,
