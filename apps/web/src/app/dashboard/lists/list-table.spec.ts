@@ -21,10 +21,10 @@ function fakePage() {
 
 function table(options: { search?: (row: Row) => string[] } = {}) {
   const page = fakePage();
-  const list = new ListTable<Row>({ page, ...options });
-  list.show(rows);
+  const source = signal<Row[] | undefined>(rows);
+  const list = new ListTable<Row>({ rows: source, page, ...options });
   const names = () => list.listing().items.map((row) => row.name);
-  return { list, page, names };
+  return { list, page, names, source };
 }
 
 function many(count: number): Row[] {
@@ -32,8 +32,18 @@ function many(count: number): Row[] {
 }
 
 describe("ListTable", () => {
+  it("reports no empty list while the rows load", () => {
+    const { list, source } = table();
+
+    source.set(undefined);
+    expect([list.notFound(), list.listing().items]).toEqual([false, []]);
+
+    source.set([]);
+    expect(list.notFound()).toBe(true);
+  });
+
   it("tells an empty list from a search that matches nothing", () => {
-    const { list } = table();
+    const { list, source } = table();
 
     list.filter("  zzz ");
     expect([list.notFound(), list.searching()]).toEqual([true, true]);
@@ -41,12 +51,12 @@ describe("ListTable", () => {
     list.filter("   ");
     expect([list.notFound(), list.searching()]).toEqual([false, false]);
 
-    list.show([]);
+    source.set([]);
     expect([list.notFound(), list.searching()]).toEqual([true, false]);
   });
 
   it("searches the given fields, ignoring case, and keeps the search when rows change", () => {
-    const { list, names } = table({ search: (row) => [row.name] });
+    const { list, names, source } = table({ search: (row) => [row.name] });
 
     list.filter("ANA");
     expect(names()).toEqual(["ana Torres"]);
@@ -54,7 +64,7 @@ describe("ListTable", () => {
     list.filter("2024");
     expect(list.notFound()).toBe(true);
 
-    list.show([...rows, { name: "Mariana Paz", year: 2020 }]);
+    source.set([...rows, { name: "Mariana Paz", year: 2020 }]);
     list.filter("ana");
     expect(names()).toEqual(["ana Torres", "Mariana Paz"]);
   });
@@ -85,8 +95,7 @@ describe("ListTable", () => {
 
   it("shows the page in the URL and goes back to the first on a new search or order", () => {
     const page = fakePage();
-    const list = new ListTable<Row>({ page });
-    list.show(many(PAGE_SIZE * 2 + 1));
+    const list = new ListTable<Row>({ rows: () => many(PAGE_SIZE * 2 + 1), page });
 
     page.current.set(3);
     expect(list.listing().items.map((row) => row.name)).toEqual([`Miembro ${PAGE_SIZE * 2 + 1}`]);

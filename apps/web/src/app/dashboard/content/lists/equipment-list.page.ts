@@ -35,6 +35,5 @@ export default class EquipmentListPage {
         .call(AdminGroupApi.endpoints.equipment, { params: { groupId } })
         .pipe(map((rows) => rows.map(({ id, name }) => ({ id, name })))),
     ),
-    { initialValue: null },
   );
 }

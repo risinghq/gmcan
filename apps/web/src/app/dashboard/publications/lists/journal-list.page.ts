@@ -28,7 +28,5 @@ import { LIST } from "../../paths";
 export default class JournalListPage {
   protected readonly list = LIST.journals;
   protected readonly tabs = sectionTabs(SECTIONS.articles, LIST.journals);
-  protected readonly journals = toSignal(inject(ApiClient).call(AdminJournalsApi.endpoints.list), {
-    initialValue: null,
-  });
+  protected readonly journals = toSignal(inject(ApiClient).call(AdminJournalsApi.endpoints.list));
 }

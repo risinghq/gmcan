@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
@@ -35,19 +35,19 @@ export default class ThesisListPage {
   private readonly lookup = inject(LookupService);
 
   protected readonly tabs = sectionTabs(SECTIONS.theses, LIST.theses);
+  private readonly publications = toSignal(
+    inject(ApiClient).call(PublicPublicationsApi.endpoints.list, { query: { kindCode: "thesis" } }),
+  );
+
   protected readonly theses = new ListTable<PublicationRow>({
+    rows: () => {
+      const publications = this.publications();
+      return publications && publicationRows(publications, this.lookup);
+    },
     page: urlPage(),
     search: publicationSearchText,
     sort: publicationSort,
   });
-  private readonly publications = toSignal(
-    inject(ApiClient).call(PublicPublicationsApi.endpoints.list, { query: { kindCode: "thesis" } }),
-    { initialValue: [] },
-  );
-
-  constructor() {
-    effect(() => this.theses.show(publicationRows(this.publications(), this.lookup)));
-  }
 
   protected addThesis(): void {
     this.router.navigateByUrl(newItem(LIST.theses));

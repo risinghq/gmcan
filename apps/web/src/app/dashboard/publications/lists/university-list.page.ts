@@ -34,6 +34,5 @@ export default class UniversityListPage {
     inject(ApiClient)
       .call(AdminUniversitiesApi.endpoints.list)
       .pipe(map((rows) => rows.map(({ id, translations }) => ({ id, name: primaryName(translations) })))),
-    { initialValue: null },
   );
 }

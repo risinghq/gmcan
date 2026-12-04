@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from "@angular/core";
-import { toObservable, toSignal } from "@angular/core/rxjs-interop";
+import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { rxResource } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
@@ -13,7 +13,6 @@ import { AuthService } from "@app/shared/services/auth.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
 import { PublicPublicationsApi } from "@gmcan/contracts/routes";
-import { switchMap } from "rxjs";
 
 import { item, newItem } from "../../paths";
 import {
@@ -81,25 +80,21 @@ export default class MyPublicationsPage {
 
   protected readonly copy = computed(() => MINE[this.kind()]);
   protected readonly labels = COLUMN_LABELS;
+  private readonly publications = rxResource({
+    params: () => ({ kindCode: this.kind() }),
+    stream: ({ params }) => this.api.call(PublicPublicationsApi.endpoints.list, { query: params }),
+  });
+
   protected readonly table = new ListTable<PublicationRow>({
+    rows: () => {
+      const user = this.auth.user();
+      if (!user || !this.publications.hasValue()) return undefined;
+      return publicationRows(authoredBy(this.publications.value(), user.id), this.lookup);
+    },
     page: urlPage(),
     search: publicationSearchText,
     sort: publicationSort,
   });
-  private readonly publications = toSignal(
-    toObservable(this.kind).pipe(
-      switchMap((kindCode) => this.api.call(PublicPublicationsApi.endpoints.list, { query: { kindCode } })),
-    ),
-    { initialValue: [] },
-  );
-
-  constructor() {
-    effect(() => {
-      const user = this.auth.user();
-      this.table.show(user ? publicationRows(authoredBy(this.publications(), user.id), this.lookup) : []);
-    });
-  }
-
   protected add(): void {
     this.router.navigateByUrl(newItem(this.list()));
   }
