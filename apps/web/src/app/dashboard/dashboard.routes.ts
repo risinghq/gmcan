@@ -202,7 +202,7 @@ export default [
       ...myPublications(LIST.myTheses, "thesis", "Mis tesis", "tesis"),
       ...myPublications(LIST.myAbstracts, "conference_paper", "Mis resúmenes en eventos", "resumen"),
 
-      { path: at(LIST.content), loadComponent: () => import("./content/lists/group-info.page"), title: "Contenidos" },
+      { path: at(LIST.content), loadComponent: () => import("./content/content-index.page"), title: "Contenidos" },
       {
         path: at(LIST.researchLines),
         loadComponent: () => import("./content/lists/research-line-list.page"),

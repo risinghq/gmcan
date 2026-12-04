@@ -1,4 +1,4 @@
-<div class="list-card">
+<div class="list-page">
   <app-tab-links label="Resúmenes" [tabs]="tabs" />
   <app-list-toolbar
     label="Buscar resumen por título, fecha de publicación o evento"
@@ -7,30 +7,32 @@
     <button type="button" class="button" (click)="addResumen()">Agregar resumen</button>
   </app-list-toolbar>
   @let listing = abstracts.listing(); @if (!abstracts.notFound()) {
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th appSortHeader="titulo" [table]="abstracts">Título</th>
-        <th appSortHeader="primerAutor" [table]="abstracts">Primer autor</th>
-        <th appSortHeader="presentacion" [table]="abstracts">Publicación</th>
-        <th appSortHeader="evento" [table]="abstracts">Evento</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of listing.items; track row.id) {
-      <tr class="clickable-row" (click)="editResumen(row.id)">
-        <td>
-          <button type="button" class="row-action">{{ row.title }}</button>
-        </td>
-        <td>
-          <app-person [name]="row.firstAuthorName" [src]="row.firstAuthorPhotoUrl" />
-        </td>
-        <td>{{ monthYear(row.publishedAt) }}</td>
-        <td>{{ row.eventName }}</td>
-      </tr>
-      }
-    </tbody>
-  </table>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th appSortHeader="titulo" [table]="abstracts">Título</th>
+          <th appSortHeader="primerAutor" [table]="abstracts">Primer autor</th>
+          <th appSortHeader="presentacion" [table]="abstracts">Publicación</th>
+          <th appSortHeader="evento" [table]="abstracts">Evento</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of listing.items; track row.id) {
+        <tr class="clickable-row" (click)="editResumen(row.id)">
+          <td>
+            <button type="button" class="row-action">{{ row.title }}</button>
+          </td>
+          <td>
+            <app-person [name]="row.firstAuthorName" [src]="row.firstAuthorPhotoUrl" />
+          </td>
+          <td>{{ monthYear(row.publishedAt) }}</td>
+          <td>{{ row.eventName }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
   @if (listing.pages > 1) {
   <app-pagination [page]="listing.page" [pages]="listing.pages" />
   } } @else {

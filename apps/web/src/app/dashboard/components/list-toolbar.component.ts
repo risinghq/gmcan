@@ -24,19 +24,19 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
-      margin-bottom: 16px;
     }
 
     .search {
       display: flex;
-      flex: 1 1 12rem;
+      flex: 1 1 18rem;
       min-height: 44px;
       align-items: center;
       margin: 0;
-      padding: 3px 24px 3px 16px;
-      border: solid 1px #e8e8e8;
-      border-radius: 4px;
-      background-color: #f5f5f5;
+      gap: 8px;
+      padding: 3px 16px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background-color: var(--band);
       cursor: text;
     }
 

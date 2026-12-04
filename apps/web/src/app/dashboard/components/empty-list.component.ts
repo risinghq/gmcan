@@ -15,7 +15,6 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
   styles: `
     :host {
       display: block;
-      padding: 32px 0;
       color: var(--text-3);
       text-align: center;
     }

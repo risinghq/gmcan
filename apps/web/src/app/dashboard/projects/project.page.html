@@ -82,10 +82,14 @@
     }
   </form>
   @if (item()) {
-  <div formAction>
-    <button type="button" class="text-link" [disabled]="!form().valid() || saving()" (click)="toggleConcluded()">
-      {{ concluded() ? "Reactivar proyecto" : "Concluir proyecto" }}
-    </button>
-  </div>
+  <button
+    secondaryAction
+    type="button"
+    class="button"
+    [disabled]="!form().valid() || saving()"
+    (click)="toggleConcluded()"
+  >
+    {{ concluded() ? "Reactivar proyecto" : "Concluir proyecto" }}
+  </button>
   }
 </app-content-form>

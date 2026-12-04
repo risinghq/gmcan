@@ -1,9 +1,5 @@
 // Page and card layout shared across routes.
 
-.list-card > app-tab-links {
-  margin-bottom: 24px;
-}
-
 .surface-card {
   position: relative;
   display: flex;
@@ -42,11 +38,20 @@
   color: #000000;
 }
 
-.list-card {
-  display: block;
-  margin: 32px;
-  padding: 24px;
-  overflow-x: auto;
-  border-radius: 4px;
-  background-color: #ffffff;
+.list-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  > app-name-list {
+    display: contents;
+  }
+
+  > .list-back {
+    align-self: flex-start;
+  }
+
+  app-empty-list {
+    padding-block: 32px;
+  }
 }

@@ -1,21 +1,23 @@
-<div class="list-card">
+<div class="list-page">
   <app-tab-links label="Proyectos" [tabs]="tabs()" />
   <app-list-toolbar label="Buscar fuente por nombre" (search)="filter($event)" />
   @if (sources().length > 0) {
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>Nombre</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (source of sources(); track source.code) {
-      <tr>
-        <td>{{ source.name }}</td>
-      </tr>
-      }
-    </tbody>
-  </table>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (source of sources(); track source.code) {
+        <tr>
+          <td>{{ source.name }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
   } @else {
   <app-empty-list [searching]="search() !== ''">Todavía no hay fuentes de financiamiento.</app-empty-list>
   }

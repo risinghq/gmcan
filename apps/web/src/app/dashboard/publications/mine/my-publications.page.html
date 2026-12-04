@@ -1,45 +1,47 @@
 @let text = copy();
-<div class="list-card">
+<div class="list-page">
   <app-list-toolbar [label]="text.search" (search)="table.filter($event)">
     <button type="button" class="button" (click)="add()">{{ text.add }}</button>
   </app-list-toolbar>
   @let listing = table.listing(); @if (!table.notFound()) {
-  <table class="data-table">
-    <thead>
-      <tr>
-        @for (column of text.columns; track column) {
-        <th [appSortHeader]="column" [table]="table">{{ labels[column] }}</th>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          @for (column of text.columns; track column) {
+          <th [appSortHeader]="column" [table]="table">{{ labels[column] }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of listing.items; track row.id) {
+        <tr class="clickable-row" (click)="edit(row.id)">
+          @for (column of text.columns; track column) {
+          <td>
+            @switch (column) { @case ("titulo") {
+            <button type="button" class="row-action">{{ row.title }}</button>
+            @if (row.doi) {
+            <a
+              class="doi-link"
+              href="https://doi.org/{{ row.doi }}"
+              target="_blank"
+              rel="noopener"
+              (click)="$event.stopPropagation()"
+              >{{ row.doi }}</a
+            >
+            } } @case ("primerAutor") { @if (row.authors.length !== 0) { @let principal = row.authors[0];
+            <app-person [name]="principal.name" [src]="principal.kind === 'registered' ? principal.photoUrl : null" />
+            } } @case ("autores") { @for (author of row.authors; track $index) {
+            <app-person [name]="author.name" [src]="author.kind === 'registered' ? author.photoUrl : null" />
+            } } @case ("tipo") { {{ row.thesisTypeName }} } @case ("universidad") { {{ row.universityName }} } @case
+            ("evento") { {{ row.eventName }} } @case ("publicacion") { {{ row.fecha }} } }
+          </td>
+          }
+        </tr>
         }
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of listing.items; track row.id) {
-      <tr class="clickable-row" (click)="edit(row.id)">
-        @for (column of text.columns; track column) {
-        <td>
-          @switch (column) { @case ("titulo") {
-          <button type="button" class="row-action">{{ row.title }}</button>
-          @if (row.doi) {
-          <a
-            class="doi-link"
-            href="https://doi.org/{{ row.doi }}"
-            target="_blank"
-            rel="noopener"
-            (click)="$event.stopPropagation()"
-            >{{ row.doi }}</a
-          >
-          } } @case ("primerAutor") { @if (row.authors.length !== 0) { @let principal = row.authors[0];
-          <app-person [name]="principal.name" [src]="principal.kind === 'registered' ? principal.photoUrl : null" />
-          } } @case ("autores") { @for (author of row.authors; track $index) {
-          <app-person [name]="author.name" [src]="author.kind === 'registered' ? author.photoUrl : null" />
-          } } @case ("tipo") { {{ row.thesisTypeName }} } @case ("universidad") { {{ row.universityName }} } @case
-          ("evento") { {{ row.eventName }} } @case ("publicacion") { {{ row.fecha }} } }
-        </td>
-        }
-      </tr>
-      }
-    </tbody>
-  </table>
+      </tbody>
+    </table>
+  </div>
   @if (listing.pages > 1) {
   <app-pagination [page]="listing.page" [pages]="listing.pages" />
   } } @else {
