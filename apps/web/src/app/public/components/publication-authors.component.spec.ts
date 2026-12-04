@@ -28,9 +28,19 @@ describe("PublicationAuthorsComponent", () => {
   });
 
   it("links members to their profiles and leaves external authors as text", async () => {
-    const links = [...(await render()).querySelectorAll("a")].map((link) => link.getAttribute("href"));
+    const links = [...(await render()).querySelectorAll("li a")].map((link) => link.getAttribute("href"));
 
     expect(links).toEqual(["/members/justo-rojas", "/members/rosa-cuba"]);
+  });
+
+  it("shows a face for each group member, hidden from assistive tech and the tab order", async () => {
+    const faces = (await render()).querySelector(".faces");
+    const links = [...(faces?.querySelectorAll("a") ?? [])];
+
+    expect(faces?.getAttribute("aria-hidden")).toBe("true");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/members/justo-rojas", "/members/rosa-cuba"]);
+    expect(links.map((link) => link.textContent?.trim())).toEqual(["JR", "RC"]);
+    expect(links.every((link) => link.tabIndex === -1)).toBe(true);
   });
 
   it("marks the highlighted member in bold instead of linking back to them", async () => {

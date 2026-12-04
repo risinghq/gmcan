@@ -83,12 +83,7 @@ g > .spin {
 }
 
 @mixin motion($selector, $keyframes, $duration, $delay: 0s) {
-  :host(.entering) #{$selector} {
-    animation: $keyframes $duration $ease $delay both;
-  }
-
-  :host-context(.surface-card:hover) #{$selector},
-  :host-context(.surface-card:focus-within) #{$selector} {
+  :host(.playing) #{$selector} {
     animation: $keyframes $duration $ease $delay infinite both;
   }
 }

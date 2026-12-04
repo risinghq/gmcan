@@ -142,12 +142,14 @@ describe("PublicShellLayout", () => {
     expect(footer.querySelector("a[href^='tel:']")?.getAttribute("href")).toBe("tel:+51989994607");
   });
 
-  it("shows the campus map image until the live map has loaded", async () => {
+  it("shows the campus map image until the live map has loaded, and opens the lab in Google Maps", async () => {
     await harness.navigateByUrl("/");
     harness.detectChanges();
 
     const map = document.body.querySelector("app-campus-map") as HTMLElement;
-    expect(map.querySelector("img")?.getAttribute("src")).toBe("/img/campus-map.avif");
+    const google = new URL(map.querySelector<HTMLAnchorElement>("figcaption a")?.href ?? "");
+    expect(map.querySelector("img")?.getAttribute("alt")).toContain("Puerta 2");
     expect(map.querySelector(".canvas")?.classList.contains("live")).toBe(false);
+    expect(google.searchParams.get("query")).toBe("-12.059029,-77.081148");
   });
 });

@@ -10,8 +10,11 @@ import {
 } from "@angular/core";
 import type { Map as MapLibreMap } from "maplibre-gl";
 
-const CAMPUS: [number, number] = [-77.0817253, -12.0597934];
-const ZOOM = 15;
+const LAB: [number, number] = [-77.081148, -12.059029];
+
+/** Map apps do not name this gate. "Puerta 2" is its name on campus in either language, so it is not translated. */
+const GATE: [number, number] = [-77.079465, -12.059082];
+
 const STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 
 // The bundler renames maplibre's chunk, so the worker cannot be found next to
@@ -28,6 +31,7 @@ export class CampusMapComponent {
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>("canvas");
 
   readonly live = signal(false);
+  readonly googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${LAB[1]},${LAB[0]}`;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -63,8 +67,8 @@ export class CampusMapComponent {
       const map = new maplibre.Map({
         container: host,
         style: STYLE_URL,
-        center: CAMPUS,
-        zoom: ZOOM,
+        bounds: [LAB, GATE],
+        fitBoundsOptions: { padding: { top: 72, bottom: 72, left: 56, right: 96 }, maxZoom: 17 },
         attributionControl: false,
         cooperativeGestures: true,
         dragRotate: false,
@@ -77,7 +81,8 @@ export class CampusMapComponent {
         },
       });
       map.touchZoomRotate.disableRotation();
-      new maplibre.Marker({ element: pin() }).setLngLat(CAMPUS).addTo(map);
+      new maplibre.Marker({ element: marker("lab", "GMCAN") }).setLngLat(LAB).addTo(map);
+      new maplibre.Marker({ element: marker("gate", "Puerta 2") }).setLngLat(GATE).addTo(map);
       map.once("load", () => this.live.set(true));
       return map;
     } catch {
@@ -86,8 +91,12 @@ export class CampusMapComponent {
   }
 }
 
-function pin(): HTMLElement {
+/** The marker is centred on its point, so the label hangs to the right of the dot instead of covering it. */
+function marker(kind: "lab" | "gate", label: string): HTMLElement {
   const element = document.createElement("span");
-  element.className = "campus-pin";
+  element.className = `campus-marker ${kind}`;
+  const text = document.createElement("span");
+  text.textContent = label;
+  element.append(text);
   return element;
 }

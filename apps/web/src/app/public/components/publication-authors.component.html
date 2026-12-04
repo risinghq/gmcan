@@ -1,0 +1,22 @@
+@if (faces().length) {
+  <div class="faces" aria-hidden="true">
+    @for (author of faces(); track author.memberId) {
+      <a [routerLink]="['/members', author.memberSlug]" tabindex="-1">
+        <app-avatar [src]="author.photoUrl" [name]="author.name" />
+      </a>
+    }
+  </div>
+}
+<ul>
+  @for (author of authors(); track author.authorOrder) {
+    <li>
+      @if (author.kind === "registered" && author.memberId === highlight()) {
+        <b>{{ author.name }}</b>
+      } @else if (author.kind === "registered") {
+        <a [routerLink]="['/members', author.memberSlug]">{{ author.name }}</a>
+      } @else {
+        <span>{{ author.name }}</span>
+      }
+    </li>
+  }
+</ul>
