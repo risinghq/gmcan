@@ -59,6 +59,7 @@ export const AdminMemberListQuerySchema = z.object({
 export const EmailQuerySchema = z.object({ email: z.string().min(1) });
 export const AuthorSearchQuerySchema = z.object({ q: z.string().default("") });
 export const PasswordWriteSchema = z.object({ password: PasswordSchema });
+export const PasswordChangeSchema = PasswordWriteSchema.extend({ currentPassword: z.string().min(1).max(256) });
 
 export const AdminMemberSchema = MemberAdminFieldsSchema.extend({
   id: z.number(),

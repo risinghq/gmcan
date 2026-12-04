@@ -13,7 +13,13 @@ import { firstValueFrom } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { MemberFieldsComponent } from "../members/member-fields.component";
-import { passwordFields, passwordRules, profileFields, profileRules, toProfileWrite } from "../members/member-form";
+import {
+  passwordChangeFields,
+  passwordChangeRules,
+  profileFields,
+  profileRules,
+  toProfileWrite,
+} from "../members/member-form";
 import { PasskeysComponent } from "./passkeys.component";
 
 @Component({
@@ -35,7 +41,9 @@ export default class ProfilePage implements HasUnsavedChanges {
   readonly minPassword = PASSWORD_MIN_LENGTH;
   readonly edit = draft(() => profileFields(this.item()));
   readonly form = form(this.edit.value, profileRules);
-  readonly password = form(signal(passwordFields()), passwordRules);
+  readonly password = form(signal(passwordChangeFields()), passwordChangeRules);
+  /** The current password the API refused. The error clears once the member edits it. */
+  private readonly refusedPassword = signal<string | null>(null);
   readonly image = signal<File | null>(null);
   readonly emailTaken = signal(false);
   readonly saving = signal(false);
@@ -46,6 +54,7 @@ export default class ProfilePage implements HasUnsavedChanges {
     const confirm = this.password.confirmPassword();
     return confirm.dirty() && confirm.errors().some((error) => error.kind === "mismatch");
   });
+  readonly wrongPassword = computed(() => this.refusedPassword() === this.password.currentPassword().value());
   readonly memberType = computed(
     () => this.lookup.memberTypes().find((type) => type.code === this.item().memberTypeCode)?.nameSingular ?? "",
   );
@@ -79,11 +88,14 @@ export default class ProfilePage implements HasUnsavedChanges {
   async changePassword(): Promise<void> {
     this.saving.set(true);
     try {
-      await firstValueFrom(this.auth.updateMyPassword({ newPassword: this.password().value().password }));
-      this.password().reset(passwordFields());
+      const { currentPassword, password } = this.password().value();
+      await firstValueFrom(this.auth.updateMyPassword({ currentPassword, newPassword: password }));
+      this.password().reset(passwordChangeFields());
+      this.refusedPassword.set(null);
       this.flow.notify("Contraseña actualizada");
-    } catch {
-      this.flow.notify("No se pudo actualizar la contraseña");
+    } catch (error) {
+      if (refusesCurrentPassword(error)) this.refusedPassword.set(this.password().value().currentPassword);
+      else this.flow.notify("No se pudo actualizar la contraseña");
     } finally {
       this.saving.set(false);
     }
@@ -95,4 +107,11 @@ export default class ProfilePage implements HasUnsavedChanges {
     this.emailTaken.set(taken);
     this.flow.notify(taken ? "Este correo ya pertenece a otro miembro" : "No se pudo actualizar el perfil");
   }
+}
+
+/** The API names the current password in the error details when it does not match. */
+function refusesCurrentPassword(error: unknown): boolean {
+  const { code, details } = toNavigationAppError(error);
+  if (code !== "invalid_request" || !Array.isArray(details)) return false;
+  return details.some((issue: { path?: unknown[] }) => issue.path?.[0] === "currentPassword");
 }

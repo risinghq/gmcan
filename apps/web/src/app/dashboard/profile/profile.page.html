@@ -37,6 +37,21 @@
     <h2 class="locale-title">Cambiar contraseña</h2>
     <div class="field-row">
       <div class="field">
+        <label class="field-label required" for="profile-current-password">Contraseña actual</label>
+        <input
+          id="profile-current-password"
+          type="password"
+          [formField]="password.currentPassword"
+          class="field-control"
+          autocomplete="current-password"
+          [attr.aria-invalid]="wrongPassword()"
+          [attr.aria-describedby]="wrongPassword() ? 'profile-current-error' : null"
+        />
+        @if (wrongPassword()) {
+        <p id="profile-current-error" class="field-error">La contraseña actual no es correcta.</p>
+        }
+      </div>
+      <div class="field">
         <label class="field-label required" for="profile-password">Nueva contraseña</label>
         <input
           id="profile-password"

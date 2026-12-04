@@ -35,6 +35,7 @@ import {
   MemberProfileWriteSchema,
   MemberPublishabilitySchema,
   MemberWriteSchema,
+  PasswordChangeSchema,
   PasswordWriteSchema,
 } from "../admin/member.js";
 import {
@@ -149,7 +150,7 @@ export const AdminAccountApi = resource("/admin/account", {
     method: "PUT",
     path: "/password",
     permission: "account.self.write",
-    body: PasswordWriteSchema,
+    body: PasswordChangeSchema,
     response: ok,
   },
   passkeys: { method: "GET", path: "/passkeys", permission: "account.self.read", response: z.array(PasskeySchema) },

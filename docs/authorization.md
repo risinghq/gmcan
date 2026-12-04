@@ -114,13 +114,14 @@ scheduled sweep deletes expired rows.
 Any password change, by the member or by an administrator
 (`PUT /admin/members/:id/password`), ends all of the member's sessions and voids
 an outstanding reset link. The one exception is a member who changes their own
-password while signed in: the session that made the change stays. That covers an
-administrator who sets their own password through
-`PUT /admin/members/:id/password`.
+password while signed in: the session that made the change stays.
 
 Without email configured ([email](email.md)) the request endpoint answers `503`
 and stores no token.
 
 A signed-in member changes their own password with
-`PUT /admin/account/password`. A member with `members.write` sets any member's
-password with `PUT /admin/members/:id/password`.
+`PUT /admin/account/password`, which takes `currentPassword` and `password`. A
+wrong current password gets 400 with `details` naming `currentPassword`, and
+nothing changes. A member with `members.write` sets another member's password
+with `PUT /admin/members/:id/password`. That route answers 403 for the caller's
+own id, so a stolen session cannot change its owner's password.
