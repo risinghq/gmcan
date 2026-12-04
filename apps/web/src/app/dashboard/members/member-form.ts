@@ -1,103 +1,127 @@
-import { type AbstractControl, FormControl, FormGroup, type ValidationErrors, Validators } from "@angular/forms";
-import { localeForm } from "@app/dashboard/forms/locale-form";
+import { applyEach, applyWhen, disabled, maxLength, type SchemaPathTree, validate } from "@angular/forms/signals";
+import { filled, filledEmail, newPassword } from "@app/shared/form-rules";
 import { dayValue } from "@app/shared/utils/date";
-import type { AdminMember, MemberProfileWrite, MemberWrite } from "@gmcan/contracts/admin";
-import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
+import type { AdminMember, MemberCreate, MemberProfileWrite, MemberWrite } from "@gmcan/contracts/admin";
+import { translationsBy } from "@gmcan/contracts/locale";
 import type { GenderCode, MemberTypeCode, PrefixCode, RoleCode } from "@gmcan/contracts/public";
-
-import { optionalText, requiredText } from "../forms/text-fields";
 
 export const BIO_MAX = 500;
 
-export function profileForm() {
-  return new FormGroup({
-    firstName: requiredText(),
-    middleName: optionalText(),
-    lastName: requiredText(),
-    maternalName: optionalText(),
-    birthDate: new FormControl("", { nonNullable: true }),
-    email: new FormControl("", { nonNullable: true, validators: [Validators.required, Validators.email] }),
-    genderCode: new FormControl<GenderCode | null>(null),
-    prefixCode: new FormControl<PrefixCode | null>(null),
-    translations: localeForm(() => ({ bio: requiredText() })),
-  });
+/** Native selects and radios hold text, so an unset code is "" and the active flag is "1" or "0". */
+export interface ProfileFields {
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  maternalName: string;
+  birthDate: string;
+  email: string;
+  genderCode: string;
+  prefixCode: string;
+  translations: AdminMember["translations"];
 }
 
-export type ProfileForm = ReturnType<typeof profileForm>;
-type ProfileValue = ReturnType<ProfileForm["getRawValue"]>;
+export interface PasswordFields {
+  password: string;
+  confirmPassword: string;
+}
+
+export interface MemberFields {
+  profile: ProfileFields;
+  memberTypeCode: string;
+  dni: string;
+  roleCode: RoleCode;
+  isActive: "1" | "0";
+  credentials: PasswordFields;
+}
 
 /** The API keeps the given names in one field. The form shows the first one apart from the rest. */
-export function profileValue(member: AdminMember): ProfileValue {
-  const [firstName = "", ...rest] = member.firstName.trim().split(/\s+/);
+export function profileFields(member: AdminMember | null): ProfileFields {
+  const [firstName = "", ...rest] = member?.firstName.trim().split(/\s+/) ?? [];
   return {
     firstName,
     middleName: rest.join(" "),
-    lastName: member.lastName,
-    maternalName: member.maternalName ?? "",
-    birthDate: dayValue(member.birthDate),
-    email: member.email,
-    genderCode: member.genderCode,
-    prefixCode: member.prefixCode,
-    translations: member.translations,
+    lastName: member?.lastName ?? "",
+    maternalName: member?.maternalName ?? "",
+    birthDate: member ? dayValue(member.birthDate) : "",
+    email: member?.email ?? "",
+    genderCode: member?.genderCode ?? "",
+    prefixCode: member?.prefixCode ?? "",
+    translations: member?.translations ?? translationsBy(() => ({ bio: "" })),
   };
 }
 
-export function toProfileWrite(value: ProfileValue): MemberProfileWrite {
+export function passwordFields(): PasswordFields {
+  return { password: "", confirmPassword: "" };
+}
+
+export function memberFields(member: AdminMember | null): MemberFields {
+  return {
+    profile: profileFields(member),
+    memberTypeCode: member?.memberTypeCode ?? "",
+    dni: member?.dni ?? "",
+    roleCode: member?.roleCode ?? "researcher",
+    isActive: member?.isActive === 0 ? "0" : "1",
+    credentials: passwordFields(),
+  };
+}
+
+export function profileRules(profile: SchemaPathTree<ProfileFields>): void {
+  filled(profile.firstName);
+  filled(profile.lastName);
+  filledEmail(profile.email);
+  applyEach(profile.translations, (fields) => {
+    filled(fields.bio);
+    maxLength(fields.bio, BIO_MAX);
+  });
+}
+
+export function passwordRules(pair: SchemaPathTree<PasswordFields>): void {
+  newPassword(pair.password);
+  validate(pair.confirmPassword, ({ value, valueOf }) =>
+    value() === valueOf(pair.password) ? undefined : { kind: "mismatch" },
+  );
+}
+
+/** The DNI and the password are set once, when the member is registered. */
+export function memberRules(editing: () => boolean) {
+  return (member: SchemaPathTree<MemberFields>): void => {
+    profileRules(member.profile);
+    filled(member.memberTypeCode);
+    disabled(member.dni, () => editing());
+    applyWhen(
+      member,
+      () => !editing(),
+      (creating) => {
+        filled(creating.dni);
+        passwordRules(creating.credentials);
+      },
+    );
+  };
+}
+
+export function toProfileWrite(value: ProfileFields): MemberProfileWrite {
   return {
     email: value.email.trim(),
     firstName: [value.firstName.trim(), value.middleName.trim()].filter(Boolean).join(" "),
     lastName: value.lastName.trim(),
     maternalName: value.maternalName.trim() || null,
     birthDate: value.birthDate || null,
-    prefixCode: value.prefixCode,
-    genderCode: value.genderCode,
+    prefixCode: (value.prefixCode || null) as PrefixCode | null,
+    genderCode: (value.genderCode || null) as GenderCode | null,
     translations: value.translations,
   };
 }
 
-function passwordsMatch(group: AbstractControl): ValidationErrors | null {
-  const { password, confirmPassword } = group.value as { password?: string; confirmPassword?: string };
-  return password === confirmPassword ? null : { passwordMismatch: true };
-}
-
-export function memberForm() {
-  return new FormGroup({
-    profile: profileForm(),
-    memberTypeCode: new FormControl<MemberTypeCode | null>(null, Validators.required),
-    dni: requiredText(),
-    roleCode: new FormControl<RoleCode>("researcher", { nonNullable: true }),
-    isActive: new FormControl<0 | 1>(1, { nonNullable: true }),
-    credentials: new FormGroup(
-      {
-        password: new FormControl("", {
-          nonNullable: true,
-          validators: [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)],
-        }),
-        confirmPassword: new FormControl("", { nonNullable: true }),
-      },
-      { validators: passwordsMatch },
-    ),
-  });
-}
-
-type MemberFormValue = ReturnType<ReturnType<typeof memberForm>["getRawValue"]>;
-
-export function toMemberWrite(value: MemberFormValue): MemberWrite {
-  if (!value.memberTypeCode) throw new Error("The member form is incomplete");
+/** `memberRules` guarantees the member type. */
+export function toMemberWrite(value: MemberFields): MemberWrite {
   return {
     ...toProfileWrite(value.profile),
-    memberTypeCode: value.memberTypeCode,
+    memberTypeCode: value.memberTypeCode as MemberTypeCode,
     roleCode: value.roleCode,
-    isActive: value.isActive,
+    isActive: value.isActive === "1" ? 1 : 0,
   };
 }
 
-export function memberValue(member: AdminMember): Partial<MemberFormValue> {
-  return {
-    profile: profileValue(member),
-    memberTypeCode: member.memberTypeCode,
-    dni: member.dni,
-    roleCode: member.roleCode,
-    isActive: member.isActive,
-  };
+export function toMemberCreate(value: MemberFields): MemberCreate {
+  return { ...toMemberWrite(value), dni: value.dni.trim(), password: value.credentials.password };
 }

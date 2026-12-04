@@ -1,5 +1,5 @@
-import { FormArray, FormControl, FormGroup, Validators } from "@angular/forms";
-import { localeForm } from "@app/dashboard/forms/locale-form";
+import { applyEach, applyWhen, min, required, type SchemaPathTree } from "@angular/forms/signals";
+import { filled } from "@app/shared/form-rules";
 import { dayValue } from "@app/shared/utils/date";
 import type {
   AdminPublication,
@@ -8,47 +8,34 @@ import type {
   PublicationSubtypeWrite,
   PublicationWrite,
 } from "@gmcan/contracts/admin";
+import { translationsBy } from "@gmcan/contracts/locale";
 import { DoiSchema, LinkSchema, type PublicationKindCode, type ThesisKindCode } from "@gmcan/contracts/public";
 
-import { optionalText, requiredText } from "../forms/text-fields";
+import { blankOr, blankToNull, filledList } from "../forms/rules";
 
 /** One byline row. `memberId` is set only while the name is the one picked from a member. */
-export function authorRow(name = "", memberId: number | null = null) {
-  return new FormGroup({
-    name: requiredText(name),
-    memberId: new FormControl<number | null>(memberId),
-  });
+export interface AuthorRow {
+  name: string;
+  memberId: number | null;
 }
 
-export type AuthorRow = ReturnType<typeof authorRow>;
-
-export function publicationForm() {
-  return new FormGroup({
-    publishedAt: new FormControl("", { nonNullable: true, validators: Validators.required }),
-    doi: optionalText(DoiSchema),
-    url: optionalText(LinkSchema),
-    journalId: new FormControl<number | null>(null),
-    issue: new FormControl<number | null>(null, Validators.min(1)),
-    eventId: new FormControl<number | null>(null),
-    universityId: new FormControl<number | null>(null),
-    thesisKindCode: new FormControl<ThesisKindCode | null>(null),
-    authors: new FormArray<AuthorRow>([authorRow()], Validators.required),
-    researchLineIds: new FormControl<number[]>([], { nonNullable: true }),
-    translations: localeForm(() => ({ title: requiredText(), abstract: requiredText() })),
-  });
+/** Native selects hold text, so the journal, the event, the university and the thesis kind are strings until sent. */
+export interface PublicationFields {
+  publishedAt: string;
+  doi: string;
+  url: string;
+  journalId: string;
+  issue: number | null;
+  eventId: string;
+  universityId: string;
+  thesisKindCode: string;
+  authors: AuthorRow[];
+  researchLineIds: number[];
+  translations: AdminPublication["translations"];
 }
 
-type PublicationForm = ReturnType<typeof publicationForm>;
-type PublicationFormValue = ReturnType<PublicationForm["getRawValue"]>;
-
-export function requireSubtype(form: PublicationForm, kind: PublicationKindCode): void {
-  const { journalId, issue, eventId, universityId, thesisKindCode } = form.controls;
-  const required = {
-    journal_article: [journalId, issue],
-    conference_paper: [eventId],
-    thesis: [universityId, thesisKindCode],
-  }[kind];
-  for (const control of required) control.addValidators(Validators.required);
+export function authorRow(name = "", memberId: number | null = null): AuthorRow {
+  return { name, memberId };
 }
 
 type RegisteredCandidate = Extract<AuthorCandidate, { kind: "registered" }>;
@@ -66,47 +53,81 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
   return findMember(candidates, (member) => member.memberId === memberId)?.name ?? `Miembro ${memberId}`;
 }
 
-export function loadPublication(
-  form: PublicationForm,
-  item: AdminPublication,
+export function publicationFields(
+  item: AdminPublication | null,
   candidates: readonly AuthorCandidate[],
-): void {
-  const { subtype } = item;
-  form.controls.authors.clear();
-  for (const author of item.authors) {
-    form.controls.authors.push(
-      author.kind === "registered"
-        ? authorRow(candidateName(candidates, author.memberId), author.memberId)
-        : authorRow(author.externalName),
-    );
-  }
-  form.patchValue({
-    publishedAt: dayValue(item.publishedAt),
-    doi: item.doi ?? "",
-    url: item.url ?? "",
-    journalId: subtype.kindCode === "journal_article" ? subtype.journalArticle.journalId : null,
-    issue: subtype.kindCode === "journal_article" ? subtype.journalArticle.issue : null,
-    eventId: subtype.kindCode === "conference_paper" ? subtype.conferencePaper.eventId : null,
-    universityId: subtype.kindCode === "thesis" ? subtype.thesis.universityId : null,
-    thesisKindCode: subtype.kindCode === "thesis" ? subtype.thesis.thesisKindCode : null,
-    researchLineIds: item.researchLineIds,
-    translations: item.translations,
-  });
+): PublicationFields {
+  const subtype = item?.subtype;
+  return {
+    publishedAt: item ? dayValue(item.publishedAt) : "",
+    doi: item?.doi ?? "",
+    url: item?.url ?? "",
+    journalId: subtype?.kindCode === "journal_article" ? String(subtype.journalArticle.journalId) : "",
+    issue: subtype?.kindCode === "journal_article" ? subtype.journalArticle.issue : null,
+    eventId: subtype?.kindCode === "conference_paper" ? String(subtype.conferencePaper.eventId) : "",
+    universityId: subtype?.kindCode === "thesis" ? String(subtype.thesis.universityId) : "",
+    thesisKindCode: subtype?.kindCode === "thesis" ? subtype.thesis.thesisKindCode : "",
+    authors: item
+      ? item.authors.map((author) =>
+          author.kind === "registered"
+            ? authorRow(candidateName(candidates, author.memberId), author.memberId)
+            : authorRow(author.externalName),
+        )
+      : [authorRow()],
+    researchLineIds: item?.researchLineIds ?? [],
+    translations: item?.translations ?? translationsBy(() => ({ title: "", abstract: "" })),
+  };
 }
 
-/** The required validators guarantee the fields a kind needs. */
-function toSubtypeWrite(value: PublicationFormValue, kind: PublicationKindCode): PublicationSubtypeWrite {
-  const { journalId, issue, eventId, universityId, thesisKindCode } = value;
+/** Each kind needs its own subtype fields. */
+export function publicationRules(kind: () => PublicationKindCode) {
+  return (publication: SchemaPathTree<PublicationFields>): void => {
+    filled(publication.publishedAt);
+    blankOr(publication.doi, DoiSchema);
+    blankOr(publication.url, LinkSchema);
+    min(publication.issue, 1);
+    applyWhen(
+      publication,
+      () => kind() === "journal_article",
+      (article) => {
+        filled(article.journalId);
+        required(article.issue);
+      },
+    );
+    applyWhen(
+      publication,
+      () => kind() === "conference_paper",
+      (paper) => filled(paper.eventId),
+    );
+    applyWhen(
+      publication,
+      () => kind() === "thesis",
+      (thesis) => {
+        filled(thesis.universityId);
+        filled(thesis.thesisKindCode);
+      },
+    );
+    filledList(publication.authors);
+    applyEach(publication.authors, (row) => filled(row.name));
+    applyEach(publication.translations, (fields) => {
+      filled(fields.title);
+      filled(fields.abstract);
+    });
+  };
+}
+
+/** `publicationRules` guarantees the fields a kind needs. */
+function toSubtypeWrite(value: PublicationFields, kind: PublicationKindCode): PublicationSubtypeWrite {
   switch (kind) {
     case "journal_article":
-      if (journalId === null || issue === null) throw new Error("The article has no journal or issue");
-      return { kindCode: kind, journalArticle: { journalId, issue } };
+      return { kindCode: kind, journalArticle: { journalId: Number(value.journalId), issue: value.issue as number } };
     case "conference_paper":
-      if (eventId === null) throw new Error("The paper has no event");
-      return { kindCode: kind, conferencePaper: { eventId } };
+      return { kindCode: kind, conferencePaper: { eventId: Number(value.eventId) } };
     case "thesis":
-      if (universityId === null || thesisKindCode === null) throw new Error("The thesis has no university or kind");
-      return { kindCode: kind, thesis: { universityId, thesisKindCode } };
+      return {
+        kindCode: kind,
+        thesis: { universityId: Number(value.universityId), thesisKindCode: value.thesisKindCode as ThesisKindCode },
+      };
   }
 }
 
@@ -114,11 +135,7 @@ function toSubtypeWrite(value: PublicationFormValue, kind: PublicationKindCode):
  * A row becomes a member author when the admin picked the member or typed a member's exact name.
  * Any other name is stored as written. The byline starts at order 1.
  */
-function toAuthorWrite(
-  row: PublicationFormValue["authors"][number],
-  index: number,
-  candidates: readonly AuthorCandidate[],
-): PublicationAuthorWrite {
+function toAuthorWrite(row: AuthorRow, index: number, candidates: readonly AuthorCandidate[]): PublicationAuthorWrite {
   const name = row.name.trim();
   const memberId = row.memberId ?? findMember(candidates, (member) => member.name === name)?.memberId ?? null;
   return memberId === null
@@ -127,15 +144,14 @@ function toAuthorWrite(
 }
 
 export function toPublicationWrite(
-  value: PublicationFormValue,
+  value: PublicationFields,
   kind: PublicationKindCode,
   candidates: readonly AuthorCandidate[],
 ): PublicationWrite {
-  if (!value.publishedAt) throw new Error("The publication has no date");
   return {
     publishedAt: value.publishedAt,
-    doi: value.doi.trim() || null,
-    url: value.url.trim() || null,
+    doi: blankToNull(value.doi),
+    url: blankToNull(value.url),
     subtype: toSubtypeWrite(value, kind),
     authors: value.authors.map((row, index) => toAuthorWrite(row, index, candidates)),
     researchLineIds: value.researchLineIds,

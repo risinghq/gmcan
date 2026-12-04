@@ -3,14 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  type OnInit,
   computed,
   inject,
   input,
+  linkedSignal,
   signal,
 } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { ReactiveFormsModule } from "@angular/forms";
+import { form, FormField, FormRoot } from "@angular/forms/signals";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { openPreview } from "@app/dashboard/components/preview/preview-frame.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
@@ -19,30 +18,29 @@ import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { today } from "@app/shared/utils/date";
 import { personName } from "@app/shared/utils/person-name";
 import type { AdminMemberListItem, AdminNews } from "@gmcan/contracts/admin";
 import { LOCALES, type Locale } from "@gmcan/contracts/locale";
 import type { NewsStatusCode } from "@gmcan/contracts/public";
 import { AdminNewsApi } from "@gmcan/contracts/routes";
-import { firstValueFrom, map } from "rxjs";
+import { firstValueFrom } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
 import { LIST } from "../paths";
-import { newsForm, newsValue, toArticleContent, toNewsWrite } from "./news-form";
+import { newsFields, newsRules, toArticleContent, toNewsWrite } from "./news-form";
 import { NewsPreviewDialog } from "./news-preview.dialog";
 
 const NEWS_LIST = LIST.news;
 
 @Component({
   selector: "app-news-edit-page",
-  imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent, RichTextEditorComponent],
+  imports: [FormRoot, FormField, ContentFormComponent, ImageFieldComponent, RichTextEditorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["../forms/content-form.scss", "./news.page.scss"],
   templateUrl: "./news.page.html",
 })
-export default class NewsPage implements OnInit, HasUnsavedChanges {
+export default class NewsPage implements HasUnsavedChanges {
   protected readonly list = NEWS_LIST;
   readonly item = input<AdminNews | null>(null);
   readonly authors = input.required<AdminMemberListItem[]>();
@@ -56,10 +54,10 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
   readonly label = localeLabel;
   readonly name = personName;
   readonly kinds = computed(() => this.lookup.newsKinds());
-  readonly form = newsForm();
-  readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
-    initialValue: false,
-  });
+  readonly form = form(
+    linkedSignal(() => newsFields(this.item())),
+    newsRules,
+  );
   readonly image = signal<File | null>(null);
   readonly hasImage = computed(() => this.image() !== null || !!this.item()?.asset);
   readonly published = computed(() => this.item()?.statusCode === "published");
@@ -70,18 +68,8 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
     inject(DestroyRef).onDestroy(() => this.revokeImageUrl());
   }
 
-  ngOnInit(): void {
-    const item = this.item();
-    if (item) {
-      this.form.patchValue(newsValue(item));
-    } else {
-      this.form.controls.publishedAt.setValue(today());
-    }
-    this.form.updateValueAndValidity();
-  }
-
   isDirty(): boolean {
-    return this.form.dirty || this.image() !== null;
+    return this.form().dirty() || this.image() !== null;
   }
 
   pick(file: File): void {
@@ -90,11 +78,11 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
   }
 
   preview(locale: Locale): void {
-    const value = this.form.getRawValue();
+    const value = this.form().value();
     const file = this.image();
     if (file && !this.imageUrl) this.imageUrl = URL.createObjectURL(file);
     const data = toArticleContent(value, locale, {
-      author: this.authors().find((member) => member.id === value.authorId),
+      author: this.authors().find((member) => String(member.id) === value.authorId),
       kindName: this.kinds().find((kind) => kind.code === value.newsKindCode)?.name ?? "",
       asset: file ? this.imageUrl : (this.item()?.asset ?? null),
     });
@@ -146,7 +134,7 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
     return this.flow.run({
       busy: this.saving,
       work: async () => {
-        const body = toNewsWrite(this.form.getRawValue(), statusCode);
+        const body = toNewsWrite(this.form().value(), statusCode);
         const image = this.image();
         const id = this.item()?.id;
         if (id === undefined) await firstValueFrom(this.api.call(AdminNewsApi.endpoints.create, { body, file: image }));
@@ -160,7 +148,7 @@ export default class NewsPage implements OnInit, HasUnsavedChanges {
   }
 
   private settle(): void {
-    this.form.markAsPristine();
+    this.form().reset();
     this.image.set(null);
   }
 

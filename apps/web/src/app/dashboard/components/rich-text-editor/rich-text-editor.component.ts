@@ -4,10 +4,11 @@ import {
   OnDestroy,
   ViewEncapsulation,
   effect,
-  forwardRef,
   input,
+  model,
+  output,
 } from "@angular/core";
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
+import type { FormValueControl } from "@angular/forms/signals";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { TiptapEditorDirective } from "ngx-tiptap";
@@ -27,17 +28,14 @@ interface HeadingOption {
   changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None,
   imports: [TiptapEditorDirective],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => RichTextEditorComponent),
-      multi: true,
-    },
-  ],
 })
-export class RichTextEditorComponent implements ControlValueAccessor, OnDestroy {
+export class RichTextEditorComponent implements FormValueControl<string>, OnDestroy {
   /** The id of the visible label that names the editable area. */
   readonly labelledBy = input.required<string>();
+
+  readonly value = model("");
+  readonly disabled = input(false);
+  readonly touch = output();
 
   readonly headingOptions: HeadingOption[] = [
     { label: "Párrafo", value: "paragraph" },
@@ -58,30 +56,16 @@ export class RichTextEditorComponent implements ControlValueAccessor, OnDestroy 
 
   constructor() {
     effect(() => this.editor.setOptions({ editorProps: { attributes: { "aria-labelledby": this.labelledBy() } } }));
+    effect(() => this.editor.setEditable(!this.disabled(), false));
+    effect(() => this.load(this.value()));
+    this.editor.on("update", ({ editor }) => this.value.set(editor.isEmpty ? "" : editor.getHTML()));
+    this.editor.on("blur", () => this.touch.emit());
   }
 
-  private onChange: (value: string) => void = () => {};
-  private onTouched: () => void = () => {};
-
-  writeValue(value: string | null): void {
-    const content = value ?? "";
-    if (this.editor.getHTML() !== content) {
-      this.editor.commands.setContent(content, { emitUpdate: false });
-    }
-  }
-
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-    this.editor.on("update", this.handleEditorUpdate);
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-    this.editor.on("blur", this.handleEditorBlur);
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.editor.setEditable(!isDisabled);
+  /** An empty editor holds `<p></p>` but reports "", so both count as the same content. */
+  private load(content: string): void {
+    const current = this.editor.isEmpty ? "" : this.editor.getHTML();
+    if (current !== content) this.editor.commands.setContent(content, { emitUpdate: false });
   }
 
   get currentBlock(): HeadingOption["value"] {
@@ -137,12 +121,4 @@ export class RichTextEditorComponent implements ControlValueAccessor, OnDestroy 
   ngOnDestroy(): void {
     this.editor.destroy();
   }
-
-  private readonly handleEditorUpdate = ({ editor }: { editor: Editor }): void => {
-    this.onChange(editor.isEmpty ? "" : editor.getHTML());
-  };
-
-  private readonly handleEditorBlur = (): void => {
-    this.onTouched();
-  };
 }

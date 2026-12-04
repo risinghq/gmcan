@@ -2,18 +2,18 @@
   [backTo]="list"
   [saveLabel]="item() ? 'Actualizar universidad' : 'Guardar universidad'"
   [deleteLabel]="item() ? 'Eliminar universidad' : null"
-  [canSave]="valid() && !saving()"
+  [canSave]="form().valid() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="fields">
+  <form [formRoot]="form" class="fields">
     @for (locale of locales; track locale) {
-    <fieldset class="field-group locale-section" [formGroupName]="locale">
+    <fieldset class="field-group locale-section">
       <legend class="locale-title">{{ label(locale) }}</legend>
       <div class="field">
         <label class="field-label required" [for]="locale + '-name'">Nombre oficial de la universidad</label>
-        <input class="field-control" [id]="locale + '-name'" formControlName="name" />
+        <input class="field-control" [id]="locale + '-name'" [formField]="form[locale].name" />
       </div>
     </fieldset>
     }

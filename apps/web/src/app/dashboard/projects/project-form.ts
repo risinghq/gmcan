@@ -1,62 +1,76 @@
-import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { localeForm } from "@app/dashboard/forms/locale-form";
+import { applyEach, min, required, type SchemaPathTree, validate } from "@angular/forms/signals";
+import { filled } from "@app/shared/form-rules";
 import { dayValue, today } from "@app/shared/utils/date";
 import { fromMinorUnits, toMinorUnits } from "@app/shared/utils/money";
 import type { AdminProject, ProjectWrite } from "@gmcan/contracts/admin";
+import { translationsBy } from "@gmcan/contracts/locale";
 import type { CurrencyCode, FundingSourceCode, ProjectStatusCode } from "@gmcan/contracts/public";
 
-import { requiredText } from "../forms/text-fields";
+import { filledList } from "../forms/rules";
 import { isOngoing } from "./project-status";
 
-export function projectForm() {
-  return new FormGroup({
-    code: requiredText(),
-    researchLineId: new FormControl<number | null>(null, Validators.required),
-    memberIds: new FormControl<number[]>([], { nonNullable: true, validators: Validators.required }),
-    fundingSourceCode: new FormControl<FundingSourceCode | null>(null, Validators.required),
-    currencyCode: new FormControl<CurrencyCode | null>(null, Validators.required),
-    fundedAmount: new FormControl<number | null>(null, [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]),
-    startDate: new FormControl("", { nonNullable: true, validators: Validators.required }),
-    endDate: new FormControl("", { nonNullable: true }),
-    translations: localeForm(() => ({ title: requiredText(), description: requiredText() })),
-  });
+/** Native selects hold text, so the line, the source and the currency are strings until the project is sent. */
+export interface ProjectFields {
+  code: string;
+  researchLineId: string;
+  memberIds: number[];
+  fundingSourceCode: string;
+  currencyCode: string;
+  fundedAmount: number | null;
+  startDate: string;
+  endDate: string;
+  translations: AdminProject["translations"];
 }
 
-type ProjectFormValue = ReturnType<ReturnType<typeof projectForm>["getRawValue"]>;
-
-export function projectValue(item: AdminProject): ProjectFormValue {
+export function projectFields(item: AdminProject | null): ProjectFields {
   return {
-    code: item.code,
-    researchLineId: item.researchLineId,
-    memberIds: item.memberIds,
-    fundingSourceCode: item.fundingSourceCode,
-    currencyCode: item.currencyCode,
-    fundedAmount: fromMinorUnits(item.fundedAmountMinor),
-    startDate: dayValue(item.startDate),
-    endDate: dayValue(item.endDate),
-    translations: item.translations,
+    code: item?.code ?? "",
+    researchLineId: item ? String(item.researchLineId) : "",
+    memberIds: item?.memberIds ?? [],
+    fundingSourceCode: item?.fundingSourceCode ?? "",
+    currencyCode: item?.currencyCode ?? "",
+    fundedAmount: item ? fromMinorUnits(item.fundedAmountMinor) : null,
+    startDate: item ? dayValue(item.startDate) : "",
+    endDate: item ? dayValue(item.endDate) : "",
+    translations: item?.translations ?? translationsBy(() => ({ title: "", description: "" })),
   };
 }
 
-/**
- * The required validators guarantee the shared fields. A concluded project without an end date
- * ends today. An ongoing project has none.
- */
-export function toProjectWrite(value: ProjectFormValue, statusCode: ProjectStatusCode): ProjectWrite {
-  const { code, researchLineId, memberIds, fundingSourceCode, currencyCode, fundedAmount, startDate, endDate } = value;
-  if (researchLineId === null || !fundingSourceCode || !currencyCode || fundedAmount === null || !startDate) {
-    throw new Error("The project form is incomplete");
-  }
+/** A concluded project needs an end date; an ongoing one has none. */
+export function projectRules(concluded: () => boolean) {
+  return (project: SchemaPathTree<ProjectFields>): void => {
+    filled(project.code);
+    filled(project.researchLineId);
+    filledList(project.memberIds);
+    filled(project.fundingSourceCode);
+    filled(project.currencyCode);
+    required(project.fundedAmount);
+    min(project.fundedAmount, 0);
+    validate(project.fundedAmount, ({ value }) => {
+      const amount = value();
+      return amount === null || /^\d+(\.\d{1,2})?$/.test(String(amount)) ? undefined : { kind: "cents" };
+    });
+    filled(project.startDate);
+    required(project.endDate, { when: () => concluded() });
+    applyEach(project.translations, (fields) => {
+      filled(fields.title);
+      filled(fields.description);
+    });
+  };
+}
+
+/** `projectRules` guarantees the shared fields. A concluded project without an end date ends today. */
+export function toProjectWrite(value: ProjectFields, statusCode: ProjectStatusCode): ProjectWrite {
   return {
-    code,
-    researchLineId,
-    memberIds,
-    fundingSourceCode,
-    currencyCode,
-    fundedAmountMinor: toMinorUnits(Number(fundedAmount)),
+    code: value.code,
+    researchLineId: Number(value.researchLineId),
+    memberIds: value.memberIds,
+    fundingSourceCode: value.fundingSourceCode as FundingSourceCode,
+    currencyCode: value.currencyCode as CurrencyCode,
+    fundedAmountMinor: toMinorUnits(value.fundedAmount ?? 0),
     statusCode,
-    startDate,
-    endDate: isOngoing(statusCode) ? null : endDate || today(),
+    startDate: value.startDate,
+    endDate: isOngoing(statusCode) ? null : value.endDate || today(),
     translations: value.translations,
   };
 }

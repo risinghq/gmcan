@@ -1,29 +1,28 @@
-import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { ReactiveFormsModule } from "@angular/forms";
-import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from "@angular/core";
+import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
+import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminUniversity } from "@gmcan/contracts/admin";
-import { LOCALES } from "@gmcan/contracts/locale";
+import { LOCALES, translationsBy } from "@gmcan/contracts/locale";
 import { AdminUniversitiesApi } from "@gmcan/contracts/routes";
-import { firstValueFrom, map } from "rxjs";
+import { firstValueFrom } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
-import { requiredText } from "../forms/text-fields";
 import { LIST } from "../paths";
 
 const UNIVERSITY_LIST = LIST.universities;
 
 @Component({
   selector: "app-university-page",
-  imports: [ReactiveFormsModule, ContentFormComponent],
+  imports: [FormRoot, FormField, ContentFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../forms/content-form.scss",
   templateUrl: "./university.page.html",
 })
-export default class UniversityPage implements OnInit, HasUnsavedChanges {
+export default class UniversityPage implements HasUnsavedChanges {
   protected readonly list = UNIVERSITY_LIST;
   readonly item = input<AdminUniversity | null>(null);
 
@@ -32,31 +31,25 @@ export default class UniversityPage implements OnInit, HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly form = localeForm(() => ({ name: requiredText() }));
-  readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
-    initialValue: false,
-  });
+  readonly form = form(
+    linkedSignal(() => this.item()?.translations ?? translationsBy(() => ({ name: "" }))),
+    (translations) => applyEach(translations, (fields) => filled(fields.name)),
+  );
   readonly saving = signal(false);
 
-  ngOnInit(): void {
-    const item = this.item();
-    if (item) this.form.patchValue(item.translations);
-    this.form.updateValueAndValidity();
-  }
-
   isDirty(): boolean {
-    return this.form.dirty;
+    return this.form().dirty();
   }
 
   save(): Promise<void> {
-    const body = { translations: this.form.getRawValue() };
+    const body = { translations: translationsBy((locale) => ({ name: this.form().value()[locale].name.trim() })) };
     return this.flow.run({
       busy: this.saving,
       work: async () => {
         const id = this.item()?.id;
         if (id === undefined) await firstValueFrom(this.api.call(AdminUniversitiesApi.endpoints.create, { body }));
         else await firstValueFrom(this.api.call(AdminUniversitiesApi.endpoints.update, { params: { id }, body }));
-        this.form.markAsPristine();
+        this.form().reset();
       },
       success: this.item() ? "Universidad actualizada" : "Universidad agregada",
       failure: "No se pudo guardar la universidad",
@@ -73,7 +66,7 @@ export default class UniversityPage implements OnInit, HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         await firstValueFrom(this.api.call(AdminUniversitiesApi.endpoints.remove, { params: { id } }));
-        this.form.markAsPristine();
+        this.form().reset();
       },
       success: "Universidad eliminada",
       failure: "No se pudo eliminar la universidad",

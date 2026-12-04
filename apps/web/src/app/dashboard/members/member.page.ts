@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, type OnInit, computed, inject, input, signal } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { ReactiveFormsModule } from "@angular/forms";
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from "@angular/core";
+import { form, FormField, FormRoot } from "@angular/forms/signals";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { PublishabilityChipComponent } from "@app/dashboard/members/publishability/chip.component";
 import { ApiClient } from "@app/shared/services/api-client";
@@ -8,22 +7,22 @@ import { LookupService } from "@app/shared/services/lookup.service";
 import type { AdminMember } from "@gmcan/contracts/admin";
 import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
 import { AdminMembersApi } from "@gmcan/contracts/routes";
-import { firstValueFrom, map } from "rxjs";
+import { firstValueFrom } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
 import { MemberFieldsComponent } from "./member-fields.component";
-import { memberForm, memberValue, toMemberWrite } from "./member-form";
+import { memberFields, memberRules, toMemberCreate, toMemberWrite } from "./member-form";
 import { memberListUrl, memberStatusOf } from "./member-status";
 
 @Component({
   selector: "app-member-edit-page",
-  imports: [ReactiveFormsModule, ContentFormComponent, MemberFieldsComponent, PublishabilityChipComponent],
+  imports: [FormRoot, FormField, ContentFormComponent, MemberFieldsComponent, PublishabilityChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../forms/content-form.scss",
   templateUrl: "./member.page.html",
 })
-export default class MemberPage implements OnInit, HasUnsavedChanges {
+export default class MemberPage implements HasUnsavedChanges {
   readonly item = input<AdminMember | null>(null);
 
   private readonly api = inject(ApiClient);
@@ -31,31 +30,25 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
   readonly lookup = inject(LookupService);
 
   readonly minPassword = PASSWORD_MIN_LENGTH;
-  readonly form = memberForm();
-  readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
-    initialValue: false,
+  readonly form = form(
+    linkedSignal(() => memberFields(this.item())),
+    memberRules(() => this.item() !== null),
+  );
+  readonly mismatch = computed(() => {
+    const confirm = this.form.credentials.confirmPassword();
+    return confirm.dirty() && confirm.errors().some((error) => error.kind === "mismatch");
   });
   readonly backTo = computed(() => memberListUrl(memberStatusOf(this.item()?.isActive ?? 1)));
   readonly image = signal<File | null>(null);
   readonly emailTaken = signal(false);
   readonly saving = signal(false);
 
-  ngOnInit(): void {
-    const item = this.item();
-    if (item) {
-      this.form.patchValue(memberValue(item));
-      this.form.controls.dni.disable();
-      this.form.controls.credentials.disable();
-    }
-    this.form.updateValueAndValidity();
-  }
-
   isDirty(): boolean {
-    return this.form.dirty || this.image() !== null;
+    return this.form().dirty() || this.image() !== null;
   }
 
   async save(): Promise<void> {
-    const value = this.form.getRawValue();
+    const value = this.form().value();
     const body = toMemberWrite(value);
     if (!(await this.emailFree(body.email))) return;
     await this.flow.run({
@@ -65,10 +58,7 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
         const id = this.item()?.id;
         if (id === undefined)
           await firstValueFrom(
-            this.api.call(AdminMembersApi.endpoints.create, {
-              body: { ...body, dni: value.dni, password: value.credentials.password },
-              file: image,
-            }),
+            this.api.call(AdminMembersApi.endpoints.create, { body: toMemberCreate(value), file: image }),
           );
         else
           await firstValueFrom(this.api.call(AdminMembersApi.endpoints.update, { params: { id }, body, file: image }));
@@ -118,7 +108,7 @@ export default class MemberPage implements OnInit, HasUnsavedChanges {
   }
 
   private settle(): void {
-    this.form.markAsPristine();
+    this.form().reset();
     this.image.set(null);
   }
 }

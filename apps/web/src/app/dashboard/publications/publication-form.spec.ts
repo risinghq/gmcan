@@ -1,7 +1,11 @@
+import { signal } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
+import { form } from "@angular/forms/signals";
 import type { AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
+import type { PublicationKindCode } from "@gmcan/contracts/public";
 import { describe, expect, it } from "vitest";
 
-import { authorRow, loadPublication, publicationForm, toPublicationWrite } from "./publication-form";
+import { authorRow, publicationFields, publicationRules, toPublicationWrite } from "./publication-form";
 
 const candidates: AuthorCandidate[] = [
   { kind: "registered", memberId: 7, name: "Luis Pérez", photoUrl: null },
@@ -29,16 +33,25 @@ const article: AdminPublication = {
   },
 };
 
+function publicationForm(item: AdminPublication | null, kind: PublicationKindCode) {
+  return TestBed.runInInjectionContext(() =>
+    form(
+      signal(publicationFields(item, candidates)),
+      publicationRules(() => kind),
+    ),
+  );
+}
+
 describe("publication form", () => {
   it("writes back the publication it loaded", () => {
-    const form = publicationForm();
-    loadPublication(form, article, candidates);
+    const fields = publicationForm(article, "journal_article");
 
-    expect(form.controls.authors.getRawValue()).toEqual([
+    expect(fields().valid()).toBe(true);
+    expect(fields.authors().value()).toMatchObject([
       { name: "Luis Pérez", memberId: 7 },
       { name: "Ana Ruiz", memberId: null },
     ]);
-    expect(toPublicationWrite(form.getRawValue(), "journal_article", candidates)).toEqual({
+    expect(toPublicationWrite(fields().value(), "journal_article", candidates)).toEqual({
       publishedAt: article.publishedAt,
       doi: article.doi,
       url: null,
@@ -50,16 +63,37 @@ describe("publication form", () => {
   });
 
   it("links a typed name to the member with that exact name", () => {
-    const form = publicationForm();
-    loadPublication(form, article, candidates);
-    form.controls.authors.push(authorRow(" Rosa Quispe "));
-    form.controls.authors.push(authorRow("Rosa"));
+    const value = publicationFields(article, candidates);
+    value.authors.push(authorRow(" Rosa Quispe "), authorRow("Rosa"));
 
-    const { authors } = toPublicationWrite(form.getRawValue(), "journal_article", candidates);
+    const { authors } = toPublicationWrite(value, "journal_article", candidates);
 
     expect(authors.slice(2)).toEqual([
       { kind: "registered", memberId: 9, authorOrder: 3 },
       { kind: "external", externalName: "Rosa", authorOrder: 4 },
     ]);
+  });
+
+  it("asks each kind only for its own subtype fields", () => {
+    const journalArticle = publicationForm(null, "journal_article");
+    const thesis = publicationForm(null, "thesis");
+
+    expect(journalArticle.journalId().valid()).toBe(false);
+    expect(journalArticle.universityId().valid()).toBe(true);
+    expect(thesis.universityId().valid()).toBe(false);
+    expect(thesis.journalId().valid()).toBe(true);
+  });
+
+  it("refuses a malformed DOI, a blank author and an empty byline", () => {
+    const fields = publicationForm(article, "journal_article");
+
+    fields.doi().value.set("not a doi");
+    expect(fields.doi().valid()).toBe(false);
+
+    fields.authors().value.set([authorRow("  ")]);
+    expect(fields.authors().valid()).toBe(false);
+
+    fields.authors().value.set([]);
+    expect(fields.authors().valid()).toBe(false);
   });
 });

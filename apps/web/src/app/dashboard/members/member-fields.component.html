@@ -1,37 +1,48 @@
-<div class="fields" [formGroup]="form()">
+@let profile = form();
+<div class="fields">
   <div class="field-row">
     <div class="field-group">
       <div class="field-row">
         <div class="field">
           <label class="field-label required" for="member-first-name">Primer nombre</label>
-          <input id="member-first-name" formControlName="firstName" class="field-control" autocomplete="given-name" />
+          <input
+            id="member-first-name"
+            [formField]="profile.firstName"
+            class="field-control"
+            autocomplete="given-name"
+          />
         </div>
         <div class="field">
           <label class="field-label" for="member-middle-name">Segundo nombre</label>
-          <input id="member-middle-name" formControlName="middleName" class="field-control" />
+          <input id="member-middle-name" [formField]="profile.middleName" class="field-control" />
         </div>
       </div>
       <div class="field-row">
         <div class="field">
           <label class="field-label required" for="member-last-name">Apellido paterno</label>
-          <input id="member-last-name" formControlName="lastName" class="field-control" autocomplete="family-name" />
+          <input
+            id="member-last-name"
+            [formField]="profile.lastName"
+            class="field-control"
+            autocomplete="family-name"
+          />
         </div>
         <div class="field">
           <label class="field-label" for="member-maternal-name">Apellido materno</label>
-          <input id="member-maternal-name" formControlName="maternalName" class="field-control" />
+          <input id="member-maternal-name" [formField]="profile.maternalName" class="field-control" />
         </div>
       </div>
       <div class="field-row">
         <div class="field">
           <label class="field-label" for="member-birth-date">Fecha de nacimiento</label>
-          <input id="member-birth-date" type="date" formControlName="birthDate" class="field-control" />
+          <input id="member-birth-date" type="date" [formField]="profile.birthDate" class="field-control" />
         </div>
         <div class="field">
           <label class="field-label required" for="member-email">Correo electrónico</label>
           <input
             id="member-email"
             type="email"
-            formControlName="email"
+            [formField]="profile.email"
             class="field-control"
             autocomplete="email"
             [attr.aria-invalid]="emailTaken()"
@@ -45,19 +56,19 @@
       <div class="field-row">
         <div class="field">
           <label class="field-label" for="member-gender">Género</label>
-          <select id="member-gender" class="field-control" formControlName="genderCode">
-            <option [ngValue]="null">Sin indicar</option>
+          <select id="member-gender" class="field-control" [formField]="profile.genderCode">
+            <option value="">Sin indicar</option>
             @for (gender of lookup.genders(); track gender.code) {
-              <option [ngValue]="gender.code">{{ gender.name }}</option>
+              <option [value]="gender.code">{{ gender.name }}</option>
             }
           </select>
         </div>
         <div class="field">
           <label class="field-label" for="member-prefix">Máximo nivel académico alcanzado</label>
-          <select id="member-prefix" class="field-control" formControlName="prefixCode">
-            <option [ngValue]="null">Sin indicar</option>
+          <select id="member-prefix" class="field-control" [formField]="profile.prefixCode">
+            <option value="">Sin indicar</option>
             @for (prefix of lookup.prefixes(); track prefix.code) {
-              <option [ngValue]="prefix.code">{{ prefix.label }}</option>
+              <option [value]="prefix.code">{{ prefix.label }}</option>
             }
           </select>
         </div>
@@ -68,16 +79,15 @@
       <app-image-field label="Imagen de perfil" [current]="photoUrl()" (picked)="photo.emit($event)" />
     </div>
   </div>
-  <div class="field-group" formGroupName="translations">
+  <div class="field-group">
     @for (locale of locales; track locale) {
-      <div class="field" [formGroupName]="locale">
+      @let bio = profile.translations[locale].bio;
+      <div class="field">
         <div class="field-head">
           <label class="field-label required" [for]="locale + '-bio'">Resumen profesional · {{ label(locale) }}</label>
-          <span class="field-count"
-            >{{ form().controls.translations.controls[locale]?.value?.bio?.length ?? 0 }}/{{ bioMax }}</span
-          >
+          <span class="field-count">{{ bio().value().length }}/{{ bioMax }}</span>
         </div>
-        <textarea [id]="locale + '-bio'" formControlName="bio" class="field-control" [maxlength]="bioMax"></textarea>
+        <textarea [id]="locale + '-bio'" [formField]="bio" class="field-control"></textarea>
       </div>
     }
   </div>
