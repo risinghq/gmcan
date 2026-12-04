@@ -1,9 +1,10 @@
-import { Component, signal } from "@angular/core";
+import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { form } from "@angular/forms/signals";
 import { describe, expect, it } from "vitest";
 
 import { filledEach } from "../../forms/rules";
+import { draft } from "../../forms/unsaved-changes";
 import { TextListComponent } from "./text-list.component";
 
 @Component({
@@ -11,14 +12,16 @@ import { TextListComponent } from "./text-list.component";
   template: `<app-text-list label="Objetivos" [list]="list" />`,
 })
 class TextListHostComponent {
-  readonly list = form(signal(["Investigar", "Publicar"]), filledEach);
+  readonly values = draft(() => ["Investigar", "Publicar"]);
+  readonly list = form(this.values.value, filledEach);
 }
 
 function render() {
   const fixture = TestBed.createComponent(TextListHostComponent);
   fixture.detectChanges();
   const host = fixture.nativeElement as HTMLElement;
-  return { fixture, host, list: fixture.componentInstance.list };
+  const { list, values } = fixture.componentInstance;
+  return { fixture, host, list, values };
 }
 
 describe("TextListComponent", () => {
@@ -35,14 +38,14 @@ describe("TextListComponent", () => {
   });
 
   it("removes the entry whose button was pressed", () => {
-    const { fixture, host, list } = render();
+    const { fixture, host, list, values } = render();
 
     host.querySelector<HTMLButtonElement>('[aria-label="Quitar objetivos 1"]')?.click();
     fixture.detectChanges();
 
     expect(list().value()).toEqual(["Publicar"]);
     expect([...host.querySelectorAll("textarea")].map((entry) => entry.value)).toEqual(["Publicar"]);
-    expect(list().dirty()).toBe(true);
+    expect(values.changed()).toBe(true);
   });
 
   it("adds a blank entry that is invalid until it is filled", () => {

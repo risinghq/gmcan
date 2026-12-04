@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, signal } from "@angular/core";
 import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { filled, filledEmail } from "@app/shared/form-rules";
 import { GroupService } from "@app/shared/services/group.service";
 import type { AdminGroup, AssetSlot } from "@gmcan/contracts/admin";
@@ -31,27 +31,25 @@ export default class GroupPage implements HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly form = form(
-    linkedSignal(() => {
-      const { email, phone, translations } = this.group();
-      return { email, phone, translations };
-    }),
-    (group) => {
-      filledEmail(group.email);
-      filled(group.phone);
-      applyEach(group.translations, (translation) => {
-        filled(translation.summary);
-        filled(translation.facilities);
-        filled(translation.publicationsSection);
-        filled(translation.projectsSection);
-      });
-    },
-  );
+  readonly edit = draft(() => {
+    const { email, phone, translations } = this.group();
+    return { email, phone, translations };
+  });
+  readonly form = form(this.edit.value, (group) => {
+    filledEmail(group.email);
+    filled(group.phone);
+    applyEach(group.translations, (translation) => {
+      filled(translation.summary);
+      filled(translation.facilities);
+      filled(translation.publicationsSection);
+      filled(translation.projectsSection);
+    });
+  });
   readonly saving = signal(false);
   private readonly images = new Map<GroupSlot, File>();
 
   isDirty(): boolean {
-    return this.form().dirty() || this.images.size > 0;
+    return this.edit.changed() || this.images.size > 0;
   }
 
   pick(slot: GroupSlot, file: File): void {
@@ -70,6 +68,7 @@ export default class GroupPage implements HasUnsavedChanges {
             this.images.delete(slot);
           }),
         );
+        this.edit.commit();
         this.form().reset();
       },
       success: "Grupo actualizado",

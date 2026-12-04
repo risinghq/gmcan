@@ -1,21 +1,12 @@
 import { Dialog } from "@angular/cdk/dialog";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from "@angular/core";
 import { form, FormField, FormRoot } from "@angular/forms/signals";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { openPreview } from "@app/dashboard/components/preview/preview-frame.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { personName } from "@app/shared/utils/person-name";
@@ -54,10 +45,8 @@ export default class NewsPage implements HasUnsavedChanges {
   readonly label = localeLabel;
   readonly name = personName;
   readonly kinds = computed(() => this.lookup.newsKinds());
-  readonly form = form(
-    linkedSignal(() => newsFields(this.item())),
-    newsRules,
-  );
+  readonly edit = draft(() => newsFields(this.item()));
+  readonly form = form(this.edit.value, newsRules);
   readonly image = signal<File | null>(null);
   readonly hasImage = computed(() => this.image() !== null || !!this.item()?.asset);
   readonly published = computed(() => this.item()?.statusCode === "published");
@@ -69,7 +58,7 @@ export default class NewsPage implements HasUnsavedChanges {
   }
 
   isDirty(): boolean {
-    return this.form().dirty() || this.image() !== null;
+    return this.edit.changed() || this.image() !== null;
   }
 
   pick(file: File): void {
@@ -148,6 +137,7 @@ export default class NewsPage implements HasUnsavedChanges {
   }
 
   private settle(): void {
+    this.edit.commit();
     this.form().reset();
     this.image.set(null);
   }

@@ -20,11 +20,9 @@ export class ServiceFieldsComponent {
 
   add(): void {
     this.list()().value.update((services) => [...services, { title: "", description: "" }]);
-    this.list()().markAsDirty();
   }
 
   remove(index: number): void {
     this.list()().value.update((services) => services.filter((_, at) => at !== index));
-    this.list()().markAsDirty();
   }
 }

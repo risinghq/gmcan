@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, signal } from "@angular/core";
 import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
 import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminResearchLine } from "@gmcan/contracts/admin";
@@ -55,21 +55,20 @@ export default class ResearchLinePage implements HasUnsavedChanges {
   readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly glyphOptions = LINE_GLYPH_OPTIONS;
-  readonly form = form(
-    linkedSignal(() => fieldsOf(this.item())),
-    (line) =>
-      applyEach(line.translations, (translation) => {
-        filled(translation.name);
-        filled(translation.description);
-        filled(translation.systems);
-        filledEach(translation.thesisTopics);
-      }),
+  readonly edit = draft(() => fieldsOf(this.item()));
+  readonly form = form(this.edit.value, (line) =>
+    applyEach(line.translations, (translation) => {
+      filled(translation.name);
+      filled(translation.description);
+      filled(translation.systems);
+      filledEach(translation.thesisTopics);
+    }),
   );
   readonly image = signal<File | null>(null);
   readonly saving = signal(false);
 
   isDirty(): boolean {
-    return this.form().dirty() || this.image() !== null;
+    return this.edit.changed() || this.image() !== null;
   }
 
   save(): Promise<void> {
@@ -123,6 +122,7 @@ export default class ResearchLinePage implements HasUnsavedChanges {
   }
 
   private settle(): void {
+    this.edit.commit();
     this.form().reset();
     this.image.set(null);
   }

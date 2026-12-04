@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from "@angular/core";
+import { CdkDrag, type CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from "@angular/cdk/drag-drop";
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from "@angular/core";
 import { type FieldTree, form, FormField, FormRoot } from "@angular/forms/signals";
 import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
@@ -30,7 +31,16 @@ const KINDS: Record<PublicationKindCode, KindCopy> = {
 
 @Component({
   selector: "app-publication-page",
-  imports: [FormRoot, FormField, ContentFormComponent, CheckGroupComponent, IconComponent],
+  imports: [
+    FormRoot,
+    FormField,
+    ContentFormComponent,
+    CheckGroupComponent,
+    IconComponent,
+    CdkDropList,
+    CdkDrag,
+    CdkDragHandle,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["../forms/content-form.scss", "./publication.page.scss"],
   templateUrl: "./publication.page.html",
@@ -50,8 +60,9 @@ export default class PublicationPage implements HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
+  readonly edit = draft(() => publicationFields(this.item(), this.authorCandidates()));
   readonly form = form(
-    linkedSignal(() => publicationFields(this.item(), this.authorCandidates())),
+    this.edit.value,
     publicationRules(() => this.kind()),
   );
   readonly authorCount = computed(() => this.form.authors().value().length);
@@ -60,7 +71,7 @@ export default class PublicationPage implements HasUnsavedChanges {
   readonly file = signal<File | null>(null);
 
   isDirty(): boolean {
-    return this.form().dirty() || this.file() !== null;
+    return this.edit.changed() || this.file() !== null;
   }
 
   unlink(row: FieldTree<AuthorRow>): void {
@@ -76,7 +87,11 @@ export default class PublicationPage implements HasUnsavedChanges {
   }
 
   moveUp(index: number): void {
-    this.editAuthors((rows) => rows.toSpliced(index - 1, 2, rows[index], rows[index - 1]));
+    this.moveAuthor(index, index - 1);
+  }
+
+  dropAuthor({ previousIndex, currentIndex }: CdkDragDrop<unknown>): void {
+    this.moveAuthor(previousIndex, currentIndex);
   }
 
   pick(event: Event): void {
@@ -93,6 +108,7 @@ export default class PublicationPage implements HasUnsavedChanges {
         if (id === undefined)
           await firstValueFrom(this.api.call(AdminPublicationsApi.endpoints.create, { body, file }));
         else await firstValueFrom(this.api.call(AdminPublicationsApi.endpoints.update, { params: { id }, body, file }));
+        this.edit.commit();
         this.form().reset();
         this.file.set(null);
       },
@@ -113,6 +129,7 @@ export default class PublicationPage implements HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         await firstValueFrom(this.api.call(AdminPublicationsApi.endpoints.remove, { params: { id } }));
+        this.edit.commit();
         this.form().reset();
       },
       success: "Publicación eliminada",
@@ -121,9 +138,17 @@ export default class PublicationPage implements HasUnsavedChanges {
     });
   }
 
+  private moveAuthor(from: number, to: number): void {
+    if (from === to) return;
+
+    this.editAuthors((rows) => {
+      const next = [...rows];
+      moveItemInArray(next, from, to);
+      return next;
+    });
+  }
+
   private editAuthors(edit: (rows: AuthorRow[]) => AuthorRow[]): void {
-    const authors = this.form.authors();
-    authors.value.update(edit);
-    authors.markAsDirty();
+    this.form.authors().value.update(edit);
   }
 }

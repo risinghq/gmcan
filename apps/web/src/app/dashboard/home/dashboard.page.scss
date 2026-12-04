@@ -18,7 +18,7 @@
 }
 
 .chart-card {
-  padding: 20px;
+  padding: 24px;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
 }
@@ -45,16 +45,16 @@
 
 .chart-header {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 12px;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 20px;
 }
 
 .chart-title {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--text-2);
 }
 
 .chart-total {

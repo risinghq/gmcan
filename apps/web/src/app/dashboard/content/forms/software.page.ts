@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, signal } from "@angular/core";
 import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminSoftware } from "@gmcan/contracts/admin";
@@ -41,20 +41,18 @@ export default class SoftwarePage implements HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly form = form(
-    linkedSignal(() => fieldsOf(this.item())),
-    (software) => {
-      applyEach(software.translations, (translation) => {
-        filled(translation.name);
-        filled(translation.description);
-      });
-      blankOr(software.moreInfo, LinkSchema);
-    },
-  );
+  readonly edit = draft(() => fieldsOf(this.item()));
+  readonly form = form(this.edit.value, (software) => {
+    applyEach(software.translations, (translation) => {
+      filled(translation.name);
+      filled(translation.description);
+    });
+    blankOr(software.moreInfo, LinkSchema);
+  });
   readonly saving = signal(false);
 
   isDirty(): boolean {
-    return this.form().dirty();
+    return this.edit.changed();
   }
 
   save(): Promise<void> {
@@ -70,6 +68,7 @@ export default class SoftwarePage implements HasUnsavedChanges {
             this.api.call(AdminSoftwareApi.endpoints.create, { body: { ...body, groupId: this.groupId() } }),
           );
         else await firstValueFrom(this.api.call(AdminSoftwareApi.endpoints.update, { params: { id }, body }));
+        this.edit.commit();
         this.form().reset();
       },
       success: editing ? "Software actualizado" : "Software agregado",
@@ -87,6 +86,7 @@ export default class SoftwarePage implements HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         await firstValueFrom(this.api.call(AdminSoftwareApi.endpoints.remove, { params: { id } }));
+        this.edit.commit();
         this.form().reset();
       },
       success: "Software eliminado",

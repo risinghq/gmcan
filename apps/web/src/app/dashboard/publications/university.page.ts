@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, signal } from "@angular/core";
 import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminUniversity } from "@gmcan/contracts/admin";
@@ -31,14 +31,12 @@ export default class UniversityPage implements HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly form = form(
-    linkedSignal(() => this.item()?.translations ?? translationsBy(() => ({ name: "" }))),
-    (translations) => applyEach(translations, (fields) => filled(fields.name)),
-  );
+  readonly edit = draft(() => this.item()?.translations ?? translationsBy(() => ({ name: "" })));
+  readonly form = form(this.edit.value, (translations) => applyEach(translations, (fields) => filled(fields.name)));
   readonly saving = signal(false);
 
   isDirty(): boolean {
-    return this.form().dirty();
+    return this.edit.changed();
   }
 
   save(): Promise<void> {
@@ -49,6 +47,7 @@ export default class UniversityPage implements HasUnsavedChanges {
         const id = this.item()?.id;
         if (id === undefined) await firstValueFrom(this.api.call(AdminUniversitiesApi.endpoints.create, { body }));
         else await firstValueFrom(this.api.call(AdminUniversitiesApi.endpoints.update, { params: { id }, body }));
+        this.edit.commit();
         this.form().reset();
       },
       success: this.item() ? "Universidad actualizada" : "Universidad agregada",
@@ -66,6 +65,7 @@ export default class UniversityPage implements HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         await firstValueFrom(this.api.call(AdminUniversitiesApi.endpoints.remove, { params: { id } }));
+        this.edit.commit();
         this.form().reset();
       },
       success: "Universidad eliminada",

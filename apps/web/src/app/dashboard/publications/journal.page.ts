@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, signal } from "@angular/core";
 import { form, FormField } from "@angular/forms/signals";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { Journal } from "@gmcan/contracts/admin";
@@ -44,14 +44,12 @@ export default class JournalPage implements HasUnsavedChanges {
   private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
 
-  readonly name = form(
-    linkedSignal(() => this.item()?.name ?? ""),
-    (path) => filled(path),
-  );
+  readonly edit = draft(() => this.item()?.name ?? "");
+  readonly name = form(this.edit.value, (path) => filled(path));
   readonly saving = signal(false);
 
   isDirty(): boolean {
-    return this.name().dirty();
+    return this.edit.changed();
   }
 
   save(): Promise<void> {
@@ -62,6 +60,7 @@ export default class JournalPage implements HasUnsavedChanges {
         const id = this.item()?.id;
         if (id === undefined) await firstValueFrom(this.api.call(AdminJournalsApi.endpoints.create, { body }));
         else await firstValueFrom(this.api.call(AdminJournalsApi.endpoints.update, { params: { id }, body }));
+        this.edit.commit();
         this.name().reset();
       },
       success: this.item() ? "Revista actualizada" : "Revista agregada",
@@ -78,6 +77,7 @@ export default class JournalPage implements HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         await firstValueFrom(this.api.call(AdminJournalsApi.endpoints.remove, { params: { id } }));
+        this.edit.commit();
         this.name().reset();
       },
       success: "Revista eliminada",

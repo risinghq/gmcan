@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
+import { analyticsDashboards } from "@app/analytics/analytics-ids";
+import { RUNTIME_CONFIG } from "@app/runtime-config";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import type { IconName } from "@app/shared/components/icon/icons";
 import { ApiClient } from "@app/shared/services/api-client";
@@ -119,8 +121,7 @@ export default class DashboardPage {
   );
 
   readonly manualUrl = inject(SiteUrls).page("grupo/get-manual");
-  readonly googleAnalyticsUrl = "https://analytics.google.com/analytics/web/?authuser=2#/a181640955p250909666/admin";
-  readonly hotjarUrl = "https://insights.hotjar.com/login?next=%2Fsites%2F2066869%2Fdashboard";
+  readonly trackerDashboards = analyticsDashboards(inject(RUNTIME_CONFIG).analytics);
 
   readonly members = computed(() =>
     chart(this.summary()?.membersByType ?? [], "Miembros", {
