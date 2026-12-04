@@ -1,30 +1,27 @@
 import { DOCUMENT, isPlatformBrowser } from "@angular/common";
 import { Injectable, PLATFORM_ID, inject } from "@angular/core";
-import type { CanActivateFn } from "@angular/router";
 import { RUNTIME_CONFIG } from "@app/runtime-config";
 
-import { loadGoogleAnalytics, loadHotjar } from "./trackers";
+const BEACON = "https://static.cloudflareinsights.com/beacon.min.js";
 
-/** Loads the configured trackers once per page, on the public site only. */
+/** Loads the Cloudflare Web Analytics beacon once per page. The beacon sets no cookies and counts in-app navigation itself. */
 @Injectable({ providedIn: "root" })
 export class AnalyticsService {
   private readonly document = inject(DOCUMENT);
-  private readonly ids = inject(RUNTIME_CONFIG).analytics;
+  private readonly token = inject(RUNTIME_CONFIG).analyticsToken;
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private tracking = false;
 
-  /** Whether trackers run in this page. They keep running until the page unloads. */
-  get active(): boolean {
-    return this.tracking;
-  }
-
-  /** Starts the trackers, unless the visitor's browser asks sites not to track. */
+  /** Starts the beacon, unless the visitor's browser asks sites not to track. */
   track(): void {
-    if (this.tracking || !this.browser || this.optedOut()) return;
-    const { googleAnalytics, hotjar } = this.ids;
-    if (googleAnalytics) loadGoogleAnalytics(this.document, googleAnalytics);
-    if (hotjar) loadHotjar(this.document, hotjar);
-    this.tracking = Boolean(googleAnalytics || hotjar);
+    if (this.tracking || !this.token || !this.browser || this.optedOut()) return;
+
+    const script = this.document.createElement("script");
+    script.defer = true;
+    script.src = BEACON;
+    script.setAttribute("data-cf-beacon", JSON.stringify({ token: this.token }));
+    this.document.head.appendChild(script);
+    this.tracking = true;
   }
 
   private optedOut(): boolean {
@@ -34,13 +31,3 @@ export class AnalyticsService {
     return navigator?.globalPrivacyControl === true || navigator?.doNotTrack === "1";
   }
 }
-
-/**
- * Keeps the trackers out of the members' area. A page that runs them opens the area as a new page load instead,
- * because neither tracker can be stopped once started.
- */
-export const untrackedGuard: CanActivateFn = (_route, state) => {
-  if (!inject(AnalyticsService).active) return true;
-  inject(DOCUMENT).defaultView?.location.assign(state.url);
-  return false;
-};

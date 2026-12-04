@@ -14,21 +14,6 @@
           <app-icon class="link-row-chevron" name="chevron-right" />
         </a>
       </li>
-      } @if (analytics() && trackerDashboards.length) {
-      <li class="link-row">
-        <app-icon class="link-row-icon" name="chart-bar" />
-        <span class="link-row-body">
-          <span class="link-row-title">Visualizar analíticas de uso</span>
-          <span class="link-row-text">Puedes visualizar cómo está siendo utilizada la plataforma.</span>
-          <span class="tools">
-            @for (dashboard of trackerDashboards; track dashboard.name) {
-            <a class="button" [href]="dashboard.url" target="_blank" rel="noopener">
-              {{ dashboard.name }} <app-icon name="external-link" />
-            </a>
-            }
-          </span>
-        </span>
-      </li>
       }
       <li>
         <a class="link-row" [href]="manualUrl" target="_blank" rel="noopener">

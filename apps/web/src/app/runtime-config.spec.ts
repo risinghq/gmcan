@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import type { ServiceBinding } from "../edge-cache";
 import { environment } from "../environments/environment";
-import { NO_ANALYTICS } from "./analytics/analytics-ids";
 import { embedRuntimeConfig, embeddedRuntimeConfig, runtimeConfigFor } from "./runtime-config";
 
 const api: ServiceBinding = { fetch: () => Promise.resolve(new Response()) };
@@ -12,17 +11,19 @@ describe("runtimeConfigFor", () => {
     expect(runtimeConfigFor({ api, origin: "https://site.example.test" })).toEqual({
       apiUrl: "https://site.example.test",
       appUrl: "https://site.example.test",
-      analytics: NO_ANALYTICS,
+      analyticsToken: null,
     });
   });
 
-  it("carries the trackers the worker turns on", () => {
-    const analytics = { googleAnalytics: "G-BN0V0ZPQPP", hotjar: null };
-    expect(runtimeConfigFor({ api, origin: "https://site.example.test", analytics }).analytics).toEqual(analytics);
+  it("carries the analytics token the worker sets", () => {
+    const analyticsToken = "f".repeat(32);
+    expect(runtimeConfigFor({ api, origin: "https://site.example.test", analyticsToken }).analyticsToken).toBe(
+      analyticsToken,
+    );
   });
 
   it("keeps the build's URLs without a bound API", () => {
-    const built = { apiUrl: environment.apiUrl, appUrl: environment.appUrl, analytics: NO_ANALYTICS };
+    const built = { apiUrl: environment.apiUrl, appUrl: environment.appUrl, analyticsToken: null };
     expect(runtimeConfigFor({ origin: "https://site.example.test" })).toEqual(built);
     expect(runtimeConfigFor(null)).toEqual(built);
   });
@@ -33,7 +34,7 @@ describe("embedded runtime config", () => {
     const config = {
       apiUrl: "https://site.example.test",
       appUrl: "https://site.example.test/</script>",
-      analytics: NO_ANALYTICS,
+      analyticsToken: null,
     };
     const rendered = document.implementation.createHTMLDocument();
     embedRuntimeConfig(rendered, config);
