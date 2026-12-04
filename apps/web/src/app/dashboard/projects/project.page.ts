@@ -1,7 +1,6 @@
 import { Dialog } from "@angular/cdk/dialog";
-import { ChangeDetectionStrategy, Component, type OnInit, computed, inject, input, signal } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { ReactiveFormsModule, Validators } from "@angular/forms";
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from "@angular/core";
+import { form, FormField, FormRoot } from "@angular/forms/signals";
 import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
@@ -15,21 +14,21 @@ import type { AdminProject } from "@gmcan/contracts/admin";
 import { LOCALES } from "@gmcan/contracts/locale";
 import type { ProjectStatusCode } from "@gmcan/contracts/public";
 import { AdminProjectsApi } from "@gmcan/contracts/routes";
-import { firstValueFrom, map } from "rxjs";
+import { firstValueFrom } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
-import { projectForm, projectValue, toProjectWrite } from "./project-form";
+import { projectFields, projectRules, toProjectWrite } from "./project-form";
 import { isOngoing, projectListUrl, projectStatusOf } from "./project-status";
 
 @Component({
   selector: "app-project-page",
-  imports: [ReactiveFormsModule, ContentFormComponent, CheckGroupComponent],
+  imports: [FormRoot, FormField, ContentFormComponent, CheckGroupComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["../forms/content-form.scss", "./project.page.scss"],
   templateUrl: "./project.page.html",
 })
-export default class ProjectPage implements OnInit, HasUnsavedChanges {
+export default class ProjectPage implements HasUnsavedChanges {
   readonly item = input<AdminProject | null>(null);
   readonly members = input.required<AdminMemberListItem[]>();
   readonly researchLines = input.required<NamedOption[]>();
@@ -49,26 +48,17 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
       .map((member) => ({ id: member.id, name: personName(member) }))
       .toSorted((a, b) => a.name.localeCompare(b.name)),
   );
-  readonly form = projectForm();
-  readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
-    initialValue: false,
-  });
   readonly status = computed<ProjectStatusCode>(() => this.item()?.statusCode ?? "active");
   readonly concluded = computed(() => !isOngoing(this.status()));
   readonly listPath = computed(() => projectListUrl(projectStatusOf(this.status())));
   readonly saving = signal(false);
-
-  ngOnInit(): void {
-    const item = this.item();
-    if (item) {
-      this.form.patchValue(projectValue(item));
-      if (this.concluded()) this.form.controls.endDate.addValidators(Validators.required);
-    }
-    this.form.updateValueAndValidity();
-  }
+  readonly form = form(
+    linkedSignal(() => projectFields(this.item())),
+    projectRules(() => this.concluded()),
+  );
 
   isDirty(): boolean {
-    return this.form.dirty;
+    return this.form().dirty();
   }
 
   save(): Promise<void> {
@@ -99,7 +89,7 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         await firstValueFrom(this.api.call(AdminProjectsApi.endpoints.remove, { params: { id } }));
-        this.form.markAsPristine();
+        this.form().reset();
       },
       success: "Proyecto eliminado",
       failure: "No se pudo eliminar el proyecto",
@@ -111,11 +101,11 @@ export default class ProjectPage implements OnInit, HasUnsavedChanges {
     return this.flow.run({
       busy: this.saving,
       work: async () => {
-        const body = toProjectWrite(this.form.getRawValue(), statusCode);
+        const body = toProjectWrite(this.form().value(), statusCode);
         const id = this.item()?.id;
         if (id === undefined) await firstValueFrom(this.api.call(AdminProjectsApi.endpoints.create, { body }));
         else await firstValueFrom(this.api.call(AdminProjectsApi.endpoints.update, { params: { id }, body }));
-        this.form.markAsPristine();
+        this.form().reset();
       },
       success: success,
       failure: "No se pudo guardar el proyecto",

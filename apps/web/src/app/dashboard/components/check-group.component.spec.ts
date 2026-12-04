@@ -1,13 +1,14 @@
-import { Component } from "@angular/core";
+import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { disabled, form, FormField } from "@angular/forms/signals";
 import { describe, expect, it } from "vitest";
 
+import { filledList } from "../forms/rules";
 import { CheckGroupComponent } from "./check-group.component";
 
 @Component({
-  imports: [CheckGroupComponent, ReactiveFormsModule],
-  template: `<app-check-group label="Líneas" [options]="options" [formControl]="control" />`,
+  imports: [CheckGroupComponent, FormField],
+  template: `<app-check-group label="Líneas" [options]="options" [formField]="lines" />`,
 })
 class HostComponent {
   readonly options = [
@@ -15,7 +16,11 @@ class HostComponent {
     { id: 2, name: "Magnetismo" },
     { id: 3, name: "Dinámica molecular" },
   ];
-  readonly control = new FormControl<number[]>([2], { nonNullable: true });
+  readonly locked = signal(false);
+  readonly lines = form(signal([2]), (path) => {
+    filledList(path);
+    disabled(path, () => this.locked());
+  });
 }
 
 async function render() {
@@ -23,38 +28,48 @@ async function render() {
   await fixture.whenStable();
   const root: HTMLElement = fixture.nativeElement;
   const boxes = () => [...root.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
-  return { fixture, root, boxes };
+  return { fixture, host: fixture.componentInstance, root, boxes };
 }
 
 describe("CheckGroupComponent", () => {
-  it("ticks the options the control holds, under its legend", async () => {
+  it("ticks the options the field holds, under a legend marked required", async () => {
     const { root, boxes } = await render();
+    const legend = root.querySelector("legend");
 
-    expect(root.querySelector("legend")?.textContent?.trim()).toBe("Líneas");
+    expect(legend?.textContent?.trim()).toBe("Líneas");
+    expect(legend?.classList.contains("required")).toBe(true);
     expect(boxes().map((box) => box.checked)).toEqual([false, true, false]);
   });
 
-  it("writes each tick and untick back to the control", async () => {
-    const { fixture, boxes } = await render();
-    const control = fixture.componentInstance.control;
+  it("writes each tick and untick back to the field", async () => {
+    const { host, boxes } = await render();
 
     boxes()[2]?.click();
-    expect(control.value).toEqual([2, 3]);
+    expect(host.lines().value()).toEqual([2, 3]);
 
     boxes()[1]?.click();
-    expect(control.value).toEqual([3]);
-    expect(control.dirty).toBe(true);
+    boxes()[2]?.click();
+    expect(host.lines().value()).toEqual([]);
+    expect(host.lines().dirty()).toBe(true);
+    expect(host.lines().valid()).toBe(false);
   });
 
-  it("follows the control when it is reset or disabled", async () => {
-    const { fixture, boxes } = await render();
-    const control = fixture.componentInstance.control;
+  it("follows the field when it is set or disabled", async () => {
+    const { fixture, host, boxes } = await render();
 
-    control.setValue([1, 3]);
-    control.disable();
+    host.lines().value.set([1, 3]);
+    host.locked.set(true);
     await fixture.whenStable();
 
     expect(boxes().map((box) => box.checked)).toEqual([true, false, true]);
     expect(boxes().every((box) => box.matches(":disabled"))).toBe(true);
+  });
+
+  it("marks the field touched when focus leaves a box", async () => {
+    const { host, boxes } = await render();
+
+    boxes()[0]?.dispatchEvent(new FocusEvent("blur"));
+
+    expect(host.lines().touched()).toBe(true);
   });
 });

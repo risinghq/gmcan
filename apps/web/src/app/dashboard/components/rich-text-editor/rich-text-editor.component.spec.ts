@@ -1,29 +1,22 @@
-import { Component, ViewChild } from "@angular/core";
+import { Component, signal, ViewChild } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { form, FormField } from "@angular/forms/signals";
+import { filled } from "@app/shared/form-rules";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RichTextEditorComponent } from "./rich-text-editor.component";
 
 @Component({
-  standalone: true,
-  imports: [ReactiveFormsModule, RichTextEditorComponent],
+  imports: [FormField, RichTextEditorComponent],
   template: `
-    <form [formGroup]="form">
-      <div id="content-label">Contenido</div>
-      <app-rich-text-editor formControlName="content" labelledBy="content-label" />
-    </form>
+    <div id="content-label">Contenido</div>
+    <app-rich-text-editor [formField]="content" labelledBy="content-label" />
   `,
 })
 class RichTextEditorHostComponent {
   @ViewChild(RichTextEditorComponent) editorComponent!: RichTextEditorComponent;
 
-  readonly form = new FormGroup({
-    content: new FormControl("<p>Existing content</p>", {
-      nonNullable: true,
-      validators: Validators.required,
-    }),
-  });
+  readonly content = form(signal("<p>Existing content</p>"), (path) => filled(path));
 }
 
 type Tree = string | { [tag: string]: Tree[] };
@@ -67,7 +60,7 @@ describe("RichTextEditorComponent", () => {
     const editor = (fixture.nativeElement as HTMLElement).querySelector(".ProseMirror");
 
     expect(tree(editor?.innerHTML ?? "")).toEqual([{ p: ["Existing content"] }]);
-    expect(tree(fixture.componentInstance.form.controls.content.value)).toEqual([{ p: ["Existing content"] }]);
+    expect(tree(fixture.componentInstance.content().value())).toEqual([{ p: ["Existing content"] }]);
   });
 
   it("names the editable area by the visible label the form gives it", () => {
@@ -89,16 +82,14 @@ describe("RichTextEditorComponent", () => {
   it("types and formats content through the toolbar before reading its HTML value", () => {
     const editorComponent = fixture.componentInstance.editorComponent;
     editorComponent.editor.commands.setContent("<p></p>", { emitUpdate: false });
-    editorComponent.editor.chain().focus().insertContent("Typed content").run();
+    editorComponent.editor.chain().focus(null, { scrollIntoView: false }).insertContent("Typed content").run();
     editorComponent.editor.commands.setTextSelection({ from: 1, to: 6 });
     (fixture.nativeElement as HTMLElement)
       .querySelector('[data-action="bold"]')
       ?.dispatchEvent(new MouseEvent("click"));
     fixture.detectChanges();
 
-    expect(tree(fixture.componentInstance.form.controls.content.value)).toEqual([
-      { p: [{ strong: ["Typed"] }, " content"] },
-    ]);
+    expect(tree(fixture.componentInstance.content().value())).toEqual([{ p: [{ strong: ["Typed"] }, " content"] }]);
   });
 
   // StarterKit keeps an empty paragraph after a closing heading or list so the writer can type below it.
@@ -106,34 +97,34 @@ describe("RichTextEditorComponent", () => {
 
   it("applies headings, italic, underline, and both list formats through the toolbar", () => {
     const editorComponent = fixture.componentInstance.editorComponent;
-    const content = fixture.componentInstance.form.controls.content;
+    const content = fixture.componentInstance.content;
 
     editorComponent.editor.commands.setContent("<p>Heading</p>", { emitUpdate: false });
     selectText(editorComponent, 1, 8);
     const heading = (fixture.nativeElement as HTMLElement).querySelector("select") as HTMLSelectElement;
     heading.value = "heading-2";
     heading.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(tree(content.value)).toEqual([{ h2: ["Heading"] }, typeBelow]);
+    expect(tree(content().value())).toEqual([{ h2: ["Heading"] }, typeBelow]);
 
     editorComponent.editor.commands.setContent("<p>Italic</p>", { emitUpdate: false });
     selectText(editorComponent, 1, 7);
     clickToolbar(fixture, "italic");
-    expect(tree(content.value)).toEqual([{ p: [{ em: ["Italic"] }] }]);
+    expect(tree(content().value())).toEqual([{ p: [{ em: ["Italic"] }] }]);
 
     editorComponent.editor.commands.setContent("<p>Underline</p>", { emitUpdate: false });
     selectText(editorComponent, 1, 10);
     clickToolbar(fixture, "underline");
-    expect(tree(content.value)).toEqual([{ p: [{ u: ["Underline"] }] }]);
+    expect(tree(content().value())).toEqual([{ p: [{ u: ["Underline"] }] }]);
 
     editorComponent.editor.commands.setContent("<p>Bullet</p>", { emitUpdate: false });
     selectText(editorComponent, 1, 7);
     clickToolbar(fixture, "bullet-list");
-    expect(tree(content.value)).toEqual([{ ul: [{ li: [{ p: ["Bullet"] }] }] }, typeBelow]);
+    expect(tree(content().value())).toEqual([{ ul: [{ li: [{ p: ["Bullet"] }] }] }, typeBelow]);
 
     editorComponent.editor.commands.setContent("<p>Ordered</p>", { emitUpdate: false });
     selectText(editorComponent, 1, 8);
     clickToolbar(fixture, "ordered-list");
-    expect(tree(content.value)).toEqual([{ ol: [{ li: [{ p: ["Ordered"] }] }] }, typeBelow]);
+    expect(tree(content().value())).toEqual([{ ol: [{ li: [{ p: ["Ordered"] }] }] }, typeBelow]);
   });
 
   it("adds a link through the toolbar", () => {
@@ -144,7 +135,7 @@ describe("RichTextEditorComponent", () => {
 
     clickToolbar(fixture, "link");
 
-    const value = fixture.componentInstance.form.controls.content.value;
+    const value = fixture.componentInstance.content().value();
     expect(tree(value)).toEqual([{ p: [{ a: ["Link"] }] }]);
     const link = document.createRange().createContextualFragment(value).querySelector("a");
     expect(link?.getAttribute("href")).toBe("https://example.com");
@@ -153,20 +144,28 @@ describe("RichTextEditorComponent", () => {
 
   it("maps a cleared editor to an empty required form value", () => {
     const editorComponent = fixture.componentInstance.editorComponent;
-    const content = fixture.componentInstance.form.controls.content;
+    const content = fixture.componentInstance.content;
     editorComponent.editor.commands.clearContent();
     fixture.detectChanges();
 
     expect(editorComponent.editor.isEmpty).toBe(true);
-    expect(content.value).toBe("");
-    expect(content.invalid).toBe(true);
+    expect(content().value()).toBe("");
+    expect(content().invalid()).toBe(true);
+  });
+
+  it("shows a value the form sets after the editor opened", async () => {
+    fixture.componentInstance.content().value.set("<p>Loaded later</p>");
+    await fixture.whenStable();
+
+    const editor = (fixture.nativeElement as HTMLElement).querySelector(".ProseMirror");
+    expect(tree(editor?.innerHTML ?? "")).toEqual([{ p: ["Loaded later"] }]);
   });
 
   it("accepts text entered through the editor's keyboard input path", async () => {
     const editorComponent = fixture.componentInstance.editorComponent;
     const editor = (fixture.nativeElement as HTMLElement).querySelector(".ProseMirror") as HTMLElement;
     editorComponent.editor.commands.clearContent();
-    editorComponent.editor.commands.focus();
+    editorComponent.editor.commands.focus(null, { scrollIntoView: false });
 
     editor.dispatchEvent(new KeyboardEvent("keydown", { key: "K", code: "KeyK", bubbles: true }));
     editor.dispatchEvent(
@@ -178,6 +177,6 @@ describe("RichTextEditorComponent", () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(tree(fixture.componentInstance.form.controls.content.value)).toEqual([{ p: ["K"] }]);
+    expect(tree(fixture.componentInstance.content().value())).toEqual([{ p: ["K"] }]);
   });
 });

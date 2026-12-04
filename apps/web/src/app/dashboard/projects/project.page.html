@@ -2,44 +2,44 @@
   [backTo]="listPath()"
   [saveLabel]="item() ? 'Actualizar información' : 'Guardar proyecto'"
   [deleteLabel]="item() ? 'Eliminar proyecto' : null"
-  [canSave]="valid() && !saving()"
+  [canSave]="form().valid() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="fields">
+  <form [formRoot]="form" class="fields">
     <div class="field-row">
       <div class="field">
         <label class="field-label required" for="project-code">Código</label>
-        <input id="project-code" class="field-control" formControlName="code" />
+        <input id="project-code" class="field-control" [formField]="form.code" />
       </div>
       <div class="field">
         <label class="field-label required" for="project-line">Línea de investigación</label>
-        <select id="project-line" class="field-control" formControlName="researchLineId">
-          <option [ngValue]="null" disabled>Elige una línea</option>
+        <select id="project-line" class="field-control" [formField]="form.researchLineId">
+          <option value="" disabled>Elige una línea</option>
           @for (line of researchLines(); track line.id) {
-          <option [ngValue]="line.id">{{ line.name }}</option>
+          <option [value]="line.id">{{ line.name }}</option>
           }
         </select>
       </div>
     </div>
-    <app-check-group label="Responsable(s)" required [options]="memberOptions()" formControlName="memberIds" />
+    <app-check-group label="Responsable(s)" [options]="memberOptions()" [formField]="form.memberIds" />
     <div class="field-row">
       <div class="field">
         <label class="field-label required" for="project-funding">Fuente de financiamiento</label>
-        <select id="project-funding" class="field-control" formControlName="fundingSourceCode">
-          <option [ngValue]="null" disabled>Elige una fuente</option>
+        <select id="project-funding" class="field-control" [formField]="form.fundingSourceCode">
+          <option value="" disabled>Elige una fuente</option>
           @for (source of fundingSources(); track source.code) {
-          <option [ngValue]="source.code">{{ source.name }}</option>
+          <option [value]="source.code">{{ source.name }}</option>
           }
         </select>
       </div>
       <div class="field currency">
         <label class="field-label required" for="project-currency">Moneda</label>
-        <select id="project-currency" class="field-control" formControlName="currencyCode">
-          <option [ngValue]="null" disabled></option>
+        <select id="project-currency" class="field-control" [formField]="form.currencyCode">
+          <option value="" disabled></option>
           @for (currency of currencies(); track currency.code) {
-          <option [ngValue]="currency.code">{{ currency.symbol }}</option>
+          <option [value]="currency.code">{{ currency.symbol }}</option>
           }
         </select>
       </div>
@@ -50,43 +50,40 @@
           class="field-control"
           type="number"
           inputmode="decimal"
-          min="0"
           step="0.01"
-          formControlName="fundedAmount"
+          [formField]="form.fundedAmount"
         />
       </div>
     </div>
     <div class="field-row">
       <div class="field">
         <label class="field-label required" for="project-start">Fecha de inicio</label>
-        <input id="project-start" type="date" class="field-control" formControlName="startDate" />
+        <input id="project-start" type="date" class="field-control" [formField]="form.startDate" />
       </div>
       <div class="field">
         @if (concluded()) {
         <label class="field-label required" for="project-end">Fecha de fin</label>
-        <input id="project-end" type="date" class="field-control" formControlName="endDate" />
+        <input id="project-end" type="date" class="field-control" [formField]="form.endDate" />
         }
       </div>
     </div>
-    <ng-container formGroupName="translations">
-      @for (locale of locales; track locale) {
-      <fieldset class="field-group locale-section" [formGroupName]="locale">
-        <legend class="locale-title">{{ label(locale) }}</legend>
-        <div class="field">
-          <label class="field-label required" [for]="locale + '-title'">Título del proyecto</label>
-          <input class="field-control" [id]="locale + '-title'" formControlName="title" />
-        </div>
-        <div class="field">
-          <label class="field-label required" [for]="locale + '-description'">Descripción</label>
-          <textarea class="field-control" [id]="locale + '-description'" formControlName="description"></textarea>
-        </div>
-      </fieldset>
-      }
-    </ng-container>
+    @for (locale of locales; track locale) { @let fields = form.translations[locale];
+    <fieldset class="field-group locale-section">
+      <legend class="locale-title">{{ label(locale) }}</legend>
+      <div class="field">
+        <label class="field-label required" [for]="locale + '-title'">Título del proyecto</label>
+        <input class="field-control" [id]="locale + '-title'" [formField]="fields.title" />
+      </div>
+      <div class="field">
+        <label class="field-label required" [for]="locale + '-description'">Descripción</label>
+        <textarea class="field-control" [id]="locale + '-description'" [formField]="fields.description"></textarea>
+      </div>
+    </fieldset>
+    }
   </form>
   @if (item()) {
   <div formAction>
-    <button type="button" class="text-link" [disabled]="!valid() || saving()" (click)="toggleConcluded()">
+    <button type="button" class="text-link" [disabled]="!form().valid() || saving()" (click)="toggleConcluded()">
       {{ concluded() ? "Reactivar proyecto" : "Concluir proyecto" }}
     </button>
   </div>

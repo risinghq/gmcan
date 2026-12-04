@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, type OnInit, computed, inject, input, signal } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { ReactiveFormsModule } from "@angular/forms";
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from "@angular/core";
+import { type FieldTree, form, FormField, FormRoot } from "@angular/forms/signals";
 import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
@@ -13,18 +12,11 @@ import { LOCALES } from "@gmcan/contracts/locale";
 import type { PublicEvent } from "@gmcan/contracts/public";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
 import { AdminPublicationsApi } from "@gmcan/contracts/routes";
-import { firstValueFrom, map } from "rxjs";
+import { firstValueFrom } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
-import {
-  type AuthorRow,
-  authorRow,
-  loadPublication,
-  publicationForm,
-  requireSubtype,
-  toPublicationWrite,
-} from "./publication-form";
+import { type AuthorRow, authorRow, publicationFields, publicationRules, toPublicationWrite } from "./publication-form";
 
 interface KindCopy {
   noun: string;
@@ -38,12 +30,12 @@ const KINDS: Record<PublicationKindCode, KindCopy> = {
 
 @Component({
   selector: "app-publication-page",
-  imports: [ReactiveFormsModule, ContentFormComponent, CheckGroupComponent, IconComponent],
+  imports: [FormRoot, FormField, ContentFormComponent, CheckGroupComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["../forms/content-form.scss", "./publication.page.scss"],
   templateUrl: "./publication.page.html",
 })
-export default class PublicationPage implements OnInit, HasUnsavedChanges {
+export default class PublicationPage implements HasUnsavedChanges {
   readonly kind = input.required<PublicationKindCode>();
   /** The list the form was opened from: the kind's admin list or the member's own. */
   readonly list = input.required<string>();
@@ -58,45 +50,33 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly form = publicationForm();
-  readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
-    initialValue: false,
-  });
+  readonly form = form(
+    linkedSignal(() => publicationFields(this.item(), this.authorCandidates())),
+    publicationRules(() => this.kind()),
+  );
+  readonly authorCount = computed(() => this.form.authors().value().length);
   readonly copy = computed(() => KINDS[this.kind()]);
   readonly saving = signal(false);
   readonly file = signal<File | null>(null);
 
-  ngOnInit(): void {
-    requireSubtype(this.form, this.kind());
-    const item = this.item();
-    if (item) loadPublication(this.form, item, this.authorCandidates());
-    this.form.updateValueAndValidity();
-  }
-
   isDirty(): boolean {
-    return this.form.dirty || this.file() !== null;
+    return this.form().dirty() || this.file() !== null;
   }
 
-  unlink(row: AuthorRow): void {
-    row.controls.memberId.setValue(null);
+  unlink(row: FieldTree<AuthorRow>): void {
+    row.memberId().value.set(null);
   }
 
   addAuthor(): void {
-    this.form.controls.authors.push(authorRow());
-    this.form.markAsDirty();
+    this.editAuthors((rows) => [...rows, authorRow()]);
   }
 
   removeAuthor(index: number): void {
-    this.form.controls.authors.removeAt(index);
-    this.form.markAsDirty();
+    this.editAuthors((rows) => rows.toSpliced(index, 1));
   }
 
   moveUp(index: number): void {
-    const authors = this.form.controls.authors;
-    const row = authors.at(index);
-    authors.removeAt(index, { emitEvent: false });
-    authors.insert(index - 1, row);
-    this.form.markAsDirty();
+    this.editAuthors((rows) => rows.toSpliced(index - 1, 2, rows[index], rows[index - 1]));
   }
 
   pick(event: Event): void {
@@ -107,13 +87,13 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
     return this.flow.run({
       busy: this.saving,
       work: async () => {
-        const body = toPublicationWrite(this.form.getRawValue(), this.kind(), this.authorCandidates());
+        const body = toPublicationWrite(this.form().value(), this.kind(), this.authorCandidates());
         const file = this.file();
         const id = this.item()?.id;
         if (id === undefined)
           await firstValueFrom(this.api.call(AdminPublicationsApi.endpoints.create, { body, file }));
         else await firstValueFrom(this.api.call(AdminPublicationsApi.endpoints.update, { params: { id }, body, file }));
-        this.form.markAsPristine();
+        this.form().reset();
         this.file.set(null);
       },
       success: this.item() ? "Publicación actualizada" : "Publicación agregada",
@@ -133,11 +113,17 @@ export default class PublicationPage implements OnInit, HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         await firstValueFrom(this.api.call(AdminPublicationsApi.endpoints.remove, { params: { id } }));
-        this.form.markAsPristine();
+        this.form().reset();
       },
       success: "Publicación eliminada",
       failure: "No se pudo eliminar la publicación",
       returnTo: this.list(),
     });
+  }
+
+  private editAuthors(edit: (rows: AuthorRow[]) => AuthorRow[]): void {
+    const authors = this.form.authors();
+    authors.value.update(edit);
+    authors.markAsDirty();
   }
 }

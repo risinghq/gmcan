@@ -2,7 +2,7 @@
   [backTo]="backTo()"
   [saveLabel]="item() ? 'Actualizar información' : 'Registrar nuevo miembro'"
   [deleteLabel]="item() ? 'Eliminar miembro del grupo' : null"
-  [canSave]="valid() && !saving()"
+  [canSave]="form().valid() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"
@@ -10,9 +10,9 @@
   @if (item(); as member) {
   <app-publishability-chip [memberId]="member.id" [memberName]="member.firstName + ' ' + member.lastName" />
   }
-  <form [formGroup]="form" class="fields">
+  <form [formRoot]="form" class="fields">
     <app-member-fields
-      [form]="form.controls.profile"
+      [form]="form.profile"
       [photoUrl]="item()?.photoUrl ?? null"
       [emailTaken]="emailTaken()"
       (photo)="image.set($event)"
@@ -20,27 +20,26 @@
       <div class="field-row">
         <div class="field">
           <label class="field-label required" for="member-type">Cargo</label>
-          <select id="member-type" class="field-control" formControlName="memberTypeCode">
-            <option [ngValue]="null" disabled>Elige un cargo</option>
+          <select id="member-type" class="field-control" [formField]="form.memberTypeCode">
+            <option value="" disabled>Elige un cargo</option>
             @for (type of lookup.memberTypes(); track type.code) {
-            <option [ngValue]="type.code">{{ type.nameSingular }}</option>
+            <option [value]="type.code">{{ type.nameSingular }}</option>
             }
           </select>
         </div>
         <div class="field">
           <label class="field-label required" for="member-dni">N° DNI / Pasaporte</label>
-          <input id="member-dni" formControlName="dni" class="field-control" />
+          <input id="member-dni" [formField]="form.dni" class="field-control" />
         </div>
       </div>
-      @if (!item()) { @let mismatch = form.controls.credentials.hasError("passwordMismatch") &&
-      form.controls.credentials.controls.confirmPassword.dirty;
-      <div class="field-row" formGroupName="credentials">
+      @if (!item()) {
+      <div class="field-row">
         <div class="field">
           <label class="field-label required" for="member-password">Contraseña</label>
           <input
             id="member-password"
             type="password"
-            formControlName="password"
+            [formField]="form.credentials.password"
             class="field-control"
             autocomplete="new-password"
             aria-describedby="member-password-hint"
@@ -52,13 +51,13 @@
           <input
             id="member-confirm-password"
             type="password"
-            formControlName="confirmPassword"
+            [formField]="form.credentials.confirmPassword"
             class="field-control"
             autocomplete="new-password"
-            [attr.aria-invalid]="mismatch"
-            [attr.aria-describedby]="mismatch ? 'member-confirm-error' : null"
+            [attr.aria-invalid]="mismatch()"
+            [attr.aria-describedby]="mismatch() ? 'member-confirm-error' : null"
           />
-          @if (mismatch) {
+          @if (mismatch()) {
           <p id="member-confirm-error" class="field-error">Las contraseñas no coinciden.</p>
           }
         </div>
@@ -72,18 +71,18 @@
       </p>
       <div class="choice-options">
         <label class="check-option">
-          <input type="radio" formControlName="roleCode" value="researcher" aria-describedby="member-role-hint" />No
+          <input type="radio" [formField]="form.roleCode" value="researcher" aria-describedby="member-role-hint" />No
         </label>
         <label class="check-option">
-          <input type="radio" formControlName="roleCode" value="administrator" aria-describedby="member-role-hint" />Sí
+          <input type="radio" [formField]="form.roleCode" value="administrator" aria-describedby="member-role-hint" />Sí
         </label>
       </div>
     </fieldset>
     <fieldset class="field">
       <legend class="field-label">¿Ex-miembro?</legend>
       <div class="choice-options">
-        <label class="check-option"><input type="radio" formControlName="isActive" [value]="1" />No</label>
-        <label class="check-option"><input type="radio" formControlName="isActive" [value]="0" />Sí</label>
+        <label class="check-option"><input type="radio" [formField]="form.isActive" value="1" />No</label>
+        <label class="check-option"><input type="radio" [formField]="form.isActive" value="0" />Sí</label>
       </div>
     </fieldset>
   </form>

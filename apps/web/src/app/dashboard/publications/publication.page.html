@@ -2,24 +2,24 @@
   [backTo]="list()"
   [saveLabel]="item() ? 'Actualizar información' : 'Guardar ' + copy().noun"
   [deleteLabel]="item() ? 'Eliminar ' + copy().noun : null"
-  [canSave]="valid() && !saving()"
+  [canSave]="form().valid() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="fields">
+  <form [formRoot]="form" class="fields">
     <div class="field-row">
       <div class="field">
         <label class="field-label required" for="publication-date">Fecha de publicación</label>
-        <input id="publication-date" type="date" class="field-control" formControlName="publishedAt" />
+        <input id="publication-date" type="date" class="field-control" [formField]="form.publishedAt" />
       </div>
       @switch (kind()) { @case ("journal_article") {
       <div class="field">
         <label class="field-label required" for="publication-journal">Revista</label>
-        <select id="publication-journal" class="field-control" formControlName="journalId">
-          <option [ngValue]="null" disabled>Elige una revista</option>
+        <select id="publication-journal" class="field-control" [formField]="form.journalId">
+          <option value="" disabled>Elige una revista</option>
           @for (journal of lookup.journals(); track journal.id) {
-          <option [ngValue]="journal.id">{{ journal.name }}</option>
+          <option [value]="journal.id">{{ journal.name }}</option>
           }
         </select>
       </div>
@@ -30,37 +30,36 @@
           class="field-control"
           type="number"
           inputmode="numeric"
-          min="1"
           step="1"
-          formControlName="issue"
+          [formField]="form.issue"
         />
       </div>
       } @case ("conference_paper") {
       <div class="field">
         <label class="field-label required" for="publication-event">Evento</label>
-        <select id="publication-event" class="field-control" formControlName="eventId">
-          <option [ngValue]="null" disabled>Elige un evento</option>
+        <select id="publication-event" class="field-control" [formField]="form.eventId">
+          <option value="" disabled>Elige un evento</option>
           @for (event of events(); track event.id) {
-          <option [ngValue]="event.id">{{ event.name }}</option>
+          <option [value]="event.id">{{ event.name }}</option>
           }
         </select>
       </div>
       } @case ("thesis") {
       <div class="field">
         <label class="field-label required" for="publication-thesis-kind">Tipo de tesis</label>
-        <select id="publication-thesis-kind" class="field-control" formControlName="thesisKindCode">
-          <option [ngValue]="null" disabled>Elige un tipo</option>
+        <select id="publication-thesis-kind" class="field-control" [formField]="form.thesisKindCode">
+          <option value="" disabled>Elige un tipo</option>
           @for (thesisKind of lookup.thesisKinds(); track thesisKind.code) {
-          <option [ngValue]="thesisKind.code">{{ thesisKind.name }}</option>
+          <option [value]="thesisKind.code">{{ thesisKind.name }}</option>
           }
         </select>
       </div>
       <div class="field">
         <label class="field-label required" for="publication-university">Universidad</label>
-        <select id="publication-university" class="field-control" formControlName="universityId">
-          <option [ngValue]="null" disabled>Elige una universidad</option>
+        <select id="publication-university" class="field-control" [formField]="form.universityId">
+          <option value="" disabled>Elige una universidad</option>
           @for (university of lookup.universities(); track university.id) {
-          <option [ngValue]="university.id">{{ university.name }}</option>
+          <option [value]="university.id">{{ university.name }}</option>
           }
         </select>
       </div>
@@ -74,12 +73,12 @@
         <input
           id="publication-doi"
           class="field-control"
-          formControlName="doi"
+          [formField]="form.doi"
           placeholder="10.1016/j.jmmm.2018.08.072"
-          [attr.aria-invalid]="form.controls.doi.invalid"
-          [attr.aria-describedby]="form.controls.doi.invalid ? 'publication-doi-error' : null"
+          [attr.aria-invalid]="form.doi().invalid()"
+          [attr.aria-describedby]="form.doi().invalid() ? 'publication-doi-error' : null"
         />
-        @if (form.controls.doi.invalid) {
+        @if (form.doi().invalid()) {
         <p id="publication-doi-error" class="field-error">Escribe el DOI como 10.1016/…, sin https://doi.org/.</p>
         }
       </div>
@@ -90,18 +89,18 @@
           id="publication-url"
           class="field-control"
           type="url"
-          formControlName="url"
+          [formField]="form.url"
           placeholder="https://hdl.handle.net/20.500.12672/12312"
-          [attr.aria-invalid]="form.controls.url.invalid"
-          [attr.aria-describedby]="form.controls.url.invalid ? 'publication-url-error' : null"
+          [attr.aria-invalid]="form.url().invalid()"
+          [attr.aria-describedby]="form.url().invalid() ? 'publication-url-error' : null"
         />
-        @if (form.controls.url.invalid) {
+        @if (form.url().invalid()) {
         <p id="publication-url-error" class="field-error">Escribe un enlace completo, con https://.</p>
         }
       </div>
     </div>
 
-    <app-check-group label="Líneas de investigación" [options]="researchLines()" formControlName="researchLineIds" />
+    <app-check-group label="Líneas de investigación" [options]="researchLines()" [formField]="form.researchLineIds" />
 
     <fieldset class="field">
       <legend class="field-label required">Autores</legend>
@@ -109,9 +108,9 @@
         En el orden de la publicación. Elige un miembro del GMCAN o escribe el nombre del autor tal como aparece en la
         publicación.
       </p>
-      <ol formArrayName="authors" class="authors">
-        @for (row of form.controls.authors.controls; track row; let i = $index; let first = $first) {
-        <li class="author-row" [formGroupName]="i">
+      <ol class="authors">
+        @for (row of form.authors; track row; let i = $index; let first = $first) {
+        <li class="author-row">
           <div class="author-fields">
             <input
               class="field-control"
@@ -120,7 +119,7 @@
               [placeholder]="first ? 'Primer autor' : 'Autor'"
               [attr.aria-label]="'Autor ' + (i + 1)"
               aria-describedby="publication-authors-hint"
-              formControlName="name"
+              [formField]="row.name"
               (input)="unlink(row)"
             />
             <button
@@ -135,7 +134,7 @@
             <button
               type="button"
               class="icon-button"
-              [disabled]="form.controls.authors.length === 1"
+              [disabled]="authorCount() === 1"
               (click)="removeAuthor(i)"
               [attr.aria-label]="'Quitar autor ' + (i + 1)"
             >
@@ -155,21 +154,19 @@
       </button>
     </fieldset>
 
-    <ng-container formGroupName="translations">
-      @for (locale of locales; track locale) {
-      <fieldset class="field-group locale-section" [formGroupName]="locale">
-        <legend class="locale-title">{{ label(locale) }}</legend>
-        <div class="field">
-          <label class="field-label required" [for]="locale + '-title'">Título</label>
-          <input class="field-control" [id]="locale + '-title'" formControlName="title" />
-        </div>
-        <div class="field">
-          <label class="field-label" [for]="locale + '-abstract'">Resumen</label>
-          <textarea class="field-control" [id]="locale + '-abstract'" formControlName="abstract"></textarea>
-        </div>
-      </fieldset>
-      }
-    </ng-container>
+    @for (locale of locales; track locale) { @let fields = form.translations[locale];
+    <fieldset class="field-group locale-section">
+      <legend class="locale-title">{{ label(locale) }}</legend>
+      <div class="field">
+        <label class="field-label required" [for]="locale + '-title'">Título</label>
+        <input class="field-control" [id]="locale + '-title'" [formField]="fields.title" />
+      </div>
+      <div class="field">
+        <label class="field-label" [for]="locale + '-abstract'">Resumen</label>
+        <textarea class="field-control" [id]="locale + '-abstract'" [formField]="fields.abstract"></textarea>
+      </div>
+    </fieldset>
+    }
 
     <div class="field">
       <span class="field-label" id="publication-pdf-label">PDF (opcional)</span>

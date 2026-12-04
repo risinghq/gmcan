@@ -2,27 +2,27 @@
   [backTo]="list"
   [saveLabel]="item() ? 'Actualizar evento' : 'Guardar evento'"
   [deleteLabel]="item() ? 'Eliminar evento' : null"
-  [canSave]="valid() && !saving()"
+  [canSave]="form().valid() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="fields">
-    @for (locale of locales; track locale) {
-    <fieldset class="field-group locale-section" [formGroupName]="locale">
+  <form [formRoot]="form" class="fields">
+    @for (locale of locales; track locale) { @let fields = form[locale];
+    <fieldset class="field-group locale-section">
       <legend class="locale-title">{{ label(locale) }}</legend>
       <div class="field">
         <label class="field-label required" [for]="locale + '-name'">Nombre oficial del evento</label>
-        <input class="field-control" [id]="locale + '-name'" formControlName="name" />
+        <input class="field-control" [id]="locale + '-name'" [formField]="fields.name" />
       </div>
       <div class="field-row">
         <div class="field">
-          <label class="field-label" [for]="locale + '-country'">País</label>
-          <input class="field-control" [id]="locale + '-country'" formControlName="country" />
+          <label class="field-label required" [for]="locale + '-country'">País</label>
+          <input class="field-control" [id]="locale + '-country'" [formField]="fields.country" />
         </div>
         <div class="field">
-          <label class="field-label" [for]="locale + '-city'">Ciudad</label>
-          <input class="field-control" [id]="locale + '-city'" formControlName="city" />
+          <label class="field-label required" [for]="locale + '-city'">Ciudad</label>
+          <input class="field-control" [id]="locale + '-city'" [formField]="fields.city" />
         </div>
       </div>
     </fieldset>

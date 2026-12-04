@@ -1,22 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  type OnInit,
   computed,
   inject,
   input,
+  linkedSignal,
   signal,
   viewChild,
 } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import {
-  type AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  type ValidationErrors,
-  Validators,
-} from "@angular/forms";
+import { form, FormField, FormRoot } from "@angular/forms/signals";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { PublishabilityChipComponent } from "@app/dashboard/members/publishability/chip.component";
 import { toNavigationAppError } from "@app/shared/errors/app-error";
@@ -26,38 +18,20 @@ import { LookupService } from "@app/shared/services/lookup.service";
 import type { AdminMember } from "@gmcan/contracts/admin";
 import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
 import { AdminAccountApi } from "@gmcan/contracts/routes";
-import { firstValueFrom, map } from "rxjs";
+import { firstValueFrom } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { MemberFieldsComponent } from "../members/member-fields.component";
-import { profileForm, profileValue, toProfileWrite } from "../members/member-form";
-
-function passwordsMatch(group: AbstractControl): ValidationErrors | null {
-  const { password, confirmPassword } = group.value as { password?: string; confirmPassword?: string };
-  return password === confirmPassword ? null : { passwordMismatch: true };
-}
-
-function passwordForm() {
-  return new FormGroup(
-    {
-      password: new FormControl("", {
-        nonNullable: true,
-        validators: [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)],
-      }),
-      confirmPassword: new FormControl("", { nonNullable: true }),
-    },
-    { validators: passwordsMatch },
-  );
-}
+import { passwordFields, passwordRules, profileFields, profileRules, toProfileWrite } from "../members/member-form";
 
 @Component({
   selector: "app-profile-page",
-  imports: [ReactiveFormsModule, MemberFieldsComponent, PublishabilityChipComponent],
+  imports: [FormRoot, FormField, MemberFieldsComponent, PublishabilityChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../forms/content-form.scss",
   templateUrl: "./profile.page.html",
 })
-export default class ProfilePage implements OnInit, HasUnsavedChanges {
+export default class ProfilePage implements HasUnsavedChanges {
   readonly item = input.required<AdminMember>();
 
   private readonly api = inject(ApiClient);
@@ -67,42 +41,38 @@ export default class ProfilePage implements OnInit, HasUnsavedChanges {
   private readonly chip = viewChild.required(PublishabilityChipComponent);
 
   readonly minPassword = PASSWORD_MIN_LENGTH;
-  readonly form = profileForm();
-  readonly password = passwordForm();
+  readonly form = form(
+    linkedSignal(() => profileFields(this.item())),
+    profileRules,
+  );
+  readonly password = form(signal(passwordFields()), passwordRules);
   readonly image = signal<File | null>(null);
   readonly emailTaken = signal(false);
   readonly saving = signal(false);
 
-  private readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
-    initialValue: false,
+  readonly canSave = computed(() => this.form().valid() && !this.saving());
+  readonly canChangePassword = computed(() => this.password().valid() && !this.saving());
+  readonly mismatch = computed(() => {
+    const confirm = this.password.confirmPassword();
+    return confirm.dirty() && confirm.errors().some((error) => error.kind === "mismatch");
   });
-  private readonly passwordValid = toSignal(this.password.statusChanges.pipe(map((status) => status === "VALID")), {
-    initialValue: false,
-  });
-  readonly canSave = computed(() => this.valid() && !this.saving());
-  readonly canChangePassword = computed(() => this.passwordValid() && !this.saving());
   readonly memberType = computed(
     () => this.lookup.memberTypes().find((type) => type.code === this.item().memberTypeCode)?.nameSingular ?? "",
   );
 
-  ngOnInit(): void {
-    this.form.setValue(profileValue(this.item()));
-    this.form.updateValueAndValidity();
-  }
-
   isDirty(): boolean {
-    return this.form.dirty || this.image() !== null || this.password.dirty;
+    return this.form().dirty() || this.image() !== null || this.password().dirty();
   }
 
   async save(): Promise<void> {
     this.saving.set(true);
     try {
       await firstValueFrom(
-        this.api.call(AdminAccountApi.endpoints.updateProfile, { body: toProfileWrite(this.form.getRawValue()) }),
+        this.api.call(AdminAccountApi.endpoints.updateProfile, { body: toProfileWrite(this.form().value()) }),
       );
       const image = this.image();
       if (image) await firstValueFrom(this.api.call(AdminAccountApi.endpoints.uploadPhoto, { file: image }));
-      this.form.markAsPristine();
+      this.form().reset();
       this.image.set(null);
       this.emailTaken.set(false);
       await firstValueFrom(this.auth.fetchCurrentUser());
@@ -118,8 +88,8 @@ export default class ProfilePage implements OnInit, HasUnsavedChanges {
   async changePassword(): Promise<void> {
     this.saving.set(true);
     try {
-      await firstValueFrom(this.auth.updateMyPassword({ newPassword: this.password.getRawValue().password }));
-      this.password.reset();
+      await firstValueFrom(this.auth.updateMyPassword({ newPassword: this.password().value().password }));
+      this.password().reset(passwordFields());
       this.flow.notify("Contraseña actualizada");
     } catch {
       this.flow.notify("No se pudo actualizar la contraseña");
