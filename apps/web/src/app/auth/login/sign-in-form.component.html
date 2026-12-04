@@ -1,13 +1,13 @@
-@let emailProblem = problem("email");
-@let passwordProblem = problem("password");
-<form [formGroup]="form" novalidate (ngSubmit)="submit()">
+@let emailProblem = problem(form.email);
+@let passwordProblem = problem(form.password);
+<form [formRoot]="form">
   <div class="field">
     <label class="field-label" for="sign-in-email" i18n>Correo electrónico</label>
     <input
       class="field-control"
       id="sign-in-email"
       type="email"
-      formControlName="email"
+      [formField]="form.email"
       autocomplete="username"
       [attr.aria-invalid]="emailProblem ? true : null"
       [attr.aria-describedby]="emailProblem ? 'sign-in-email-error' : null"
@@ -24,7 +24,7 @@
         class="field-control"
         id="sign-in-password"
         [type]="reveal.type()"
-        formControlName="password"
+        [formField]="form.password"
         autocomplete="current-password"
         [attr.aria-invalid]="passwordProblem ? true : null"
         [attr.aria-describedby]="passwordProblem ? 'sign-in-password-error' : null"
@@ -40,6 +40,6 @@
   }
   <button class="button button-primary" type="submit" [disabled]="pending()" i18n>Ingresar</button>
 </form>
-<button class="text-link action-link hit-area" type="button" (click)="forgot.emit(form.controls.email.value)" i18n>
+<button class="text-link action-link hit-area" type="button" (click)="forgot.emit(form.email().value())" i18n>
   ¿Olvidaste tu contraseña?
 </button>

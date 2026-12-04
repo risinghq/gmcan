@@ -1,12 +1,12 @@
-@let profile = profileText[form.controls.profile.value];
-<form [formGroup]="form" novalidate (ngSubmit)="submit()">
+@let profile = profileText[form.profile().value()];
+<form [formRoot]="form">
   <fieldset>
     <legend i18n>¿Cuál es tu perfil?</legend>
     <div class="profiles">
       @for (code of profiles; track code) {
         <label class="profile">
           <span class="profile-title">
-            <input type="radio" formControlName="profile" [value]="code" />
+            <input type="radio" [formField]="form.profile" [value]="code" />
             {{ profileText[code].title }}
           </span>
           <span class="profile-description">{{ profileText[code].description }}</span>
@@ -16,13 +16,13 @@
   </fieldset>
 
   <div class="fields">
-    @let nameError = error("name");
+    @let nameError = error(form.name);
     <div class="field wide">
       <label class="field-label" for="join-name" i18n>Nombre completo</label>
       <input
         class="field-control"
         id="join-name"
-        formControlName="name"
+        [formField]="form.name"
         autocomplete="name"
         [attr.aria-invalid]="nameError ? true : null"
         [attr.aria-describedby]="nameError ? 'join-name-error' : null"
@@ -32,14 +32,14 @@
       }
     </div>
 
-    @let emailError = error("email");
+    @let emailError = error(form.email);
     <div class="field">
       <label class="field-label" for="join-email" i18n>Correo electrónico</label>
       <input
         class="field-control"
         id="join-email"
         type="email"
-        formControlName="email"
+        [formField]="form.email"
         autocomplete="email"
         [attr.aria-invalid]="emailError ? true : null"
         [attr.aria-describedby]="emailError ? 'join-email-error' : null"
@@ -53,16 +53,16 @@
       <label class="field-label" for="join-phone">
         <ng-container i18n>Teléfono</ng-container> <span class="optional" i18n>Opcional</span>
       </label>
-      <input class="field-control" id="join-phone" type="tel" formControlName="phone" autocomplete="tel" />
+      <input class="field-control" id="join-phone" type="tel" [formField]="form.phone" autocomplete="tel" />
     </div>
 
-    @let affiliationError = error("affiliation");
+    @let affiliationError = error(form.affiliation);
     <div class="field">
       <label class="field-label" for="join-affiliation">{{ profile.affiliation }}</label>
       <input
         class="field-control"
         id="join-affiliation"
-        formControlName="affiliation"
+        [formField]="form.affiliation"
         autocomplete="organization"
         [attr.aria-invalid]="affiliationError ? true : null"
         [attr.aria-describedby]="affiliationError ? 'join-affiliation-error' : null"
@@ -74,7 +74,7 @@
 
     <div class="field">
       <label class="field-label" for="join-researchLine" i18n>Línea de interés</label>
-      <select class="field-control" id="join-researchLine" formControlName="researchLine">
+      <select class="field-control" id="join-researchLine" [formField]="form.researchLine">
         <option value="" i18n>Aún no lo sé</option>
         @for (line of researchLines(); track line.id) {
           <option [value]="line.name">{{ line.name }}</option>
@@ -82,14 +82,14 @@
       </select>
     </div>
 
-    @let messageError = error("message");
+    @let messageError = error(form.message);
     <div class="field wide">
       <label class="field-label" for="join-message" i18n>Mensaje</label>
       <p class="field-hint" id="join-message-help">{{ profile.help }}</p>
       <textarea
         class="field-control"
         id="join-message"
-        formControlName="message"
+        [formField]="form.message"
         rows="5"
         [attr.aria-invalid]="messageError ? true : null"
         [attr.aria-describedby]="messageError ? 'join-message-help join-message-error' : 'join-message-help'"

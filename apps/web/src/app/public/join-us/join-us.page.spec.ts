@@ -50,7 +50,8 @@ describe("JoinUsPage", () => {
 
   function type(id: string, value: string) {
     control(id).value = value;
-    control(id).dispatchEvent(new Event(control(id).tagName === "SELECT" ? "change" : "input"));
+    control(id).dispatchEvent(new Event("input"));
+    control(id).dispatchEvent(new Event("change"));
     harness.detectChanges();
   }
 

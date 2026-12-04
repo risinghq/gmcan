@@ -1,12 +1,12 @@
-@let emailProblem = problem();
-<form [formGroup]="form" novalidate (ngSubmit)="submit()">
+@let emailProblem = problem(form.email);
+<form [formRoot]="form">
   <div class="field">
     <label class="field-label" for="reset-email" i18n>Correo electrónico</label>
     <input
       class="field-control"
       id="reset-email"
       type="email"
-      formControlName="email"
+      [formField]="form.email"
       autocomplete="username"
       [attr.aria-invalid]="emailProblem ? true : null"
       [attr.aria-describedby]="emailProblem ? 'reset-email-error' : null"
@@ -21,6 +21,6 @@
   }
   <button class="button button-primary" type="submit" [disabled]="pending()" i18n>Enviar enlace</button>
 </form>
-<button class="text-link action-link hit-area" type="button" (click)="back.emit(form.controls.email.value)" i18n>
+<button class="text-link action-link hit-area" type="button" (click)="back.emit(form.email().value())" i18n>
   Volver a ingresar
 </button>

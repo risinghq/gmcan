@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal } from "@angular/core";
-import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
-import { fieldProblem } from "@app/shared/field-problem";
+import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
+import { form, FormField, FormRoot } from "@angular/forms/signals";
+import { fieldProblem, filledEmail, focusFirstProblem, password } from "@app/shared/form-rules";
 
 import { PasswordRevealComponent } from "../password-reveal.component";
 
@@ -12,38 +12,30 @@ export interface Credentials {
 @Component({
   selector: "app-sign-in-form",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PasswordRevealComponent, ReactiveFormsModule],
+  imports: [FormField, FormRoot, PasswordRevealComponent],
   templateUrl: "./sign-in-form.component.html",
   styleUrl: "./sign-in-form.component.scss",
 })
 export class SignInFormComponent {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-
   readonly pending = input(false);
   readonly rejected = input(false);
   readonly signIn = output<Credentials>();
   readonly forgot = output<string>();
 
-  protected readonly form = inject(FormBuilder).nonNullable.group({
-    email: ["", [Validators.required, Validators.email]],
-    password: ["", Validators.required],
-  });
-  private readonly attempted = signal(false);
-
-  protected problem(field: keyof Credentials) {
-    return this.attempted() ? fieldProblem(this.form.controls[field]) : null;
-  }
-
-  protected submit(): void {
-    if (this.pending()) return;
-
-    if (this.form.invalid) {
-      this.attempted.set(true);
-      const first = this.form.controls.email.invalid ? "email" : "password";
-      this.host.nativeElement.querySelector<HTMLElement>(`#sign-in-${first}`)?.focus();
-      return;
-    }
-
-    this.signIn.emit(this.form.getRawValue());
-  }
+  protected readonly form = form(
+    signal<Credentials>({ email: "", password: "" }),
+    (path) => {
+      filledEmail(path.email);
+      password(path.password);
+    },
+    {
+      submission: {
+        action: async (credentials) => {
+          if (!this.pending()) this.signIn.emit(credentials().value());
+        },
+        onInvalid: focusFirstProblem,
+      },
+    },
+  );
+  protected readonly problem = fieldProblem;
 }

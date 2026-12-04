@@ -1,27 +1,35 @@
-import type { AbstractControl, FormBuilder, ValidationErrors } from "@angular/forms";
-import { Validators } from "@angular/forms";
+import { schema } from "@angular/forms/signals";
+import { filled, filledEmail } from "@app/shared/form-rules";
 import type { ApplicantProfile, ContactRequest } from "@gmcan/contracts/public";
 
-const filled = (control: AbstractControl<string>): ValidationErrors | null =>
-  control.value.trim() ? null : { required: true };
-
-export function applicationForm(builder: FormBuilder) {
-  return builder.nonNullable.group({
-    profile: builder.nonNullable.control<ApplicantProfile>("student"),
-    name: ["", filled],
-    email: ["", [filled, Validators.email]],
-    phone: [""],
-    affiliation: ["", filled],
-    researchLine: [""],
-    message: ["", filled],
-  });
+export interface Application {
+  profile: ApplicantProfile;
+  name: string;
+  email: string;
+  phone: string;
+  affiliation: string;
+  researchLine: string;
+  message: string;
 }
 
-export type ApplicationForm = ReturnType<typeof applicationForm>;
-export type ApplicationField = keyof ApplicationForm["controls"];
+export const blankApplication = (): Application => ({
+  profile: "student",
+  name: "",
+  email: "",
+  phone: "",
+  affiliation: "",
+  researchLine: "",
+  message: "",
+});
 
-export function toContactRequest(form: ApplicationForm): ContactRequest {
-  const value = form.getRawValue();
+export const applicationRules = schema<Application>((path) => {
+  filled(path.name);
+  filledEmail(path.email);
+  filled(path.affiliation);
+  filled(path.message);
+});
+
+export function toContactRequest(value: Application): ContactRequest {
   return {
     profile: value.profile,
     name: value.name.trim(),
