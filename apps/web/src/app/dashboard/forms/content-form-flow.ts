@@ -22,7 +22,7 @@ export class ContentFormFlow {
 
   /**
    * Runs one write with `busy` raised, then reports and goes to `returnTo` on success or reports and
-   * stays on failure. `work` must leave the form pristine, or the unsaved-changes guard stops the
+   * stays on failure. `work` must commit the page's draft, or the unsaved-changes guard stops the
    * navigation.
    */
   async run({ busy, work, success, failure, returnTo }: FormWrite): Promise<void> {

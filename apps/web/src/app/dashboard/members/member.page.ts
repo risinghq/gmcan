@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from "@angular/core";
 import { form, FormField, FormRoot } from "@angular/forms/signals";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { PublishabilityChipComponent } from "@app/dashboard/members/publishability/chip.component";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
@@ -30,8 +30,9 @@ export default class MemberPage implements HasUnsavedChanges {
   readonly lookup = inject(LookupService);
 
   readonly minPassword = PASSWORD_MIN_LENGTH;
+  readonly edit = draft(() => memberFields(this.item()));
   readonly form = form(
-    linkedSignal(() => memberFields(this.item())),
+    this.edit.value,
     memberRules(() => this.item() !== null),
   );
   readonly mismatch = computed(() => {
@@ -44,7 +45,7 @@ export default class MemberPage implements HasUnsavedChanges {
   readonly saving = signal(false);
 
   isDirty(): boolean {
-    return this.form().dirty() || this.image() !== null;
+    return this.edit.changed() || this.image() !== null;
   }
 
   async save(): Promise<void> {
@@ -108,6 +109,7 @@ export default class MemberPage implements HasUnsavedChanges {
   }
 
   private settle(): void {
+    this.edit.commit();
     this.form().reset();
     this.image.set(null);
   }

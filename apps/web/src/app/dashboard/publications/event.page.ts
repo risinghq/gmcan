@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, signal } from "@angular/core";
 import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminEvent, EventTranslation } from "@gmcan/contracts/admin";
@@ -39,19 +39,18 @@ export default class EventPage implements HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly form = form(
-    linkedSignal(() => this.item()?.translations ?? translationsBy(() => ({ name: "", city: "", country: "" }))),
-    (translations) =>
-      applyEach(translations, (fields) => {
-        filled(fields.name);
-        filled(fields.city);
-        filled(fields.country);
-      }),
+  readonly edit = draft(() => this.item()?.translations ?? translationsBy(() => ({ name: "", city: "", country: "" })));
+  readonly form = form(this.edit.value, (translations) =>
+    applyEach(translations, (fields) => {
+      filled(fields.name);
+      filled(fields.city);
+      filled(fields.country);
+    }),
   );
   readonly saving = signal(false);
 
   isDirty(): boolean {
-    return this.form().dirty();
+    return this.edit.changed();
   }
 
   save(): Promise<void> {
@@ -62,6 +61,7 @@ export default class EventPage implements HasUnsavedChanges {
         const id = this.item()?.id;
         if (id === undefined) await firstValueFrom(this.api.call(AdminEventsApi.endpoints.create, { body }));
         else await firstValueFrom(this.api.call(AdminEventsApi.endpoints.update, { params: { id }, body }));
+        this.edit.commit();
         this.form().reset();
       },
       success: this.item() ? "Evento actualizado" : "Evento agregado",
@@ -78,6 +78,7 @@ export default class EventPage implements HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         await firstValueFrom(this.api.call(AdminEventsApi.endpoints.remove, { params: { id } }));
+        this.edit.commit();
         this.form().reset();
       },
       success: "Evento eliminado",

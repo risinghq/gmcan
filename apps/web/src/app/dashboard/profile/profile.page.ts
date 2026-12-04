@@ -1,15 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  signal,
-  viewChild,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal, viewChild } from "@angular/core";
 import { form, FormField, FormRoot } from "@angular/forms/signals";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { PublishabilityChipComponent } from "@app/dashboard/members/publishability/chip.component";
 import { toNavigationAppError } from "@app/shared/errors/app-error";
 import { ApiClient } from "@app/shared/services/api-client";
@@ -42,10 +33,8 @@ export default class ProfilePage implements HasUnsavedChanges {
   private readonly chip = viewChild.required(PublishabilityChipComponent);
 
   readonly minPassword = PASSWORD_MIN_LENGTH;
-  readonly form = form(
-    linkedSignal(() => profileFields(this.item())),
-    profileRules,
-  );
+  readonly edit = draft(() => profileFields(this.item()));
+  readonly form = form(this.edit.value, profileRules);
   readonly password = form(signal(passwordFields()), passwordRules);
   readonly image = signal<File | null>(null);
   readonly emailTaken = signal(false);
@@ -62,7 +51,7 @@ export default class ProfilePage implements HasUnsavedChanges {
   );
 
   isDirty(): boolean {
-    return this.form().dirty() || this.image() !== null || this.password().dirty();
+    return this.edit.changed() || this.image() !== null || this.password().dirty();
   }
 
   async save(): Promise<void> {
@@ -73,6 +62,7 @@ export default class ProfilePage implements HasUnsavedChanges {
       );
       const image = this.image();
       if (image) await firstValueFrom(this.api.call(AdminAccountApi.endpoints.uploadPhoto, { file: image }));
+      this.edit.commit();
       this.form().reset();
       this.image.set(null);
       this.emailTaken.set(false);

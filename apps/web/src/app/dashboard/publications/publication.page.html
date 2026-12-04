@@ -108,10 +108,13 @@
         En el orden de la publicación. Elige un miembro del GMCAN o escribe el nombre del autor tal como aparece en la
         publicación.
       </p>
-      <ol class="authors">
+      <ol class="authors" cdkDropList cdkDropListLockAxis="y" (cdkDropListDropped)="dropAuthor($event)">
         @for (row of form.authors; track row; let i = $index; let first = $first) {
-        <li class="author-row">
+        <li class="author-row" cdkDrag>
           <div class="author-fields">
+            <span class="drag-handle" cdkDragHandle aria-hidden="true" title="Arrastra para reordenar">
+              <app-icon name="grip-vertical" />
+            </span>
             <input
               class="field-control"
               list="publication-author-names"

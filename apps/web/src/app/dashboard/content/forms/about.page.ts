@@ -1,11 +1,11 @@
 import { Dialog } from "@angular/cdk/dialog";
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, linkedSignal, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from "@angular/core";
 import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { openPreview } from "@app/dashboard/components/preview/preview-frame.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminAbout } from "@gmcan/contracts/admin";
@@ -46,17 +46,16 @@ export default class AboutPage implements HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly form = form(
-    linkedSignal(() => this.about().translations),
-    (translations) =>
-      applyEach(translations, (about) => {
-        filled(about.lead);
-        filled(about.description);
-        filled(about.photoCaption);
-        filledEach(about.objectives);
-        filled(about.servicesLead);
-        applyEach(about.services, serviceRules);
-      }),
+  readonly edit = draft(() => this.about().translations);
+  readonly form = form(this.edit.value, (translations) =>
+    applyEach(translations, (about) => {
+      filled(about.lead);
+      filled(about.description);
+      filled(about.photoCaption);
+      filledEach(about.objectives);
+      filled(about.servicesLead);
+      applyEach(about.services, serviceRules);
+    }),
   );
   readonly image = signal<File | null>(null);
   readonly saving = signal(false);
@@ -67,7 +66,7 @@ export default class AboutPage implements HasUnsavedChanges {
   }
 
   isDirty(): boolean {
-    return this.form().dirty() || this.image() !== null;
+    return this.edit.changed() || this.image() !== null;
   }
 
   pick(file: File): void {
@@ -97,6 +96,7 @@ export default class AboutPage implements HasUnsavedChanges {
             file: this.image(),
           }),
         );
+        this.edit.commit();
         this.form().reset();
         this.image.set(null);
       },

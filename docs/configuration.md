@@ -54,6 +54,27 @@ joins the base and the path with exactly one slash. Both read the
 `RUNTIME_CONFIG` token
 ([`runtime-config.ts`](../apps/web/src/app/runtime-config.ts)).
 
+## Analytics
+
+The public site loads Google Analytics 4 and Hotjar when the `gmcan-web` Worker
+has their ids. Set them in `vars` of
+[`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc); delete one to turn that
+tracker off.
+
+| Variable            | Example        | Meaning                                        |
+| ------------------- | -------------- | ---------------------------------------------- |
+| `GA_MEASUREMENT_ID` | `G-BN0V0ZPQPP` | GA4 measurement id. Other formats are ignored. |
+| `HOTJAR_SITE_ID`    | `2162971`      | Hotjar site id, digits only.                   |
+
+The ids reach the browser in the runtime config
+([`analytics-ids.ts`](../apps/web/src/app/analytics/analytics-ids.ts)).
+[`AnalyticsService`](../apps/web/src/app/analytics/analytics.service.ts) starts
+the trackers when a public page opens. It skips a browser that sends Global
+Privacy Control or Do Not Track. The dashboard, login and password reset pages
+never run them: a page that already tracks opens those as a new page load. The
+dashboard home links an `analytics.read` member to the report of each configured
+tracker.
+
 Server-side rendering accepts the hosts listed under `security.allowedHosts` in
 [`angular.json`](../apps/web/angular.json): `localhost` and `*.workers.dev`. Add
 the host of a custom domain there.

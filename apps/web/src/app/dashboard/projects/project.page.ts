@@ -1,11 +1,11 @@
 import { Dialog } from "@angular/cdk/dialog";
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from "@angular/core";
 import { form, FormField, FormRoot } from "@angular/forms/signals";
 import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { personName } from "@app/shared/utils/person-name";
@@ -52,13 +52,14 @@ export default class ProjectPage implements HasUnsavedChanges {
   readonly concluded = computed(() => !isOngoing(this.status()));
   readonly listPath = computed(() => projectListUrl(projectStatusOf(this.status())));
   readonly saving = signal(false);
+  readonly edit = draft(() => projectFields(this.item()));
   readonly form = form(
-    linkedSignal(() => projectFields(this.item())),
+    this.edit.value,
     projectRules(() => this.concluded()),
   );
 
   isDirty(): boolean {
-    return this.form().dirty();
+    return this.edit.changed();
   }
 
   save(): Promise<void> {
@@ -89,6 +90,7 @@ export default class ProjectPage implements HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         await firstValueFrom(this.api.call(AdminProjectsApi.endpoints.remove, { params: { id } }));
+        this.edit.commit();
         this.form().reset();
       },
       success: "Proyecto eliminado",
@@ -105,6 +107,7 @@ export default class ProjectPage implements HasUnsavedChanges {
         const id = this.item()?.id;
         if (id === undefined) await firstValueFrom(this.api.call(AdminProjectsApi.endpoints.create, { body }));
         else await firstValueFrom(this.api.call(AdminProjectsApi.endpoints.update, { params: { id }, body }));
+        this.edit.commit();
         this.form().reset();
       },
       success: success,

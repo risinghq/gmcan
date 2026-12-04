@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, signal } from "@angular/core";
 import { form, FormField, FormRoot } from "@angular/forms/signals";
-import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminEquipment } from "@gmcan/contracts/admin";
@@ -39,19 +39,17 @@ export default class EquipmentPage implements HasUnsavedChanges {
   private readonly flow = inject(ContentFormFlow);
   protected readonly list = EQUIPMENT_LIST;
 
-  readonly form = form(
-    linkedSignal(() => fieldsOf(this.item())),
-    (equipment) => {
-      filled(equipment.name);
-      filled(equipment.cpu);
-      filled(equipment.ram);
-      filled(equipment.storage);
-    },
-  );
+  readonly edit = draft(() => fieldsOf(this.item()));
+  readonly form = form(this.edit.value, (equipment) => {
+    filled(equipment.name);
+    filled(equipment.cpu);
+    filled(equipment.ram);
+    filled(equipment.storage);
+  });
   readonly saving = signal(false);
 
   isDirty(): boolean {
-    return this.form().dirty();
+    return this.edit.changed();
   }
 
   save(): Promise<void> {
@@ -67,6 +65,7 @@ export default class EquipmentPage implements HasUnsavedChanges {
             this.api.call(AdminEquipmentApi.endpoints.create, { body: { ...fields, groupId: this.groupId() } }),
           );
         else await firstValueFrom(this.api.call(AdminEquipmentApi.endpoints.update, { params: { id }, body: fields }));
+        this.edit.commit();
         this.form().reset();
       },
       success: editing ? "Equipo actualizado" : "Equipo agregado",
@@ -83,6 +82,7 @@ export default class EquipmentPage implements HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         await firstValueFrom(this.api.call(AdminEquipmentApi.endpoints.remove, { params: { id } }));
+        this.edit.commit();
         this.form().reset();
       },
       success: "Equipo eliminado",

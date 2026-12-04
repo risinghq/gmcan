@@ -1,5 +1,6 @@
 import { AngularAppEngine, createRequestHandler } from "@angular/ssr";
 
+import { type AnalyticsSettings, analyticsIds } from "./app/analytics/analytics-ids";
 import { apiArea } from "./app/api-area";
 import type { RenderContext } from "./app/render-context";
 import { runtimeConfigFor } from "./app/runtime-config";
@@ -8,7 +9,7 @@ import { cachedApiFetch, cachedPageFetch, type ServiceBinding, type WorkerContex
 import { movedLocation } from "./moved-url";
 import { robotsTxt, sitemapResponse } from "./seo-files";
 
-interface WebEnv {
+interface WebEnv extends AnalyticsSettings {
   /** The API worker served under /api and /admin so the browser stays on one origin. */
   API?: ServiceBinding;
   ASSETS?: ServiceBinding;
@@ -45,7 +46,7 @@ async function renderPage(request: Request, env: WebEnv, context: RenderContext)
 async function handle(request: Request, env: WebEnv = {}, ctx?: WorkerContext): Promise<Response> {
   const url = new URL(request.url);
   const origin = env.APP_URL ?? url.origin;
-  const context: RenderContext = { api: env.API, origin };
+  const context: RenderContext = { api: env.API, origin, analytics: analyticsIds(env) };
 
   if (url.pathname === "/config.json") {
     return Response.json(runtimeConfigFor(context), { headers: { "Cache-Control": "no-store" } });

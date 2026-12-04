@@ -14,11 +14,9 @@ export class TextListComponent {
 
   add(): void {
     this.list()().value.update((entries) => [...entries, ""]);
-    this.list()().markAsDirty();
   }
 
   remove(index: number): void {
     this.list()().value.update((entries) => entries.filter((_, at) => at !== index));
-    this.list()().markAsDirty();
   }
 }

@@ -2,6 +2,7 @@ import { Dialog } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, Injector, inject, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterOutlet } from "@angular/router";
+import { AnalyticsService } from "@app/analytics/analytics.service";
 import { drawerConfig } from "@app/shared/overlay/overlay-config";
 import { GroupService } from "@app/shared/services/group.service";
 import { SeoService } from "@app/shared/services/seo.service";
@@ -41,6 +42,7 @@ export default class PublicShellLayout {
 
   constructor() {
     resetScrollOnPathChange();
+    inject(AnalyticsService).track();
   }
 
   openMenu(): void {

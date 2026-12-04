@@ -11,6 +11,14 @@ type StructuredData = Record<string, unknown>;
 
 const OG_LOCALES: Record<SiteLanguage, string> = { es: "es_PE", en: "en_US" };
 
+/** Sized 1.91:1, the ratio large link previews crop to. The alt text repeats the words drawn on it. */
+const SHARE_CARD = {
+  path: "img/og.jpg",
+  width: 1200,
+  height: 630,
+  alt: "GMCAN, Grupo de Investigación de Métodos Computacionales Aplicado a Nanomateriales, UNMSM",
+};
+
 function languageUrl(site: string, path: string, language: SiteLanguage): string {
   const { pathname } = new URL(path, site);
   return new URL(languagePath(pathname, language), site).toString();
@@ -46,10 +54,19 @@ export class SeoService {
     this.meta.updateTag({ name: "twitter:description", content });
   }
 
+  /** A page's own image, or the site's share card when it has none. */
   setImage(url: string | null | undefined): void {
-    const content = url || this.urls.page("img/gmcan.jpg");
+    const content = url || this.urls.page(SHARE_CARD.path);
     this.meta.updateTag({ property: "og:image", content });
     this.meta.updateTag({ name: "twitter:image", content });
+
+    if (url) {
+      for (const tag of ["og:image:width", "og:image:height", "og:image:alt"]) this.meta.removeTag(`property="${tag}"`);
+      return;
+    }
+    this.meta.updateTag({ property: "og:image:width", content: String(SHARE_CARD.width) });
+    this.meta.updateTag({ property: "og:image:height", content: String(SHARE_CARD.height) });
+    this.meta.updateTag({ property: "og:image:alt", content: SHARE_CARD.alt });
   }
 
   setStructuredData(data: StructuredData | null): void {
