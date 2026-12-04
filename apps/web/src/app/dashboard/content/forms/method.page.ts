@@ -1,34 +1,48 @@
 import { Dialog } from "@angular/cdk/dialog";
-import { ChangeDetectionStrategy, Component, DestroyRef, type OnInit, inject, input, signal } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, linkedSignal, signal } from "@angular/core";
+import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
 import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
 import { openPreview } from "@app/dashboard/components/preview/preview-frame.component";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
-import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminMethod } from "@gmcan/contracts/admin";
-import { LOCALES, type Locale } from "@gmcan/contracts/locale";
-import type { MethodGlyph, PublicMethod } from "@gmcan/contracts/public";
+import { LOCALES, type Locale, translationsBy } from "@gmcan/contracts/locale";
+import type { PublicMethod } from "@gmcan/contracts/public";
 import { AdminMethodsApi } from "@gmcan/contracts/routes";
-import { firstValueFrom, map } from "rxjs";
+import { firstValueFrom } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
 import { ContentFormComponent } from "../../forms/content-form.component";
-import { requiredText } from "../../forms/text-fields";
 import { LIST } from "../../paths";
-import { METHOD_GLYPH_OPTIONS } from "./glyph-options";
+import { glyphOf, METHOD_GLYPH_OPTIONS } from "./glyph-options";
 import { MethodPreviewDialog } from "./method-preview.dialog";
 
 const METHOD_LIST = LIST.methods;
 
+interface MethodFields {
+  translations: AdminMethod["translations"];
+  softwareIds: number[];
+  glyph: string;
+}
+
+function fieldsOf(item: AdminMethod | null): MethodFields {
+  return {
+    translations: item?.translations ?? translationsBy(() => ({ name: "", summary: "", description: "" })),
+    softwareIds: item?.softwareIds ?? [],
+    glyph: item?.glyph ?? "",
+  };
+}
+
 @Component({
   selector: "app-method-page",
   imports: [
-    ReactiveFormsModule,
+    FormRoot,
+    FormField,
     ContentFormComponent,
     ImageFieldComponent,
     RichTextEditorComponent,
@@ -38,7 +52,7 @@ const METHOD_LIST = LIST.methods;
   styleUrl: "../../forms/content-form.scss",
   templateUrl: "./method.page.html",
 })
-export default class MethodPage implements OnInit, HasUnsavedChanges {
+export default class MethodPage implements HasUnsavedChanges {
   readonly item = input<AdminMethod | null>(null);
   readonly groupId = input.required<number>();
   readonly software = input.required<NamedOption[]>();
@@ -50,13 +64,16 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly form = localeForm(() => ({ name: requiredText(), summary: requiredText(), description: requiredText() }));
-  readonly softwareIds = new FormControl<number[]>([], { nonNullable: true });
-  readonly glyph = new FormControl<MethodGlyph | null>(null);
   readonly glyphOptions = METHOD_GLYPH_OPTIONS;
-  readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
-    initialValue: false,
-  });
+  readonly form = form(
+    linkedSignal(() => fieldsOf(this.item())),
+    (method) =>
+      applyEach(method.translations, (translation) => {
+        filled(translation.name);
+        filled(translation.summary);
+        filled(translation.description);
+      }),
+  );
   readonly image = signal<File | null>(null);
   readonly saving = signal(false);
   private imageUrl: string | null = null;
@@ -65,18 +82,8 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
     inject(DestroyRef).onDestroy(() => this.revokeImageUrl());
   }
 
-  ngOnInit(): void {
-    const item = this.item();
-    if (item) {
-      this.form.patchValue(item.translations);
-      this.softwareIds.setValue(item.softwareIds);
-      this.glyph.setValue(item.glyph);
-    }
-    this.form.updateValueAndValidity();
-  }
-
   isDirty(): boolean {
-    return this.form.dirty || this.softwareIds.dirty || this.glyph.dirty || this.image() !== null;
+    return this.form().dirty() || this.image() !== null;
   }
 
   pick(file: File): void {
@@ -85,15 +92,13 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   }
 
   preview(locale: Locale): void {
-    const fields = this.form.getRawValue()[locale];
-    const selected = new Set(this.softwareIds.value);
+    const { translations, softwareIds, glyph } = this.form().value();
+    const selected = new Set(softwareIds);
     const method: PublicMethod = {
       id: this.item()?.id ?? 0,
-      name: fields?.name ?? "",
-      summary: fields?.summary ?? "",
-      description: fields?.description ?? "",
+      ...translations[locale],
       asset: this.previewImage(),
-      glyph: this.glyph.value,
+      glyph: glyphOf(METHOD_GLYPH_OPTIONS, glyph),
       lines: [],
       software: this.software().filter((program) => selected.has(program.id)),
     };
@@ -105,11 +110,8 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
     return this.flow.run({
       busy: this.saving,
       work: async () => {
-        const body = {
-          translations: this.form.getRawValue(),
-          glyph: this.glyph.value,
-          softwareIds: this.softwareIds.value,
-        };
+        const { translations, softwareIds, glyph } = this.form().value();
+        const body = { translations, softwareIds, glyph: glyphOf(METHOD_GLYPH_OPTIONS, glyph) };
         const image = this.image();
         const id = this.item()?.id;
         if (id === undefined)
@@ -153,9 +155,7 @@ export default class MethodPage implements OnInit, HasUnsavedChanges {
   }
 
   private settle(): void {
-    this.form.markAsPristine();
-    this.softwareIds.markAsPristine();
-    this.glyph.markAsPristine();
+    this.form().reset();
     this.image.set(null);
   }
 

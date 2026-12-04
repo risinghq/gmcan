@@ -2,11 +2,11 @@
   [backTo]="list"
   saveLabel="Guardar cambios"
   [deleteLabel]="null"
-  [canSave]="valid() && !saving()"
+  [canSave]="form().valid() && !saving()"
   [busy]="saving()"
   (save)="save()"
 >
-  <form [formGroup]="form" class="fields">
+  <form [formRoot]="form" class="fields">
     <div class="field-row">
       <app-image-field
         label="Logo del grupo"
@@ -24,35 +24,39 @@
     <div class="field-row">
       <div class="field">
         <label class="field-label" for="group-email">Correo del grupo</label>
-        <input id="group-email" class="field-control" type="email" formControlName="email" />
+        <input id="group-email" class="field-control" type="email" [formField]="form.email" />
       </div>
       <div class="field">
         <label class="field-label" for="group-phone">Teléfono del grupo</label>
-        <input id="group-phone" class="field-control" type="tel" formControlName="phone" />
+        <input id="group-phone" class="field-control" type="tel" [formField]="form.phone" />
       </div>
     </div>
-    @for (locale of locales; track locale) {
-    <fieldset class="field-group locale-section" [formGroup]="form.controls.translations.controls[locale]!">
+    @for (locale of locales; track locale) { @let translation = form.translations[locale];
+    <fieldset class="field-group locale-section">
       <legend class="locale-title">{{ label(locale) }}</legend>
       <div class="field">
         <label class="field-label required" [for]="locale + '-summary'">Presentación del grupo</label>
-        <textarea class="field-control" [id]="locale + '-summary'" formControlName="summary"></textarea>
+        <textarea class="field-control" [id]="locale + '-summary'" [formField]="translation.summary"></textarea>
       </div>
       <div class="field">
         <label class="field-label" [for]="locale + '-facilities'">Instalaciones y recursos</label>
-        <textarea class="field-control" [id]="locale + '-facilities'" formControlName="facilities"></textarea>
+        <textarea class="field-control" [id]="locale + '-facilities'" [formField]="translation.facilities"></textarea>
       </div>
       <div class="field">
         <label class="field-label" [for]="locale + '-publications'">Sección Publicaciones</label>
         <textarea
           class="field-control"
           [id]="locale + '-publications'"
-          formControlName="publicationsSection"
+          [formField]="translation.publicationsSection"
         ></textarea>
       </div>
       <div class="field">
         <label class="field-label" [for]="locale + '-projects'">Sección Proyectos</label>
-        <textarea class="field-control" [id]="locale + '-projects'" formControlName="projectsSection"></textarea>
+        <textarea
+          class="field-control"
+          [id]="locale + '-projects'"
+          [formField]="translation.projectsSection"
+        ></textarea>
       </div>
     </fieldset>
     }

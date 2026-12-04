@@ -1,30 +1,37 @@
-import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { FormGroup, ReactiveFormsModule } from "@angular/forms";
-import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from "@angular/core";
+import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
+import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminSoftware } from "@gmcan/contracts/admin";
-import { LOCALES } from "@gmcan/contracts/locale";
+import { LOCALES, translationsBy } from "@gmcan/contracts/locale";
 import { LinkSchema } from "@gmcan/contracts/public";
 import { AdminSoftwareApi } from "@gmcan/contracts/routes";
-import { firstValueFrom, map } from "rxjs";
+import { firstValueFrom } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
 import { ContentFormComponent } from "../../forms/content-form.component";
-import { optionalText, requiredText } from "../../forms/text-fields";
+import { blankOr, blankToNull } from "../../forms/rules";
 import { LIST } from "../../paths";
 
 const SOFTWARE_LIST = LIST.software;
 
+function fieldsOf(item: AdminSoftware | null) {
+  return {
+    translations: item?.translations ?? translationsBy(() => ({ name: "", description: "" })),
+    moreInfo: item?.moreInfo ?? "",
+  };
+}
+
 @Component({
   selector: "app-software-page",
-  imports: [ReactiveFormsModule, ContentFormComponent],
+  imports: [FormRoot, FormField, ContentFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../../forms/content-form.scss",
   templateUrl: "./software.page.html",
 })
-export default class SoftwarePage implements OnInit, HasUnsavedChanges {
+export default class SoftwarePage implements HasUnsavedChanges {
   readonly item = input<AdminSoftware | null>(null);
   readonly groupId = input.required<number>();
 
@@ -34,25 +41,20 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly form = new FormGroup({
-    translations: localeForm(() => ({ name: requiredText(), description: requiredText() })),
-    moreInfo: optionalText(LinkSchema),
-  });
-  readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
-    initialValue: false,
-  });
+  readonly form = form(
+    linkedSignal(() => fieldsOf(this.item())),
+    (software) => {
+      applyEach(software.translations, (translation) => {
+        filled(translation.name);
+        filled(translation.description);
+      });
+      blankOr(software.moreInfo, LinkSchema);
+    },
+  );
   readonly saving = signal(false);
 
-  ngOnInit(): void {
-    const item = this.item();
-    if (item) {
-      this.form.patchValue({ translations: item.translations, moreInfo: item.moreInfo ?? "" });
-    }
-    this.form.updateValueAndValidity();
-  }
-
   isDirty(): boolean {
-    return this.form.dirty;
+    return this.form().dirty();
   }
 
   save(): Promise<void> {
@@ -60,15 +62,15 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
     return this.flow.run({
       busy: this.saving,
       work: async () => {
-        const { translations, moreInfo } = this.form.getRawValue();
-        const body = { translations, moreInfo: moreInfo.trim() || null };
+        const { translations, moreInfo } = this.form().value();
+        const body = { translations, moreInfo: blankToNull(moreInfo) };
         const id = this.item()?.id;
         if (id === undefined)
           await firstValueFrom(
             this.api.call(AdminSoftwareApi.endpoints.create, { body: { ...body, groupId: this.groupId() } }),
           );
         else await firstValueFrom(this.api.call(AdminSoftwareApi.endpoints.update, { params: { id }, body }));
-        this.settle();
+        this.form().reset();
       },
       success: editing ? "Software actualizado" : "Software agregado",
       failure: "No se pudo guardar el software",
@@ -85,15 +87,11 @@ export default class SoftwarePage implements OnInit, HasUnsavedChanges {
       busy: this.saving,
       work: async () => {
         await firstValueFrom(this.api.call(AdminSoftwareApi.endpoints.remove, { params: { id } }));
-        this.settle();
+        this.form().reset();
       },
       success: "Software eliminado",
       failure: "No se pudo eliminar el software",
       returnTo: SOFTWARE_LIST,
     });
-  }
-
-  private settle(): void {
-    this.form.markAsPristine();
   }
 }

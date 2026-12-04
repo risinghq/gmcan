@@ -2,45 +2,43 @@
   [backTo]="list"
   [saveLabel]="item() ? 'Guardar cambios' : 'Guardar línea'"
   [deleteLabel]="item() ? 'Eliminar línea' : null"
-  [canSave]="valid() && !saving()"
+  [canSave]="form().valid() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="fields">
+  <form [formRoot]="form" class="fields">
     <app-image-field [current]="item()?.asset ?? null" (picked)="image.set($event)" />
-    @for (locale of locales; track locale) {
-    <fieldset class="field-group locale-section" [formGroupName]="locale">
+    @for (locale of locales; track locale) { @let translation = form.translations[locale];
+    <fieldset class="field-group locale-section">
       <legend class="locale-title">{{ label(locale) }}</legend>
       <div class="field">
         <label class="field-label required" [for]="locale + '-name'">Nombre de línea</label>
-        <input class="field-control" [id]="locale + '-name'" formControlName="name" />
+        <input class="field-control" [id]="locale + '-name'" [formField]="translation.name" />
       </div>
       <div class="field">
         <label class="field-label required" [for]="locale + '-description'">Descripción</label>
-        <textarea class="field-control" [id]="locale + '-description'" formControlName="description"></textarea>
+        <textarea class="field-control" [id]="locale + '-description'" [formField]="translation.description"></textarea>
       </div>
       <div class="field">
         <label class="field-label required" [for]="locale + '-systems'">Sistemas estudiados</label>
-        <input class="field-control" [id]="locale + '-systems'" formControlName="systems" />
+        <input class="field-control" [id]="locale + '-systems'" [formField]="translation.systems" />
       </div>
       <fieldset class="field">
         <legend class="field-label">Temas de tesis abiertos</legend>
-        <app-text-list label="Tema" [list]="topics(locale)" />
+        <app-text-list label="Tema" [list]="translation.thesisTopics" />
       </fieldset>
     </fieldset>
     }
-  </form>
-  <div class="fields">
-    <app-check-group label="Métodos que usa" [options]="methods()" [formControl]="methodIds" />
+    <app-check-group label="Métodos que usa" [options]="methods()" [formField]="form.methodIds" />
     <div class="field">
       <label class="field-label" for="line-glyph">Figura</label>
-      <select id="line-glyph" class="field-control" [formControl]="glyph">
-        <option [ngValue]="null">Sin figura</option>
+      <select id="line-glyph" class="field-control" [formField]="form.glyph">
+        <option value="">Sin figura</option>
         @for (option of glyphOptions; track option.value) {
-        <option [ngValue]="option.value">{{ option.label }}</option>
+        <option [value]="option.value">{{ option.label }}</option>
         }
       </select>
     </div>
-  </div>
+  </form>
 </app-content-form>

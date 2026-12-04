@@ -2,41 +2,41 @@
   [backTo]="list"
   saveLabel="Guardar cambios"
   [deleteLabel]="null"
-  [canSave]="valid() && !saving()"
+  [canSave]="form().valid() && !saving()"
   [busy]="saving()"
   (save)="save()"
 >
-  <form [formGroup]="form" class="fields">
+  <form [formRoot]="form" class="fields">
     <app-image-field label="Imagen del equipo" [current]="about().asset" (picked)="pick($event)" />
-    @for (locale of locales; track locale) { @let group = form.controls[locale]!;
-    <fieldset class="field-group locale-section" [formGroup]="group">
+    @for (locale of locales; track locale) { @let about = form[locale];
+    <fieldset class="field-group locale-section">
       <legend class="locale-title">{{ label(locale) }}</legend>
       <div class="field">
         <label class="field-label required" [for]="locale + '-lead'">Introducción</label>
-        <textarea class="field-control" [id]="locale + '-lead'" formControlName="lead"></textarea>
+        <textarea class="field-control" [id]="locale + '-lead'" [formField]="about.lead"></textarea>
       </div>
       <div class="field">
         <div class="field-head">
           <div class="field-label required" [id]="locale + '-description'">Descripción</div>
           <button type="button" class="field-action" (click)="preview(locale)">Vista previa</button>
         </div>
-        <app-rich-text-editor formControlName="description" [labelledBy]="locale + '-description'" />
+        <app-rich-text-editor [formField]="about.description" [labelledBy]="locale + '-description'" />
       </div>
       <div class="field">
         <label class="field-label required" [for]="locale + '-caption'">Pie de foto</label>
-        <input class="field-control" [id]="locale + '-caption'" formControlName="photoCaption" />
+        <input class="field-control" [id]="locale + '-caption'" [formField]="about.photoCaption" />
       </div>
       <fieldset class="field">
         <legend class="field-label">Objetivos</legend>
-        <app-text-list label="Objetivos" [list]="group.controls.objectives" />
+        <app-text-list label="Objetivos" [list]="about.objectives" />
       </fieldset>
       <fieldset class="field-group">
         <legend class="field-label">Servicios</legend>
         <div class="field">
           <label class="field-label required" [for]="locale + '-services-lead'">Introducción a los servicios</label>
-          <textarea class="field-control" [id]="locale + '-services-lead'" formControlName="servicesLead"></textarea>
+          <textarea class="field-control" [id]="locale + '-services-lead'" [formField]="about.servicesLead"></textarea>
         </div>
-        <app-service-fields [list]="group.controls.services" />
+        <app-service-fields [list]="about.services" />
       </fieldset>
     </fieldset>
     }

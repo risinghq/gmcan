@@ -1,35 +1,49 @@
-import { ChangeDetectionStrategy, Component, type OnInit, inject, input, signal } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from "@angular/core";
+import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
 import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
-import { localeForm, localeLabel } from "@app/dashboard/forms/locale-form";
+import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
 import type { HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
+import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminResearchLine } from "@gmcan/contracts/admin";
-import { LOCALES, type Locale } from "@gmcan/contracts/locale";
-import type { LineGlyph } from "@gmcan/contracts/public";
+import { LOCALES, translationsBy } from "@gmcan/contracts/locale";
 import { AdminResearchLinesApi } from "@gmcan/contracts/routes";
-import { firstValueFrom, map } from "rxjs";
+import { firstValueFrom } from "rxjs";
 
 import { ContentFormFlow } from "../../forms/content-form-flow";
 import { ContentFormComponent } from "../../forms/content-form.component";
-import { requiredText, textList } from "../../forms/text-fields";
+import { filledEach } from "../../forms/rules";
 import { LIST } from "../../paths";
-import { LINE_GLYPH_OPTIONS } from "./glyph-options";
+import { glyphOf, LINE_GLYPH_OPTIONS } from "./glyph-options";
 import { TextListComponent } from "./text-list.component";
 
 const RESEARCH_LINE_LIST = LIST.researchLines;
 
+interface LineFields {
+  translations: AdminResearchLine["translations"];
+  methodIds: number[];
+  glyph: string;
+}
+
+function fieldsOf(item: AdminResearchLine | null): LineFields {
+  return {
+    translations:
+      item?.translations ?? translationsBy(() => ({ name: "", description: "", systems: "", thesisTopics: [] })),
+    methodIds: item?.methodIds ?? [],
+    glyph: item?.glyph ?? "",
+  };
+}
+
 @Component({
   selector: "app-research-line-page",
-  imports: [ReactiveFormsModule, ContentFormComponent, ImageFieldComponent, CheckGroupComponent, TextListComponent],
+  imports: [FormRoot, FormField, ContentFormComponent, ImageFieldComponent, CheckGroupComponent, TextListComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../../forms/content-form.scss",
   templateUrl: "./research-line.page.html",
 })
-export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
+export default class ResearchLinePage implements HasUnsavedChanges {
   readonly item = input<AdminResearchLine | null>(null);
   readonly groupId = input.required<number>();
   readonly methods = input.required<NamedOption[]>();
@@ -40,41 +54,22 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly form = localeForm(() => ({
-    name: requiredText(),
-    description: requiredText(),
-    systems: requiredText(),
-    thesisTopics: textList([]),
-  }));
-  readonly methodIds = new FormControl<number[]>([], { nonNullable: true });
-  readonly glyph = new FormControl<LineGlyph | null>(null);
   readonly glyphOptions = LINE_GLYPH_OPTIONS;
-  readonly valid = toSignal(this.form.statusChanges.pipe(map((status) => status === "VALID")), {
-    initialValue: false,
-  });
+  readonly form = form(
+    linkedSignal(() => fieldsOf(this.item())),
+    (line) =>
+      applyEach(line.translations, (translation) => {
+        filled(translation.name);
+        filled(translation.description);
+        filled(translation.systems);
+        filledEach(translation.thesisTopics);
+      }),
+  );
   readonly image = signal<File | null>(null);
   readonly saving = signal(false);
 
-  ngOnInit(): void {
-    const item = this.item();
-    if (item) {
-      for (const locale of LOCALES) {
-        const topics = textList(item.translations[locale]?.thesisTopics ?? []);
-        this.form.controls[locale]?.setControl("thesisTopics", topics, { emitEvent: false });
-      }
-      this.form.patchValue(item.translations);
-      this.methodIds.setValue(item.methodIds);
-      this.glyph.setValue(item.glyph);
-    }
-    this.form.updateValueAndValidity();
-  }
-
-  topics(locale: Locale) {
-    return this.form.controls[locale]!.controls.thesisTopics;
-  }
-
   isDirty(): boolean {
-    return this.form.dirty || this.methodIds.dirty || this.glyph.dirty || this.image() !== null;
+    return this.form().dirty() || this.image() !== null;
   }
 
   save(): Promise<void> {
@@ -82,11 +77,8 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
     return this.flow.run({
       busy: this.saving,
       work: async () => {
-        const body = {
-          translations: this.form.getRawValue(),
-          glyph: this.glyph.value,
-          methodIds: this.methodIds.value,
-        };
+        const { translations, methodIds, glyph } = this.form().value();
+        const body = { translations, methodIds, glyph: glyphOf(LINE_GLYPH_OPTIONS, glyph) };
         const image = this.image();
         const id = this.item()?.id;
         if (id === undefined)
@@ -131,9 +123,7 @@ export default class ResearchLinePage implements OnInit, HasUnsavedChanges {
   }
 
   private settle(): void {
-    this.form.markAsPristine();
-    this.methodIds.markAsPristine();
-    this.glyph.markAsPristine();
+    this.form().reset();
     this.image.set(null);
   }
 }
