@@ -2,22 +2,22 @@
   [backTo]="list"
   [saveLabel]="item() ? 'Guardar cambios' : 'Guardar software'"
   [deleteLabel]="item() ? 'Eliminar software' : null"
-  [canSave]="valid() && !saving()"
+  [canSave]="form().valid() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="fields">
-    @for (locale of locales; track locale) {
-    <fieldset class="field-group locale-section" [formGroup]="form.controls.translations.controls[locale]!">
+  <form [formRoot]="form" class="fields">
+    @for (locale of locales; track locale) { @let translation = form.translations[locale];
+    <fieldset class="field-group locale-section">
       <legend class="locale-title">{{ label(locale) }}</legend>
       <div class="field">
         <label class="field-label required" [for]="locale + '-name'">Nombre del software</label>
-        <input class="field-control" [id]="locale + '-name'" formControlName="name" />
+        <input class="field-control" [id]="locale + '-name'" [formField]="translation.name" />
       </div>
       <div class="field">
         <label class="field-label" [for]="locale + '-description'">Descripción</label>
-        <textarea class="field-control" [id]="locale + '-description'" formControlName="description"></textarea>
+        <textarea class="field-control" [id]="locale + '-description'" [formField]="translation.description"></textarea>
       </div>
     </fieldset>
     }
@@ -27,9 +27,9 @@
         id="software-link"
         class="field-control"
         type="url"
-        formControlName="moreInfo"
+        [formField]="form.moreInfo"
         placeholder="https://"
-        [attr.aria-invalid]="form.controls.moreInfo.invalid"
+        [attr.aria-invalid]="form.moreInfo().invalid()"
       />
     </div>
   </form>

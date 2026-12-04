@@ -1,12 +1,12 @@
 <div class="field-group">
-  @for (service of list().controls; track service; let i = $index) {
-    <fieldset class="list-item" [formGroup]="service">
+  @for (service of list(); track service; let i = $index) {
+    <fieldset class="list-item">
       <legend class="field-label">Servicio {{ i + 1 }}</legend>
       <div class="list-item-fields field-group">
-        <input class="field-control" formControlName="title" [attr.aria-label]="'Título del servicio ' + (i + 1)" />
+        <input class="field-control" [formField]="service.title" [attr.aria-label]="'Título del servicio ' + (i + 1)" />
         <textarea
           class="field-control"
-          formControlName="description"
+          [formField]="service.description"
           [attr.aria-label]="'Descripción del servicio ' + (i + 1)"
         ></textarea>
       </div>

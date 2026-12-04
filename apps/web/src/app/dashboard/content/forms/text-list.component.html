@@ -1,7 +1,7 @@
 <div class="field-group">
-  @for (control of list().controls; track control; let i = $index) {
+  @for (entry of list(); track entry; let i = $index) {
     <div class="list-item">
-      <textarea class="field-control" [formControl]="control" [attr.aria-label]="label() + ' ' + (i + 1)"></textarea>
+      <textarea class="field-control" [formField]="entry" [attr.aria-label]="label() + ' ' + (i + 1)"></textarea>
       <button
         type="button"
         class="field-action"

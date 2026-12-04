@@ -1,26 +1,24 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
-import { type FormArray, type FormControl, ReactiveFormsModule } from "@angular/forms";
-
-import { requiredText } from "../../forms/text-fields";
+import { type FieldTree, FormField } from "@angular/forms/signals";
 
 @Component({
   selector: "app-text-list",
-  imports: [ReactiveFormsModule],
+  imports: [FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../../forms/content-form.scss",
   templateUrl: "./text-list.component.html",
 })
 export class TextListComponent {
   readonly label = input.required<string>();
-  readonly list = input.required<FormArray<FormControl<string>>>();
+  readonly list = input.required<FieldTree<string[]>>();
 
   add(): void {
-    this.list().push(requiredText());
-    this.list().markAsDirty();
+    this.list()().value.update((entries) => [...entries, ""]);
+    this.list()().markAsDirty();
   }
 
   remove(index: number): void {
-    this.list().removeAt(index);
-    this.list().markAsDirty();
+    this.list()().value.update((entries) => entries.filter((_, at) => at !== index));
+    this.list()().markAsDirty();
   }
 }

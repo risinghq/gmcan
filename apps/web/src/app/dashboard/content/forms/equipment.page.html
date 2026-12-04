@@ -2,36 +2,36 @@
   [backTo]="list"
   [saveLabel]="item() ? 'Guardar cambios' : 'Guardar equipo'"
   [deleteLabel]="item() ? 'Eliminar equipo' : null"
-  [canSave]="valid() && !saving()"
+  [canSave]="form().valid() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formGroup]="form" class="fields">
+  <form [formRoot]="form" class="fields">
     <div class="field-row">
       <div class="field">
         <label class="field-label required" for="equipment-name">Nombre del equipo</label>
-        <input id="equipment-name" class="field-control" formControlName="name" />
+        <input id="equipment-name" class="field-control" [formField]="form.name" />
       </div>
       <div class="field">
         <label class="field-label" for="equipment-cpu">CPU</label>
-        <input id="equipment-cpu" class="field-control" formControlName="cpu" />
+        <input id="equipment-cpu" class="field-control" [formField]="form.cpu" />
       </div>
     </div>
     <div class="field-row">
       <div class="field">
         <label class="field-label" for="equipment-ram">RAM</label>
-        <input id="equipment-ram" class="field-control" formControlName="ram" />
+        <input id="equipment-ram" class="field-control" [formField]="form.ram" />
       </div>
       <div class="field">
         <label class="field-label" for="equipment-gpu">GPU</label>
-        <input id="equipment-gpu" class="field-control" formControlName="gpu" />
+        <input id="equipment-gpu" class="field-control" [formField]="form.gpu" />
       </div>
     </div>
     <div class="field-row">
       <div class="field">
         <label class="field-label" for="equipment-storage">Almacenamiento</label>
-        <input id="equipment-storage" class="field-control" formControlName="storage" />
+        <input id="equipment-storage" class="field-control" [formField]="form.storage" />
       </div>
       <div></div>
     </div>
