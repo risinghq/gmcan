@@ -6,7 +6,6 @@ export type GenderCode = "male" | "female";
 export type RoleCode = "administrator" | "researcher" | "visitor";
 export type MemberTypeCode = "researcher" | "phd_student" | "master_student" | "undergraduate_student" | "collaborator";
 export type PublicationKindCode = "journal_article" | "conference_paper" | "thesis";
-export type ThesisKindCode = "phd" | "masters";
 export type NewsKindCode = "general" | "research" | "event";
 export type CurrencyCode = "pen" | "usd";
 export type FundingSourceCode = "vrip" | "none";
@@ -16,6 +15,7 @@ export type MethodGlyph = "molecular-dynamics" | "density-functional" | "monte-c
 export type NewsStatusCode = "draft" | "published" | "archived";
 export type ProjectStatusCode = "planned" | "active" | "completed" | "archived";
 export type AssetAuditAction = "upload" | "replace" | "soft_delete";
+export type ThesisKindCode = "phd" | "masters" | "undergraduate";
 
 export interface LocaleTable {
   code: string;
@@ -37,10 +37,6 @@ export interface MemberTypeTable {
 
 export interface PublicationKindTable {
   code: PublicationKindCode;
-}
-
-export interface ThesisKindTable {
-  code: ThesisKindCode;
 }
 
 export interface NewsKindTable {
@@ -412,13 +408,16 @@ export interface PasskeyChallengeTable {
   expiresAt: string;
 }
 
+export interface ThesisKindTable {
+  code: ThesisKindCode;
+}
+
 export interface Database {
   locale: LocaleTable;
   gender: GenderTable;
   role: RoleTable;
   member_type: MemberTypeTable;
   publication_kind: PublicationKindTable;
-  thesis_kind: ThesisKindTable;
   news_kind: NewsKindTable;
   currency: CurrencyTable;
   funding_source: FundingSourceTable;
@@ -467,4 +466,5 @@ export interface Database {
   asset_audit: AssetAuditTable;
   passkey: PasskeyTable;
   passkey_challenge: PasskeyChallengeTable;
+  thesis_kind: ThesisKindTable;
 }

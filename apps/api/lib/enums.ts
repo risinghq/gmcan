@@ -35,6 +35,7 @@ export const PublicationKind = {
 export const ThesisKind = {
   PHD: "phd",
   MASTERS: "masters",
+  UNDERGRADUATE: "undergraduate",
 } as const;
 
 export const NewsKind = {

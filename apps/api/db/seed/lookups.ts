@@ -131,6 +131,8 @@ export async function seedLookups() {
       { thesisKindCode: ThesisKind.PHD, locale: "en", name: "PhD" },
       { thesisKindCode: ThesisKind.MASTERS, locale: "es", name: "Maestría" },
       { thesisKindCode: ThesisKind.MASTERS, locale: "en", name: "Master's" },
+      { thesisKindCode: ThesisKind.UNDERGRADUATE, locale: "es", name: "Pregrado" },
+      { thesisKindCode: ThesisKind.UNDERGRADUATE, locale: "en", name: "Undergraduate" },
     ])
     .onConflict((oc) => oc.doNothing())
     .execute();
