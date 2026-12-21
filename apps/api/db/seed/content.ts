@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE } from "@gmcan/contracts/locale";
 
+import { plainText } from "../../lib/plain-text.js";
 import { distinctSlugs } from "../../lib/slug.js";
 import { db } from "../client.js";
 import { insertInChunks } from "./chunks.js";
@@ -37,7 +38,14 @@ export async function seedNews() {
   );
 
   await insertInChunks(
-    news.flatMap((item) => localeRows(item.translations, (locale, text) => ({ newsId: item.id, locale, ...text }))),
+    news.flatMap((item) =>
+      localeRows(item.translations, (locale, text) => ({
+        newsId: item.id,
+        locale,
+        ...text,
+        bodyText: plainText(text.body),
+      })),
+    ),
     (chunk) =>
       db
         .insertInto("news_translation")

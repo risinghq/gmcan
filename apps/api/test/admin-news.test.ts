@@ -143,6 +143,31 @@ describe("admin news", () => {
     expect(blank.status).toBe(400);
   });
 
+  test("a draft saves with blank text, and publishing it needs every text", async () => {
+    const blank = { title: "", summary: "", body: "" };
+    const unfinished = { ...write().translations, es: { ...blank, title: "Idea" }, en: blank };
+    const id = await create(write({ statusCode: "draft", translations: unfinished }));
+    expect((await read(id)).translations).toEqual(unfinished);
+
+    const early = await send("PUT", `/admin/news/${id}`, write({ translations: unfinished }));
+    expect(early.status).toBe(400);
+    const untitled = write({ statusCode: "draft", translations: { es: blank, en: text("News") } });
+    expect((await send("POST", "/admin/news", untitled)).status).toBe(400);
+  });
+
+  test("a slug follows the title of a draft and stays once published", async () => {
+    const slugOf = async () =>
+      (await db.selectFrom("news").select("slug").where("id", "=", id).executeTakeFirst())?.slug;
+    const id = await create(
+      write({ statusCode: "draft", translations: { es: text("Título provisional"), en: text("News") } }),
+    );
+
+    await send("PUT", `/admin/news/${id}`, write({ translations: { es: text("Título final"), en: text("News") } }));
+    expect(await slugOf()).toBe("titulo-final");
+    await send("PUT", `/admin/news/${id}`, write({ translations: { es: text("Título corregido"), en: text("News") } }));
+    expect(await slugOf()).toBe("titulo-final");
+  });
+
   test("a draft is hidden from the public site until it is published", async () => {
     const id = await create(write({ statusCode: "draft" }));
     const { slug } = await db.selectFrom("news").select("slug").where("id", "=", id).executeTakeFirstOrThrow();

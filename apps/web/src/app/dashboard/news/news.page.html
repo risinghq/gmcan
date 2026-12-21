@@ -1,6 +1,6 @@
 <app-content-form
   [backTo]="list"
-  note="Campos obligatorios para la publicación de la noticia"
+  note="Campos obligatorios para publicar. Para guardar un borrador bastan el título en español, la categoría y el autor."
   [saveLabel]="published() ? 'Actualizar noticia' : 'Publicar noticia'"
   [deleteLabel]="item() ? 'Eliminar noticia' : null"
   [canSave]="form().valid() && hasImage() && !saving()"
@@ -67,7 +67,7 @@
     </fieldset>
     }
   </form>
-  <button secondaryAction type="button" class="button" [disabled]="!form().valid() || saving()" (click)="saveDraft()">
-    {{ published() ? "Dejar de publicar y guardar cambios" : "Guardar sin publicar" }}
+  <button secondaryAction type="button" class="button" [disabled]="!draftReady() || saving()" (click)="saveDraft()">
+    {{ published() ? "Dejar de publicar y guardar cambios" : "Guardar borrador" }}
   </button>
 </app-content-form>

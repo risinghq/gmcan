@@ -96,7 +96,7 @@ default is `Generated`. Groups:
 | People       | `member`, `session`, `password_reset`, and the links `member_group`, `project_member`, `publication_author`                       |
 | Files        | `asset` and `asset_audit`. An owner points at a file through a `<slot>AssetId` column ([assets](assets.md#owners-and-slots))      |
 | Translations | `<table>_translation` for each table with localized text                                                                          |
-| Search       | `news_fts`, an FTS5 virtual table kept current by triggers. It is not in `schema.ts`; the first migration creates it.             |
+| Search       | `news_fts`, an FTS5 virtual table kept current by triggers. It is not in `schema.ts`; a migration creates it.                     |
 | Site         | `site_state`, one row whose `contentVersion` changes on every admin write ([caching](caching.md#content-version))                 |
 
 Dates are stored as `YYYY-MM-DD` text, and `createdAt` and `updatedAt` as ISO
@@ -105,9 +105,11 @@ checks on each column are in [Data contracts](contracts.md).
 
 ## News search
 
-`news_fts` indexes the title, summary, author name and kind name of each news
-translation, one row per locale. Triggers on `news_translation`, `news`,
-`member` and `news_kind_translation` keep it in step with edits.
+`news_fts` indexes the title, summary, body text, author name and kind name of
+each news translation, one row per locale. The body is HTML, so each write also
+stores its plain text in `news_translation.bodyText`, and the index reads that.
+Triggers on `news_translation`, `news`, `member` and `news_kind_translation`
+keep it in step with edits.
 
 [`lib/fts.ts`](../apps/api/lib/fts.ts) turns user input into a word-prefix
 match. It quotes each word, so FTS5 operators in the input are plain text.

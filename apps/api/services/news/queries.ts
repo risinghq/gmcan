@@ -9,7 +9,7 @@ import { ftsPrefixQuery } from "../../lib/fts.js";
 import { byLocale } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
 
-type NewsFtsColumn = "title" | "summary" | "authorName" | "kindName";
+type NewsFtsColumn = "title" | "summary" | "bodyText" | "authorName" | "kindName";
 
 /** A filter on `news.id` for news whose `locale` text matches `q`, or null when `q` has no word. */
 export function newsSearchFilter(locale: Locale, q: string, columns?: readonly NewsFtsColumn[]) {

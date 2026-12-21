@@ -1,12 +1,14 @@
 import { z } from "zod";
 
-import { translationsOf } from "../common/locale.js";
-import { DateSchema, NewsKindCodeSchema, NewsStatusCodeSchema, TextSchema } from "../public/common.js";
+import { DEFAULT_LOCALE, LOCALES, translationsOf } from "../common/locale.js";
+import { DateSchema, NewsKindCodeSchema, NewsStatusCodeSchema } from "../public/common.js";
+
+const NewsTextSchema = z.string().trim();
 
 export const NewsTranslationSchema = z.object({
-  title: TextSchema,
-  summary: TextSchema,
-  body: TextSchema,
+  title: NewsTextSchema,
+  summary: NewsTextSchema,
+  body: NewsTextSchema,
 });
 export type NewsTranslation = z.infer<typeof NewsTranslationSchema>;
 
@@ -18,7 +20,19 @@ export const NewsWriteFieldsSchema = z.object({
   newsKindCode: NewsKindCodeSchema,
 });
 
-export const NewsWriteSchema = NewsWriteFieldsSchema.extend({ translations: translationsOf(NewsTranslationSchema) });
+/** A draft needs only its title in the default language. Any other status needs every text in every language. */
+export const NewsWriteSchema = NewsWriteFieldsSchema.extend({
+  translations: translationsOf(NewsTranslationSchema),
+}).superRefine(({ statusCode, translations }, ctx) => {
+  for (const locale of LOCALES) {
+    for (const field of ["title", "summary", "body"] as const) {
+      const required = statusCode !== "draft" || (locale === DEFAULT_LOCALE && field === "title");
+      if (required && !translations[locale][field]) {
+        ctx.addIssue({ code: "custom", path: ["translations", locale, field], message: "Required" });
+      }
+    }
+  }
+});
 export type NewsWrite = z.infer<typeof NewsWriteSchema>;
 
 export const AdminNewsSchema = z.object({

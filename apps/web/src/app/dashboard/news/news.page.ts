@@ -9,6 +9,7 @@ import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { MemberOption } from "@app/dashboard/forms/named-option";
 import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { ApiClient } from "@app/shared/services/api-client";
+import { AuthService } from "@app/shared/services/auth.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import type { AdminNews } from "@gmcan/contracts/admin";
 import { LOCALES, type Locale } from "@gmcan/contracts/locale";
@@ -19,7 +20,7 @@ import { firstValueFrom } from "rxjs";
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
 import { LIST } from "../paths";
-import { newsFields, newsRules, toArticleContent, toNewsWrite } from "./news-form";
+import { draftReady, newsFields, newsRules, toArticleContent, toNewsWrite } from "./news-form";
 import { NewsPreviewDialog } from "./news-preview.dialog";
 
 const NEWS_LIST = LIST.news;
@@ -37,6 +38,7 @@ export default class NewsPage implements HasUnsavedChanges {
   readonly authors = input.required<MemberOption[]>();
 
   private readonly api = inject(ApiClient);
+  private readonly auth = inject(AuthService);
   private readonly flow = inject(ContentFormFlow);
   private readonly dialog = inject(Dialog);
   private readonly lookup = inject(LookupService);
@@ -44,8 +46,13 @@ export default class NewsPage implements HasUnsavedChanges {
   readonly locales = LOCALES;
   readonly label = localeLabel;
   readonly kinds = computed(() => this.lookup.newsKinds());
-  readonly edit = draft(() => newsFields(this.item()));
+  private readonly ownAuthorId = computed(() => {
+    const id = this.auth.user()?.id;
+    return this.authors().some((member) => member.id === id) ? String(id) : "";
+  });
+  readonly edit = draft(() => newsFields(this.item(), this.ownAuthorId()));
   readonly form = form(this.edit.value, newsRules);
+  readonly draftReady = computed(() => draftReady(this.form));
   readonly image = signal<File | null>(null);
   readonly hasImage = computed(() => this.image() !== null || !!this.item()?.asset);
   readonly published = computed(() => this.item()?.statusCode === "published");

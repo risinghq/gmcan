@@ -1,10 +1,10 @@
-import { applyEach, maxLength, type SchemaPathTree } from "@angular/forms/signals";
+import { applyEach, type FieldTree, maxLength, type SchemaPathTree } from "@angular/forms/signals";
 import type { MemberOption } from "@app/dashboard/forms/named-option";
 import type { ArticleContent } from "@app/public/news-article/article.component";
 import { filled } from "@app/shared/form-rules";
 import { dayValue, today } from "@app/shared/utils/date";
 import type { AdminNews, NewsWrite } from "@gmcan/contracts/admin";
-import { type Locale, translationsBy } from "@gmcan/contracts/locale";
+import { DEFAULT_LOCALE, type Locale, translationsBy } from "@gmcan/contracts/locale";
 import type { NewsKindCode, NewsStatusCode } from "@gmcan/contracts/public";
 
 /** Native selects hold text, so the author and the kind are strings until the news is sent. */
@@ -15,10 +15,10 @@ export interface NewsFields {
   translations: AdminNews["translations"];
 }
 
-export function newsFields(item: AdminNews | null): NewsFields {
+export function newsFields(item: AdminNews | null, defaultAuthorId = ""): NewsFields {
   return {
     publishedAt: item ? dayValue(item.publishedAt) : today(),
-    authorId: item ? String(item.authorId) : "",
+    authorId: item ? String(item.authorId) : defaultAuthorId,
     newsKindCode: item?.newsKindCode ?? "",
     translations: item?.translations ?? translationsBy(() => ({ title: "", summary: "", body: "" })),
   };
@@ -37,7 +37,21 @@ export function newsRules(news: SchemaPathTree<NewsFields>): void {
   });
 }
 
-/** `newsRules` guarantees the author and the kind are chosen. */
+/** Whether the news can be kept as a draft: only blank text may be wrong with it, and it has a title to be found by. */
+export function draftReady(news: FieldTree<NewsFields>): boolean {
+  const { publishedAt, authorId, newsKindCode, translations } = news().value();
+  const identified = [publishedAt, authorId, newsKindCode, translations[DEFAULT_LOCALE].title].every((text) =>
+    text.trim(),
+  );
+  return (
+    identified &&
+    news()
+      .errorSummary()
+      .every((error) => error.kind === "required")
+  );
+}
+
+/** `draftReady` guarantees the author and the kind are chosen. */
 export function toNewsWrite(value: NewsFields, statusCode: NewsStatusCode): NewsWrite {
   const { publishedAt, authorId, newsKindCode, translations } = value;
   return {

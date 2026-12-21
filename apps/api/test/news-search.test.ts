@@ -22,7 +22,11 @@ function nanoInput(): NewsInput {
     authorId: members.roberto,
     newsKindCode: "research",
     translations: {
-      es: { title: "Síntesis de nanomateriales", summary: "Resultados del laboratorio óptico", body: "zafiro" },
+      es: {
+        title: "Síntesis de nanomateriales",
+        summary: "Resultados del laboratorio óptico",
+        body: "<strong>zafiro</strong>",
+      },
       en: { title: "Nanomaterial synthesis", summary: "Optical laboratory results", body: "sapphire" },
     },
   };
@@ -128,9 +132,11 @@ describe("news list search", () => {
     expect(await adminIds(q)).toEqual([ids[expected]]);
   });
 
-  test("does not match the body", async () => {
-    expect(await publicIds("zafiro")).toEqual([]);
-    expect(await adminIds("zafiro")).toEqual([]);
+  test("matches the words of the body, not its markup", async () => {
+    expect(await publicIds("zafiro")).toEqual(await adminIds("zafiro"));
+    expect(await publicIds("zafiro")).not.toEqual([]);
+    expect(await globalIds("zafiro")).toEqual(await publicIds("zafiro"));
+    expect(await publicIds("strong")).toEqual([]);
   });
 
   test("matches only the requested locale", async () => {

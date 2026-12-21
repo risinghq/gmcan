@@ -11,7 +11,7 @@ import { listPublications } from "./publication/queries.js";
 import { venuesByPublicationIds } from "./publication/relations.js";
 
 async function searchNewsRows(locale: Locale, q: string) {
-  const filter = newsSearchFilter(locale, q, ["title", "summary"]);
+  const filter = newsSearchFilter(locale, q, ["title", "summary", "bodyText"]);
   if (!filter) return [];
   return db
     .selectFrom("news")

@@ -345,14 +345,6 @@ export interface JournalArticleTable {
   issue: number;
 }
 
-export interface NewsTranslationTable {
-  newsId: number;
-  locale: string;
-  title: string;
-  summary: string;
-  body: string;
-}
-
 export interface ProjectTranslationTable {
   projectId: number;
   locale: string;
@@ -412,6 +404,15 @@ export interface ThesisKindTable {
   code: ThesisKindCode;
 }
 
+export interface NewsTranslationTable {
+  newsId: number;
+  locale: string;
+  title: string;
+  summary: string;
+  body: string;
+  bodyText: string;
+}
+
 export interface Database {
   locale: LocaleTable;
   gender: GenderTable;
@@ -457,7 +458,6 @@ export interface Database {
   software_translation: SoftwareTranslationTable;
   publication_translation: PublicationTranslationTable;
   journal_article: JournalArticleTable;
-  news_translation: NewsTranslationTable;
   project_translation: ProjectTranslationTable;
   project_member: ProjectMemberTable;
   research_line_method: ResearchLineMethodTable;
@@ -467,4 +467,5 @@ export interface Database {
   passkey: PasskeyTable;
   passkey_challenge: PasskeyChallengeTable;
   thesis_kind: ThesisKindTable;
+  news_translation: NewsTranslationTable;
 }

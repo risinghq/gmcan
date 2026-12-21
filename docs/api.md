@@ -40,7 +40,9 @@ These endpoints require no sign-in. All paths start with `/api`.
 A news item and a member are addressed by slug. The slug is made once, when the
 row is created: from the Spanish title of a news item, or a member's first and
 last name, with a `-2`, `-3` suffix when it is taken. An edit keeps it, so a
-shared link stays valid. A malformed slug is a `400`, an unknown one a `404`.
+shared link stays valid. The slug of a news draft follows its title until it is
+published, since nobody has the link yet. A malformed slug is a `400`, an
+unknown one a `404`.
 
 `GET /news` takes `q`, `newsKindCode`, `sortBy` (`publishedAt` or `title`),
 `sortOrder` (`asc` or `desc`), `page` (default 1) and `pageSize` (default 10).
