@@ -1,18 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
+import { enabledProviders } from "@app/analytics/providers";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
 import type { IconName } from "@app/shared/components/icon/icons";
 import { ApiClient } from "@app/shared/services/api-client";
 import { AuthzService } from "@app/shared/services/authz.service";
 import type { DashboardCount } from "@gmcan/contracts/admin";
 import type { Permission } from "@gmcan/contracts/admin";
-import { AdminDashboardApi } from "@gmcan/contracts/routes";
+import { AdminAnalyticsApi, AdminDashboardApi } from "@gmcan/contracts/routes";
 import { ArcElement, type ChartDataset, type ChartOptions, PieController, Tooltip } from "chart.js";
 import { BaseChartDirective, provideCharts } from "ng2-charts";
 import { EMPTY } from "rxjs";
 
-import { LIST } from "../paths";
+import { ANALYTICS_FORM, LIST } from "../paths";
 
 const PALETTE = [
   "rgba(13,56,0,1)",
@@ -116,6 +117,17 @@ export default class DashboardPage {
   private readonly summary = toSignal(
     this.analytics() ? inject(ApiClient).call(AdminDashboardApi.endpoints.summary) : EMPTY,
   );
+
+  /** Undefined while the settings load, so the card does not claim that nothing counts the visits. */
+  private readonly visits = toSignal(
+    this.analytics() ? inject(ApiClient).call(AdminAnalyticsApi.endpoints.get) : EMPTY,
+  );
+  readonly counters = computed(() => {
+    const settings = this.visits();
+    return settings && enabledProviders(settings);
+  });
+  readonly choosesCounters = computed(() => this.authz.can("analytics.write"));
+  protected readonly analyticsForm = ANALYTICS_FORM;
 
   readonly members = computed(() =>
     chart(this.summary()?.membersByType ?? [], "Miembros", {

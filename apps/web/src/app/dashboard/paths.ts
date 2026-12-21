@@ -25,6 +25,7 @@ export const LIST = {
   myAbstracts: `${ROOT}/me/abstracts`,
 } as const;
 
+export const ANALYTICS_FORM = `${ROOT}/analytics`;
 export const GROUP_FORM = `${ROOT}/content/group`;
 export const ABOUT_FORM = `${ROOT}/content/about`;
 

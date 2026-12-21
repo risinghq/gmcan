@@ -1,0 +1,27 @@
+.intro {
+  max-width: 68ch;
+  margin: 16px 0 24px;
+  color: var(--text-2);
+}
+
+.provider {
+  padding-block: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.provider-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.provider-text {
+  max-width: 68ch;
+  margin: 4px 0 16px;
+  color: var(--text-2);
+}
+
+.field {
+  max-width: 480px;
+}

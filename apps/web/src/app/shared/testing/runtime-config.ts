@@ -5,7 +5,6 @@ export function provideRuntimeConfig(config: Partial<RuntimeConfig> = {}): Provi
   const urls = {
     apiUrl: "https://api.example.test",
     appUrl: "https://site.example.test",
-    analyticsToken: null,
     ...config,
   };
   return { provide: RUNTIME_CONFIG, useValue: urls };

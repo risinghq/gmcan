@@ -60,6 +60,25 @@
         }
       </ul>
     </section>
+    @if (counters(); as enabled) { @if (enabled.length > 0 || choosesCounters()) {
+    <section class="chart-card">
+      <header class="chart-header">
+        <h3 class="chart-title">Visitas del sitio</h3>
+      </header>
+      @if (enabled.length > 0) {
+      <ul class="reports">
+        @for (counter of enabled; track counter.provider) {
+        <li>
+          <a class="hit-area" [href]="counter.reports" target="_blank" rel="noopener">Ver en {{ counter.name }}</a>
+        </li>
+        }
+      </ul>
+      } @else {
+      <p class="no-reports">Nada cuenta las visitas del sitio todavía.</p>
+      <a class="hit-area" [routerLink]="analyticsForm">Elegir cómo contarlas</a>
+      }
+    </section>
+    } }
   </div>
   }
 </div>

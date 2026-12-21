@@ -6,20 +6,17 @@ import type { RenderContext } from "./render-context";
 export interface RuntimeConfig {
   apiUrl: string;
   appUrl: string;
-  /** The Cloudflare Web Analytics site token, or null when the site counts no visits. */
-  analyticsToken: string | null;
 }
 
-/** The URLs and analytics token one app instance uses: the worker's on the server, the rendered page's or /config.json's in the browser. */
+/** The URLs one app instance uses: the worker's on the server, the rendered page's or /config.json's in the browser. */
 export const RUNTIME_CONFIG = new InjectionToken<RuntimeConfig>("RUNTIME_CONFIG");
 
 const EMBEDDED_ID = "runtime-config";
 
 /** With the API bound, the site serves it from its own origin. Without it, as under `ng serve`, the build's URLs apply. */
 export function runtimeConfigFor(context: RenderContext | null | undefined): RuntimeConfig {
-  const analyticsToken = context?.analyticsToken ?? null;
-  if (context?.api) return { apiUrl: context.origin, appUrl: context.origin, analyticsToken };
-  return { apiUrl: environment.apiUrl, appUrl: environment.appUrl, analyticsToken };
+  if (context?.api) return { apiUrl: context.origin, appUrl: context.origin };
+  return { apiUrl: environment.apiUrl, appUrl: environment.appUrl };
 }
 
 /** Writes the config into the rendered page, so the browser starts without asking for /config.json. */

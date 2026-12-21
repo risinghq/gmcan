@@ -15,7 +15,8 @@ export class ContentFormComponent {
   /** A URL, so a list's filter in the query string survives the way back. */
   readonly backTo = input.required<string>();
   protected readonly backUrl = computed(() => this.router.parseUrl(this.backTo()));
-  readonly note = input("Campos obligatorios");
+  /** Null on a form with no required field. */
+  readonly note = input<string | null>("Campos obligatorios");
   /** Why this member cannot change the record. When set, it replaces the note and the actions. */
   readonly readOnly = input<string | null>(null);
   readonly saveLabel = input.required<string>();

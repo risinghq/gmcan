@@ -4,3 +4,6 @@
   <router-outlet />
 </main>
 <app-site-footer [group]="group()" />
+@if (analytics.asking()) {
+<app-analytics-notice />
+}

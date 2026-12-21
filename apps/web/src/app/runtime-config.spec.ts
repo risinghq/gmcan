@@ -11,19 +11,11 @@ describe("runtimeConfigFor", () => {
     expect(runtimeConfigFor({ api, origin: "https://site.example.test" })).toEqual({
       apiUrl: "https://site.example.test",
       appUrl: "https://site.example.test",
-      analyticsToken: null,
     });
   });
 
-  it("carries the analytics token the worker sets", () => {
-    const analyticsToken = "f".repeat(32);
-    expect(runtimeConfigFor({ api, origin: "https://site.example.test", analyticsToken }).analyticsToken).toBe(
-      analyticsToken,
-    );
-  });
-
   it("keeps the build's URLs without a bound API", () => {
-    const built = { apiUrl: environment.apiUrl, appUrl: environment.appUrl, analyticsToken: null };
+    const built = { apiUrl: environment.apiUrl, appUrl: environment.appUrl };
     expect(runtimeConfigFor({ origin: "https://site.example.test" })).toEqual(built);
     expect(runtimeConfigFor(null)).toEqual(built);
   });
@@ -34,7 +26,6 @@ describe("embedded runtime config", () => {
     const config = {
       apiUrl: "https://site.example.test",
       appUrl: "https://site.example.test/</script>",
-      analyticsToken: null,
     };
     const rendered = document.implementation.createHTMLDocument();
     embedRuntimeConfig(rendered, config);

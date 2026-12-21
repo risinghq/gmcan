@@ -3,8 +3,8 @@
     <a app-back-link [routerLink]="backUrl()">Volver</a>
     @if (readOnly(); as reason) {
       <p class="read-only-note">{{ reason }}</p>
-    } @else {
-      <p class="required-note">{{ note() }}</p>
+    } @else if (note(); as text) {
+      <p class="required-note">{{ text }}</p>
     }
   </div>
   <ng-content />

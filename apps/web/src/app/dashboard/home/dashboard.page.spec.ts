@@ -4,7 +4,7 @@ import { AuthzService } from "@app/shared/services/authz.service";
 import { answer, provideFakeApi } from "@app/shared/testing/fake-api";
 import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import type { DashboardCount } from "@gmcan/contracts/admin";
-import { AdminDashboardApi } from "@gmcan/contracts/routes";
+import { AdminAnalyticsApi, AdminDashboardApi } from "@gmcan/contracts/routes";
 import { describe, expect, it } from "vitest";
 
 import DashboardPage from "./dashboard.page";
@@ -15,7 +15,10 @@ async function render(membersByType: DashboardCount[], publicationsByKind: Dashb
       provideRuntimeConfig(),
       provideRouter([]),
       { provide: AuthzService, useValue: { can: () => true } },
-      provideFakeApi(answer(AdminDashboardApi.endpoints.summary, () => ({ membersByType, publicationsByKind }))),
+      provideFakeApi(
+        answer(AdminDashboardApi.endpoints.summary, () => ({ membersByType, publicationsByKind })),
+        answer(AdminAnalyticsApi.endpoints.get, () => ({ cloudflare: null, google: null, clarity: null })),
+      ),
     ],
   });
   const fixture = TestBed.createComponent(DashboardPage);

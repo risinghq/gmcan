@@ -56,28 +56,32 @@ joins the base and the path with exactly one slash. Both read the
 
 ## Analytics
 
-The site counts visits with Cloudflare Web Analytics, which sets no cookies.
-`CF_ANALYTICS_TOKEN` in `vars` of
-[`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc) holds the site token;
-delete it to stop counting. A token that is not 32 hex digits is ignored
-([`analytics-token.ts`](../apps/web/src/app/analytics/analytics-token.ts)).
+An administrator chooses what counts the visits in the dashboard, under "Visitas
+del sitio". The database holds one identifier per service, and an empty one
+turns the service off.
 
-The token belongs to the Web Analytics site for the Worker's host in the rising
-Cloudflare account. A new host, such as a custom domain, needs its own site:
+| Service                  | Loads                     | Gives                         |
+| ------------------------ | ------------------------- | ----------------------------- |
+| Cloudflare Web Analytics | With the page, no cookies | Visits and most viewed pages  |
+| Google Analytics 4       | After the visitor accepts | Where visitors come from      |
+| Microsoft Clarity        | After the visitor accepts | Recordings and click heatmaps |
+
+[`AnalyticsService`](../apps/web/src/app/analytics/analytics.service.ts) loads
+them on public pages only. Sign-in, password reset and the dashboard open in a
+new document when Google or Clarity is running, so neither records them. A
+browser that sends Global Privacy Control or Do Not Track loads none and sees no
+question. The visitor changes the answer from the footer. Turning on another
+service asks again.
+
+A Cloudflare token belongs to one host. A new host, such as a custom domain,
+needs its own site in the rising account:
 
 ```sh
 CLOUDFLARE_ACCOUNT_ID=87dbfa4b79d775c28dda68b15f58a0cb \
   cf rum site-info create --host <host> --auto-install false
 ```
 
-Its `site_token` goes in `CF_ANALYTICS_TOKEN`. The reports are under Web
-Analytics in the Cloudflare dashboard.
-
-The token reaches the browser in the runtime config.
-[`AnalyticsService`](../apps/web/src/app/analytics/analytics.service.ts) loads
-the beacon when a public page opens, and the beacon counts every later in-app
-navigation. It skips a browser that sends Global Privacy Control or Do Not
-Track.
+Its `site_token` goes in the dashboard form.
 
 Server-side rendering accepts the hosts listed under `security.allowedHosts` in
 [`angular.json`](../apps/web/angular.json): `localhost` and `*.workers.dev`. Add

@@ -1,0 +1,44 @@
+<app-content-form
+  [backTo]="home"
+  [note]="null"
+  saveLabel="Guardar cambios"
+  [canSave]="form().valid() && !saving()"
+  [busy]="saving()"
+  (save)="save()"
+>
+  <p class="intro">
+    Elige con qué contar las visitas del sitio público. Puedes usar una opción, varias o ninguna. Deja vacías las que no
+    uses.
+  </p>
+  <form [formRoot]="form">
+    @for (option of fields; track option.provider) { @let control = form[option.provider]; @let error =
+    problem(control); @let id = "analytics-" + option.provider;
+    <section class="provider">
+      <h2 class="provider-name">{{ names[option.provider] }}</h2>
+      <p class="provider-text">{{ option.text }}</p>
+      <div class="field">
+        <label class="field-label" [for]="id">{{ option.label }}</label>
+        <input
+          class="field-control"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          [id]="id"
+          [formField]="control"
+          [attr.aria-invalid]="error ? true : null"
+          [attr.aria-describedby]="error ? id + '-error ' + id + '-hint' : id + '-hint'"
+          (blur)="tidy(option.provider)"
+        />
+        @if (error) {
+        <p class="field-error" [id]="id + '-error'">{{ error }}</p>
+        }
+        <p class="field-hint" [id]="id + '-hint'">
+          {{ option.where }} También puedes pegar el código completo.
+          <a [href]="option.site" target="_blank" rel="noopener">Abrir {{ names[option.provider] }}</a>
+        </p>
+      </div>
+    </section>
+    }
+  </form>
+</app-content-form>

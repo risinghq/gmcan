@@ -1,3 +1,4 @@
+import { inject } from "@angular/core";
 import { Route, Routes } from "@angular/router";
 import {
   adminAboutResolver,
@@ -34,9 +35,11 @@ import { adminCanActivateChildGuard, adminCanMatchGuard } from "@app/dashboard/g
 import { canDeactivateGuard } from "@app/dashboard/guards/deactivate.guard";
 import { addOwnPublicationGuard } from "@app/dashboard/guards/own-publication.guard";
 import type { Derive } from "@app/shared/routing/derived-data";
+import { ApiClient } from "@app/shared/services/api-client";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
+import { AdminAnalyticsApi } from "@gmcan/contracts/routes";
 
-import { LIST } from "./paths";
+import { ANALYTICS_FORM, LIST } from "./paths";
 
 const ROOT = LIST.home.length + 1;
 
@@ -228,6 +231,13 @@ export default [
         path: at(LIST.software),
         loadComponent: () => import("./content/lists/software-list.page"),
         title: "Contenidos - Software",
+      },
+      {
+        path: at(ANALYTICS_FORM),
+        loadComponent: () => import("./analytics/analytics.page"),
+        resolve: { settings: () => inject(ApiClient).call(AdminAnalyticsApi.endpoints.get) },
+        title: "Visitas del sitio",
+        canDeactivate: [canDeactivateGuard],
       },
       {
         path: at(LIST.content, "/group"),

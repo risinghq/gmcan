@@ -27,4 +27,11 @@
   <app-campus-map class="map" />
 </div>
 
-<p class="legal">© {{ year }} GMCAN · Universidad Nacional Mayor de San Marcos</p>
+<div class="legal">
+  <p>© {{ year }} GMCAN · Universidad Nacional Mayor de San Marcos</p>
+  @if (analytics.canReconsider()) {
+    <button type="button" class="text-link hit-area" (click)="analytics.reconsider()" i18n>
+      Preferencias de cookies
+    </button>
+  }
+</div>

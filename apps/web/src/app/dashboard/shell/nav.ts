@@ -2,7 +2,7 @@ import type { IsActiveMatchOptions } from "@angular/router";
 import type { IconName } from "@app/shared/components/icon/icons";
 import type { Permission } from "@gmcan/contracts/admin";
 
-import { LIST } from "../paths";
+import { ANALYTICS_FORM, LIST } from "../paths";
 
 export interface NavLink {
   path: string;
@@ -49,7 +49,10 @@ export const DASHBOARD_NAV: NavSection[] = [
     ],
   },
   {
-    links: [{ path: LIST.content, label: "Contenidos", icon: "file-description", capability: "content.write" }],
+    links: [
+      { path: LIST.content, label: "Contenidos", icon: "file-description", capability: "content.write" },
+      { path: ANALYTICS_FORM, label: "Visitas del sitio", icon: "chart-bar", capability: "analytics.write" },
+    ],
   },
 ];
 
