@@ -122,6 +122,15 @@ export const AdminNewsApi: Routes<typeof Tables.AdminNewsApi> = {
   },
 };
 
+export const AdminOwnPublicationsApi: Routes<typeof Tables.AdminOwnPublicationsApi> = {
+  base: "/admin/account/publications",
+  endpoints: {
+    get: { method: "GET", path: "/:id", base: "/admin/account/publications" },
+    create: { method: "POST", path: "/", base: "/admin/account/publications", file: "optional", status: 201 },
+    update: { method: "PUT", path: "/:id", base: "/admin/account/publications", file: "optional" },
+  },
+};
+
 export const AdminProjectsApi: Routes<typeof Tables.AdminProjectsApi> = {
   base: "/admin/projects",
   endpoints: {

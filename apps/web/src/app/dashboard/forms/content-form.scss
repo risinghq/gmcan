@@ -54,6 +54,12 @@
   }
 }
 
+.read-only-note {
+  margin: 0 0 0 auto;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
 .form-actions {
   display: flex;
   flex-wrap: wrap;

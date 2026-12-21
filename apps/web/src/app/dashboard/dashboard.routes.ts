@@ -65,12 +65,12 @@ const PUBLICATION_RESOLVE = {
   researchLines: adminResearchLinesResolver,
 };
 
-function publicationForms(list: string, kind: PublicationKindCode, section: string, noun: string): Routes {
+function publicationForms(list: string, kind: PublicationKindCode, section: string, noun: string, own = false): Routes {
   const resolve =
     kind === "conference_paper" ? { ...PUBLICATION_RESOLVE, events: adminEventsResolver } : PUBLICATION_RESOLVE;
   return form(
     list,
-    { loadComponent: () => import("./publications/publication.page"), resolve, data: { kind, list } },
+    { loadComponent: () => import("./publications/publication.page"), resolve, data: { kind, list, own } },
     `${section} - Agregar ${noun}`,
     pageTitle(publicationEditTitle(section)),
   );
@@ -84,7 +84,7 @@ function myPublications(list: string, kind: PublicationKindCode, title: string, 
       data: { kind, list },
       title,
     },
-    ...publicationForms(list, kind, title, noun),
+    ...publicationForms(list, kind, title, noun, true),
   ];
 }
 

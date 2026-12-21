@@ -53,9 +53,11 @@ function candidateName(candidates: readonly AuthorCandidate[], memberId: number)
   return findMember(candidates, (member) => member.memberId === memberId)?.name ?? `Miembro ${memberId}`;
 }
 
+/** A new record starts with `mainAuthorId` as its first author, when there is one. */
 export function publicationFields(
   item: AdminPublication | null,
   candidates: readonly AuthorCandidate[],
+  mainAuthorId: number | null = null,
 ): PublicationFields {
   const subtype = item?.subtype;
   return {
@@ -73,7 +75,7 @@ export function publicationFields(
             ? authorRow(candidateName(candidates, author.memberId), author.memberId)
             : authorRow(author.externalName),
         )
-      : [authorRow()],
+      : [mainAuthorId === null ? authorRow() : authorRow(candidateName(candidates, mainAuthorId), mainAuthorId)],
     researchLineIds: item?.researchLineIds ?? [],
     translations: item?.translations ?? translationsBy(() => ({ title: "", abstract: "" })),
   };
@@ -141,6 +143,16 @@ function toAuthorWrite(row: AuthorRow, index: number, candidates: readonly Autho
   return memberId === null
     ? { kind: "external", externalName: name, authorOrder: index + 1 }
     : { kind: "registered", memberId, authorOrder: index + 1 };
+}
+
+/** Whether the first author of the byline is this member. */
+export function hasMainAuthor(
+  authors: readonly AuthorRow[],
+  memberId: number,
+  candidates: readonly AuthorCandidate[],
+): boolean {
+  const main = authors[0] && toAuthorWrite(authors[0], 0, candidates);
+  return main?.kind === "registered" && main.memberId === memberId;
 }
 
 export function toPublicationWrite(

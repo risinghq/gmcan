@@ -19,6 +19,7 @@ import AdminJournalsRoutes from "./routes/admin/journals.js";
 import AdminMembersRoutes from "./routes/admin/members.js";
 import AdminMethodsRoutes from "./routes/admin/methods.js";
 import AdminNewsRoutes from "./routes/admin/news.js";
+import AdminOwnPublicationsRoutes from "./routes/admin/own-publications.js";
 import AdminProjectsRoutes from "./routes/admin/projects.js";
 import AdminPublicationsRoutes from "./routes/admin/publications.js";
 import AdminResearchLinesRoutes from "./routes/admin/research-lines.js";
@@ -85,6 +86,7 @@ adminApi.use("*", bumpContentVersionOnWrite);
 mount(adminApi, "/admin", [
   AdminAuthRoutes,
   AdminAccountRoutes,
+  AdminOwnPublicationsRoutes,
   AdminAssetsRoutes,
   AdminDashboardRoutes,
   AdminMembersRoutes,

@@ -1,191 +1,210 @@
 <app-content-form
   [backTo]="list()"
   [saveLabel]="item() ? 'Actualizar información' : 'Guardar ' + copy().noun"
-  [deleteLabel]="item() ? 'Eliminar ' + copy().noun : null"
-  [canSave]="form().valid() && !saving()"
+  [readOnly]="editable() ? null : 'Solo el autor principal puede editar este registro.'"
+  [deleteLabel]="item() && manages() ? 'Eliminar ' + copy().noun : null"
+  [canSave]="form().valid() && !mainAuthorLost() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"
 >
-  <form [formRoot]="form" class="fields">
-    <div class="field-row">
-      <div class="field">
-        <label class="field-label required" for="publication-date">Fecha de publicación</label>
-        <input id="publication-date" type="date" class="field-control" [formField]="form.publishedAt" />
-      </div>
-      @switch (kind()) { @case ("journal_article") {
-      <div class="field">
-        <label class="field-label required" for="publication-journal">Revista</label>
-        <select id="publication-journal" class="field-control" [formField]="form.journalId">
-          <option value="" disabled>Elige una revista</option>
-          @for (journal of lookup.journals(); track journal.id) {
-          <option [value]="journal.id">{{ journal.name }}</option>
-          }
-        </select>
-      </div>
-      <div class="field">
-        <label class="field-label" for="publication-issue">Volumen</label>
-        <input
-          id="publication-issue"
-          class="field-control"
-          type="number"
-          inputmode="numeric"
-          step="1"
-          [formField]="form.issue"
-        />
-      </div>
-      } @case ("conference_paper") {
-      <div class="field">
-        <label class="field-label required" for="publication-event">Evento</label>
-        <select id="publication-event" class="field-control" [formField]="form.eventId">
-          <option value="" disabled>Elige un evento</option>
-          @for (event of events(); track event.id) {
-          <option [value]="event.id">{{ event.name }}</option>
-          }
-        </select>
-      </div>
-      } @case ("thesis") {
-      <div class="field">
-        <label class="field-label required" for="publication-thesis-kind">Tipo de tesis</label>
-        <select id="publication-thesis-kind" class="field-control" [formField]="form.thesisKindCode">
-          <option value="" disabled>Elige un tipo</option>
-          @for (thesisKind of lookup.thesisKinds(); track thesisKind.code) {
-          <option [value]="thesisKind.code">{{ thesisKind.name }}</option>
-          }
-        </select>
-      </div>
-      <div class="field">
-        <label class="field-label required" for="publication-university">Universidad</label>
-        <select id="publication-university" class="field-control" [formField]="form.universityId">
-          <option value="" disabled>Elige una universidad</option>
-          @for (university of lookup.universities(); track university.id) {
-          <option [value]="university.id">{{ university.name }}</option>
-          }
-        </select>
-      </div>
-      } }
-    </div>
-
-    <div class="field-row">
-      @if (kind() !== "thesis") {
-      <div class="field">
-        <label class="field-label" for="publication-doi">DOI</label>
-        <input
-          id="publication-doi"
-          class="field-control"
-          [formField]="form.doi"
-          placeholder="10.1016/j.jmmm.2018.08.072"
-          [attr.aria-invalid]="form.doi().invalid()"
-          [attr.aria-describedby]="form.doi().invalid() ? 'publication-doi-error' : null"
-        />
-        @if (form.doi().invalid()) {
-        <p id="publication-doi-error" class="field-error">Escribe el DOI como 10.1016/…, sin https://doi.org/.</p>
-        }
-      </div>
-      }
-      <div class="field">
-        <label class="field-label" for="publication-url">Enlace al repositorio</label>
-        <input
-          id="publication-url"
-          class="field-control"
-          type="url"
-          [formField]="form.url"
-          placeholder="https://hdl.handle.net/20.500.12672/12312"
-          [attr.aria-invalid]="form.url().invalid()"
-          [attr.aria-describedby]="form.url().invalid() ? 'publication-url-error' : null"
-        />
-        @if (form.url().invalid()) {
-        <p id="publication-url-error" class="field-error">Escribe un enlace completo, con https://.</p>
-        }
-      </div>
-    </div>
-
-    <app-check-group label="Líneas de investigación" [options]="researchLines()" [formField]="form.researchLineIds" />
-
-    <fieldset class="field">
-      <legend class="field-label required">Autores</legend>
-      <p class="field-hint" id="publication-authors-hint">
-        En el orden de la publicación. Elige un miembro del GMCAN o escribe el nombre del autor tal como aparece en la
-        publicación.
-      </p>
-      <ol class="authors" cdkDropList cdkDropListLockAxis="y" (cdkDropListDropped)="dropAuthor($event)">
-        @for (row of form.authors; track row; let i = $index; let first = $first) {
-        <li class="author-row" cdkDrag>
-          <div class="author-fields">
-            <span class="drag-handle" cdkDragHandle aria-hidden="true" title="Arrastra para reordenar">
-              <app-icon name="grip-vertical" />
-            </span>
-            <input
-              class="field-control"
-              list="publication-author-names"
-              autocomplete="off"
-              [placeholder]="first ? 'Primer autor' : 'Autor'"
-              [attr.aria-label]="'Autor ' + (i + 1)"
-              aria-describedby="publication-authors-hint"
-              [formField]="row.name"
-              (input)="unlink(row)"
-            />
-            <button
-              type="button"
-              class="icon-button"
-              [disabled]="first"
-              (click)="moveUp(i)"
-              [attr.aria-label]="'Subir autor ' + (i + 1)"
-            >
-              <app-icon name="arrow-up" />
-            </button>
-            <button
-              type="button"
-              class="icon-button"
-              [disabled]="authorCount() === 1"
-              (click)="removeAuthor(i)"
-              [attr.aria-label]="'Quitar autor ' + (i + 1)"
-            >
-              <app-icon name="x" />
-            </button>
-          </div>
-        </li>
-        }
-      </ol>
-      <datalist id="publication-author-names">
-        @for (candidate of authorCandidates(); track $index) {
-        <option [value]="candidate.name"></option>
-        }
-      </datalist>
-      <button type="button" class="add-author" (click)="addAuthor()">
-        <app-icon name="plus" /><span>Agregar autor</span>
-      </button>
-    </fieldset>
-
-    @for (locale of locales; track locale) { @let fields = form.translations[locale];
-    <fieldset class="field-group locale-section">
-      <legend class="locale-title">{{ label(locale) }}</legend>
-      <div class="field">
-        <label class="field-label required" [for]="locale + '-title'">Título</label>
-        <input class="field-control" [id]="locale + '-title'" [formField]="fields.title" />
-      </div>
-      <div class="field">
-        <label class="field-label" [for]="locale + '-abstract'">Resumen</label>
-        <textarea class="field-control" [id]="locale + '-abstract'" [formField]="fields.abstract"></textarea>
-      </div>
-    </fieldset>
-    }
-
-    <div class="field">
-      <span class="field-label" id="publication-pdf-label">PDF (opcional)</span>
-      <div class="pdf-row">
-        <div class="pdf-box">
-          <app-icon class="pdf-icon" name="file-type-pdf" />
-          <span class="pdf-name">{{ file()?.name ?? (item()?.asset ? "PDF actual" : "PDF") }}</span>
+  <form [formRoot]="form">
+    <fieldset class="fields" [disabled]="!editable()">
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label required" for="publication-date">Fecha de publicación</label>
+          <input id="publication-date" type="date" class="field-control" [formField]="form.publishedAt" />
         </div>
-        <label class="file-pick">
-          {{ file() || item()?.asset ? "Cambiar" : "Seleccionar PDF" }}
-          <input type="file" accept="application/pdf" aria-labelledby="publication-pdf-label" (change)="pick($event)" />
-        </label>
-        @if (item()?.asset; as asset) {
-        <a class="pdf-link" [href]="asset" target="_blank" rel="noopener">Ver PDF actual</a>
-        }
+        @switch (kind()) { @case ("journal_article") {
+        <div class="field">
+          <label class="field-label required" for="publication-journal">Revista</label>
+          <select id="publication-journal" class="field-control" [formField]="form.journalId">
+            <option value="" disabled>Elige una revista</option>
+            @for (journal of lookup.journals(); track journal.id) {
+            <option [value]="journal.id">{{ journal.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="publication-issue">Volumen</label>
+          <input
+            id="publication-issue"
+            class="field-control"
+            type="number"
+            inputmode="numeric"
+            step="1"
+            [formField]="form.issue"
+          />
+        </div>
+        } @case ("conference_paper") {
+        <div class="field">
+          <label class="field-label required" for="publication-event">Evento</label>
+          <select id="publication-event" class="field-control" [formField]="form.eventId">
+            <option value="" disabled>Elige un evento</option>
+            @for (event of events(); track event.id) {
+            <option [value]="event.id">{{ event.name }}</option>
+            }
+          </select>
+        </div>
+        } @case ("thesis") {
+        <div class="field">
+          <label class="field-label required" for="publication-thesis-kind">Tipo de tesis</label>
+          <select id="publication-thesis-kind" class="field-control" [formField]="form.thesisKindCode">
+            <option value="" disabled>Elige un tipo</option>
+            @for (thesisKind of lookup.thesisKinds(); track thesisKind.code) {
+            <option [value]="thesisKind.code">{{ thesisKind.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label required" for="publication-university">Universidad</label>
+          <select id="publication-university" class="field-control" [formField]="form.universityId">
+            <option value="" disabled>Elige una universidad</option>
+            @for (university of lookup.universities(); track university.id) {
+            <option [value]="university.id">{{ university.name }}</option>
+            }
+          </select>
+        </div>
+        } }
       </div>
-    </div>
+
+      <div class="field-row">
+        @if (kind() !== "thesis") {
+        <div class="field">
+          <label class="field-label" for="publication-doi">DOI</label>
+          <input
+            id="publication-doi"
+            class="field-control"
+            [formField]="form.doi"
+            placeholder="10.1016/j.jmmm.2018.08.072"
+            [attr.aria-invalid]="form.doi().invalid()"
+            [attr.aria-describedby]="form.doi().invalid() ? 'publication-doi-error' : null"
+          />
+          @if (form.doi().invalid()) {
+          <p id="publication-doi-error" class="field-error">Escribe el DOI como 10.1016/…, sin https://doi.org/.</p>
+          }
+        </div>
+        }
+        <div class="field">
+          <label class="field-label" for="publication-url">Enlace al repositorio</label>
+          <input
+            id="publication-url"
+            class="field-control"
+            type="url"
+            [formField]="form.url"
+            placeholder="https://hdl.handle.net/20.500.12672/12312"
+            [attr.aria-invalid]="form.url().invalid()"
+            [attr.aria-describedby]="form.url().invalid() ? 'publication-url-error' : null"
+          />
+          @if (form.url().invalid()) {
+          <p id="publication-url-error" class="field-error">Escribe un enlace completo, con https://.</p>
+          }
+        </div>
+      </div>
+
+      <app-check-group label="Líneas de investigación" [options]="researchLines()" [formField]="form.researchLineIds" />
+
+      <fieldset class="field">
+        <legend class="field-label required">Autores</legend>
+        <p class="field-hint" id="publication-authors-hint">
+          En el orden de la publicación. Elige un miembro del GMCAN o escribe el nombre del autor tal como aparece en la
+          publicación.
+        </p>
+        <ol
+          class="authors"
+          cdkDropList
+          cdkDropListLockAxis="y"
+          [cdkDropListDisabled]="!editable()"
+          (cdkDropListDropped)="dropAuthor($event)"
+        >
+          @for (row of form.authors; track row; let i = $index; let first = $first) {
+          <li class="author-row" cdkDrag>
+            <div class="author-fields">
+              <span class="drag-handle" cdkDragHandle aria-hidden="true" title="Arrastra para reordenar">
+                <app-icon name="grip-vertical" />
+              </span>
+              <input
+                class="field-control"
+                list="publication-author-names"
+                autocomplete="off"
+                [placeholder]="first ? 'Primer autor' : 'Autor'"
+                [attr.aria-label]="'Autor ' + (i + 1)"
+                aria-describedby="publication-authors-hint"
+                [formField]="row.name"
+                (input)="unlink(row)"
+              />
+              <button
+                type="button"
+                class="icon-button"
+                [disabled]="first"
+                (click)="moveUp(i)"
+                [attr.aria-label]="'Subir autor ' + (i + 1)"
+              >
+                <app-icon name="arrow-up" />
+              </button>
+              <button
+                type="button"
+                class="icon-button"
+                [disabled]="authorCount() === 1"
+                (click)="removeAuthor(i)"
+                [attr.aria-label]="'Quitar autor ' + (i + 1)"
+              >
+                <app-icon name="x" />
+              </button>
+            </div>
+          </li>
+          }
+        </ol>
+        @if (editable() && mainAuthorLost()) {
+        <p class="field-error" role="alert">
+          Tú debes ser el primer autor. Si no lo eres, pide a un coordinador que haga el cambio.
+        </p>
+        }
+        <datalist id="publication-author-names">
+          @for (candidate of authorCandidates(); track $index) {
+          <option [value]="candidate.name"></option>
+          }
+        </datalist>
+        <button type="button" class="add-author" (click)="addAuthor()">
+          <app-icon name="plus" /><span>Agregar autor</span>
+        </button>
+      </fieldset>
+
+      @for (locale of locales; track locale) { @let fields = form.translations[locale];
+      <fieldset class="field-group locale-section">
+        <legend class="locale-title">{{ label(locale) }}</legend>
+        <div class="field">
+          <label class="field-label required" [for]="locale + '-title'">Título</label>
+          <input class="field-control" [id]="locale + '-title'" [formField]="fields.title" />
+        </div>
+        <div class="field">
+          <label class="field-label" [for]="locale + '-abstract'">Resumen</label>
+          <textarea class="field-control" [id]="locale + '-abstract'" [formField]="fields.abstract"></textarea>
+        </div>
+      </fieldset>
+      }
+
+      <div class="field">
+        <span class="field-label" id="publication-pdf-label">PDF (opcional)</span>
+        <div class="pdf-row">
+          <div class="pdf-box">
+            <app-icon class="pdf-icon" name="file-type-pdf" />
+            <span class="pdf-name">{{ file()?.name ?? (item()?.asset ? "PDF actual" : "PDF") }}</span>
+          </div>
+          <label class="file-pick">
+            {{ file() || item()?.asset ? "Cambiar" : "Seleccionar PDF" }}
+            <input
+              type="file"
+              accept="application/pdf"
+              aria-labelledby="publication-pdf-label"
+              (change)="pick($event)"
+            />
+          </label>
+          @if (item()?.asset; as asset) {
+          <a class="pdf-link" [href]="asset" target="_blank" rel="noopener">Ver PDF actual</a>
+          }
+        </div>
+      </div>
+    </fieldset>
   </form>
 </app-content-form>

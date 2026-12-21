@@ -4,6 +4,7 @@ import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideRouter } from "@angular/router";
+import { AuthzService } from "@app/shared/services/authz.service";
 import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import type { AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -48,6 +49,7 @@ describe("PublicationPage authors", () => {
     TestBed.configureTestingModule({
       providers: [provideRuntimeConfig(), provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
+    TestBed.inject(AuthzService).setCapabilities(["publications.write"]);
     fixture = TestBed.createComponent(PublicationPage);
     fixture.componentRef.setInput("kind", "journal_article");
     fixture.componentRef.setInput("list", "/dashboard/publications");
@@ -70,5 +72,15 @@ describe("PublicationPage authors", () => {
     fixture.detectChanges();
 
     expect(authors()).toEqual(["Luis Pérez", "Rosa Quispe", "Ana Ruiz"]);
+  });
+
+  it("locks the form for a member who is not the main author", () => {
+    TestBed.inject(AuthzService).setCapabilities([]);
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector<HTMLFieldSetElement>("fieldset.fields")!.disabled).toBe(true);
+    expect(page.querySelector("[type=submit]")).toBeNull();
+    expect(page.textContent).toContain("Solo el autor principal puede editar este registro.");
   });
 });

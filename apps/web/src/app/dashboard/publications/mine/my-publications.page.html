@@ -1,7 +1,9 @@
 @let text = copy();
 <div class="list-page">
   <app-list-toolbar [label]="text.search" (search)="table.filter($event)">
+    @if (canAdd()) {
     <button type="button" class="button" (click)="add()">{{ text.add }}</button>
+    }
   </app-list-toolbar>
   @let listing = table.listing(); @if (!table.notFound()) {
   <div class="table-scroll">
@@ -45,6 +47,8 @@
   @if (listing.pages > 1) {
   <app-pagination [page]="listing.page" [pages]="listing.pages" />
   } } @else {
-  <app-empty-list [searching]="table.searching()">{{ text.empty }}</app-empty-list>
+  <app-empty-list [searching]="table.searching()"
+    >{{ text.empty }} @if (!canAdd()) { Un coordinador o investigador puede agregarlos. }</app-empty-list
+  >
   }
 </div>

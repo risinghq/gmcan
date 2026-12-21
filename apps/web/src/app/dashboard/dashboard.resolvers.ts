@@ -2,6 +2,7 @@ import { inject } from "@angular/core";
 import type { ActivatedRouteSnapshot, ResolveFn } from "@angular/router";
 import { type MemberOption, type NamedOption, toMemberOptions, toOptions } from "@app/dashboard/forms/named-option";
 import { ApiClient } from "@app/shared/services/api-client";
+import { AuthzService } from "@app/shared/services/authz.service";
 import type { AdminEvent, AdminUniversity, Journal } from "@gmcan/contracts/admin";
 import type { AdminMember, AdminNews, AdminProject, AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
 import type { PublicEvent } from "@gmcan/contracts/public";
@@ -11,6 +12,7 @@ import {
   AdminJournalsApi,
   AdminMembersApi,
   AdminNewsApi,
+  AdminOwnPublicationsApi,
   AdminProjectsApi,
   AdminPublicationsApi,
   AdminResearchLinesApi,
@@ -66,7 +68,9 @@ export const projectItemResolver: ResolveFn<AdminProject | null> = (route) => {
 
 export const publicationItemResolver: ResolveFn<AdminPublication | null> = (route) => {
   const api = inject(ApiClient);
-  return byId(route, (id) => api.call(AdminPublicationsApi.endpoints.get, { params: { id } }));
+  const manages = inject(AuthzService).can("publications.read");
+  const { get } = (manages ? AdminPublicationsApi : AdminOwnPublicationsApi).endpoints;
+  return byId(route, (id) => api.call(get, { params: { id } }));
 };
 
 export const newsItemResolver: ResolveFn<AdminNews | null> = (route) => {

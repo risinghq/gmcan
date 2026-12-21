@@ -254,6 +254,35 @@ export const AdminPublicationsApi = resource(
   }),
 );
 
+/** The caller's own publications, for a member without `publications.write`. */
+export const AdminOwnPublicationsApi = resource("/admin/account/publications", {
+  get: {
+    method: "GET",
+    path: "/:id",
+    permission: "account.self.read",
+    params,
+    response: AdminPublicationSchema,
+  },
+  create: {
+    method: "POST",
+    path: "/",
+    permission: "account.self.write",
+    body: PublicationWriteSchema,
+    file: "optional",
+    response: CreatedSchema,
+    status: 201,
+  },
+  update: {
+    method: "PUT",
+    path: "/:id",
+    permission: "account.self.write",
+    params,
+    body: PublicationWriteSchema,
+    file: "optional",
+    response: ok,
+  },
+});
+
 export const AdminProjectsApi = resource(
   "/admin/projects",
   crud("projects.read", "projects.write", {

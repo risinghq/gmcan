@@ -16,6 +16,8 @@ export class ContentFormComponent {
   readonly backTo = input.required<string>();
   protected readonly backUrl = computed(() => this.router.parseUrl(this.backTo()));
   readonly note = input("Campos obligatorios");
+  /** Why this member cannot change the record. When set, it replaces the note and the actions. */
+  readonly readOnly = input<string | null>(null);
   readonly saveLabel = input.required<string>();
   readonly deleteLabel = input<string | null>(null);
   readonly canSave = input.required<boolean>();

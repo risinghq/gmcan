@@ -10,6 +10,7 @@ import { urlPage } from "@app/dashboard/lists/url-page";
 import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
 import { ApiClient } from "@app/shared/services/api-client";
 import { AuthService } from "@app/shared/services/auth.service";
+import { AuthzService } from "@app/shared/services/authz.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
 import { PublicPublicationsApi } from "@gmcan/contracts/routes";
@@ -72,6 +73,7 @@ const MINE: Record<PublicationKindCode, MineCopy> = {
 export default class MyPublicationsPage {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  private readonly authz = inject(AuthzService);
   private readonly lookup = inject(LookupService);
   private readonly api = inject(ApiClient);
 
@@ -79,6 +81,8 @@ export default class MyPublicationsPage {
   readonly list = input.required<string>();
 
   protected readonly copy = computed(() => MINE[this.kind()]);
+  /** Every member adds their own theses. */
+  protected readonly canAdd = computed(() => this.kind() === "thesis" || this.authz.can("publications.write"));
   protected readonly labels = COLUMN_LABELS;
   private readonly publications = rxResource({
     params: () => ({ kindCode: this.kind() }),

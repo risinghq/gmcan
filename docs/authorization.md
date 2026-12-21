@@ -92,6 +92,18 @@ Login and logout name none.
 `/admin/account` endpoints act on the caller's own record, so they take no
 member id.
 
+`/admin/account/publications` lets a member without `publications.write` keep
+their own work up to date. The main author is the first one on the list.
+[`authz/own-publication.ts`](../apps/api/authz/own-publication.ts) holds the
+rules:
+
+- An author can read the publication. Anyone else gets 404.
+- Only the main author can update it, and must stay the main author. The type of
+  publication cannot change.
+- A member can create a thesis with themselves as main author, and no other
+  type.
+- There is no delete. A coordinator or researcher does it.
+
 When `requirePermission` answers 403, it writes one JSON line with
 `console.warn`: `"type":"authz_denied"`, `actorId`, `role`, `path`, `method`,
 `permission` and `reason`. The 401 and 403 answers of `requireSession` and
