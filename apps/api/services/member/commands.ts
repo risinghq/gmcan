@@ -2,6 +2,7 @@ import type { MemberCreate, MemberProfileWrite, MemberWrite } from "@gmcan/contr
 import type { Compilable, Expression, RawBuilder, SqlBool } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
+import { conflict } from "../../lib/errors/app-error.js";
 import { hashPassword } from "../../lib/password.js";
 import { slotWrite } from "../assets/service.js";
 import type { SlotFile } from "../assets/types.js";
@@ -71,8 +72,15 @@ export async function updateMemberProfile(id: number, data: MemberProfileWrite) 
   ]);
 }
 
+/** `project_member` cascades, so the check here is what keeps a project from losing its people. */
 export async function deleteMember(id: number) {
-  await db.deleteFrom("member").where("id", "=", id).execute();
+  const projects = db.selectFrom("project_member").select("memberId").where("memberId", "=", id);
+  const { numDeletedRows } = await db
+    .deleteFrom("member")
+    .where("id", "=", id)
+    .where((eb) => eb.not(eb.exists(projects)))
+    .executeTakeFirstOrThrow();
+  if (numDeletedRows === 0n && (await projects.executeTakeFirst())) throw conflict("The member belongs to a project");
 }
 
 /**

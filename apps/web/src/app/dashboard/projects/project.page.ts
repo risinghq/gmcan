@@ -8,8 +8,6 @@ import type { NamedOption } from "@app/dashboard/forms/named-option";
 import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { personName } from "@app/shared/utils/person-name";
-import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 import type { AdminProject } from "@gmcan/contracts/admin";
 import { LOCALES } from "@gmcan/contracts/locale";
 import type { ProjectStatusCode } from "@gmcan/contracts/public";
@@ -30,7 +28,7 @@ import { isOngoing, projectListUrl, projectStatusOf } from "./project-status";
 })
 export default class ProjectPage implements HasUnsavedChanges {
   readonly item = input<AdminProject | null>(null);
-  readonly members = input.required<AdminMemberListItem[]>();
+  readonly members = input.required<NamedOption[]>();
   readonly researchLines = input.required<NamedOption[]>();
 
   private readonly api = inject(ApiClient);
@@ -40,14 +38,8 @@ export default class ProjectPage implements HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly name = personName;
   readonly fundingSources = computed(() => this.lookup.fundingSources());
   readonly currencies = computed(() => this.lookup.currencies());
-  readonly memberOptions = computed(() =>
-    this.members()
-      .map((member) => ({ id: member.id, name: personName(member) }))
-      .toSorted((a, b) => a.name.localeCompare(b.name)),
-  );
   readonly status = computed<ProjectStatusCode>(() => this.item()?.statusCode ?? "active");
   readonly concluded = computed(() => !isOngoing(this.status()));
   readonly listPath = computed(() => projectListUrl(projectStatusOf(this.status())));

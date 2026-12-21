@@ -1,9 +1,8 @@
 import { inject } from "@angular/core";
 import type { ActivatedRouteSnapshot, ResolveFn } from "@angular/router";
-import { type NamedOption, toOptions } from "@app/dashboard/forms/named-option";
+import { type MemberOption, type NamedOption, toMemberOptions, toOptions } from "@app/dashboard/forms/named-option";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminEvent, AdminUniversity, Journal } from "@gmcan/contracts/admin";
-import type { AdminMemberListItem } from "@gmcan/contracts/admin";
 import type { AdminMember, AdminNews, AdminProject, AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
 import type { PublicEvent } from "@gmcan/contracts/public";
 import {
@@ -31,8 +30,10 @@ export const memberResolver: ResolveFn<AdminMember> = (route) =>
 export const ownProfileResolver: ResolveFn<AdminMember> = () =>
   inject(ApiClient).call(AdminAccountApi.endpoints.profile);
 
-export const adminMembersResolver: ResolveFn<AdminMemberListItem[]> = () =>
-  inject(ApiClient).call(AdminMembersApi.endpoints.list);
+export const memberOptionsResolver: ResolveFn<MemberOption[]> = () =>
+  inject(ApiClient)
+    .call(AdminMembersApi.endpoints.searchAuthors, { query: { q: "" } })
+    .pipe(map(toMemberOptions));
 
 export const authorCandidatesResolver: ResolveFn<AuthorCandidate[]> = () =>
   inject(ApiClient).call(AdminMembersApi.endpoints.searchAuthors, { query: { q: "" } });

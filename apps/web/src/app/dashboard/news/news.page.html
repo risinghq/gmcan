@@ -34,7 +34,7 @@
           <select id="news-author" class="field-control" [formField]="form.authorId">
             <option value="" disabled>Elige un autor</option>
             @for (author of authors(); track author.id) {
-            <option [value]="author.id">{{ name(author) }}</option>
+            <option [value]="author.id">{{ author.name }}</option>
             }
           </select>
         </div>

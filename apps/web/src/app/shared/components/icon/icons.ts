@@ -7,7 +7,6 @@ import arrowLeft from "@tabler/icons/outline/arrow-left.svg";
 import arrowRight from "@tabler/icons/outline/arrow-right.svg";
 import arrowUp from "@tabler/icons/outline/arrow-up.svg";
 import article from "@tabler/icons/outline/article.svg";
-import book from "@tabler/icons/outline/book.svg";
 import briefcase from "@tabler/icons/outline/briefcase.svg";
 import bulb from "@tabler/icons/outline/bulb.svg";
 import calendarEvent from "@tabler/icons/outline/calendar-event.svg";
@@ -34,7 +33,6 @@ export const ICONS = {
   "arrow-right": arrowRight,
   "arrow-up": arrowUp,
   article,
-  book,
   briefcase,
   bulb,
   "calendar-event": calendarEvent,

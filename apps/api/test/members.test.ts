@@ -129,6 +129,53 @@ describe("admin member writes", () => {
     otherId = await insertMember(OTHER, "researcher");
   });
 
+  test("a member of a project cannot be deleted", async () => {
+    const stamps = { createdAt: "2026-01-01", updatedAt: "2026-01-01" };
+    const group = await db
+      .insertInto("research_group")
+      .values({
+        slug: "member-delete",
+        shortName: "GMCAN",
+        fullName: "GMCAN",
+        address: "Av. Universitaria 1801",
+        email: "gmcan@example.test",
+        phone: "+51 1 626 2000",
+        ...stamps,
+      })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    const line = await db
+      .insertInto("research_line")
+      .values({ groupId: group.id, ...stamps })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    const { id: projectId } = await db
+      .insertInto("project")
+      .values({
+        code: "MEMBER-DELETE",
+        fundedAmountMinor: 0,
+        statusCode: "active",
+        startDate: "2026-01-01",
+        researchLineId: line.id,
+        currencyCode: "pen",
+        fundingSourceCode: "vrip",
+        ...stamps,
+      })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    await db
+      .insertInto("project_member")
+      .values({ projectId, memberId: otherId, ...stamps })
+      .execute();
+
+    expect((await send("DELETE", `/admin/members/${otherId}`, undefined, admin)).status).toBe(409);
+    expect(
+      await db.selectFrom("project_member").select("memberId").where("projectId", "=", projectId).execute(),
+    ).toEqual([{ memberId: otherId }]);
+
+    await db.deleteFrom("project").where("id", "=", projectId).execute();
+  });
+
   test("a researcher cannot write another member", async () => {
     expect((await send("PUT", `/admin/members/${otherId}`, member, researcher)).status).toBe(403);
     expect((await send("GET", `/admin/members/${otherId}`, undefined, researcher)).status).toBe(403);

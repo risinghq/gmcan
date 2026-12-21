@@ -177,8 +177,8 @@ describe("reference data", () => {
     expect((await send("GET", `/admin/ref/journal/${id}`, undefined, admin)).status).toBe(200);
   });
 
-  test("a researcher cannot read or write reference data", async () => {
-    expect((await send("GET", "/admin/ref/journal", undefined, researcher)).status).toBe(403);
+  test("a researcher reads reference data and cannot write it", async () => {
+    expect((await send("GET", "/admin/ref/journal", undefined, researcher)).status).toBe(200);
     expect((await send("POST", "/admin/ref/journal", { name: "X" }, researcher)).status).toBe(403);
   });
 });

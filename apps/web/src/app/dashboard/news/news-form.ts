@@ -1,9 +1,9 @@
 import { applyEach, maxLength, type SchemaPathTree } from "@angular/forms/signals";
+import type { MemberOption } from "@app/dashboard/forms/named-option";
 import type { ArticleContent } from "@app/public/news-article/article.component";
 import { filled } from "@app/shared/form-rules";
 import { dayValue, today } from "@app/shared/utils/date";
-import { personName } from "@app/shared/utils/person-name";
-import type { AdminMemberListItem, AdminNews, NewsWrite } from "@gmcan/contracts/admin";
+import type { AdminNews, NewsWrite } from "@gmcan/contracts/admin";
 import { type Locale, translationsBy } from "@gmcan/contracts/locale";
 import type { NewsKindCode, NewsStatusCode } from "@gmcan/contracts/public";
 
@@ -50,7 +50,7 @@ export function toNewsWrite(value: NewsFields, statusCode: NewsStatusCode): News
 }
 
 export interface PreviewSources {
-  author: AdminMemberListItem | undefined;
+  author: MemberOption | undefined;
   kindName: string;
   asset: string | null;
 }
@@ -63,7 +63,7 @@ export function toArticleContent(value: NewsFields, locale: Locale, sources: Pre
     asset: sources.asset,
     publishedAt: value.publishedAt || today(),
     newsKindName: sources.kindName,
-    authorName: author ? personName(author) : "",
+    authorName: author?.name ?? "",
     authorSlug: "",
     authorPhotoUrl: author?.photoUrl ?? null,
   };

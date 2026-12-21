@@ -12,7 +12,7 @@ import {
 } from "@app/dashboard/content/content.resolvers";
 import {
   adminEventsResolver,
-  adminMembersResolver,
+  memberOptionsResolver,
   adminResearchLinesResolver,
   authorCandidatesResolver,
   eventItemResolver,
@@ -90,7 +90,7 @@ function myPublications(list: string, kind: PublicationKindCode, title: string, 
 
 const PROJECT_RESOLVE = {
   item: projectItemResolver,
-  members: adminMembersResolver,
+  members: memberOptionsResolver,
   researchLines: adminResearchLinesResolver,
 };
 
@@ -114,7 +114,7 @@ export default [
         LIST.news,
         {
           loadComponent: () => import("./news/news.page"),
-          resolve: { item: newsItemResolver, authors: adminMembersResolver },
+          resolve: { item: newsItemResolver, authors: memberOptionsResolver },
         },
         "Noticias - Agregar noticia",
         { title: "Noticias - Editar noticia", data: { toolbarBadge: newsToolbarBadge } },

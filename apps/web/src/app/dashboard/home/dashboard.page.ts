@@ -5,7 +5,6 @@ import { IconComponent } from "@app/shared/components/icon/icon.component";
 import type { IconName } from "@app/shared/components/icon/icons";
 import { ApiClient } from "@app/shared/services/api-client";
 import { AuthzService } from "@app/shared/services/authz.service";
-import { SiteUrls } from "@app/shared/services/site-urls";
 import type { DashboardCount } from "@gmcan/contracts/admin";
 import type { Permission } from "@gmcan/contracts/admin";
 import { AdminDashboardApi } from "@gmcan/contracts/routes";
@@ -117,8 +116,6 @@ export default class DashboardPage {
   private readonly summary = toSignal(
     this.analytics() ? inject(ApiClient).call(AdminDashboardApi.endpoints.summary) : EMPTY,
   );
-
-  readonly manualUrl = inject(SiteUrls).page("grupo/get-manual");
 
   readonly members = computed(() =>
     chart(this.summary()?.membersByType ?? [], "Miembros", {

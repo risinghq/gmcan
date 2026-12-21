@@ -55,13 +55,15 @@ Each member has one role. Permissions are fixed per role in
 | `projects.read`, `projects.write`         |      yes      |    yes     |         |
 | `publications.read`, `publications.write` |      yes      |    yes     |         |
 | `members.read`, `members.write`           |      yes      |            |         |
-| `content.read`, `content.write`           |      yes      |            |         |
-| `refs.read`, `refs.write`                 |      yes      |            |         |
+| `content.read`, `refs.read`               |      yes      |    yes     |   yes   |
+| `content.write`, `refs.write`             |      yes      |            |         |
 | `analytics.read`                          |      yes      |            |         |
 | `account.self.read`, `account.self.write` |      yes      |    yes     |   yes   |
 
 `content` covers the group pages, research lines, methods, equipment, software
-and file uploads. `refs` covers the reference data under `/admin/ref`.
+and file uploads. `refs` covers the reference data under `/admin/ref` and the
+author search. Every role reads both, because the news, project and publication
+forms fill their choices from them.
 
 The login response and `GET /admin/account/me` list the member's permissions as
 `capabilities`. The dashboard menu shows entries according to that list

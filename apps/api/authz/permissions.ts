@@ -32,10 +32,11 @@ const permissionsByRole: Record<Role, ReadonlySet<Permission>> = {
     "publications.read",
     "publications.write",
     "content.read",
+    "refs.read",
     "account.self.read",
     "account.self.write",
   ]),
-  visitor: new Set<Permission>(["account.self.read", "account.self.write"]),
+  visitor: new Set<Permission>(["content.read", "refs.read", "account.self.read", "account.self.write"]),
 };
 
 export function permissionsForRole(role: Role): ReadonlySet<Permission> {

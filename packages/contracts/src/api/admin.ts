@@ -222,7 +222,7 @@ export const AdminMembersApi = resource("/admin/members", {
   searchAuthors: {
     method: "GET",
     path: "/authors/search",
-    permission: "members.read",
+    permission: "refs.read",
     query: AuthorSearchQuerySchema,
     response: z.array(AuthorCandidateSchema),
   },

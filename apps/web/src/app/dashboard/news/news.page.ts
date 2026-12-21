@@ -6,11 +6,11 @@ import { openPreview } from "@app/dashboard/components/preview/preview-frame.com
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
+import type { MemberOption } from "@app/dashboard/forms/named-option";
 import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { personName } from "@app/shared/utils/person-name";
-import type { AdminMemberListItem, AdminNews } from "@gmcan/contracts/admin";
+import type { AdminNews } from "@gmcan/contracts/admin";
 import { LOCALES, type Locale } from "@gmcan/contracts/locale";
 import type { NewsStatusCode } from "@gmcan/contracts/public";
 import { AdminNewsApi } from "@gmcan/contracts/routes";
@@ -34,7 +34,7 @@ const NEWS_LIST = LIST.news;
 export default class NewsPage implements HasUnsavedChanges {
   protected readonly list = NEWS_LIST;
   readonly item = input<AdminNews | null>(null);
-  readonly authors = input.required<AdminMemberListItem[]>();
+  readonly authors = input.required<MemberOption[]>();
 
   private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
@@ -43,7 +43,6 @@ export default class NewsPage implements HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly name = personName;
   readonly kinds = computed(() => this.lookup.newsKinds());
   readonly edit = draft(() => newsFields(this.item()));
   readonly form = form(this.edit.value, newsRules);
