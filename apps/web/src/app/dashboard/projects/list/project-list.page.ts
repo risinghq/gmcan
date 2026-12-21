@@ -21,6 +21,10 @@ import { projectTabs } from "../project-tabs";
 
 const EMPTY_LABELS: Record<ProjectStatus, string> = { active: "en ejecución", finished: "concluidos" };
 
+function latestEndFirst(a: AdminProjectListItem, b: AdminProjectListItem): number {
+  return (b.endDate ?? "").localeCompare(a.endDate ?? "");
+}
+
 @Component({
   selector: "app-project-list",
   templateUrl: "./project-list.page.html",
@@ -50,22 +54,32 @@ export default class ProjectListPage {
   protected readonly emptyLabel = computed(() => EMPTY_LABELS[this.current()]);
 
   protected readonly table = new ListTable<AdminProjectListItem>({
-    rows: () => this.projects()?.filter((project) => projectStatusOf(project.statusCode) === this.current()),
+    rows: () => {
+      const rows = this.projects()?.filter((project) => projectStatusOf(project.statusCode) === this.current());
+      return this.current() === "finished" ? rows?.toSorted(latestEndFirst) : rows;
+    },
     page: urlPage(),
     search: (row) => [
       row.title,
-      dateLabel(row.startDate, "MMMM y", "es"),
+      this.monthYear(row.startDate),
+      this.monthYear(row.endDate),
       row.code,
+      this.lineName(row.researchLineId),
       ...row.members.map((member) => member.name),
     ],
     sort: {
       titulo: (row) => row.title,
       primerAutor: (row) => row.members[0]?.name ?? "",
       fechaInicio: (row) => row.startDate,
+      fechaFin: (row) => row.endDate,
       codigo: (row) => row.code,
     },
   });
   protected readonly monthYear = (value: string | null) => dateLabel(value, "MMMM y", "es");
+
+  private lineName(id: number | null): string | undefined {
+    return this.lookup.researchLines().find((line) => line.id === id)?.name;
+  }
 
   protected addProject(): void {
     this.router.navigateByUrl(newItem(LIST.projects));

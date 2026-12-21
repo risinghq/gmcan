@@ -174,27 +174,7 @@ export async function listAdminPublications(
     ),
   ]);
 
-  const firstAuthorRowsByPublication = new Map<
-    number,
-    {
-      externalName: string | null;
-      memberId: number | null;
-      firstName: string | null;
-      lastName: string | null;
-      maternalName: string | null;
-      photoAssetId: number | null;
-    }
-  >();
-  for (const row of authorRows) {
-    if (firstAuthorRowsByPublication.has(row.publicationId)) continue;
-    firstAuthorRowsByPublication.set(row.publicationId, row);
-  }
-  const firstAuthorByPublication = new Map(
-    [...firstAuthorRowsByPublication].map(([publicationId, row]) => {
-      const name = row.memberId ? memberFullName(row) : (row.externalName ?? "");
-      return [publicationId, { name, photoUrl: assetUrl(row.photoAssetId) }];
-    }),
-  );
+  const authorsByPublication = Map.groupBy(authorRows, (row) => row.publicationId);
 
   return publications.map((publication) => {
     const subtype = subtypes.get(publication.id);
@@ -203,7 +183,8 @@ export async function listAdminPublications(
     const journalName = subtype.kindCode === "journal_article" ? subtype.journalArticle.journalName : "";
     const universityName = subtype.kindCode === "thesis" ? subtype.thesis.universityName : "";
     const thesisKindName = subtype.kindCode === "thesis" ? subtype.thesis.thesisKindName : "";
-    const firstAuthor = firstAuthorByPublication.get(publication.id);
+    const authors = authorsByPublication.get(publication.id) ?? [];
+    const authorNames = authors.map((row) => (row.memberId ? memberFullName(row) : (row.externalName ?? "")));
 
     return {
       id: publication.id,
@@ -216,8 +197,9 @@ export async function listAdminPublications(
       thesisKindName,
       doi: publication.doi,
       publishedAt: publication.publishedAt,
-      firstAuthorName: firstAuthor?.name ?? "",
-      firstAuthorPhotoUrl: firstAuthor?.photoUrl ?? null,
+      firstAuthorName: authorNames[0] ?? "",
+      firstAuthorPhotoUrl: assetUrl(authors[0]?.photoAssetId ?? null),
+      authorNames,
     };
   });
 }

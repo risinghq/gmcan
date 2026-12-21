@@ -12,33 +12,7 @@ import { PROJECT_STATUSES, projectStatus } from "./status";
   selector: "app-projects-page",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageHeaderComponent, ProjectEntryComponent, SearchFieldComponent, TabLinksComponent],
-  template: `
-    <app-page-header i18n-heading heading="Proyectos" [lead]="projects().lead" />
-    <app-tab-links i18n-label label="Estado del proyecto" [tabs]="tabs()" />
-    <app-search-field
-      i18n-label
-      label="Buscar por título, línea o integrante"
-      i18n-placeholder
-      placeholder="Ej.: grafeno, Rojas"
-      [q]="query()"
-      (search)="navigate($event)"
-    />
-    @if (shown().length) {
-      <ul>
-        @for (project of shown(); track project.id) {
-          <li><app-project-entry [project]="project" /></li>
-        }
-      </ul>
-    } @else if (query()) {
-      <p class="empty" aria-live="polite" i18n>Ningún proyecto de esta lista coincide con la búsqueda.</p>
-    } @else {
-      @if (current() === "active") {
-        <p class="empty" i18n>No hay proyectos en ejecución.</p>
-      } @else {
-        <p class="empty" i18n>Aún no hay proyectos concluidos.</p>
-      }
-    }
-  `,
+  templateUrl: "./projects.page.html",
   styles: `
     :host {
       display: block;

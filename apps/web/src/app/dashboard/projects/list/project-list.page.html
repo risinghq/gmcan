@@ -1,6 +1,9 @@
 <div class="list-page">
   <app-tab-links label="Proyectos" [tabs]="tabs()" />
-  <app-list-toolbar label="Buscar proyecto por título, fecha, código" (search)="table.filter($event)">
+  <app-list-toolbar
+    label="Buscar proyecto por título, responsable, línea, fecha o código"
+    (search)="table.filter($event)"
+  >
     <button type="button" class="button" (click)="addProject()">Agregar proyecto</button>
   </app-list-toolbar>
   @let listing = table.listing(); @if (!table.notFound()) {
@@ -11,6 +14,9 @@
           <th appSortHeader="titulo" [table]="table">Título</th>
           <th appSortHeader="primerAutor" [table]="table">Responsable(s)</th>
           <th appSortHeader="fechaInicio" [table]="table">Fecha de inicio</th>
+          @if (current() === "finished") {
+          <th appSortHeader="fechaFin" [table]="table">Fecha de fin</th>
+          }
           <th appSortHeader="codigo" [table]="table">Código</th>
         </tr>
       </thead>
@@ -26,6 +32,9 @@
             }
           </td>
           <td>{{ monthYear(row.startDate) }}</td>
+          @if (current() === "finished") {
+          <td>{{ monthYear(row.endDate) }}</td>
+          }
           <td>{{ row.code }}</td>
         </tr>
         }

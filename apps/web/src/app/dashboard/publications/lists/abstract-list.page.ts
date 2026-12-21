@@ -39,7 +39,7 @@ export default class AbstractListPage {
       inject(ApiClient).call(AdminPublicationsApi.endpoints.list, { query: { kindCode: "conference_paper" } }),
     ),
     page: urlPage(),
-    search: (row) => [row.title, row.firstAuthorName, dateLabel(row.publishedAt, "MMMM y", "es"), row.eventName],
+    search: (row) => [row.title, ...row.authorNames, dateLabel(row.publishedAt, "MMMM y", "es"), row.eventName],
     sort: {
       titulo: (row) => row.title,
       primerAutor: (row) => row.firstAuthorName,

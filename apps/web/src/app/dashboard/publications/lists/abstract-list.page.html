@@ -1,9 +1,6 @@
 <div class="list-page">
   <app-tab-links label="Resúmenes" [tabs]="tabs" />
-  <app-list-toolbar
-    label="Buscar resumen por título, fecha de publicación o evento"
-    (search)="abstracts.filter($event)"
-  >
+  <app-list-toolbar label="Buscar resumen por título, autor, fecha o evento" (search)="abstracts.filter($event)">
     <button type="button" class="button" (click)="addResumen()">Agregar resumen</button>
   </app-list-toolbar>
   @let listing = abstracts.listing(); @if (!abstracts.notFound()) {

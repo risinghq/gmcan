@@ -126,6 +126,7 @@ export const AdminPublicationListItemSchema = z.object({
   doi: z.string().nullable(),
   firstAuthorName: z.string(),
   firstAuthorPhotoUrl: z.string().nullable(),
+  authorNames: z.array(z.string()),
 });
 
 export const AdminPublicationListQuerySchema = z.object({
