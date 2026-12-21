@@ -19,9 +19,8 @@
         <dt i18n>Programas</dt>
         <dd>
           @for (program of entry.software; track program.id) {
-            <a routerLink="/about/facilities" [fragment]="'program-' + program.id">{{ program.name }}</a>{{
-              $last ? "" : ","
-            }}
+            <a routerLink="/about/facilities" [fragment]="'program-' + program.id">{{ program.name }}</a
+            >{{ $last ? "" : "," }}
           }
         </dd>
       }

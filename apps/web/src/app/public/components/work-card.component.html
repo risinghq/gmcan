@@ -1,8 +1,6 @@
 @let work = card();
 @let link = work.link;
-<p class="meta">
-  <strong>{{ work.kind }}</strong> · <span>{{ work.date }}</span>
-</p>
+<p class="meta"><strong>{{ work.kind }}</strong> · <span>{{ work.date }}</span></p>
 <h3>
   @if (link.kind === "route") {
     <a class="stretched-link" [routerLink]="link.path">{{ work.title }}</a>

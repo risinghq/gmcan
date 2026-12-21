@@ -11,9 +11,7 @@ import { AvatarComponent } from "@app/shared/components/avatar.component";
   imports: [AvatarComponent],
   template: `
     <app-avatar [src]="src()" [name]="name()" />
-    <span
-      ><ng-content>{{ name() }}</ng-content></span
-    >
+    <span><ng-content>{{ name() }}</ng-content></span>
   `,
   styles: `
     :host {
