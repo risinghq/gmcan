@@ -1,4 +1,4 @@
-import { fold } from "@app/public/fold";
+import { fold } from "@gmcan/contracts/text";
 
 export interface TextPart {
   text: string;

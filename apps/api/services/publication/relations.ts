@@ -103,6 +103,42 @@ export async function subtypeByPublicationIds(publicationIds: number[]) {
   return subtypes;
 }
 
+/** The journal, event with its place, or university that each publication appeared in. */
+export async function venuesByPublicationIds(
+  publicationIds: number[],
+  locale: Locale,
+): Promise<Map<number, (string | null)[]>> {
+  const rows = await queryInChunks(publicationIds, (chunk) =>
+    db
+      .selectFrom("publication")
+      .leftJoin("journal_article", "journal_article.publicationId", "publication.id")
+      .leftJoin("journal", "journal.id", "journal_article.journalId")
+      .leftJoin("conference_paper", "conference_paper.publicationId", "publication.id")
+      .leftJoin("event_translation", (join) =>
+        join
+          .onRef("event_translation.eventId", "=", "conference_paper.eventId")
+          .on("event_translation.locale", "=", locale),
+      )
+      .leftJoin("thesis", "thesis.publicationId", "publication.id")
+      .leftJoin("university_translation", (join) =>
+        join
+          .onRef("university_translation.universityId", "=", "thesis.universityId")
+          .on("university_translation.locale", "=", locale),
+      )
+      .select([
+        "publication.id as id",
+        "journal.name as journal",
+        "event_translation.name as event",
+        "event_translation.city as city",
+        "event_translation.country as country",
+        "university_translation.name as university",
+      ])
+      .where("publication.id", "in", chunk)
+      .execute(),
+  );
+  return new Map(rows.map((row) => [row.id, [row.journal, row.event, row.city, row.country, row.university]]));
+}
+
 export async function adminSubtypeByPublicationIds(
   publicationIds: number[],
   locale: Locale = DEFAULT_LOCALE,

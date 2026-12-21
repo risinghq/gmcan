@@ -230,6 +230,21 @@ describe("global search", () => {
     ]);
     expect(GlobalSearchResultsSchema.parse((await getJson("/api/search?q=Torres")).body).members).toHaveLength(1);
   });
+
+  test("finds finished projects by member and publications by author, without accents", async () => {
+    await insertArticle();
+    const ended = await insertProject("SEARCH-ENDED", "2099-06-01");
+    await db
+      .insertInto("project_member")
+      .values({ projectId: ended, memberId, createdAt: "2026-01-01", updatedAt: "2026-01-01" })
+      .execute();
+
+    const { body } = await getJson(`/api/search?q=${encodeURIComponent("tórres ana")}`);
+    const results = GlobalSearchResultsSchema.parse(body);
+    expect(results.projects.map((project) => project.id)).toEqual([ended]);
+    expect(results.publications).toHaveLength(1);
+    expect(results.members).toHaveLength(1);
+  });
 });
 
 describe("public members", () => {

@@ -74,7 +74,7 @@ export class SearchHits {
         title: project.title,
         link: "/projects",
         external: false,
-        queryParams: project.endDate ? { status: "finished" } : undefined,
+        queryParams: { status: project.endDate ? "finished" : null, q: project.code },
         sub: joined(" · ", project.researchLine, team),
       };
     });

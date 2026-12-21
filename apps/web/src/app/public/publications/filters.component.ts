@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { IconComponent } from "@app/shared/components/icon/icon.component";
+import { SearchFieldComponent } from "@app/public/components/search-field.component";
 
 import { OLDER } from "./query";
 
@@ -12,7 +12,7 @@ export interface LineOption {
 @Component({
   selector: "app-publication-filters",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, RouterLink],
+  imports: [RouterLink, SearchFieldComponent],
   templateUrl: "./filters.component.html",
   styleUrl: "./filters.component.scss",
 })

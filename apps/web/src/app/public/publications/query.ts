@@ -1,6 +1,6 @@
-import { fold } from "@app/public/fold";
 import { type Paged, pageNumber, paginate } from "@app/shared/utils/paginate";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
+import { matchesQuery } from "@gmcan/contracts/text";
 
 export const PUBLICATION_KINDS = [
   "journal_article",
@@ -33,6 +33,8 @@ interface Filterable {
   kindCode: PublicationKindCode;
   researchLineIds: number[];
   authors?: readonly { name: string }[];
+  venue?: string | null;
+  place?: string | null;
 }
 
 export interface PublicationsView<T> extends Paged<T> {
@@ -66,10 +68,8 @@ function matchesYear(pub: Filterable, year: string | null, years: string[]): boo
   return yearOf(pub) === year;
 }
 
-function matchesText(pub: Filterable, needle: string): boolean {
-  if (!needle) return true;
-  const haystack = [pub.title, ...(pub.authors ?? []).map((author) => author.name)].join(" ");
-  return fold(haystack).includes(needle);
+function matchesText(pub: Filterable, q: string): boolean {
+  return matchesQuery(q, [pub.title, pub.venue, pub.place, ...(pub.authors ?? []).map((author) => author.name)]);
 }
 
 export function selectPublications<T extends Filterable>(
@@ -82,10 +82,9 @@ export function selectPublications<T extends Filterable>(
 
   const ofKind = publications.filter((pub) => pub.kindCode === query.type);
   const years = recentYears(ofKind);
-  const needle = fold(query.q);
   const matches = ofKind.filter(
     (pub) =>
-      matchesText(pub, needle) &&
+      matchesText(pub, query.q) &&
       (query.line === null || pub.researchLineIds.includes(query.line)) &&
       matchesYear(pub, query.year, years),
   );

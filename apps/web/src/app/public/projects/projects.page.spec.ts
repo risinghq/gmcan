@@ -100,6 +100,24 @@ describe("ProjectsPage", () => {
     expect(texts("app-project-entry .meta")).toEqual(["B3 · enero 2018 – mayo 2020"]);
   });
 
+  it("filters both tabs by title, line or team and keeps the search across tabs", async () => {
+    await harness.navigateByUrl("/projects");
+    const field = page().querySelector<HTMLInputElement>("app-search-field input")!;
+
+    field.value = "PROYECTO 3 chachí";
+    field.dispatchEvent(new Event("input"));
+    await harness.fixture.whenStable();
+
+    expect(texts("app-tab-links a")).toEqual(["En ejecución (0)", "Concluidos (1)"]);
+    expect(page().querySelector(".empty")).not.toBeNull();
+
+    page().querySelectorAll<HTMLElement>("app-tab-links a")[1]!.click();
+    await harness.fixture.whenStable();
+
+    expect(texts("app-project-entry h2")).toEqual(["Proyecto 3"]);
+    expect(page().querySelector<HTMLInputElement>("app-search-field input")!.value).toBe("PROYECTO 3 chachí");
+  });
+
   it("says so when a tab has no projects", async () => {
     data = { ...data, projects: { ...data.projects, finished: [] } };
     await harness.navigateByUrl("/projects?status=finished");

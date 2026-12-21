@@ -176,7 +176,7 @@ describe("SearchPage", () => {
     expect(link("Propiedades del GRAFENO bicapa").getAttribute("href")).toBe(
       "/publications?type=journal_article&q=Propiedades%20del%20GRAFENO%20bicapa",
     );
-    expect(link("Nanoestructuras de grafeno").getAttribute("href")).toBe("/projects");
+    expect(link("Nanoestructuras de grafeno").getAttribute("href")).toBe("/projects?q=B20130811");
     expect(link("Rosa Grafeno").getAttribute("href")).toBe("/members/rosa-grafeno");
     expect(link("Cómo puede ayudar el grafeno").getAttribute("href")).toBe("/news/grafeno-coronavirus");
   });

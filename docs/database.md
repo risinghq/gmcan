@@ -112,4 +112,6 @@ translation, one row per locale. Triggers on `news_translation`, `news`,
 [`lib/fts.ts`](../apps/api/lib/fts.ts) turns user input into a word-prefix
 match. It quotes each word, so FTS5 operators in the input are plain text.
 Matching ignores diacritics. Global search over publications, members and
-projects uses `LIKE` instead; only news uses FTS5.
+projects loads the public list and matches it in TypeScript with `matchesQuery`,
+because `LIKE` treats "García" and "Garcia" as different words; only news uses
+FTS5.

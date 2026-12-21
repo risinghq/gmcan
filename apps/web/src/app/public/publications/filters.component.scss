@@ -20,23 +20,6 @@ label {
   color: var(--ink);
 }
 
-.box {
-  position: relative;
-  display: block;
-
-  app-icon {
-    position: absolute;
-    top: 50%;
-    left: 14px;
-    width: 18px;
-    height: 18px;
-    color: var(--text-3);
-    transform: translateY(-50%);
-    pointer-events: none;
-  }
-}
-
-input,
 select {
   width: 100%;
   min-height: 48px;
@@ -54,10 +37,6 @@ select {
     outline: 2px solid var(--green);
     outline-offset: 0;
   }
-}
-
-input {
-  padding-left: 42px;
 }
 
 .years {

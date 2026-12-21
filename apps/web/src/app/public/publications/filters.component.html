@@ -1,17 +1,12 @@
 <div class="fields">
-  <label>
-    <span i18n>Buscar por título o autor</span>
-    <span class="box">
-      <app-icon name="search" />
-      <input
-        type="search"
-        [value]="q()"
-        i18n-placeholder
-        placeholder="Ej.: nanoaleaciones, Cuba Supanta"
-        (input)="search.emit($any($event.target).value)"
-      />
-    </span>
-  </label>
+  <app-search-field
+    i18n-label
+    label="Buscar por título, autor o lugar de publicación"
+    i18n-placeholder
+    placeholder="Ej.: nanoaleaciones, Cuba Supanta"
+    [q]="q()"
+    (search)="search.emit($event)"
+  />
   <label>
     <span i18n>Línea</span>
     <select (change)="line.emit($any($event.target).value)">
