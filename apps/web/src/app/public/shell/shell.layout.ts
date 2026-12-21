@@ -48,8 +48,10 @@ export default class PublicShellLayout {
   }
 
   openMenu(): void {
-    const config = drawerConfig(this.injector, "right", "min(360px, 88vw)", $localize`Menú`);
-    const ref = this.dialog.open(MobileMenuComponent, config);
+    const ref = this.dialog.open(
+      MobileMenuComponent,
+      drawerConfig(this.injector, "right", "min(360px, 88vw)", $localize`Menú`),
+    );
     this.menuOpen.set(true);
     ref.closed.subscribe(() => this.menuOpen.set(false));
   }
