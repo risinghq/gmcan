@@ -69,6 +69,7 @@ const RESULTS: GlobalSearchResults = {
       roleCode: "researcher",
       memberTypeCode: "researcher",
       prefixCode: null,
+      former: false,
     },
   ],
   news: [

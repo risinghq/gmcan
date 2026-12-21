@@ -7,7 +7,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { groupMembers } from "./data";
 import MembersPage from "./members.page";
 
-function member(id: number, firstName: string, memberTypeCode: PublicMember["memberTypeCode"]): PublicMember {
+function member(
+  id: number,
+  firstName: string,
+  memberTypeCode: PublicMember["memberTypeCode"],
+  former = false,
+): PublicMember {
   return {
     id,
     slug: firstName.toLowerCase(),
@@ -19,6 +24,7 @@ function member(id: number, firstName: string, memberTypeCode: PublicMember["mem
     roleCode: "researcher",
     memberTypeCode,
     prefixCode: null,
+    former,
   };
 }
 
@@ -64,6 +70,15 @@ describe("MembersPage", () => {
       ["/#researcher", "Investigadores 2"],
       ["/#collaborator", "Colaboradores 1"],
     ]);
+  });
+
+  it("lists former members apart, last, and leaves them out of the lead", () => {
+    const page = render([...MEMBERS, member(4, "Eva", "researcher", true)]);
+    const last = [...page.querySelectorAll("app-member-group")].at(-1)!;
+
+    expect(last.querySelector("h2")?.id).toBe("former");
+    expect([...last.querySelectorAll(".name")].map((name) => name.textContent)).toEqual(["Eva Quispe"]);
+    expect(page.querySelector("app-page-header p")?.textContent).toMatch(/^3 /);
   });
 
   it("counts every member in the lead", () => {

@@ -8,11 +8,11 @@ import { listProjectsLocalized } from "../project/queries.js";
 import { listPublications } from "../publication/queries.js";
 import { memberFullName } from "./name.js";
 import { withMemberPhoto } from "./photo.js";
-import { memberPublishability, publicLocalizedMemberSelectQuery } from "./read-model.js";
+import { memberPublishability, publicLocalizedMemberSelectQuery, publicMember } from "./read-model.js";
 
 export async function listMembersLocalized(locale: Locale) {
   const rows = await publicLocalizedMemberSelectQuery(locale).execute();
-  return rows.map((row) => withMemberPhoto(row));
+  return rows.map((row) => publicMember(row));
 }
 
 export async function listAdminMembers(
@@ -128,7 +128,7 @@ export async function getPasswordHash(id: number) {
 export async function getMemberProfileLocalized(slug: string, locale: Locale) {
   const row = await publicLocalizedMemberSelectQuery(locale).where("member.slug", "=", slug).executeTakeFirst();
   if (!row) return null;
-  const member = withMemberPhoto(row);
+  const member = publicMember(row);
 
   const [projects, publications] = await Promise.all([
     listProjectsLocalized(locale, undefined, member.id),

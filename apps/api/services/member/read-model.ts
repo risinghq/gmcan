@@ -3,26 +3,29 @@ import type { Locale } from "@gmcan/contracts/locale";
 
 import { db } from "../../db/client.js";
 import type { RoleCode } from "../../db/schema.js";
+import { withMemberPhoto } from "./photo.js";
 
 interface PublishFields {
   dni: string;
   email: string;
   firstName: string;
   lastName: string;
-  isActive: number;
   roleCode: RoleCode;
 }
 
-/** The public site lists active members with a name; the administrator account is never one of them. */
+/** The public site lists current and former members; the administrator account is never one of them. */
 export function memberPublishability(member: PublishFields): MemberPublishability {
   const missing: string[] = [];
   if (!member.dni) missing.push("dni");
   if (!member.email) missing.push("email");
   if (!member.firstName) missing.push("firstName");
   if (!member.lastName) missing.push("lastName");
-  if (member.isActive !== 1) missing.push("isActive");
   if (member.roleCode === "administrator") missing.push("roleCode");
   return { publishable: missing.length === 0, missing };
+}
+
+export function publicMember<Row extends { isActive: number; photoAssetId: number | null }>({ isActive, ...row }: Row) {
+  return { ...withMemberPhoto(row), former: isActive !== 1 };
 }
 
 export function publicLocalizedMemberSelectQuery(locale: Locale) {
@@ -42,7 +45,7 @@ export function publicLocalizedMemberSelectQuery(locale: Locale) {
       "member.memberTypeCode as memberTypeCode",
       "member.prefixCode as prefixCode",
       "member.photoAssetId as photoAssetId",
+      "member.isActive as isActive",
     ])
-    .where("member.isActive", "=", 1)
     .where("member.roleCode", "!=", "administrator");
 }

@@ -3,8 +3,7 @@ import { matchesQuery } from "@gmcan/contracts/text";
 
 import { db } from "../db/client.js";
 import { assetUrl } from "./assets/urls.js";
-import { withMemberPhoto } from "./member/photo.js";
-import { publicLocalizedMemberSelectQuery } from "./member/read-model.js";
+import { publicLocalizedMemberSelectQuery, publicMember } from "./member/read-model.js";
 import { newsSearchFilter } from "./news/queries.js";
 import { listProjectsLocalized } from "./project/queries.js";
 import { listPublications } from "./publication/queries.js";
@@ -85,7 +84,7 @@ export async function globalSearch(q: string, types: Set<string>, locale: Locale
 
   return {
     publications,
-    members: members.map((row) => withMemberPhoto(row)),
+    members: members.map((row) => publicMember(row)),
     news: newsRows.map((row) =>
       Object.assign(row, {
         asset: assetUrl(row.photoAssetId),

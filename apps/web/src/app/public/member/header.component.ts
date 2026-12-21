@@ -14,6 +14,9 @@ import type { MemberProfile } from "./data";
     <div>
       <h1>{{ shown.name }}</h1>
       <p>
+        @if (shown.member.former) {
+          <span i18n>Miembro antiguo</span>
+        }
         @if (shown.typeName) {
           <span>{{ shown.typeName }}</span>
         }

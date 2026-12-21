@@ -21,6 +21,7 @@ function member(prefixCode: PublicMember["prefixCode"]): PublicMember {
     roleCode: "researcher",
     memberTypeCode: "researcher",
     prefixCode,
+    former: false,
   };
 }
 

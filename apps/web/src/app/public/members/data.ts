@@ -7,14 +7,22 @@ import { firstValueFrom } from "rxjs";
 
 export type MemberGroup = { code: string; name: string; members: PublicMember[] };
 
+export const FORMER_GROUP = "former";
+
+/** One group per category of current members, then the former members of every category by surname. */
 export function groupMembers(members: readonly PublicMember[], types: LookupData["memberTypes"]): MemberGroup[] {
-  return types
-    .map((type) => ({
+  const current = members.filter((member) => !member.former);
+  const former = members
+    .filter((member) => member.former)
+    .toSorted((a, b) => a.lastName.localeCompare(b.lastName, "es"));
+  return [
+    ...types.map((type) => ({
       code: type.code,
       name: type.name,
-      members: members.filter((member) => member.memberTypeCode === type.code),
-    }))
-    .filter((group) => group.members.length > 0);
+      members: current.filter((member) => member.memberTypeCode === type.code),
+    })),
+    { code: FORMER_GROUP, name: $localize`Miembros antiguos`, members: former },
+  ].filter((group) => group.members.length > 0);
 }
 
 @Injectable({ providedIn: "root" })

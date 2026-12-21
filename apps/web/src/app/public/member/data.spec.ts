@@ -43,6 +43,7 @@ const PROFILE = {
     roleCode: "researcher",
     memberTypeCode: "collaborator",
     prefixCode: "dr",
+    former: false,
   },
   projects: [{ researchLineId: 2 }],
   publications: [publication(1, "2019-01-01", [2]), publication(2, "2023-06-01", [1, 2])],

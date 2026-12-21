@@ -133,7 +133,7 @@ describe("public news", () => {
 });
 
 describe("sitemap", () => {
-  test("lists published news and public members only", async () => {
+  test("lists published news, and current and former members", async () => {
     await insertMember({ dni: "20000002", email: "rosa@example.test", isActive: 1 });
     await insertMember({ dni: "20000003", email: "luis@example.test", isActive: 0 });
 
@@ -145,6 +145,7 @@ describe("sitemap", () => {
       members: [
         { slug: "ana-torres-1", updatedAt: "2026-01-01" },
         { slug: "ana-torres-2", updatedAt: "2026-01-01" },
+        { slug: "ana-torres-3", updatedAt: "2026-01-01" },
       ],
     });
   });

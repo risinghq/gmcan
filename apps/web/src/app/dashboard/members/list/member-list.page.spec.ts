@@ -25,7 +25,7 @@ function member(id: number, firstName: string, isActive: number): AdminMemberLis
     prefixCode: "dr",
     prefixName: "Dr.",
     photoUrl: null,
-    publishability: { publishable: isActive === 1, missing: isActive ? [] : ["isActive"] },
+    publishability: { publishable: true, missing: [] },
   };
 }
 

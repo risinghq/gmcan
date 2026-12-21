@@ -36,7 +36,7 @@ export async function getHome(locale: Locale): Promise<PublicHome> {
   ]);
 
   return {
-    memberCount: members.length,
+    memberCount: members.filter((member) => !member.former).length,
     publicationCounts,
     publications,
     ongoingProjects: projects,

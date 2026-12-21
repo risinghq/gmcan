@@ -8,13 +8,12 @@ section lists every state and who may move which transition.
 `member.isActive` is `1` or `0`. The database refuses any other value
 (`member_is_active_check`), and the admin member routes answer 400 to one.
 
-| Value | State    | Meaning                                                                                     |
-| ----- | -------- | ------------------------------------------------------------------------------------------- |
-| `1`   | active   | The member can sign in and appears on public pages.                                         |
-| `0`   | inactive | The member cannot sign in and any session ends on its next request. Public pages hide them. |
+| Value | State    | Meaning                                                                                                             |
+| ----- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| `1`   | active   | The member can sign in and appears in their category on the members page.                                           |
+| `0`   | inactive | The member cannot sign in and any session ends on its next request. The members page lists them as a former member. |
 
-Public pages also hide a member whose biography is empty in any one supported
-locale, or whose dni, email, first name or last name is empty
+Public pages hide the administrator accounts
 ([`member/read-model.ts`](../apps/api/services/member/read-model.ts)).
 
 | Transition      | Who                        | Code                                                                                           |

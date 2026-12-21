@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from "@angular/co
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
 import { PageHeaderComponent } from "@app/public/components/page-header.component";
 
-import type { MemberGroup } from "./data";
+import { FORMER_GROUP, type MemberGroup } from "./data";
 import { GroupNavComponent } from "./group-nav.component";
 import { MemberGroupComponent } from "./member-group.component";
 
@@ -51,7 +51,8 @@ export default class MembersPage {
   readonly groups = input.required<MemberGroup[]>();
 
   protected readonly lead = computed(() => {
-    const total = this.groups().reduce((sum, group) => sum + group.members.length, 0);
+    const current = this.groups().filter((group) => group.code !== FORMER_GROUP);
+    const total = current.reduce((sum, group) => sum + group.members.length, 0);
     const count =
       total === 1
         ? $localize`${total}:count: integrante`

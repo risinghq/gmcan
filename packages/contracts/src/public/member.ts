@@ -15,6 +15,7 @@ export const PublicMemberSchema = z.object({
   roleCode: RoleCodeSchema,
   memberTypeCode: MemberTypeCodeSchema,
   prefixCode: PrefixCodeSchema.nullable(),
+  former: z.boolean(),
 });
 
 export const PublicMemberProfileSchema = z.object({

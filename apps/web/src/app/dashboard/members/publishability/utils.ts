@@ -18,7 +18,6 @@ const MISSING_DATA: Record<string, string> = {
 
 const HIDDEN_BY: Record<string, string> = {
   member: "El miembro no existe",
-  isActive: "Es un miembro antiguo",
   roleCode: "Es una cuenta de administrador",
 };
 
