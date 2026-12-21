@@ -2,9 +2,13 @@ import { z } from "zod";
 
 import { NewsKindCodeSchema, NewsStatusCodeSchema } from "./common.js";
 
+/** The year a news item was published, as four digits. */
+export const NewsYearSchema = z.string().regex(/^\d{4}$/);
+
 export const PublicNewsListQuerySchema = z.object({
   q: z.string().trim().optional(),
   newsKindCode: NewsKindCodeSchema.optional(),
+  year: NewsYearSchema.optional(),
   sortBy: z.enum(["publishedAt", "title"]).default("publishedAt"),
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
   page: z.coerce.number().int().positive().default(1),
@@ -30,6 +34,8 @@ export const PublicNewsListResponseSchema = z.object({
   items: z.array(PublicNewsListItemSchema),
   total: z.number(),
   counts: z.record(NewsKindCodeSchema, z.number()),
+  /** Every year with news that match `q`, newest first. */
+  years: z.array(NewsYearSchema),
   page: z.number(),
   pageSize: z.number(),
 });

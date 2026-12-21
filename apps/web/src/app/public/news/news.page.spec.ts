@@ -38,13 +38,18 @@ function listNews(query: PublicNewsListQueryInput = {}) {
   requests.push(query);
   const page = Number(query.page ?? 1);
   const size = Number(query.pageSize ?? 10);
-  const kept = news.filter((entry) => !query.newsKindCode || entry.newsKindCode === query.newsKindCode);
+  const kept = news.filter(
+    (entry) =>
+      (!query.newsKindCode || entry.newsKindCode === query.newsKindCode) &&
+      (!query.year || entry.publishedAt.startsWith(query.year)),
+  );
   const counts = { general: 0, research: 0, event: 0 };
   for (const entry of news) counts[entry.newsKindCode] += 1;
   const response: PublicNewsListResponse = {
     items: kept.slice((page - 1) * size, page * size),
     total: kept.length,
     counts,
+    years: [...new Set(news.map((entry) => entry.publishedAt.slice(0, 4)))].toSorted().toReversed(),
     page,
     pageSize: size,
   };
@@ -111,6 +116,20 @@ describe("NewsPage", () => {
     expect(requests.at(-1)).toMatchObject({ newsKindCode: "event", page: 1 });
     expect(texts("app-news-kind-chips a[aria-current]")).toEqual(["Eventos 1"]);
     expect(texts("app-news-entry h2")).toEqual(["Noticia 3"]);
+  });
+
+  it("filters by the year chosen, from the first page, and keeps the kind", async () => {
+    news = [item(3, "event"), { ...item(2, "event"), publishedAt: "2022-01-05" }];
+    await harness.navigateByUrl("/news?kind=event&page=2");
+
+    const year = page().querySelector<HTMLSelectElement>("app-news-filters select")!;
+    expect(texts("app-news-filters option")).toEqual(["Todos", "2024", "2022"]);
+    year.value = "2022";
+    year.dispatchEvent(new Event("change"));
+    await harness.fixture.whenStable();
+
+    expect(url()).toBe("/news?kind=event&year=2022");
+    expect(texts("app-news-entry h2")).toEqual(["Noticia 2"]);
   });
 
   it("pages through the list ten at a time", async () => {

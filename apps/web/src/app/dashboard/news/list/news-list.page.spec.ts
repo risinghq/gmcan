@@ -51,7 +51,7 @@ describe("NewsListPage", () => {
             queries.push(query);
             const first = (query.page - 1) * query.pageSize + 1;
             const ids = Array.from({ length: Math.min(query.pageSize, TOTAL - first + 1) }, (_, i) => first + i);
-            return { items: ids.map(news), total: TOTAL, page: query.page, pageSize: query.pageSize };
+            return { items: ids.map(news), total: TOTAL, years: ["2026"], page: query.page, pageSize: query.pageSize };
           }),
         ),
       ],

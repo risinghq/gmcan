@@ -4,16 +4,18 @@ import { PaginationComponent } from "@app/shared/components/pagination/paginatio
 
 import type { NewsListing } from "./data";
 import { NewsEntryComponent } from "./entry.component";
+import { NewsFiltersComponent } from "./filters.component";
 import { NewsKindChipsComponent } from "./kind-chips.component";
 
 @Component({
   selector: "app-news-page",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BreadcrumbComponent, NewsEntryComponent, NewsKindChipsComponent, PaginationComponent],
+  imports: [BreadcrumbComponent, NewsEntryComponent, NewsFiltersComponent, NewsKindChipsComponent, PaginationComponent],
   template: `
     @let listing = news();
     <app-breadcrumb [trail]="trail" />
     <h1 i18n>Noticias</h1>
+    <app-news-filters [q]="listing.q" [year]="listing.year" [years]="listing.years" />
     <app-news-kind-chips [active]="listing.kind" [counts]="listing.counts" />
     @if (listing.items.length) {
       <ol>
@@ -24,6 +26,8 @@ import { NewsKindChipsComponent } from "./kind-chips.component";
       @if (listing.pages > 1) {
         <app-pagination [page]="listing.page" [pages]="listing.pages" />
       }
+    } @else if (listing.q || listing.year) {
+      <p class="empty" aria-live="polite" i18n>Ninguna noticia coincide con la búsqueda.</p>
     } @else {
       <p class="empty" i18n>No hay noticias en esta categoría.</p>
     }
@@ -49,6 +53,10 @@ import { NewsKindChipsComponent } from "./kind-chips.component";
       font-weight: 600;
       line-height: 1.15;
       color: var(--ink);
+    }
+
+    app-news-filters {
+      margin-top: 24px;
     }
 
     app-news-kind-chips {

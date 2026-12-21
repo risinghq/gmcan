@@ -7,7 +7,10 @@ import { firstValueFrom } from "rxjs";
 import { NEWS_PAGE_SIZE, type NewsQuery } from "./query";
 
 export interface NewsListing {
+  q: string;
   kind: NewsKindCode | null;
+  year: string | null;
+  years: string[];
   items: PublicNewsListItem[];
   counts: Record<NewsKindCode, number>;
   page: number;
@@ -18,11 +21,13 @@ export interface NewsListing {
 export class NewsListingService {
   private readonly api = inject(ApiClient);
 
-  async load({ kind, page }: NewsQuery): Promise<NewsListing> {
+  async load({ q, kind, year, page }: NewsQuery): Promise<NewsListing> {
     const response = await firstValueFrom(
       this.api.call(PublicNewsApi.endpoints.list, {
         query: {
+          q: q || undefined,
           newsKindCode: kind ?? undefined,
+          year: year ?? undefined,
           sortBy: "publishedAt",
           sortOrder: "desc",
           page,
@@ -31,7 +36,10 @@ export class NewsListingService {
       }),
     );
     return {
+      q,
       kind,
+      year,
+      years: response.years,
       items: response.items,
       counts: response.counts,
       page,

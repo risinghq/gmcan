@@ -1,15 +1,21 @@
 import type { ParamMap } from "@angular/router";
-import { type NewsKindCode, NewsKindCodeSchema } from "@gmcan/contracts/public";
+import { pageNumber } from "@app/shared/utils/paginate";
+import { type NewsKindCode, NewsKindCodeSchema, NewsYearSchema } from "@gmcan/contracts/public";
 
 export const NEWS_PAGE_SIZE = 10;
 
 export interface NewsQuery {
+  q: string;
   kind: NewsKindCode | null;
+  year: string | null;
   page: number;
 }
 
 export function readNewsQuery(params: ParamMap): NewsQuery {
-  const kind = NewsKindCodeSchema.safeParse(params.get("kind"));
-  const page = Number(params.get("page"));
-  return { kind: kind.success ? kind.data : null, page: Number.isInteger(page) && page > 1 ? page : 1 };
+  return {
+    q: params.get("q") ?? "",
+    kind: NewsKindCodeSchema.safeParse(params.get("kind")).data ?? null,
+    year: NewsYearSchema.safeParse(params.get("year")).data ?? null,
+    page: pageNumber(params.get("page") ?? undefined),
+  };
 }

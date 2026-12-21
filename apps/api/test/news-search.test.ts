@@ -80,7 +80,7 @@ async function publicIds(q: string | undefined, locale: Locale = "es") {
   return res.items.map((item) => item.id);
 }
 
-function publicByKind(query: { q?: string; newsKindCode?: "research" }) {
+function publicByKind(query: { q?: string; newsKindCode?: "research"; year?: string }) {
   return listPublicNews("es", { sortBy: "publishedAt", sortOrder: "desc", page: 1, pageSize: 10, ...query });
 }
 
@@ -111,6 +111,27 @@ describe("news list search", () => {
     expect(await publicIds("gest tiem")).toEqual([ids.time]);
     expect(await publicIds("gest laboratorio")).toEqual([]);
     expect(await publicIds("ntesis")).toEqual([]);
+  });
+
+  test("the year narrows the list and its counts, and every year stays on offer", async () => {
+    await db.updateTable("news").set({ publishedAt: "2024-02-01" }).where("id", "=", ids.time).execute();
+
+    const old = await publicByKind({ year: "2024" });
+    expect(old.items.map((item) => item.id)).toEqual([ids.time]);
+    expect(old.counts).toEqual({ general: 1, research: 0, event: 0 });
+    expect(old.years).toEqual(["2026", "2024"]);
+
+    const admin = await listAdminNews("es", {
+      year: "2024",
+      sortBy: "publishedAt",
+      sortOrder: "desc",
+      page: 1,
+      pageSize: 10,
+    });
+    expect(admin.items.map((item) => item.id)).toEqual([ids.time]);
+    expect(admin.years).toEqual(["2026", "2024"]);
+
+    await db.updateTable("news").set({ publishedAt: "2026-02-01" }).where("id", "=", ids.time).execute();
   });
 
   test("ignores accents and case", async () => {

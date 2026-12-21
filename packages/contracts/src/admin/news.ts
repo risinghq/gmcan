@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { DEFAULT_LOCALE, LOCALES, translationsOf } from "../common/locale.js";
 import { DateSchema, NewsKindCodeSchema, NewsStatusCodeSchema } from "../public/common.js";
+import { NewsYearSchema } from "../public/news.js";
 
 const NewsTextSchema = z.string().trim();
 
@@ -55,6 +56,7 @@ export const AdminNewsListQuerySchema = z.object({
   statusCode: NewsStatusCodeSchema.optional(),
   newsKindCode: NewsKindCodeSchema.optional(),
   authorId: z.coerce.number().int().optional(),
+  year: NewsYearSchema.optional(),
   sortBy: AdminNewsSortBySchema.default("publishedAt"),
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
   page: z.coerce.number().int().positive().default(1),
@@ -77,6 +79,8 @@ export const AdminNewsListItemSchema = z.object({
 export const AdminNewsListResponseSchema = z.object({
   items: z.array(AdminNewsListItemSchema),
   total: z.number(),
+  /** Every year with news, whatever the filters, newest first. */
+  years: z.array(NewsYearSchema),
   page: z.number(),
   pageSize: z.number(),
 });

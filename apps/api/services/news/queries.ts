@@ -1,6 +1,6 @@
 import type { AdminNewsListItem, AdminNewsListQuery, AdminNewsListResponse } from "@gmcan/contracts/admin";
 import type { Locale } from "@gmcan/contracts/locale";
-import { NewsKindCodeSchema, type NewsKindCode, type PublicNewsListQuery } from "@gmcan/contracts/public";
+import type { NewsKindCode, PublicNewsListQuery } from "@gmcan/contracts/public";
 import { sql, type Selectable } from "kysely";
 
 import { db } from "../../db/client.js";
@@ -17,6 +17,10 @@ export function newsSearchFilter(locale: Locale, q: string, columns?: readonly N
   if (!match) return null;
   return sql<boolean>`news.id in (select newsId from news_fts where news_fts match ${match} and locale = ${locale})`;
 }
+
+const newsYear = sql<string>`substr(news.publishedAt, 1, 4)`;
+
+const newestFirst = (years: readonly string[]) => [...new Set(years)].toSorted().toReversed();
 
 type NewsAuthorRow = {
   firstName: string | null;
@@ -50,17 +54,20 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
   const search = newsSearchFilter(locale, query.q ?? "");
   if (search) base = base.where(search);
 
-  const kindRows = await base
-    .select(({ fn }) => ["news.newsKindCode as newsKindCode", fn.count<number>("news.id").as("count")])
-    .groupBy("news.newsKindCode")
+  const groups = await base
+    .select(({ fn }) => [
+      "news.newsKindCode as newsKindCode",
+      newsYear.as("year"),
+      fn.count<number>("news.id").as("count"),
+    ])
+    .groupBy(["news.newsKindCode", newsYear])
     .execute();
-  const counts = Object.fromEntries(
-    NewsKindCodeSchema.options.map((code) => [
-      code,
-      Number(kindRows.find((row) => row.newsKindCode === code)?.count ?? 0),
-    ]),
-  ) as Record<NewsKindCode, number>;
+  const counts: Record<NewsKindCode, number> = { general: 0, research: 0, event: 0 };
+  for (const group of groups) {
+    if (query.year === undefined || group.year === query.year) counts[group.newsKindCode] += Number(group.count);
+  }
 
+  if (query.year !== undefined) base = base.where(newsYear, "=", query.year);
   if (query.newsKindCode !== undefined) base = base.where("news.newsKindCode", "=", query.newsKindCode);
 
   const totalRow = await base.select(({ fn }) => fn.count<number>("news.id").as("count")).executeTakeFirstOrThrow();
@@ -108,6 +115,7 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
       };
     }),
     total: Number(totalRow.count),
+    years: newestFirst(groups.map((group) => group.year)),
     counts,
     page: query.page,
     pageSize: query.pageSize,
@@ -180,6 +188,7 @@ export async function listAdminNews(locale: Locale, query: AdminNewsListQuery): 
   if (query.statusCode !== undefined) base = base.where("news.statusCode", "=", query.statusCode);
   if (query.newsKindCode !== undefined) base = base.where("news.newsKindCode", "=", query.newsKindCode);
   if (query.authorId !== undefined) base = base.where("news.authorId", "=", query.authorId);
+  if (query.year !== undefined) base = base.where(newsYear, "=", query.year);
   const search = newsSearchFilter(locale, query.q ?? "");
   if (search) base = base.where(search);
 
@@ -224,7 +233,10 @@ export async function listAdminNews(locale: Locale, query: AdminNewsListQuery): 
     };
   });
 
-  return { items, total: Number(totalRow.count), page: query.page, pageSize: query.pageSize };
+  const yearRows = await db.selectFrom("news").select(newsYear.as("year")).distinct().execute();
+  const years = newestFirst(yearRows.map((row) => row.year));
+
+  return { items, total: Number(totalRow.count), years, page: query.page, pageSize: query.pageSize };
 }
 
 export async function getNewsItem(id: number) {

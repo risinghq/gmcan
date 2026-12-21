@@ -94,9 +94,12 @@ export default class NewsListPage implements Sortable {
   private readonly search = signal("");
   private readonly status = signal("");
   private readonly newsType = signal("");
+  private readonly year = signal("");
   readonly order = signal<SortState | null>(null);
 
-  protected readonly filtering = computed(() => this.search() !== "" || this.status() !== "" || this.newsType() !== "");
+  protected readonly filtering = computed(() =>
+    [this.search(), this.status(), this.newsType(), this.year()].some((filter) => filter !== ""),
+  );
 
   private readonly query = computed(() => {
     const sort = this.order();
@@ -104,6 +107,7 @@ export default class NewsListPage implements Sortable {
       q: this.search() || undefined,
       statusCode: NewsStatusCodeSchema.safeParse(this.status()).data,
       newsKindCode: NewsKindCodeSchema.safeParse(this.newsType()).data,
+      year: this.year() || undefined,
       sortBy: AdminNewsSortBySchema.safeParse(sort?.column).data ?? "publishedAt",
       sortOrder: sort?.direction ?? "desc",
       page: this.page.current(),
@@ -116,6 +120,7 @@ export default class NewsListPage implements Sortable {
   );
 
   protected readonly rows = computed(() => this.response()?.items.map(toRow) ?? null);
+  protected readonly years = computed(() => this.response()?.years ?? []);
   protected readonly pages = computed(() => Math.max(1, Math.ceil((this.response()?.total ?? 0) / PAGE_SIZE)));
 
   sortBy(column: string): void {
@@ -135,6 +140,11 @@ export default class NewsListPage implements Sortable {
 
   protected onNewsType(event: Event): void {
     this.newsType.set(selected(event));
+    this.page.reset();
+  }
+
+  protected onYear(event: Event): void {
+    this.year.set(selected(event));
     this.page.reset();
   }
 

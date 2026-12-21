@@ -68,6 +68,7 @@ describe("NewsArticlePage", () => {
             items: [1, 2, 3, 4].map(listItem),
             total: 6,
             counts: { general: 2, research: 2, event: 2 },
+            years: [],
             page: 1,
             pageSize: 4,
           })),
