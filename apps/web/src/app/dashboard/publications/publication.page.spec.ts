@@ -80,7 +80,8 @@ describe("PublicationPage authors", () => {
 
     const page = fixture.nativeElement as HTMLElement;
     expect(page.querySelector<HTMLFieldSetElement>("fieldset.fields")!.disabled).toBe(true);
-    expect(page.querySelector("[type=submit]")).toBeNull();
+    expect(page.querySelector(".form-actions")).toBeNull();
+    expect(page.querySelectorAll(".authors button, .add-author")).toHaveLength(0);
     expect(page.textContent).toContain("Solo el autor principal puede editar este registro.");
   });
 });

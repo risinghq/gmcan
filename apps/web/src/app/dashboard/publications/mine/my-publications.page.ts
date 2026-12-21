@@ -4,6 +4,7 @@ import { Router } from "@angular/router";
 import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
 import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
 import { PersonComponent } from "@app/dashboard/components/person.component";
+import { canAddOwnPublication } from "@app/dashboard/guards/own-publication.guard";
 import { ListTable } from "@app/dashboard/lists/list-table";
 import { SortHeaderComponent } from "@app/dashboard/lists/sort-header.component";
 import { urlPage } from "@app/dashboard/lists/url-page";
@@ -82,7 +83,7 @@ export default class MyPublicationsPage {
 
   protected readonly copy = computed(() => MINE[this.kind()]);
   /** Every member adds their own theses. */
-  protected readonly canAdd = computed(() => this.kind() === "thesis" || this.authz.can("publications.write"));
+  protected readonly canAdd = computed(() => canAddOwnPublication(this.authz, this.kind()));
   protected readonly labels = COLUMN_LABELS;
   private readonly publications = rxResource({
     params: () => ({ kindCode: this.kind() }),

@@ -32,6 +32,7 @@ import {
 } from "@app/dashboard/dashboard.route-data";
 import { adminCanActivateChildGuard, adminCanMatchGuard } from "@app/dashboard/guards/admin-auth.guard";
 import { canDeactivateGuard } from "@app/dashboard/guards/deactivate.guard";
+import { addOwnPublicationGuard } from "@app/dashboard/guards/own-publication.guard";
 import type { Derive } from "@app/shared/routing/derived-data";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
 
@@ -70,7 +71,12 @@ function publicationForms(list: string, kind: PublicationKindCode, section: stri
     kind === "conference_paper" ? { ...PUBLICATION_RESOLVE, events: adminEventsResolver } : PUBLICATION_RESOLVE;
   return form(
     list,
-    { loadComponent: () => import("./publications/publication.page"), resolve, data: { kind, list, own } },
+    {
+      loadComponent: () => import("./publications/publication.page"),
+      resolve,
+      data: { kind, list, own },
+      canActivate: own ? [addOwnPublicationGuard(list, kind)] : [],
+    },
     `${section} - Agregar ${noun}`,
     pageTitle(publicationEditTitle(section)),
   );

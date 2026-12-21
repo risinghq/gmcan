@@ -26,7 +26,7 @@
           </select>
         </div>
         <div class="field">
-          <label class="field-label" for="publication-issue">Volumen</label>
+          <label class="field-label required" for="publication-issue">Volumen</label>
           <input
             id="publication-issue"
             class="field-control"
@@ -106,10 +106,12 @@
 
       <fieldset class="field">
         <legend class="field-label required">Autores</legend>
+        @if (editable()) {
         <p class="field-hint" id="publication-authors-hint">
           En el orden de la publicación. Elige un miembro del GMCAN o escribe el nombre del autor tal como aparece en la
           publicación.
         </p>
+        }
         <ol
           class="authors"
           cdkDropList
@@ -120,19 +122,22 @@
           @for (row of form.authors; track row; let i = $index; let first = $first) {
           <li class="author-row" cdkDrag>
             <div class="author-fields">
+              @if (editable()) {
               <span class="drag-handle" cdkDragHandle aria-hidden="true" title="Arrastra para reordenar">
                 <app-icon name="grip-vertical" />
               </span>
+              }
               <input
                 class="field-control"
                 list="publication-author-names"
                 autocomplete="off"
                 [placeholder]="first ? 'Primer autor' : 'Autor'"
                 [attr.aria-label]="'Autor ' + (i + 1)"
-                aria-describedby="publication-authors-hint"
+                [attr.aria-describedby]="editable() ? 'publication-authors-hint' : null"
                 [formField]="row.name"
                 (input)="unlink(row)"
               />
+              @if (editable()) {
               <button
                 type="button"
                 class="icon-button"
@@ -151,6 +156,7 @@
               >
                 <app-icon name="x" />
               </button>
+              }
             </div>
           </li>
           }
@@ -165,9 +171,11 @@
           <option [value]="candidate.name"></option>
           }
         </datalist>
+        @if (editable()) {
         <button type="button" class="add-author" (click)="addAuthor()">
           <app-icon name="plus" /><span>Agregar autor</span>
         </button>
+        }
       </fieldset>
 
       @for (locale of locales; track locale) { @let fields = form.translations[locale];
@@ -178,19 +186,19 @@
           <input class="field-control" [id]="locale + '-title'" [formField]="fields.title" />
         </div>
         <div class="field">
-          <label class="field-label" [for]="locale + '-abstract'">Resumen</label>
+          <label class="field-label required" [for]="locale + '-abstract'">Resumen</label>
           <textarea class="field-control" [id]="locale + '-abstract'" [formField]="fields.abstract"></textarea>
         </div>
       </fieldset>
-      }
-
+      } @if (editable() || item()?.asset) {
       <div class="field">
-        <span class="field-label" id="publication-pdf-label">PDF (opcional)</span>
+        <span class="field-label" id="publication-pdf-label">{{ editable() ? "PDF (opcional)" : "PDF" }}</span>
         <div class="pdf-row">
           <div class="pdf-box">
             <app-icon class="pdf-icon" name="file-type-pdf" />
             <span class="pdf-name">{{ file()?.name ?? (item()?.asset ? "PDF actual" : "PDF") }}</span>
           </div>
+          @if (editable()) {
           <label class="file-pick">
             {{ file() || item()?.asset ? "Cambiar" : "Seleccionar PDF" }}
             <input
@@ -200,11 +208,12 @@
               (change)="pick($event)"
             />
           </label>
-          @if (item()?.asset; as asset) {
+          } @if (item()?.asset; as asset) {
           <a class="pdf-link" [href]="asset" target="_blank" rel="noopener">Ver PDF actual</a>
           }
         </div>
       </div>
+      }
     </fieldset>
   </form>
 </app-content-form>

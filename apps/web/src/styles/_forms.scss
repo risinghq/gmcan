@@ -35,6 +35,16 @@
   color: var(--error);
 }
 
+fieldset:disabled {
+  .required::after {
+    content: none;
+  }
+
+  ::placeholder {
+    color: transparent;
+  }
+}
+
 .locale-title {
   padding-bottom: 8px;
   margin-bottom: 4px;
