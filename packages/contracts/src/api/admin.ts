@@ -66,6 +66,7 @@ import {
   UniversityWriteSchema,
 } from "../admin/ref.js";
 import { type Endpoint, resource } from "../endpoint.js";
+import { AnalyticsSettingsSchema } from "../public/analytics.js";
 import { CreatedSchema, GroupIdParamSchema, IdParamSchema, NoContentSchema, OkStatusSchema } from "../public/common.js";
 import { PublicEventSchema } from "../public/event.js";
 
@@ -190,6 +191,17 @@ export const AdminAssetsApi = resource("/admin/assets", {
 
 export const AdminDashboardApi = resource("/admin/dashboard", {
   summary: { method: "GET", path: "/summary", permission: "analytics.read", response: DashboardSummarySchema },
+});
+
+export const AdminAnalyticsApi = resource("/admin/analytics", {
+  get: { method: "GET", path: "/", permission: "analytics.read", response: AnalyticsSettingsSchema },
+  update: {
+    method: "PUT",
+    path: "/",
+    permission: "analytics.write",
+    body: AnalyticsSettingsSchema,
+    response: ok,
+  },
 });
 
 export const AdminNewsApi = resource(

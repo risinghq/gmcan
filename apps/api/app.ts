@@ -10,6 +10,7 @@ import { publicCache } from "./middleware/public-cache.js";
 import { requireRequestLocale } from "./middleware/public-locale.js";
 import { requireSession } from "./middleware/session.js";
 import AdminAccountRoutes from "./routes/admin/account.js";
+import AdminAnalyticsRoutes from "./routes/admin/analytics.js";
 import AdminAssetsRoutes from "./routes/admin/assets.js";
 import AdminAuthRoutes from "./routes/admin/auth.js";
 import AdminDashboardRoutes from "./routes/admin/dashboard.js";
@@ -24,6 +25,7 @@ import AdminProjectsRoutes from "./routes/admin/projects.js";
 import AdminPublicationsRoutes from "./routes/admin/publications.js";
 import AdminResearchLinesRoutes from "./routes/admin/research-lines.js";
 import AdminUniversitiesRoutes from "./routes/admin/universities.js";
+import PublicAnalyticsRoutes from "./routes/public/content/analytics.js";
 import PublicAssetsRoutes from "./routes/public/content/assets.js";
 import PublicEquipmentRoutes from "./routes/public/content/equipment.js";
 import PublicEventsRoutes from "./routes/public/content/events.js";
@@ -70,6 +72,7 @@ mount(publicContentApi, "/api", [
   PublicEventsRoutes,
   PublicResearchRoutes,
   PublicSoftwareRoutes,
+  PublicAnalyticsRoutes,
   PublicEquipmentRoutes,
   PublicGroupRoutes,
   PublicLookupRoutes,
@@ -89,6 +92,7 @@ mount(adminApi, "/admin", [
   AdminOwnPublicationsRoutes,
   AdminAssetsRoutes,
   AdminDashboardRoutes,
+  AdminAnalyticsRoutes,
   AdminMembersRoutes,
   AdminNewsRoutes,
   AdminPublicationsRoutes,

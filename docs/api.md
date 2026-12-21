@@ -24,6 +24,7 @@ These endpoints require no sign-in. All paths start with `/api`.
 | `GET /projects`, `GET /projects/:id`          | Projects. Filter: `statusCode` (`planned`, `active`, `completed`, `archived`)     |
 | `GET /news`                                   | Paged news. See below                                                             |
 | `GET /news/:slug`                             | One news item with its body                                                       |
+| `GET /analytics`                              | The identifiers of the visit counters, null for each one that is off              |
 | `GET /events`, `GET /events/:id`              | Conferences and workshops                                                         |
 | `GET /research-lines`, `GET /methods`         | Research lines and methods, each also at `/:id`                                   |
 | `GET /software`, `GET /equipment`             | Software and computing equipment                                                  |
@@ -70,6 +71,7 @@ body in the `data` field and the file in `file`
 | `/auth`           | none                                       | `POST /login`, `POST /logout`                                                                                                                                      |
 | `/account`        | `account.self.read` / `account.self.write` | `GET /me`, `GET` and `PUT /profile`, `PUT /profile/photo`, `GET /profile/publishability`, `PUT /password`, `POST /publications`, `GET` and `PUT /publications/:id` |
 | `/dashboard`      | `analytics.read`                           | `GET /summary`: counts of members and publications by type                                                                                                         |
+| `/analytics`      | `analytics.read` / `analytics.write`       | `GET` and `PUT /`: the identifiers of the visit counters                                                                                                           |
 | `/news`           | `news.read` / `news.write`                 | Paged list with filters, get, create, update, delete                                                                                                               |
 | `/publications`   | `publications.read` / `publications.write` | List, get, create, update, delete, `PUT /:id/authors`                                                                                                              |
 | `/projects`       | `projects.read` / `projects.write`         | List, create, update, delete, `PUT /:id/end`, `PUT /:id/restart`, `GET` and `POST /:id/members`, `DELETE /:id/members/:memberId`                                   |

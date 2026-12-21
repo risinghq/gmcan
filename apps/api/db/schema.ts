@@ -413,6 +413,13 @@ export interface NewsTranslationTable {
   bodyText: string;
 }
 
+export interface AnalyticsTable {
+  id: number;
+  cloudflare: string | null;
+  google: string | null;
+  clarity: string | null;
+}
+
 export interface Database {
   locale: LocaleTable;
   gender: GenderTable;
@@ -468,4 +475,5 @@ export interface Database {
   passkey_challenge: PasskeyChallengeTable;
   thesis_kind: ThesisKindTable;
   news_translation: NewsTranslationTable;
+  analytics: AnalyticsTable;
 }

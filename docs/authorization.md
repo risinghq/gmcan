@@ -57,7 +57,7 @@ Each member has one role. Permissions are fixed per role in
 | `members.read`, `members.write`           |      yes      |            |         |
 | `content.read`, `refs.read`               |      yes      |    yes     |   yes   |
 | `content.write`, `refs.write`             |      yes      |            |         |
-| `analytics.read`                          |      yes      |            |         |
+| `analytics.read`, `analytics.write`       |      yes      |            |         |
 | `account.self.read`, `account.self.write` |      yes      |    yes     |   yes   |
 
 `content` covers the group pages, research lines, methods, equipment, software

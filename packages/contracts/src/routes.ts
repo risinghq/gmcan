@@ -18,6 +18,14 @@ export const AdminAccountApi: Routes<typeof Tables.AdminAccountApi> = {
   },
 };
 
+export const AdminAnalyticsApi: Routes<typeof Tables.AdminAnalyticsApi> = {
+  base: "/admin/analytics",
+  endpoints: {
+    get: { method: "GET", path: "/", base: "/admin/analytics" },
+    update: { method: "PUT", path: "/", base: "/admin/analytics" },
+  },
+};
+
 export const AdminAssetsApi: Routes<typeof Tables.AdminAssetsApi> = {
   base: "/admin/assets",
   endpoints: {
@@ -198,6 +206,11 @@ export const EmailApi: Routes<typeof Tables.EmailApi> = {
     verifyReset: { method: "POST", path: "/password-reset/verify", base: "/api/email" },
     confirmReset: { method: "POST", path: "/password-reset/confirm", base: "/api/email" },
   },
+};
+
+export const PublicAnalyticsApi: Routes<typeof Tables.PublicAnalyticsApi> = {
+  base: "/api/analytics",
+  endpoints: { get: { method: "GET", path: "/", base: "/api/analytics" } },
 };
 
 export const PublicEquipmentApi: Routes<typeof Tables.PublicEquipmentApi> = {

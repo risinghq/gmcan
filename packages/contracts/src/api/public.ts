@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { resource } from "../endpoint.js";
+import { AnalyticsSettingsSchema } from "../public/analytics.js";
 import {
   ContentVersionSchema,
   GroupIdParamSchema,
@@ -64,6 +65,10 @@ export const PublicEventsApi = resource("/api/events", {
 
 export const PublicResearchApi = resource("/api/research", {
   get: { method: "GET", path: "/", response: PublicResearchSchema },
+});
+
+export const PublicAnalyticsApi = resource("/api/analytics", {
+  get: { method: "GET", path: "/", response: AnalyticsSettingsSchema },
 });
 
 export const PublicSoftwareApi = resource("/api/software", {

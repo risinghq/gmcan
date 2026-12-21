@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./public": "./src/public/index.ts",
+    "./analytics": "./src/analytics.ts",
     "./admin": "./src/admin/index.ts",
     "./error": "./src/common/error.ts",
     "./formats": "./src/common/formats.ts",
