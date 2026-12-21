@@ -2,19 +2,21 @@
 <app-tab-links i18n-label label="Estado del proyecto" [tabs]="tabs()" />
 <app-search-field
   i18n-label
-  label="Buscar por título, línea o integrante"
+  label="Buscar por título, línea o responsable"
   i18n-placeholder
   placeholder="Ej.: grafeno, Rojas"
   [q]="query()"
   (search)="navigate($event)"
 />
-@if (shown().length) {
+@let list = shown(); @if (list.items.length) {
 <ul>
-  @for (project of shown(); track project.id) {
+  @for (project of list.items; track project.id) {
   <li><app-project-entry [project]="project" /></li>
   }
 </ul>
-} @else if (query()) {
+@if (list.pages > 1) {
+<app-pagination [page]="list.page" [pages]="list.pages" />
+} } @else if (query()) {
 <p class="empty" aria-live="polite" i18n>Ningún proyecto de esta lista coincide con la búsqueda.</p>
 } @else { @if (current() === "active") {
 <p class="empty" i18n>No hay proyectos en ejecución.</p>

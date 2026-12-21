@@ -2,16 +2,20 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from "@an
 import { Router } from "@angular/router";
 import { PageHeaderComponent } from "@app/public/components/page-header.component";
 import { SearchFieldComponent } from "@app/public/components/search-field.component";
+import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
 import { type TabLink, TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { pageNumber, paginate } from "@app/shared/utils/paginate";
 
 import { type ProjectsData, searchProjects } from "./data";
 import { ProjectEntryComponent } from "./entry.component";
 import { PROJECT_STATUSES, projectStatus } from "./status";
 
+const PAGE_SIZE = 5;
+
 @Component({
   selector: "app-projects-page",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeaderComponent, ProjectEntryComponent, SearchFieldComponent, TabLinksComponent],
+  imports: [PageHeaderComponent, PaginationComponent, ProjectEntryComponent, SearchFieldComponent, TabLinksComponent],
   templateUrl: "./projects.page.html",
   styles: `
     :host {
@@ -32,6 +36,11 @@ import { PROJECT_STATUSES, projectStatus } from "./status";
       margin-top: 24px;
     }
 
+    app-pagination {
+      display: block;
+      margin-top: 32px;
+    }
+
     ul {
       margin: 0;
       padding: 0;
@@ -49,6 +58,7 @@ export default class ProjectsPage {
   readonly projects = input.required<ProjectsData>();
   readonly status = input<string>();
   readonly q = input<string>();
+  readonly page = input<string>();
 
   private readonly router = inject(Router);
 
@@ -58,7 +68,7 @@ export default class ProjectsPage {
     active: searchProjects(this.projects().projects.active, this.query()),
     finished: searchProjects(this.projects().projects.finished, this.query()),
   }));
-  protected readonly shown = computed(() => this.found()[this.current()]);
+  protected readonly shown = computed(() => paginate(this.found()[this.current()], pageNumber(this.page()), PAGE_SIZE));
 
   protected readonly tabs = computed((): TabLink[] => {
     const tabs = { active: $localize`En ejecución`, finished: $localize`Concluidos` };
@@ -71,7 +81,7 @@ export default class ProjectsPage {
 
   protected navigate(q: string): void {
     void this.router.navigate([], {
-      queryParams: { q: q || null },
+      queryParams: { q: q || null, page: null },
       queryParamsHandling: "merge",
       replaceUrl: true,
     });

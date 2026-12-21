@@ -70,7 +70,7 @@ describe("ProjectsPage", () => {
     expect(texts("app-project-entry h2")).toEqual(["Proyecto 2", "Proyecto 1"]);
   });
 
-  it("shows each project's code, period, line, funding and team", async () => {
+  it("shows each project's code, period, line, funding and people responsible", async () => {
     await harness.navigateByUrl("/projects");
     const entry = page().querySelector("app-project-entry") as HTMLElement;
     const terms = [...entry.querySelectorAll("dt")].map((term) => [
@@ -82,7 +82,7 @@ describe("ProjectsPage", () => {
     expect(terms).toEqual([
       ["Línea", "Nanosistemas hexagonales"],
       ["Financiamiento", "VRIP · S/ 62,000.00"],
-      ["Equipo", "Justo Rojas, Chachi Rojas"],
+      ["Responsables", "Justo Rojas, Chachi Rojas"],
     ]);
     expect(entry.querySelector("dd a")?.getAttribute("href")).toBe("/about/research-lines#line-4");
     expect(entry.querySelector("details")?.open).toBe(false);
@@ -116,6 +116,19 @@ describe("ProjectsPage", () => {
 
     expect(texts("app-project-entry h2")).toEqual(["Proyecto 3"]);
     expect(page().querySelector<HTMLInputElement>("app-search-field input")!.value).toBe("PROYECTO 3 chachí");
+  });
+
+  it("pages the list by five and returns to the first page on a new search", async () => {
+    const seven = Array.from({ length: 7 }, (_, index) => project(index + 1, `201${index}-01-01`));
+    data = { ...data, projects: splitProjects(seven) };
+    await harness.navigateByUrl("/projects?page=2");
+    expect(texts("app-project-entry h2")).toEqual(["Proyecto 2", "Proyecto 1"]);
+
+    const field = page().querySelector<HTMLInputElement>("app-search-field input")!;
+    field.value = "proyecto";
+    field.dispatchEvent(new Event("input"));
+    await harness.fixture.whenStable();
+    expect(url()).toBe("/projects?q=proyecto");
   });
 
   it("says so when a tab has no projects", async () => {

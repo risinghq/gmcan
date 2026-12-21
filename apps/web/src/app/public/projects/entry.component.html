@@ -13,7 +13,9 @@
   <dt i18n>Financiamiento</dt>
   <dd>{{ funding() }}</dd>
   @if (item.members.length) {
-    <dt i18n="project team|">Equipo</dt>
+    <dt i18n>
+      {item.members.length, plural, =1 {Responsable} other {Responsables}}
+    </dt>
     <dd>
       @for (member of item.members; track member.memberId; let last = $last) {
         <a [routerLink]="['/members', member.memberSlug]">{{ member.name }}</a>{{ last ? "" : "," }}
