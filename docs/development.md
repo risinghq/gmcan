@@ -40,7 +40,7 @@ data gets in the way. The password is `SEED_PASSWORD` in `.env`.
 bun run preview
 ```
 
-It builds the web app and runs both Workers in one `wrangler dev` on
+It builds both frontends and runs the three Workers in one `wrangler dev` on
 <http://localhost:4200>, as they run in production: pages render on the server,
 and `/api` and `/admin` reach the API through the service binding. It reads the
 same local database and bucket as `bun run dev`.
@@ -55,14 +55,14 @@ Run from the repository root.
 | `bun run reset`          | Replace the local database and bucket with the sample data                                              |
 | `bun run reset:remote`   | Replace the deployed database and bucket with the sample data                                           |
 | `bun run dev`            | API on port 3000 and `ng serve` on port 4200                                                            |
-| `bun run preview`        | Production build of both Workers on port 4200                                                           |
+| `bun run preview`        | Production build of the three Workers on port 4200                                                      |
 | `bun run check`          | Lint, typecheck, test, build and `styles:classes`, as CI runs them                                      |
 | `bun run styles:classes` | Fail on a template class out of its component's style reach, an unused global class, or a utility class |
 | `bun run test`           | Web tests (vitest) and API tests (`bun test`)                                                           |
-| `bun run typecheck`      | `tsc --noEmit` for both apps                                                                            |
+| `bun run typecheck`      | `tsc --noEmit`, and `astro check` for the site                                                          |
 | `bun run lint`           | oxlint, oxfmt `--check`, the icon subset and a gitleaks scan                                            |
 | `bun run fix`            | Apply safe oxlint fixes and format with oxfmt                                                           |
-| `bun run build`          | The Angular build and a `wrangler deploy --dry-run` of the API                                          |
+| `bun run build`          | The Astro and Angular builds and a `wrangler deploy --dry-run` of the API                               |
 
 `bun --filter api start` and `bun --filter web start` start one app.
 

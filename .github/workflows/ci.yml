@@ -38,13 +38,21 @@ jobs:
           fi
       - run: bun install --frozen-lockfile
       - run: bun run check
-      # The deploy ships the web build this job tested instead of building it again.
+      # The deploy ships the web and site builds this job tested instead of building them again.
       - if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web-dist
           path: apps/web/dist/tesisFront
           if-no-files-found: error
+          retention-days: 1
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-dist
+          path: apps/site/dist
+          if-no-files-found: error
+          include-hidden-files: true
           retention-days: 1
 
   deploy:
@@ -71,7 +79,12 @@ jobs:
         with:
           name: web-dist
           path: apps/web/dist/tesisFront
-      # The schema changes before the API, and the API before the web, which binds the gmcan-api service.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-dist
+          path: apps/site/dist
+      # The schema changes before the API, the API before the site, and the site before the web, which binds both
+      # and starts a new page cache on its own deploy.
       # Master takes squash merges only, so HEAD^ is the state before this pull request. A push that rewrites
       # an applied migration can only reach production by rebuilding the database from the sample data.
       - name: Apply the schema
@@ -86,6 +99,8 @@ jobs:
           fi
       - run: bun run deploy
         working-directory: apps/api
+      - run: bunx wrangler deploy -c dist/server/wrangler.json
+        working-directory: apps/site
       - run: bunx wrangler deploy
         working-directory: apps/web
       - run: bun scripts/smoke.ts "$SITE"

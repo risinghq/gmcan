@@ -11,11 +11,15 @@ job in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs, in order:
 1. `bun run migrate:remote` in `apps/api`, which applies new migrations
    ([database](database.md#migrations)).
 2. `bun run deploy` in `apps/api`.
-3. `wrangler deploy` in `apps/web`, which binds the `gmcan-api` service. It
-   ships the Angular build that the `check` job tested.
-4. `bun scripts/smoke.ts <site>`, which fails the run unless every public page
+3. `wrangler deploy` in `apps/site`, which binds the `gmcan-api` service.
+4. `wrangler deploy` in `apps/web`, which binds both. It goes last because its
+   deploy starts a new page cache, so no cached page names a stylesheet the site
+   no longer has.
+5. `bun scripts/smoke.ts <site>`, which fails the run unless every public page
    answers 200 with one `<h1>` and an unknown path answers 404. It opens the
    first news item and member when they exist.
+
+Both frontends ship the builds that the `check` job tested.
 
 The job reads the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets of
 the `production` environment. The same steps run by hand after
@@ -25,15 +29,18 @@ the `production` environment. The same steps run by hand after
 
 ```text
 browser ──► gmcan-web (pages, static files, /api and /admin proxy)
+                │  service binding SITE
+                ├──► gmcan-site (Astro) ──► gmcan-api
                 │  service binding API
                 └──► gmcan-api (Hono) ──► D1 database  gmcan
                                      └──► R2 bucket    gmcan-assets
 ```
 
-| Worker      | Config                                                  | Serves                                                |
-| ----------- | ------------------------------------------------------- | ----------------------------------------------------- |
-| `gmcan-web` | [`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc) | Pages, static files, and `/api` and `/admin` by proxy |
-| `gmcan-api` | [`apps/api/wrangler.jsonc`](../apps/api/wrangler.jsonc) | The API. It has no public URL                         |
+| Worker       | Config                                                    | Serves                                                                                            |
+| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `gmcan-web`  | [`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc)   | Pages, static files, and `/api` and `/admin` by proxy                                             |
+| `gmcan-site` | [`apps/site/wrangler.jsonc`](../apps/site/wrangler.jsonc) | The public pages listed in [`site-pages.ts`](../apps/web/src/site-pages.ts). It has no public URL |
+| `gmcan-api`  | [`apps/api/wrangler.jsonc`](../apps/api/wrangler.jsonc)   | The API. It has no public URL                                                                     |
 
 The browser talks to one origin, so the `SameSite=Strict` session cookie is sent
 on every API call. `gmcan-api` runs in `aws:us-east-1` (`placement` in its
@@ -70,13 +77,19 @@ Run from `apps/api` unless noted. The Workers free plan is enough.
    bun run deploy
    ```
 
-5. Deploy the web app, from `apps/web`:
+5. Deploy the public pages, from `apps/site`:
 
    ```sh
    bun run deploy
    ```
 
-6. Fill the database ([database](database.md#sample-data)). The migrations
+6. Deploy the web app, from `apps/web`:
+
+   ```sh
+   bun run deploy
+   ```
+
+7. Fill the database ([database](database.md#sample-data)). The migrations
    insert no rows; the reset creates the locales, roles, lookup values, the
    administrator and the sample content. It replaces whatever the deployed
    database and bucket hold.
@@ -89,7 +102,7 @@ Run from `apps/api` unless noted. The Workers free plan is enough.
    password before you run it against a site you publish, and delete or change
    the sample accounts from the dashboard.
 
-7. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the `production`
+8. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the `production`
    environment of the GitHub repository.
 
 Email stays off until you configure it ([email](email.md)).

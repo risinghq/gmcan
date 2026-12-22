@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "astro build",
+    "deploy": "astro build && wrangler deploy -c dist/server/wrangler.json",
     "typegen": "wrangler types --strict-vars=false",
     "typecheck": "bun run typegen && astro check"
   },
