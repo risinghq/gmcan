@@ -6,7 +6,7 @@ import { listMembersLocalized } from "./member/queries.js";
 import { listPublicNews } from "./news/queries.js";
 import { listProjectsLocalized } from "./project/queries.js";
 import { countPublicationsByKind, listPublications } from "./publication/queries.js";
-import { listMethodTopics, listResearchLineTopics } from "./research/queries.js";
+import { listHomeLines, listHomeMethods } from "./research/queries.js";
 
 async function groupPhoto(locale: Locale): Promise<string | null> {
   const [group] = await listGroupsLocalized(locale);
@@ -30,8 +30,8 @@ export async function getHome(locale: Locale): Promise<PublicHome> {
     listPublications(locale, { limit: HOME_PUBLICATIONS }),
     ongoingProjects(locale),
     listPublicNews(locale, { sortBy: "publishedAt", sortOrder: "desc", page: 1, pageSize: HOME_NEWS }),
-    listResearchLineTopics(locale),
-    listMethodTopics(locale),
+    listHomeLines(locale),
+    listHomeMethods(locale),
     groupPhoto(locale),
   ]);
 

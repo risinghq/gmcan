@@ -4,6 +4,7 @@ import type { PublicProject } from "@gmcan/contracts/public";
 
 import { dateText } from "../lib/date";
 import { siteFor } from "../lib/language";
+import Disclosure from "./Disclosure.astro";
 
 interface Props {
   project: PublicProject;
@@ -50,10 +51,9 @@ const funding = project.fundingSourceCode === "none" ? amount : `${project.fundi
     )}
   </dl>
   {project.description && (
-    <details>
-      <summary>{t("Resumen del proyecto", "Project summary")}</summary>
-      <p>{project.description}</p>
-    </details>
+    <div class="description">
+      <Disclosure label={t("Resumen del proyecto", "Project summary")} text={project.description} />
+    </div>
   )}
 </article>
 
@@ -107,27 +107,7 @@ const funding = project.fundingSourceCode === "none" ? amount : `${project.fundi
     text-underline-offset: 3px;
   }
 
-  details {
+  .description {
     margin-top: 16px;
-  }
-
-  summary {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--green);
-    cursor: pointer;
-  }
-
-  details p {
-    max-width: 68ch;
-    margin: 4px 0 0;
-    font-size: 15px;
-    line-height: 1.65;
-    color: var(--text-2);
-    white-space: pre-line;
-    text-wrap: pretty;
   }
 </style>
