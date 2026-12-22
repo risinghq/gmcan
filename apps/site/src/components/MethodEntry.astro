@@ -3,6 +3,7 @@ import type { PublicMethod } from "@gmcan/contracts/public";
 import ChevronDown from "@tabler/icons/outline/chevron-down.svg";
 
 import { siteFor } from "../lib/language";
+import { richText } from "../lib/rich-text";
 import TopicGlyph from "./TopicGlyph.astro";
 
 interface Props {
@@ -55,7 +56,7 @@ const lineNames = method.lines.map((line) => line.name).join(" · ");
           <ChevronDown />
         </app-icon>
       </summary>
-      <div class="basis" set:html={method.description} />
+      <div class="basis" set:html={richText(method.description)} />
     </details>
   </div>
 </article>

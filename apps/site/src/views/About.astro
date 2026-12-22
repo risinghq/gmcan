@@ -7,6 +7,7 @@ import ServiceList from "../components/ServiceList.astro";
 import SectionLayout from "../layouts/SectionLayout.astro";
 import { read } from "../lib/api";
 import { siteFor } from "../lib/language";
+import { richText } from "../lib/rich-text";
 
 const { t } = siteFor(Astro.currentLocale);
 const group = await read(Astro, PublicGroupApi.endpoints.get);
@@ -23,7 +24,7 @@ const title = t("Quiénes somos", "Who we are");
       <figcaption>{about.photoCaption}</figcaption>
     </figure>
   )}
-  <div class="body" set:html={about.description} />
+  <div class="body" set:html={richText(about.description)} />
   {about.objectives.length > 0 && <ObjectiveList objectives={about.objectives} />}
   <ServiceList lead={about.servicesLead} services={about.services} email={group.email} />
 </SectionLayout>

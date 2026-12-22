@@ -76,9 +76,14 @@ blank field or a value the schema parses. Password fields use
 
 ## HTML
 
-Rich text reaches the page through `[innerHTML]`, which Angular sanitizes. The
-lint config ([`.oxlintrc.json`](../.oxlintrc.json)) forbids `DomSanitizer` in
-`apps/web`, except in the icon component, which trusts its own compiled SVG.
+The API stores rich text as the editor sends it, so each app cleans it when it
+prints it.
+
+- `apps/web` uses `[innerHTML]`, which Angular sanitizes. The lint config
+  ([`.oxlintrc.json`](../.oxlintrc.json)) forbids `DomSanitizer` there, except
+  in the icon component, which trusts its own compiled SVG.
+- `apps/site` uses `set:html`, which cleans nothing. Pass rich text through
+  `richText()` ([`rich-text.ts`](../apps/site/src/lib/rich-text.ts)) first.
 
 ## Queries
 

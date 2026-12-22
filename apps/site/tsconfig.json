@@ -1,6 +1,7 @@
 {
   "extends": "astro/tsconfigs/strictest",
   "include": [".astro/types.d.ts", "worker-configuration.d.ts", "src/**/*"],
+  "exclude": ["src/**/*.test.ts"],
   "compilerOptions": {
     "types": [],
     "paths": { "@app/*": ["../web/src/app/*"] }

@@ -7,6 +7,7 @@
     "start": "CLOUDFLARE_DEV_REGISTRY_PATH=../../.wrangler/registry astro dev --port 4321",
     "build": "astro build",
     "deploy": "astro build && wrangler deploy -c dist/server/wrangler.json",
+    "test": "bun test",
     "typegen": "wrangler types --strict-vars=false",
     "typecheck": "bun run typegen && astro check"
   },
@@ -16,10 +17,12 @@
     "@gmcan/contracts": "workspace:*",
     "@tabler/icons": "^3.59.0",
     "astro": "^7.5.3",
-    "maplibre-gl": "^6.22.0"
+    "maplibre-gl": "^6.22.0",
+    "sanitize-html": "^2.19.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/sanitize-html": "^2.16.2",
     "sass": "1.109.0",
     "typescript": "~6.0.3",
     "wrangler": "^4.173.1"
