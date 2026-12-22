@@ -1,0 +1,55 @@
+---
+/** A round member photo, or the person's initials without one. Decorative: a name always sits next to it. */
+import { initials } from "@app/shared/utils/initials";
+
+interface Props {
+  src: string | null | undefined;
+  name: string;
+  size: number;
+}
+
+const { src, name, size } = Astro.props;
+---
+
+<span class="avatar" style={`width:${size}px;height:${size}px`}>
+  {src ? (
+    <img src={src} alt="" width={size} height={size} loading="lazy" />
+  ) : (
+    <span class="initials" aria-hidden="true">
+      {initials(name)}
+    </span>
+  )}
+</span>
+
+<style lang="scss">
+  .avatar {
+    display: inline-block;
+    flex: none;
+    overflow: hidden;
+    border-radius: 50%;
+    container-type: size;
+  }
+
+  img,
+  .initials {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  img {
+    object-fit: cover;
+  }
+
+  .initials {
+    display: grid;
+    place-items: center;
+    background-color: #e3e9e1;
+    color: var(--green-dark);
+    font-size: max(40cqmin, 10px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    user-select: none;
+  }
+</style>

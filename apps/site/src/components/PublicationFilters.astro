@@ -1,0 +1,131 @@
+---
+/** A plain GET form plus links, so the filters work before and without the page's script. */
+import { OLDER, type PublicationsQuery } from "@app/public/publications/query";
+
+import { siteFor } from "../lib/language";
+import { withParams } from "../lib/url";
+import SearchField from "./SearchField.astro";
+
+interface Props {
+  query: PublicationsQuery;
+  lines: { id: number; name: string }[];
+  years: string[];
+}
+
+const { query, lines, years } = Astro.props;
+const { t } = siteFor(Astro.currentLocale);
+const kept = { type: Astro.url.searchParams.get("type"), year: query.year };
+const options = [
+  { year: null, label: t("Todos", "All") },
+  ...years.map((year) => ({ year, label: year === OLDER ? t("Anteriores", "Earlier") : year })),
+];
+---
+
+<form class="fields" role="search" data-filters>
+  <SearchField
+    label={t("Buscar por título, autor o lugar de publicación", "Search by title, author or venue")}
+    placeholder={t("Ej.: nanoaleaciones, Cuba Supanta", "E.g.: nanoalloys, Cuba Supanta")}
+    q={query.q}
+  />
+  <label>
+    <span>{t("Línea", "Line")}</span>
+    <select name="line" autocomplete="off">
+      <option value="">{t("Todas las líneas", "All lines")}</option>
+      {lines.map(({ id, name }) => (
+        <option value={id} selected={id === query.line}>
+          {name}
+        </option>
+      ))}
+    </select>
+  </label>
+  {Object.entries(kept).map(([name, value]) => value && <input type="hidden" name={name} value={value} />)}
+  <noscript>
+    <button type="submit" class="button">
+      {t("Buscar", "Search")}
+    </button>
+  </noscript>
+</form>
+<div class="years" role="group" aria-label={t("Año", "Year")} data-live="years">
+  <span>{t("Año", "Year")}</span>
+  {options.map(({ year, label }) => (
+    <a href={withParams(Astro.url, { year, page: null })} aria-current={year === query.year ? "true" : undefined}>
+      {label}
+    </a>
+  ))}
+</div>
+
+<style lang="scss">
+  .fields {
+    display: grid;
+    gap: 16px;
+
+    @media (min-width: 721px) {
+      grid-template-columns: minmax(0, 1fr) 260px;
+    }
+  }
+
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius);
+    background: #ffffff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+
+    &:focus-visible {
+      border-color: var(--green);
+      outline: 2px solid var(--green);
+      outline-offset: 0;
+    }
+  }
+
+  .years {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+
+    > span {
+      margin-right: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+  }
+
+  .years a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--field-border);
+    border-radius: 999px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-2);
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--green);
+    }
+  }
+
+  .years a[aria-current] {
+    border-color: var(--green);
+    background: #e3efe3;
+    color: var(--green-dark);
+  }
+</style>

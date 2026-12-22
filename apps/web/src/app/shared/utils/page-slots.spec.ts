@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pageSlots } from "./pagination.component";
+import { pageSlots } from "./page-slots";
 
 const render = (page: number, pages: number) =>
   pageSlots(page, pages).map((slot) => ("page" in slot ? slot.page : "…"));

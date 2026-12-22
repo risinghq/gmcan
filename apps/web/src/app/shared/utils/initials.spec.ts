@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { initials } from "./avatar.component";
+import { initials } from "./initials";
 
 describe("initials", () => {
   it("takes the first letters of the first two names", () => {

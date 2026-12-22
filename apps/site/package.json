@@ -1,0 +1,24 @@
+{
+  "name": "@gmcan/site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "typegen": "wrangler types --strict-vars=false",
+    "typecheck": "bun run typegen && astro check"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.4.11",
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@gmcan/contracts": "workspace:*",
+    "@tabler/icons": "^3.59.0",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "sass": "1.109.0",
+    "typescript": "~6.0.3",
+    "wrangler": "^4.173.1"
+  }
+}

@@ -1,0 +1,36 @@
+import type { LookupData, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
+
+import { capitalized, dateText } from "./date";
+import type { Site } from "./language";
+
+function named(items: readonly { id: number; name: string }[]): Map<number, string> {
+  return new Map(items.map((item) => [item.id, item.name]));
+}
+
+function venueOf(pub: PublicPublicationWithAuthors, lookup: LookupData) {
+  const { subtype } = pub;
+  if (subtype.kindCode === "journal_article") {
+    const { journalId, issue } = subtype.journalArticle;
+    const journal = named(lookup.journals).get(journalId);
+    return { venue: journal ? `${journal} Vol. ${issue}` : null, place: null };
+  }
+  if (subtype.kindCode === "thesis") {
+    const { universityId } = subtype.thesis;
+    return { venue: named(lookup.universities).get(universityId ?? 0) ?? null, place: null };
+  }
+  const event = lookup.events.find(({ id }) => id === subtype.conferencePaper.eventId);
+  return { venue: event?.name ?? null, place: event ? `${event.city}, ${event.country}` : null };
+}
+
+/** A publication with the labels its entry shows in place of lookup ids. */
+export function publicationEntry(pub: PublicPublicationWithAuthors, lookup: LookupData, { language }: Site) {
+  const lines = named(lookup.researchLines);
+  return {
+    ...pub,
+    ...venueOf(pub, lookup),
+    date: capitalized(dateText(pub.publishedAt, "month", language)),
+    lines: pub.researchLineIds.flatMap((id) => lines.get(id) ?? []),
+  };
+}
+
+export type PublicationEntry = ReturnType<typeof publicationEntry>;

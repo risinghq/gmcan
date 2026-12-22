@@ -1,0 +1,86 @@
+---
+import { siteFor } from "../lib/language";
+import type { PublicationEntry } from "../lib/publications";
+import Avatar from "./Avatar.astro";
+
+interface Props {
+  authors: NonNullable<PublicationEntry["authors"]>;
+}
+
+const { authors } = Astro.props;
+const { href } = siteFor(Astro.currentLocale);
+const faces = authors.filter((author) => author.kind === "registered");
+---
+
+<div class="authors">
+  {faces.length > 0 && (
+    <div class="faces" aria-hidden="true">
+      {faces.map((author) => (
+        <a href={href(`/members/${author.memberSlug}`)} tabindex="-1">
+          <Avatar src={author.photoUrl} name={author.name} size={32} />
+        </a>
+      ))}
+    </div>
+  )}
+  <ul>
+    {authors.map((author) => (
+      <li>
+        {author.kind === "registered" ? (
+          <a href={href(`/members/${author.memberSlug}`)}>{author.name}</a>
+        ) : (
+          <span>{author.name}</span>
+        )}
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style lang="scss">
+  .authors {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+
+  .faces {
+    display: flex;
+    flex: none;
+
+    a + a {
+      margin-left: -6px;
+    }
+
+    :global(.avatar) {
+      box-shadow: 0 0 0 2px #ffffff;
+    }
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: inline;
+  }
+
+  li:not(:last-child)::after {
+    content: ", ";
+  }
+
+  a {
+    color: var(--green-dark);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import { siteFor } from "../lib/language";
+
+interface Props {
+  trail: { label: string; path?: string }[];
+}
+
+const { t, href } = siteFor(Astro.currentLocale);
+const crumbs = [{ label: t("Inicio", "Home"), path: "/" }, ...Astro.props.trail];
+---
+
+<nav aria-label={t("Ruta de navegación", "Breadcrumb")}>
+  <ol>
+    {crumbs.map(({ label, path }, index) => (
+      <li>
+        {path ? (
+          <a href={href(path)}>{label}</a>
+        ) : (
+          <span aria-current={index === crumbs.length - 1 ? "page" : undefined}>{label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style lang="scss">
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-3);
+  }
+
+  li + li::before {
+    content: "/" / "";
+    margin: 0 8px;
+    color: var(--text-3);
+  }
+
+  a {
+    color: var(--green);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  [aria-current] {
+    color: var(--ink);
+  }
+</style>

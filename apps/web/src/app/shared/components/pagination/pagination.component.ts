@@ -1,19 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { IconComponent } from "@app/shared/components/icon/icon.component";
-
-type Slot = { page: number } | { gap: string };
-
-export function pageSlots(page: number, pages: number): Slot[] {
-  const shown = [...new Set([1, page - 1, page, page + 1, pages])]
-    .filter((n) => n >= 1 && n <= pages)
-    .toSorted((a, b) => a - b);
-
-  return shown.flatMap((n, index) => {
-    const previous = shown[index - 1];
-    return previous !== undefined && n - previous > 1 ? [{ gap: `gap-${n}` }, { page: n }] : [{ page: n }];
-  });
-}
+import { pageSlots } from "@app/shared/utils/page-slots";
 
 @Component({
   selector: "app-pagination",

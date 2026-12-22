@@ -1,0 +1,16 @@
+@use "../../../web/src/styles/base";
+@use "../../../web/src/styles/tokens";
+@use "../../../web/src/styles/elements";
+@use "../../../web/src/styles/actions";
+@use "../../../web/src/styles/layout";
+@use "../../../web/src/styles/link-list";
+@use "../../../web/src/styles/forms";
+
+/* Only the latin subset, which holds every letter of Spanish and English. */
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+}

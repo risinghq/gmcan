@@ -1,0 +1,66 @@
+---
+import SearchIcon from "@tabler/icons/outline/search.svg";
+
+interface Props {
+  label: string;
+  placeholder: string;
+  q: string;
+}
+
+const { label, placeholder, q } = Astro.props;
+---
+
+<label>
+  <span>{label}</span>
+  <span class="box">
+    <app-icon aria-hidden="true">
+      <SearchIcon />
+    </app-icon>
+    <input type="search" name="q" autocomplete="off" spellcheck="false" placeholder={placeholder} value={q} />
+  </span>
+</label>
+
+<style lang="scss">
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .box {
+    position: relative;
+    display: block;
+  }
+
+  app-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    color: var(--text-3);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px 0 42px;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius);
+    background: #ffffff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  input:focus-visible {
+    border-color: var(--green);
+    outline: 2px solid var(--green);
+    outline-offset: 0;
+  }
+</style>

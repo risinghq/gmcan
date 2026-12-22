@@ -1,0 +1,131 @@
+---
+import { PUBLICATION_KINDS, readQuery, selectPublications } from "@app/public/publications/query";
+import { PublicGroupApi, PublicLookupApi, PublicPublicationsApi } from "@gmcan/contracts/routes";
+
+import Breadcrumb from "../components/Breadcrumb.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Pagination from "../components/Pagination.astro";
+import PublicationEntry from "../components/PublicationEntry.astro";
+import PublicationFilters from "../components/PublicationFilters.astro";
+import TabLinks from "../components/TabLinks.astro";
+import WithNews from "../components/WithNews.astro";
+import Layout from "../layouts/Layout.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+import { publicationEntry } from "../lib/publications";
+import { withParams } from "../lib/url";
+
+const site = siteFor(Astro.currentLocale);
+const { language, t } = site;
+const [publications, group, lookup] = await Promise.all([
+  read(PublicPublicationsApi.endpoints.list, language),
+  read(PublicGroupApi.endpoints.get, language),
+  read(PublicLookupApi.endpoints.get, language),
+]);
+
+const query = readQuery(Object.fromEntries(Astro.url.searchParams));
+const entries = publications
+  .map((pub) => publicationEntry(pub, lookup, site))
+  .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+const found = selectPublications(entries, query);
+
+const kindLabels = {
+  journal_article: t("Artículos", "Articles"),
+  thesis: t("Tesis", "Theses"),
+  conference_paper: t("Ponencias en congresos", "Conference papers"),
+};
+const tabs = PUBLICATION_KINDS.map((kind) => ({
+  label: `${kindLabels[kind]} (${found.counts[kind]})`,
+  href: withParams(Astro.url, { type: kind, page: null, year: null }),
+  current: kind === query.type,
+}));
+const title = t("Publicaciones", "Publications");
+---
+
+<Layout group={group} title={title} description={group.publicationsSection}>
+  <div class="page">
+    <Breadcrumb trail={[{ label: title }]} />
+    <div class="body">
+      <WithNews>
+        <div class="main">
+          <PageHeader heading={title} lead={group.publicationsSection} ruled={false} />
+          <div class="tabs" data-live="tabs">
+            <TabLinks label={t("Tipo de publicación", "Publication type")} tabs={tabs} />
+          </div>
+          <div class="filters">
+            <PublicationFilters query={query} lines={lookup.researchLines} years={found.years} />
+          </div>
+          <div data-live="results">
+            <p class="count" aria-live="polite">
+              {found.total
+                ? t(
+                    `Mostrando ${found.first}–${found.last} de ${found.total}`,
+                    `Showing ${found.first}–${found.last} of ${found.total}`,
+                  )
+                : t("Ninguna publicación coincide con la búsqueda.", "No publication matches the search.")}
+            </p>
+            {found.total > 0 && (
+              <ol>
+                {found.items.map((pub) => (
+                  <li>
+                    <PublicationEntry publication={pub} />
+                  </li>
+                ))}
+              </ol>
+            )}
+            {found.pages > 1 && (
+              <div class="pages">
+                <Pagination page={found.page} pages={found.pages} />
+              </div>
+            )}
+          </div>
+        </div>
+      </WithNews>
+    </div>
+  </div>
+</Layout>
+
+<style lang="scss">
+  .page {
+    padding: 24px var(--page-gutter) 64px;
+    background: #ffffff;
+
+    @media (min-width: 961px) {
+      padding-bottom: 96px;
+    }
+  }
+
+  .body {
+    margin-top: 32px;
+  }
+
+  .main > * {
+    max-width: 900px;
+  }
+
+  .tabs {
+    margin-top: 32px;
+  }
+
+  .filters {
+    margin-top: 24px;
+  }
+
+  .count {
+    margin: 28px 0 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-3);
+  }
+
+  ol {
+    margin: 12px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+    list-style: none;
+  }
+
+  .pages {
+    margin-top: 32px;
+  }
+</style>

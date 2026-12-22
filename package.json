@@ -8,8 +8,9 @@
   ],
   "type": "module",
   "scripts": {
-    "build": "bun run build:api && bun run build:web",
+    "build": "bun run build:api && bun run build:site && bun run build:web",
     "build:api": "cd apps/api && bunx wrangler deploy --dry-run --outdir dist",
+    "build:site": "cd apps/site && bun run build",
     "build:web": "cd apps/web && bunx ng build",
     "check": "bun run lint && bun run typecheck && bun run test && bun run build && bun run styles:classes",
     "deps": "bun install --frozen-lockfile",
@@ -34,8 +35,9 @@
     "test": "bun run test:api && bun run test:web",
     "test:api": "cd apps/api && bun run test",
     "test:web": "cd apps/web && bunx ng test --watch=false --no-progress",
-    "typecheck": "bun run typecheck:api && bun run typecheck:web",
+    "typecheck": "bun run typecheck:api && bun run typecheck:site && bun run typecheck:web",
     "typecheck:api": "cd apps/api && bun run typegen && bunx tsc -p tsconfig.json --noEmit",
+    "typecheck:site": "cd apps/site && bun run typecheck",
     "typecheck:web": "cd apps/web && bunx tsc -p tsconfig.app.json --noEmit"
   },
   "devDependencies": {

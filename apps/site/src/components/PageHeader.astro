@@ -1,0 +1,40 @@
+---
+interface Props {
+  heading: string;
+  lead?: string;
+  /** Draws the rule that separates the header from the page. */
+  ruled?: boolean;
+}
+
+const { heading, lead, ruled = true } = Astro.props;
+---
+
+<header class:list={{ ruled }}>
+  <h1>{heading}</h1>
+  {lead && <p>{lead}</p>}
+</header>
+
+<style lang="scss">
+  .ruled {
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(30px, 3.6vw, 44px);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 64ch;
+    margin: 16px 0 0;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+</style>
