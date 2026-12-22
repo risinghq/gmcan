@@ -149,6 +149,19 @@ describe("cachedPageFetch", () => {
     expect(site.calls()).toBe(3);
   });
 
+  it("keeps the previous render while the site fails, then replaces it", async () => {
+    const site = setup(html);
+    await site.page("/news");
+    site.respondWith(500);
+    vi.advanceTimersByTime((FRESH_SECONDS + 1) * 1000);
+    expect(await site.page("/news")).toMatchObject({ cache: "STALE", text: "v1" });
+    expect(await site.page("/news")).toMatchObject({ cache: "STALE", text: "v1" });
+    site.respondWith(200);
+    site.publish("v2");
+    await site.page("/news");
+    expect(await site.page("/news")).toMatchObject({ cache: "HIT", text: "v2" });
+  });
+
   it("renders a page again once the content version changes", async () => {
     const site = setup(html);
     await site.page("/news");

@@ -43,6 +43,7 @@ function fromEntry(entry: Response, state: "HIT" | "STALE"): Response {
 async function refreshEntry(load: () => Promise<Response>, cache: Cache, policy: CachePolicy): Promise<void> {
   try {
     const response = await load();
+    if (response.status >= 500) return;
     if (policy.isShareable(response)) await cache.put(policy.key, toEntry(response, policy.retainSeconds));
     else await cache.delete(policy.key);
   } finally {

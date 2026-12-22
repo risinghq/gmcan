@@ -26,7 +26,9 @@ A visitor opens `/en/projects`:
    except sign-in, password reset, the error page and the dashboard
    ([`site-pages.ts`](../apps/web/src/app/public/site-pages.ts)). The page's
    view calls `GET /api/projects` on the API Worker through the `API` service
-   binding.
+   binding. If that call fails, the visitor gets `500.astro`:
+   [`middleware.ts`](../apps/site/src/middleware.ts) finishes the page before
+   its status is sent.
 4. In the API, [`app.ts`](../apps/api/app.ts) picks the locale, the route
    validates the query, and the projects service reads D1 and returns JSON with
    file URLs on the site's origin.

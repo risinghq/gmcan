@@ -17,8 +17,12 @@ const { language, t, href } = siteFor(Astro.currentLocale);
 
 <article>
   <p class="meta">
-    <span class="kind">{article.newsKindName}</span>
-    {" · "}
+    {article.newsKindName && (
+      <>
+        <span class="kind">{article.newsKindName}</span>
+        {" · "}
+      </>
+    )}
     <time datetime={article.publishedAt}>{longDate(article.publishedAt, language)}</time>
   </p>
   <h1>{article.title}</h1>
