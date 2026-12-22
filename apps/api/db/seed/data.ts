@@ -2,19 +2,20 @@ import fs from "node:fs";
 import path from "node:path";
 
 import type { Locale } from "@gmcan/contracts/locale";
-import type { AboutContent, LineGlyph, MethodGlyph } from "@gmcan/contracts/public";
-
 import type {
+  AboutContent,
   CurrencyCode,
   FundingSourceCode,
+  LineGlyph,
   MemberTypeCode,
+  MethodGlyph,
   NewsKindCode,
   NewsStatusCode,
   PrefixCode,
   ProjectStatusCode,
   RoleCode,
   ThesisKindCode,
-} from "../schema.js";
+} from "@gmcan/contracts/public";
 
 const DATA_ROOT = path.resolve(process.cwd(), "db/seed/data");
 

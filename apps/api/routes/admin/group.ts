@@ -39,7 +39,7 @@ export const AdminGroupRoutes = routes(AdminGroupApi, {
 });
 
 export const AdminSoftwareRoutes = routes(AdminSoftwareApi, {
-  get: async (_c, { params }) => found((await toAdminSoftwareViews([found(await getSoftware(params.id))]))[0]),
+  get: async (_c, { params }) => found(toAdminSoftwareViews([found(await getSoftware(params.id))])[0]),
   create: async (_c, { body }) => ({ id: await createSoftware(body) }),
   update: async (_c, { params, body }) => {
     await updateSoftware(params.id, body);

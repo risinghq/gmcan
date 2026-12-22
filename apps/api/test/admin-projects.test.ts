@@ -3,12 +3,10 @@ import { beforeAll, describe, expect, test } from "bun:test";
 import type { AdminProject, ProjectTranslation, ProjectWrite } from "@gmcan/contracts/admin";
 
 import { app } from "../app.js";
-import { db } from "../db/client.js";
-import { seedMember, signIn } from "./factories.js";
+import { seedGroup, seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "projects.admin@example.test";
-const SEEDED_AT = "2026-01-01T00:00:00.000Z";
 
 let admin = "";
 let groupId = 0;
@@ -69,20 +67,7 @@ beforeAll(async () => {
   });
   memberId = await seedMember({ email: "projects.member@example.test", firstName: "Member", lastName: "Projects" });
 
-  const group = await db
-    .insertInto("research_group")
-    .values({
-      slug: "projects-test",
-      shortName: "PT",
-      fullName: "Projects Test",
-      address: "Av. Universitaria 1801",
-      email: "gmcan@example.test",
-      phone: "+51 1 626 2000",
-      createdAt: SEEDED_AT,
-      updatedAt: SEEDED_AT,
-    })
-    .executeTakeFirstOrThrow();
-  groupId = Number(group.insertId);
+  groupId = await seedGroup("projects-test");
 
   admin = await signIn(ADMIN, PASSWORD);
 

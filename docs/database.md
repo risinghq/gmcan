@@ -46,10 +46,10 @@ at a time, so reads that run in parallel gain nothing from `Promise.all`. When a
 request knows several reads up front, pass the query builders (without
 `.execute()`) to `readBatch()` from [`db/client.ts`](../apps/api/db/client.ts).
 It sends them as one batch and returns each query's rows in order, as
-`getLookupData` does for the twelve lists of `/api/lookup`. The batch belongs to
-one request, and if one read in it fails, the whole call rejects. A read that
-needs an earlier result cannot join a batch, so fetch what a response needs in
-as few dependent steps as you can.
+`getLookupData` does for the lists of `/api/lookup`. The batch belongs to one
+request, and if one read in it fails, the whole call rejects. A read that needs
+an earlier result cannot join a batch, so fetch what a response needs in as few
+dependent steps as you can.
 
 D1 allows 100 bound parameters per statement. Insert many rows with
 [`insertInChunks`](../apps/api/db/seed/chunks.ts).
@@ -57,11 +57,9 @@ D1 allows 100 bound parameters per statement. Insert many rows with
 ## Sample data
 
 The migrations insert one row, the content version in `site_state`. The seed
-fills the `locale` table, the lookup tables (genders, prefixes, roles, member,
-publication and news kinds, currencies), the research group, its research lines,
-methods, equipment and software, members, news, journals, universities, events,
-a project and publications, then uploads sample files to R2 and points their
-slots at them ([assets](assets.md)).
+fills the research group, its research lines, methods, equipment and software,
+members, news, journals, universities, events, a project and publications, then
+uploads sample files to R2 and points their slots at them ([assets](assets.md)).
 
 ```sh
 bun run reset          # the local database and bucket
@@ -88,16 +86,27 @@ table, and the `Database` interface that Kysely uses to type queries.
 checked column takes that union, and an autoincrement key or a column with a
 default is `Generated`. Groups:
 
-| Group        | Tables                                                                                                                            |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Lookups      | `locale`, `gender`, `prefix`, `role`, `member_type`, `publication_kind`, `news_kind`, `thesis_kind`, `currency`, `funding_source` |
-| Content      | `news`, `publication`, `journal_article`, `conference_paper`, `thesis`, `project`, `event`, `journal`, `university`               |
-| Group pages  | `research_group`, `research_line`, `method`, `equipment`, `software`, `about`                                                     |
-| People       | `member`, `session`, `password_reset`, and the links `member_group`, `project_member`, `publication_author`                       |
-| Files        | `asset` and `asset_audit`. An owner points at a file through a `<slot>AssetId` column ([assets](assets.md#owners-and-slots))      |
-| Translations | `<table>_translation` for each table with localized text                                                                          |
-| Search       | `news_fts`, an FTS5 virtual table kept current by triggers. It is not in `schema.ts`; a migration creates it.                     |
-| Site         | `site_state`, one row whose `contentVersion` changes on every admin write ([caching](caching.md#content-version))                 |
+| Group       | Tables                                                                                                                       |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Content     | `news`, `publication`, `project`, `event`, `journal`, `university`                                                           |
+| Group pages | `research_group`, `research_line`, `method`, `equipment`, `software`, `about`                                                |
+| People      | `member`, `session`, `password_reset`, and the links `project_member`, `publication_author`                                  |
+| Files       | `asset` and `asset_audit`. An owner points at a file through a `<slot>AssetId` column ([assets](assets.md#owners-and-slots)) |
+| Search      | `news_fts`, an FTS5 virtual table kept current by triggers. It is not in `schema.ts`; a migration creates it.                |
+| Site        | `site_state`, one row whose `contentVersion` changes on every admin write ([caching](caching.md#content-version))            |
+
+A table with localized text keeps all of it in one `translations` column, a JSON
+object keyed by locale ([localization](localization.md#stored-text)).
+
+The fixed lists (roles, member types, publication, thesis and news kinds,
+currencies, funding sources, genders and prefixes) have no tables. The database
+stores the code and checks it ([codes](contracts.md#codes)), and
+[`lib/labels.ts`](../apps/api/lib/labels.ts) holds the names.
+
+`publication` holds articles, conference papers and theses. Its
+`publication_kind_columns` check makes each kind fill its own columns (an
+article its journal and issue, a paper its event, a thesis its university and
+kind) and leave the others null.
 
 Dates are stored as `YYYY-MM-DD` text, and `createdAt` and `updatedAt` as ISO
 8601 timestamps. Flags such as `member.isActive` are integers, 0 or 1. The
@@ -105,15 +114,15 @@ checks on each column are in [Data contracts](contracts.md).
 
 ## News search
 
-`news_fts` indexes the title, summary, body text, author name and kind name of
-each news translation, one row per locale. The body is HTML, so each write also
-stores its plain text in `news_translation.bodyText`, and the index reads that.
-Triggers on `news_translation`, `news`, `member` and `news_kind_translation`
-keep it in step with edits.
+`news_fts` indexes the title, summary, body text, author name and kind code of
+each news item, one row per locale. The body is HTML, so each write also stores
+its plain text as `bodyText` in `news.translations`, and the index reads that.
+Triggers on `news` and `member` keep it in step with edits.
 
 [`lib/fts.ts`](../apps/api/lib/fts.ts) turns user input into a word-prefix
-match. It quotes each word, so FTS5 operators in the input are plain text.
-Matching ignores diacritics. Global search over publications, members and
-projects loads the public list and matches it in TypeScript with `matchesQuery`,
-because `LIKE` treats "García" and "Garcia" as different words; only news uses
-FTS5.
+match. In the news lists a word also matches the author, and the kinds whose
+name in the reader's locale starts with it. It quotes each word, so FTS5
+operators in the input are plain text. Matching ignores diacritics. Global
+search over publications, members and projects loads the public list and matches
+it in TypeScript with `matchesQuery`, because `LIKE` treats "García" and
+"Garcia" as different words; only news uses FTS5.

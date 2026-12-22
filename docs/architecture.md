@@ -123,7 +123,7 @@ guards. Each admin endpoint names its permission in its table entry, and
 [`db/schema.ts`](../apps/api/db/schema.ts) types every table for Kysely;
 `bun run schema` writes it from the migrated database. The tables themselves are
 created by the SQL files in [`migrations/`](../apps/api/migrations).
-Translatable content lives in a `<table>_translation` table keyed by locale. D1
+Translatable content lives in a JSON `translations` column keyed by locale. D1
 has no interactive transactions, so multi-statement writes run as one `atomic()`
 batch ([database](database.md#transactions)).
 
@@ -148,7 +148,8 @@ owns the bucket. See [assets](assets.md).
 
 [`middleware/public-locale.ts`](../apps/api/middleware/public-locale.ts) picks a
 locale from `Accept-Language` and stores it on the request context. Services
-join the matching `*_translation` rows. See [localization](localization.md).
+read that locale from the `translations` column. See
+[localization](localization.md).
 
 ### Configuration
 

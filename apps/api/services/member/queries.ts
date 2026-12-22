@@ -1,8 +1,10 @@
 import type { AdminMember, AdminMemberListItem, AuthorCandidate, MemberPublishability } from "@gmcan/contracts/admin";
-import { type Locale, translationsBy } from "@gmcan/contracts/locale";
+import type { Locale } from "@gmcan/contracts/locale";
+import type { MemberTypeCode } from "@gmcan/contracts/public";
 
-import { db, readBatch } from "../../db/client.js";
-import type { MemberTypeCode } from "../../db/schema.js";
+import { db } from "../../db/client.js";
+import { MEMBER_TYPE_LABELS, PREFIX_LABELS } from "../../lib/labels.js";
+import { parseTranslations, translated } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
 import { listProjectsLocalized } from "../project/queries.js";
 import { listPublications } from "../publication/queries.js";
@@ -25,16 +27,6 @@ export async function listAdminMembers(
 ): Promise<AdminMemberListItem[]> {
   let query = db
     .selectFrom("member")
-    .leftJoin("member_type", "member_type.code", "member.memberTypeCode")
-    .leftJoin("member_type_translation", (join) =>
-      join
-        .onRef("member_type_translation.memberTypeCode", "=", "member_type.code")
-        .on("member_type_translation.locale", "=", locale),
-    )
-    .innerJoin("member_translation", (join) =>
-      join.onRef("member_translation.memberId", "=", "member.id").on("member_translation.locale", "=", locale),
-    )
-    .leftJoin("prefix", "prefix.code", "member.prefixCode")
     .select([
       "member.id",
       "member.dni",
@@ -43,14 +35,12 @@ export async function listAdminMembers(
       "member.lastName",
       "member.maternalName",
       "member.birthDate",
-      "member_translation.bio as bio",
+      translated("member", locale)("bio").as("bio"),
       "member.isActive",
       "member.roleCode",
       "member.memberTypeCode",
       "member.prefixCode",
       "member.photoAssetId",
-      "member_type_translation.nameSingular as memberTypeName",
-      "prefix.label as prefixName",
     ]);
 
   if (filter?.isActive !== undefined) query = query.where("member.isActive", "=", filter.isActive);
@@ -83,9 +73,9 @@ export async function listAdminMembers(
         isActive: row.isActive,
         roleCode: row.roleCode,
         memberTypeCode: row.memberTypeCode,
-        memberTypeName: row.memberTypeName ?? "",
+        memberTypeName: MEMBER_TYPE_LABELS[row.memberTypeCode][locale].nameSingular,
         prefixCode: row.prefixCode,
-        prefixName: row.prefixName,
+        prefixName: row.prefixCode && PREFIX_LABELS[row.prefixCode],
         publishability: memberPublishability(row),
       },
     ),
@@ -184,55 +174,52 @@ export async function verifyEmailExists(email: string) {
 }
 
 export async function getAdminMember(id: number): Promise<AdminMember | undefined> {
-  const [members, translations] = await readBatch([
-    db
-      .selectFrom("member")
-      .select([
-        "id",
-        "dni",
-        "email",
-        "firstName",
-        "lastName",
-        "maternalName",
-        "birthDate",
-        "isActive",
-        "roleCode",
-        "memberTypeCode",
-        "prefixCode",
-        "genderCode",
-        "photoAssetId",
-      ])
-      .select((eb) =>
-        eb
-          .or([
-            eb.exists(eb.selectFrom("news").select("news.id").whereRef("news.authorId", "=", "member.id")),
-            eb.exists(
-              eb
-                .selectFrom("publication_author")
-                .select("publication_author.publicationId")
-                .whereRef("publication_author.memberId", "=", "member.id"),
-            ),
-            eb.exists(
-              eb
-                .selectFrom("project_member")
-                .select("project_member.projectId")
-                .whereRef("project_member.memberId", "=", "member.id"),
-            ),
-          ])
-          .as("inUse"),
-      )
-      .where("id", "=", id),
-    db.selectFrom("member_translation").select(["locale", "bio"]).where("memberId", "=", id),
-  ]);
-  const member = members[0];
+  const member = await db
+    .selectFrom("member")
+    .select([
+      "id",
+      "dni",
+      "email",
+      "firstName",
+      "lastName",
+      "maternalName",
+      "birthDate",
+      "isActive",
+      "roleCode",
+      "memberTypeCode",
+      "prefixCode",
+      "genderCode",
+      "photoAssetId",
+      "translations",
+    ])
+    .select((eb) =>
+      eb
+        .or([
+          eb.exists(eb.selectFrom("news").select("news.id").whereRef("news.authorId", "=", "member.id")),
+          eb.exists(
+            eb
+              .selectFrom("publication_author")
+              .select("publication_author.publicationId")
+              .whereRef("publication_author.memberId", "=", "member.id"),
+          ),
+          eb.exists(
+            eb
+              .selectFrom("project_member")
+              .select("project_member.projectId")
+              .whereRef("project_member.memberId", "=", "member.id"),
+          ),
+        ])
+        .as("inUse"),
+    )
+    .where("id", "=", id)
+    .executeTakeFirst();
   if (!member) return undefined;
 
-  const bios = new Map(translations.map((tr) => [tr.locale, tr.bio]));
   return {
     ...withMemberPhoto(member),
     isActive: member.isActive === 1 ? 1 : 0,
     inUse: Boolean(member.inUse),
-    translations: translationsBy((locale) => ({ bio: bios.get(locale) ?? "" })),
+    translations: parseTranslations("member", member),
   };
 }
 

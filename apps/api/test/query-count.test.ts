@@ -38,13 +38,6 @@ async function seed(rows: number) {
   await clear();
   for (let i = 0; i < rows; i++) {
     const memberId = await seedMember({ email: `member${i}@example.test`, firstName: "Ana", lastName: `Torres${i}` });
-    await db
-      .insertInto("member_translation")
-      .values([
-        { memberId, locale: "es", bio: "Investigadora" },
-        { memberId, locale: "en", bio: "Researcher" },
-      ])
-      .execute();
     if (i % 2 === 0) await insertAsset({ table: "member", id: memberId });
     const newsId = await createNews({
       statusCode: "published",

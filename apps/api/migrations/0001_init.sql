@@ -1,241 +1,316 @@
-CREATE TABLE "locale" ("code" text not null primary key);
-
-CREATE TABLE "gender" ("code" text not null primary key, "name" text not null check (trim("name") <> ''), constraint "gender_code_check" check (code in ('male','female')));
-
-CREATE TABLE "role" ("code" text not null primary key, "name" text not null check (trim("name") <> ''), constraint "role_code_check" check (code in ('administrator','researcher','visitor')));
-
-CREATE TABLE "member_type" ("code" text not null primary key, constraint "member_type_code_check" check (code in ('researcher','phd_student','master_student','undergraduate_student','collaborator')));
-
-CREATE TABLE "publication_kind" ("code" text not null primary key, constraint "publication_kind_code_check" check (code in ('journal_article','conference_paper','thesis')));
-
-CREATE TABLE "thesis_kind" ("code" text not null primary key, constraint "thesis_kind_code_check" check (code in ('phd','masters')));
-
-CREATE TABLE "news_kind" ("code" text not null primary key, constraint "news_kind_code_check" check (code in ('general','research','event')));
-
-CREATE TABLE "currency" ("code" text not null primary key, "symbol" text not null check (trim("symbol") <> ''), constraint "currency_code_check" check (code in ('pen','usd')));
-
-CREATE TABLE "funding_source" ("code" text not null primary key, "name" text not null check (trim("name") <> ''), constraint "funding_source_code_check" check (code in ('vrip','none')));
-
-CREATE TABLE "journal" ("id" integer not null primary key autoincrement, "name" text not null unique check (trim("name") <> ''));
-
-CREATE TABLE "university" ("id" integer not null primary key autoincrement);
-
-CREATE TABLE "event" ("id" integer not null primary key autoincrement);
-
-CREATE TABLE "research_group" ("id" integer not null primary key autoincrement, "slug" text not null unique check (trim("slug") <> ''), "shortName" text not null check (trim("shortName") <> ''), "fullName" text not null check (trim("fullName") <> ''), "headerAssetId" integer references "asset" ("id") on delete restrict, "footerAssetId" integer references "asset" ("id") on delete restrict, "createdAt" text not null, "updatedAt" text not null, "address" text not null check (trim("address") <> ''), "email" text not null check (trim("email") <> ''), "phone" text not null check (trim("phone") <> ''));
-
-CREATE TABLE "site_state" ("id" integer not null primary key check ("id" = 1), "contentVersion" text not null);
-
-CREATE TABLE "prefix" ("code" text not null primary key, "label" text not null check (trim("label") <> ''), constraint "prefix_code_check" check (code in ('dr','dra','mg','lic','bach','ing')));
-
-CREATE TABLE "member_type_translation" ("memberTypeCode" text not null references "member_type" ("code") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), "nameSingular" text not null check (trim("nameSingular") <> ''), constraint "member_type_translation_pk" primary key ("memberTypeCode", "locale"));
-
-CREATE TABLE "publication_kind_translation" ("publicationKindCode" text not null references "publication_kind" ("code") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), constraint "publication_kind_translation_pk" primary key ("publicationKindCode", "locale"));
-
-CREATE TABLE "thesis_kind_translation" ("thesisKindCode" text not null references "thesis_kind" ("code") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), constraint "thesis_kind_translation_pk" primary key ("thesisKindCode", "locale"));
-
-CREATE TABLE "news_kind_translation" ("newsKindCode" text not null references "news_kind" ("code") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), constraint "news_kind_translation_pk" primary key ("newsKindCode", "locale"));
-
-CREATE TABLE "university_translation" ("universityId" integer not null references "university" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), constraint "university_translation_pk" primary key ("universityId", "locale"));
-
-CREATE TABLE "member" ("id" integer not null primary key autoincrement, "dni" text not null unique check (trim("dni") <> ''), "email" text not null unique check (trim("email") <> ''), "passwordHash" text not null, "firstName" text not null check (trim("firstName") <> ''), "lastName" text not null check (trim("lastName") <> ''), "maternalName" text check (trim("maternalName") <> ''), "birthDate" text check ("birthDate" is date("birthDate")), "isActive" integer not null, "roleCode" text not null references "role" ("code"), "memberTypeCode" text not null references "member_type" ("code"), "prefixCode" text references "prefix" ("code"), "genderCode" text references "gender" ("code"), "photoAssetId" integer references "asset" ("id") on delete restrict, "createdAt" text not null, "updatedAt" text not null, "slug" text not null check (trim("slug") <> ''), constraint "member_is_active_check" check (isActive in (0,1)));
-
-CREATE TABLE "research_line" ("id" integer not null primary key autoincrement, "groupId" integer not null references "research_group" ("id") on delete cascade, "photoAssetId" integer references "asset" ("id") on delete restrict, "createdAt" text not null, "updatedAt" text not null);
-
-CREATE TABLE "method" ("id" integer not null primary key autoincrement, "groupId" integer not null references "research_group" ("id") on delete cascade, "photoAssetId" integer references "asset" ("id") on delete restrict, "createdAt" text not null, "updatedAt" text not null);
-
-CREATE TABLE "software" ("id" integer not null primary key autoincrement, "groupId" integer not null references "research_group" ("id") on delete cascade, "moreInfo" text check ("moreInfo" glob 'http://?*' or "moreInfo" glob 'https://?*'), "createdAt" text not null, "updatedAt" text not null);
-
-CREATE TABLE "about" ("id" integer not null primary key autoincrement, "groupId" integer not null references "research_group" ("id") on delete cascade, "photoAssetId" integer references "asset" ("id") on delete restrict, "createdAt" text not null, "updatedAt" text not null);
-
-CREATE TABLE "publication" ("id" integer not null primary key autoincrement, "kindCode" text not null references "publication_kind" ("code"), "doi" text check ("doi" glob '10.?*/?*' and instr("doi", ' ') = 0), "publishedAt" text not null check ("publishedAt" is date("publishedAt")), "fileAssetId" integer references "asset" ("id") on delete restrict, "createdAt" text not null, "updatedAt" text not null);
-
-CREATE TABLE "event_translation" ("eventId" integer not null references "event" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), "city" text not null check (trim("city") <> ''), "country" text not null check (trim("country") <> ''), constraint "event_translation_pk" primary key ("eventId", "locale"));
-
-CREATE TABLE "research_group_translation" ("groupId" integer not null references "research_group" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "summary" text not null check (trim("summary") <> ''), "facilities" text not null check (trim("facilities") <> ''), "publicationsSection" text not null check (trim("publicationsSection") <> ''), "projectsSection" text not null check (trim("projectsSection") <> ''), constraint "research_group_translation_pk" primary key ("groupId", "locale"));
-
-CREATE TABLE "equipment" ("id" integer not null primary key autoincrement, "groupId" integer not null references "research_group" ("id") on delete cascade, "name" text not null check (trim("name") <> ''), "cpu" text not null check (trim("cpu") <> ''), "gpu" text check (trim("gpu") <> ''), "ram" text not null check (trim("ram") <> ''), "storage" text not null check (trim("storage") <> ''), "createdAt" text not null, "updatedAt" text not null);
-
-CREATE TABLE "session" ("id" text not null primary key, "memberId" integer not null references "member" ("id") on delete cascade, "expiresAt" text not null, "lastActiveAt" text not null);
-
-CREATE TABLE "password_reset" ("tokenHash" text not null primary key, "memberId" integer not null unique references "member" ("id") on delete cascade, "expiresAt" text not null);
-
-CREATE TABLE "news" ("id" integer not null primary key autoincrement, "statusCode" text not null, "publishedAt" text not null check ("publishedAt" is date("publishedAt")), "priority" integer, "authorId" integer not null references "member" ("id") on delete restrict, "newsKindCode" text not null references "news_kind" ("code"), "photoAssetId" integer references "asset" ("id") on delete restrict, "createdAt" text not null, "updatedAt" text not null, "slug" text not null check (trim("slug") <> ''), constraint "news_status_code_check" check (statusCode in ('draft','published','archived')));
-
-CREATE TABLE "conference_paper" ("publicationId" integer not null primary key references "publication" ("id") on delete cascade, "eventId" integer not null references "event" ("id") on delete restrict);
-
-CREATE TABLE "thesis" ("publicationId" integer not null primary key references "publication" ("id") on delete cascade, "universityId" integer not null references "university" ("id") on delete restrict, "thesisKindCode" text not null references "thesis_kind" ("code"));
-
-CREATE TABLE "publication_author" ("publicationId" integer not null references "publication" ("id") on delete cascade, "authorOrder" integer not null, "memberId" integer references "member" ("id") on delete restrict, "externalName" text, constraint "publication_author_pk" primary key ("publicationId", "authorOrder"), constraint "publication_author_order_check" check (authorOrder > 0), constraint "publication_author_identity_check" check (((memberId is not null and externalName is null) or (memberId is null and externalName is not null and length(trim(externalName)) > 0))));
-
-CREATE TABLE "project" ("id" integer not null primary key autoincrement, "code" text not null unique check (trim("code") <> ''), "fundedAmountMinor" integer default 0 not null, "statusCode" text not null, "startDate" text not null check ("startDate" is date("startDate")), "endDate" text check ("endDate" is date("endDate")), "researchLineId" integer not null references "research_line" ("id") on delete restrict, "currencyCode" text not null references "currency" ("code"), "fundingSourceCode" text not null references "funding_source" ("code"), "createdAt" text not null, "updatedAt" text not null, constraint "project_funded_amount_minor_check" check (fundedAmountMinor >= 0), constraint "project_status_code_check" check (statusCode in ('planned','active','completed','archived')));
-
-CREATE TABLE "member_group" ("memberId" integer not null references "member" ("id") on delete cascade, "groupId" integer not null references "research_group" ("id") on delete cascade, "createdAt" text not null, "updatedAt" text not null, constraint "member_group_pk" primary key ("memberId", "groupId"));
-
-CREATE TABLE "asset" ("id" integer not null primary key autoincrement, "storageKey" text not null unique, "mimeDetected" text not null, "ext" text not null, "sizeBytes" integer not null, "sha256" text not null, "createdAt" text not null, "deletedAt" text, constraint "asset_size_bytes_check" check (sizeBytes >= 0));
-
-CREATE TABLE "about_translation" ("aboutId" integer not null references "about" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "lead" text not null check (trim("lead") <> ''), "description" text not null check (trim("description") <> ''), "photoCaption" text not null check (trim("photoCaption") <> ''), "objectives" text not null, "servicesLead" text not null check (trim("servicesLead") <> ''), "services" text not null, constraint "about_translation_objectives_json_valid" check (json_valid(objectives)), constraint "about_translation_services_json_valid" check (json_valid(services)), constraint "about_translation_pk" primary key ("aboutId", "locale"));
-
-CREATE TABLE "member_translation" ("memberId" integer not null references "member" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "bio" text not null check (trim("bio") <> ''), constraint "member_translation_pk" primary key ("memberId", "locale"));
-
-CREATE TABLE "research_line_translation" ("researchLineId" integer not null references "research_line" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), "description" text not null check (trim("description") <> ''), "systems" text not null check (trim("systems") <> ''), "thesisTopics" text not null, constraint "research_line_translation_thesis_topics_json_valid" check (json_valid(thesisTopics)), constraint "research_line_translation_pk" primary key ("researchLineId", "locale"));
-
-CREATE TABLE "method_translation" ("methodId" integer not null references "method" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), "summary" text not null check (trim("summary") <> ''), "description" text not null check (trim("description") <> ''), constraint "method_translation_pk" primary key ("methodId", "locale"));
-
-CREATE TABLE "software_translation" ("softwareId" integer not null references "software" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "name" text not null check (trim("name") <> ''), "description" text not null check (trim("description") <> ''), constraint "software_translation_pk" primary key ("softwareId", "locale"));
-
-CREATE TABLE "publication_translation" ("publicationId" integer not null references "publication" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "title" text not null check (trim("title") <> ''), "abstract" text not null check (trim("abstract") <> ''), constraint "publication_translation_pk" primary key ("publicationId", "locale"));
-
-CREATE TABLE "journal_article" ("publicationId" integer not null primary key references "publication" ("id") on delete cascade, "journalId" integer not null references "journal" ("id") on delete restrict, "issue" integer not null check ("issue" > 0));
-
-CREATE TABLE "news_translation" ("newsId" integer not null references "news" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "title" text not null check (trim("title") <> ''), "summary" text not null check (trim("summary") <> ''), "body" text not null check (trim("body") <> ''), constraint "news_translation_pk" primary key ("newsId", "locale"));
-
-CREATE TABLE "project_translation" ("projectId" integer not null references "project" ("id") on delete cascade, "locale" text not null references "locale" ("code") on delete restrict, "title" text not null check (trim("title") <> ''), "description" text not null check (trim("description") <> ''), constraint "project_translation_pk" primary key ("projectId", "locale"));
-
-CREATE TABLE "project_member" ("projectId" integer not null references "project" ("id") on delete cascade, "memberId" integer not null references "member" ("id") on delete cascade, "createdAt" text not null, "updatedAt" text not null, constraint "project_member_pk" primary key ("projectId", "memberId"));
-
-CREATE TABLE "research_line_method" ("researchLineId" integer not null references "research_line" ("id") on delete cascade, "methodId" integer not null references "method" ("id") on delete cascade, constraint "research_line_method_pk" primary key ("researchLineId", "methodId"));
-
-CREATE TABLE "method_software" ("methodId" integer not null references "method" ("id") on delete cascade, "softwareId" integer not null references "software" ("id") on delete cascade, constraint "method_software_pk" primary key ("methodId", "softwareId"));
-
-CREATE TABLE "publication_research_line" ("publicationId" integer not null references "publication" ("id") on delete cascade, "researchLineId" integer not null references "research_line" ("id") on delete cascade, constraint "publication_research_line_pk" primary key ("publicationId", "researchLineId"));
-
-CREATE TABLE "asset_audit" ("id" integer not null primary key autoincrement, "assetId" integer references "asset" ("id") on delete set null, "action" text not null check ("action" in ('upload','replace','soft_delete')), "actorId" integer references "member" ("id") on delete set null, "reason" text check (trim("reason") <> ''), "createdAt" text not null);
-
-CREATE INDEX "idx_member_active_type" on "member" ("isActive", "memberTypeCode");
-
-CREATE INDEX "idx_news_status_published" on "news" ("statusCode", "publishedAt");
-
-CREATE INDEX "idx_news_kind_published" on "news" ("newsKindCode", "publishedAt");
-
-CREATE INDEX "idx_project_status_start" on "project" ("statusCode", "startDate");
-
-CREATE INDEX "idx_publication_kind_published" on "publication" ("kindCode", "publishedAt");
-
-CREATE INDEX "idx_publication_author_member" on "publication_author" ("memberId");
-
-CREATE INDEX "idx_research_line_method_method" on "research_line_method" ("methodId");
-
-CREATE INDEX "idx_method_software_software" on "method_software" ("softwareId");
-
-CREATE INDEX "idx_publication_research_line_line" on "publication_research_line" ("researchLineId");
-
-CREATE UNIQUE INDEX "news_slug" ON "news" ("slug");
-
-CREATE UNIQUE INDEX "member_slug" ON "member" ("slug");
-
-CREATE VIRTUAL TABLE news_fts USING fts5(
-        title,
-        summary,
-        authorName,
-        kindName,
-        newsId UNINDEXED,
-        locale UNINDEXED,
-        tokenize = 'unicode61 remove_diacritics 2'
-      );
-
-CREATE TRIGGER news_translation_fts_ai AFTER INSERT ON news_translation BEGIN
-        
-  INSERT INTO news_fts (title, summary, authorName, kindName, newsId, locale)
-  SELECT
-    t.title,
-    t.summary,
-    m.firstName || ' ' || m.lastName || ' ' || COALESCE(m.maternalName, ''),
-    k.name,
-    t.newsId,
-    t.locale
-  FROM news_translation t
-  JOIN news n ON n.id = t.newsId
-  LEFT JOIN member m ON m.id = n.authorId
-  LEFT JOIN news_kind_translation k ON k.newsKindCode = n.newsKindCode AND k.locale = t.locale
- WHERE t.newsId = NEW.newsId AND t.locale = NEW.locale;
-      END;
-
-CREATE TRIGGER news_translation_fts_au
-      AFTER UPDATE OF newsId, locale, title, summary ON news_translation BEGIN
-        DELETE FROM news_fts WHERE newsId = OLD.newsId AND locale = OLD.locale;
-        
-  INSERT INTO news_fts (title, summary, authorName, kindName, newsId, locale)
-  SELECT
-    t.title,
-    t.summary,
-    m.firstName || ' ' || m.lastName || ' ' || COALESCE(m.maternalName, ''),
-    k.name,
-    t.newsId,
-    t.locale
-  FROM news_translation t
-  JOIN news n ON n.id = t.newsId
-  LEFT JOIN member m ON m.id = n.authorId
-  LEFT JOIN news_kind_translation k ON k.newsKindCode = n.newsKindCode AND k.locale = t.locale
- WHERE t.newsId = NEW.newsId AND t.locale = NEW.locale;
-      END;
-
-CREATE TRIGGER news_translation_fts_ad AFTER DELETE ON news_translation BEGIN
-        DELETE FROM news_fts WHERE newsId = OLD.newsId AND locale = OLD.locale;
-      END;
-
-CREATE TRIGGER news_fts_news_au AFTER UPDATE OF authorId, newsKindCode ON news
-      WHEN OLD.authorId IS NOT NEW.authorId OR OLD.newsKindCode IS NOT NEW.newsKindCode
-      BEGIN
-        DELETE FROM news_fts WHERE newsId = NEW.id;
-        
-  INSERT INTO news_fts (title, summary, authorName, kindName, newsId, locale)
-  SELECT
-    t.title,
-    t.summary,
-    m.firstName || ' ' || m.lastName || ' ' || COALESCE(m.maternalName, ''),
-    k.name,
-    t.newsId,
-    t.locale
-  FROM news_translation t
-  JOIN news n ON n.id = t.newsId
-  LEFT JOIN member m ON m.id = n.authorId
-  LEFT JOIN news_kind_translation k ON k.newsKindCode = n.newsKindCode AND k.locale = t.locale
- WHERE t.newsId = NEW.id;
-      END;
-
-CREATE TRIGGER news_fts_member_au AFTER UPDATE OF firstName, lastName, maternalName ON member
-      WHEN OLD.firstName IS NOT NEW.firstName
-        OR OLD.lastName IS NOT NEW.lastName
-        OR OLD.maternalName IS NOT NEW.maternalName
-      BEGIN
-        DELETE FROM news_fts WHERE newsId IN (SELECT id FROM news WHERE authorId = NEW.id);
-        
-  INSERT INTO news_fts (title, summary, authorName, kindName, newsId, locale)
-  SELECT
-    t.title,
-    t.summary,
-    m.firstName || ' ' || m.lastName || ' ' || COALESCE(m.maternalName, ''),
-    k.name,
-    t.newsId,
-    t.locale
-  FROM news_translation t
-  JOIN news n ON n.id = t.newsId
-  LEFT JOIN member m ON m.id = n.authorId
-  LEFT JOIN news_kind_translation k ON k.newsKindCode = n.newsKindCode AND k.locale = t.locale
- WHERE n.authorId = NEW.id;
-      END;
-
-CREATE TRIGGER news_fts_news_kind_translation_au
-      AFTER UPDATE OF newsKindCode, locale, name ON news_kind_translation BEGIN
-        DELETE FROM news_fts
-        WHERE locale IN (OLD.locale, NEW.locale)
-          AND newsId IN (SELECT id FROM news WHERE newsKindCode IN (OLD.newsKindCode, NEW.newsKindCode));
-        
-  INSERT INTO news_fts (title, summary, authorName, kindName, newsId, locale)
-  SELECT
-    t.title,
-    t.summary,
-    m.firstName || ' ' || m.lastName || ' ' || COALESCE(m.maternalName, ''),
-    k.name,
-    t.newsId,
-    t.locale
-  FROM news_translation t
-  JOIN news n ON n.id = t.newsId
-  LEFT JOIN member m ON m.id = n.authorId
-  LEFT JOIN news_kind_translation k ON k.newsKindCode = n.newsKindCode AND k.locale = t.locale
-
-        WHERE t.locale IN (OLD.locale, NEW.locale) AND n.newsKindCode IN (OLD.newsKindCode, NEW.newsKindCode);
-      END;
+-- docs/database.md explains the conventions. A `translations` column holds one JSON object per locale.
+
+CREATE TABLE "asset" (
+  "id" integer not null primary key autoincrement,
+  "storageKey" text not null unique,
+  "fileName" text,
+  "mimeDetected" text not null,
+  "ext" text not null,
+  "sizeBytes" integer not null check ("sizeBytes" >= 0),
+  "sha256" text not null,
+  "createdAt" text not null,
+  "deletedAt" text
+);
+
+CREATE TABLE "research_group" (
+  "id" integer not null primary key autoincrement,
+  "slug" text not null unique check (trim("slug") <> ''),
+  "shortName" text not null check (trim("shortName") <> ''),
+  "fullName" text not null check (trim("fullName") <> ''),
+  "address" text not null check (trim("address") <> ''),
+  "email" text not null check (trim("email") <> ''),
+  "phone" text not null check (trim("phone") <> ''),
+  "headerAssetId" integer references "asset" ("id") on delete restrict,
+  "footerAssetId" integer references "asset" ("id") on delete restrict,
+  "translations" text not null check (json_valid("translations")),
+  "createdAt" text not null,
+  "updatedAt" text not null
+);
+
+CREATE TABLE "about" (
+  "id" integer not null primary key autoincrement,
+  "groupId" integer not null references "research_group" ("id") on delete cascade,
+  "photoAssetId" integer references "asset" ("id") on delete restrict,
+  "translations" text not null check (json_valid("translations")),
+  "createdAt" text not null,
+  "updatedAt" text not null
+);
+
+CREATE TABLE "equipment" (
+  "id" integer not null primary key autoincrement,
+  "groupId" integer not null references "research_group" ("id") on delete cascade,
+  "name" text not null check (trim("name") <> ''),
+  "cpu" text not null check (trim("cpu") <> ''),
+  "gpu" text check (trim("gpu") <> ''),
+  "ram" text not null check (trim("ram") <> ''),
+  "storage" text not null check (trim("storage") <> ''),
+  "createdAt" text not null,
+  "updatedAt" text not null
+);
+
+CREATE TABLE "software" (
+  "id" integer not null primary key autoincrement,
+  "groupId" integer not null references "research_group" ("id") on delete cascade,
+  "moreInfo" text check ("moreInfo" glob 'http://?*' or "moreInfo" glob 'https://?*'),
+  "translations" text not null check (json_valid("translations")),
+  "createdAt" text not null,
+  "updatedAt" text not null
+);
+
+CREATE TABLE "method" (
+  "id" integer not null primary key autoincrement,
+  "groupId" integer not null references "research_group" ("id") on delete cascade,
+  "glyph" text check ("glyph" in ('molecular-dynamics', 'density-functional', 'monte-carlo', 'spin-dynamics')),
+  "photoAssetId" integer references "asset" ("id") on delete restrict,
+  "translations" text not null check (json_valid("translations")),
+  "createdAt" text not null,
+  "updatedAt" text not null
+);
+
+CREATE TABLE "method_software" (
+  "methodId" integer not null references "method" ("id") on delete cascade,
+  "softwareId" integer not null references "software" ("id") on delete cascade,
+  primary key ("methodId", "softwareId")
+);
+
+CREATE TABLE "research_line" (
+  "id" integer not null primary key autoincrement,
+  "groupId" integer not null references "research_group" ("id") on delete cascade,
+  "glyph" text check ("glyph" in ('nanoparticles', 'hexagonal', 'magnetism')),
+  "photoAssetId" integer references "asset" ("id") on delete restrict,
+  "translations" text not null check (json_valid("translations")),
+  "createdAt" text not null,
+  "updatedAt" text not null
+);
+
+CREATE TABLE "research_line_method" (
+  "researchLineId" integer not null references "research_line" ("id") on delete cascade,
+  "methodId" integer not null references "method" ("id") on delete cascade,
+  primary key ("researchLineId", "methodId")
+);
+
+CREATE TABLE "member" (
+  "id" integer not null primary key autoincrement,
+  "slug" text not null unique check (trim("slug") <> ''),
+  "dni" text not null unique check (trim("dni") <> ''),
+  "email" text not null unique check (trim("email") <> ''),
+  "passwordHash" text not null,
+  "firstName" text not null check (trim("firstName") <> ''),
+  "lastName" text not null check (trim("lastName") <> ''),
+  "maternalName" text check (trim("maternalName") <> ''),
+  "birthDate" text check ("birthDate" is date("birthDate")),
+  "isActive" integer not null check ("isActive" in (0, 1)),
+  "roleCode" text not null check ("roleCode" in ('administrator', 'researcher', 'visitor')),
+  "memberTypeCode" text not null
+    check ("memberTypeCode" in ('researcher', 'phd_student', 'master_student', 'undergraduate_student', 'collaborator')),
+  "prefixCode" text check ("prefixCode" in ('dr', 'dra', 'mg', 'lic', 'bach', 'ing')),
+  "genderCode" text check ("genderCode" in ('male', 'female')),
+  "photoAssetId" integer references "asset" ("id") on delete restrict,
+  "translations" text not null check (json_valid("translations")),
+  "createdAt" text not null,
+  "updatedAt" text not null
+);
+
+CREATE TABLE "session" (
+  "id" text not null primary key,
+  "memberId" integer not null references "member" ("id") on delete cascade,
+  "expiresAt" text not null,
+  "lastActiveAt" text not null
+);
+
+CREATE TABLE "password_reset" (
+  "tokenHash" text not null primary key,
+  "memberId" integer not null unique references "member" ("id") on delete cascade,
+  "expiresAt" text not null
+);
+
+CREATE TABLE "passkey" (
+  "id" text not null primary key,
+  "memberId" integer not null references "member" ("id") on delete cascade,
+  "publicKey" text not null,
+  "counter" integer not null,
+  "transports" text not null,
+  "createdAt" text not null,
+  "lastUsedAt" text
+);
+
+CREATE TABLE "passkey_challenge" (
+  "id" text not null primary key,
+  "challenge" text not null,
+  "memberId" integer references "member" ("id") on delete cascade,
+  "expiresAt" text not null
+);
+
+CREATE TABLE "asset_audit" (
+  "id" integer not null primary key autoincrement,
+  "assetId" integer references "asset" ("id") on delete set null,
+  "action" text not null check ("action" in ('upload', 'replace', 'soft_delete')),
+  "actorId" integer references "member" ("id") on delete set null,
+  "reason" text check (trim("reason") <> ''),
+  "createdAt" text not null
+);
+
+CREATE TABLE "journal" (
+  "id" integer not null primary key autoincrement,
+  "name" text not null unique check (trim("name") <> '')
+);
+
+CREATE TABLE "university" (
+  "id" integer not null primary key autoincrement,
+  "translations" text not null check (json_valid("translations"))
+);
+
+CREATE TABLE "event" (
+  "id" integer not null primary key autoincrement,
+  "translations" text not null check (json_valid("translations"))
+);
+
+CREATE TABLE "publication" (
+  "id" integer not null primary key autoincrement,
+  "kindCode" text not null check ("kindCode" in ('journal_article', 'conference_paper', 'thesis')),
+  "publishedAt" text not null check ("publishedAt" is date("publishedAt")),
+  "doi" text check ("doi" glob '10.?*/?*' and instr("doi", ' ') = 0),
+  "url" text check ("url" glob 'http://?*' or "url" glob 'https://?*'),
+  "fileAssetId" integer references "asset" ("id") on delete restrict,
+  "journalId" integer references "journal" ("id") on delete restrict,
+  "issue" integer check ("issue" > 0),
+  "eventId" integer references "event" ("id") on delete restrict,
+  "universityId" integer references "university" ("id") on delete restrict,
+  "thesisKindCode" text check ("thesisKindCode" in ('phd', 'masters', 'undergraduate')),
+  "translations" text not null check (json_valid("translations")),
+  "createdAt" text not null,
+  "updatedAt" text not null,
+  -- Each kind fills its own columns and leaves the others null.
+  constraint "publication_kind_columns" check (
+    ("journalId" is not null) = ("kindCode" = 'journal_article')
+    and ("issue" is not null) = ("kindCode" = 'journal_article')
+    and ("eventId" is not null) = ("kindCode" = 'conference_paper')
+    and ("universityId" is not null) = ("kindCode" = 'thesis')
+    and ("thesisKindCode" is not null) = ("kindCode" = 'thesis')
+  )
+);
+
+CREATE TABLE "publication_author" (
+  "publicationId" integer not null references "publication" ("id") on delete cascade,
+  "authorOrder" integer not null check ("authorOrder" > 0),
+  "memberId" integer references "member" ("id") on delete restrict,
+  "externalName" text check (trim("externalName") <> ''),
+  primary key ("publicationId", "authorOrder"),
+  constraint "publication_author_identity" check (("memberId" is null) <> ("externalName" is null))
+);
+
+CREATE TABLE "publication_research_line" (
+  "publicationId" integer not null references "publication" ("id") on delete cascade,
+  "researchLineId" integer not null references "research_line" ("id") on delete cascade,
+  primary key ("publicationId", "researchLineId")
+);
+
+CREATE TABLE "project" (
+  "id" integer not null primary key autoincrement,
+  "code" text not null unique check (trim("code") <> ''),
+  "statusCode" text not null check ("statusCode" in ('planned', 'active', 'completed', 'archived')),
+  "startDate" text not null check ("startDate" is date("startDate")),
+  "endDate" text check ("endDate" is date("endDate")),
+  "researchLineId" integer not null references "research_line" ("id") on delete restrict,
+  "fundingSourceCode" text not null check ("fundingSourceCode" in ('vrip', 'none')),
+  "fundedAmountMinor" integer not null default 0 check ("fundedAmountMinor" >= 0),
+  "currencyCode" text not null check ("currencyCode" in ('pen', 'usd')),
+  "translations" text not null check (json_valid("translations")),
+  "createdAt" text not null,
+  "updatedAt" text not null
+);
+
+CREATE TABLE "project_member" (
+  "projectId" integer not null references "project" ("id") on delete cascade,
+  "memberId" integer not null references "member" ("id") on delete cascade,
+  primary key ("projectId", "memberId")
+);
+
+CREATE TABLE "news" (
+  "id" integer not null primary key autoincrement,
+  "slug" text not null unique check (trim("slug") <> ''),
+  "statusCode" text not null check ("statusCode" in ('draft', 'published', 'archived')),
+  "publishedAt" text not null check ("publishedAt" is date("publishedAt")),
+  "authorId" integer not null references "member" ("id") on delete restrict,
+  "newsKindCode" text not null check ("newsKindCode" in ('general', 'research', 'event')),
+  "photoAssetId" integer references "asset" ("id") on delete restrict,
+  "translations" text not null check (json_valid("translations")),
+  "createdAt" text not null,
+  "updatedAt" text not null
+);
+
+CREATE TABLE "analytics" (
+  "id" integer not null primary key check ("id" = 1),
+  "cloudflare" text,
+  "google" text,
+  "clarity" text
+);
+
+CREATE TABLE "site_state" (
+  "id" integer not null primary key check ("id" = 1),
+  "contentVersion" text not null
+);
 
 INSERT INTO "site_state" ("id", "contentVersion") VALUES (1, lower(hex(randomblob(8))));
+
+CREATE INDEX "member_active_type_idx" ON "member" ("isActive", "memberTypeCode");
+CREATE INDEX "passkey_member_idx" ON "passkey" ("memberId");
+CREATE INDEX "method_software_software_idx" ON "method_software" ("softwareId");
+CREATE INDEX "research_line_method_method_idx" ON "research_line_method" ("methodId");
+CREATE INDEX "publication_kind_published_idx" ON "publication" ("kindCode", "publishedAt");
+CREATE INDEX "publication_author_member_idx" ON "publication_author" ("memberId");
+CREATE INDEX "publication_research_line_line_idx" ON "publication_research_line" ("researchLineId");
+CREATE INDEX "project_status_start_idx" ON "project" ("statusCode", "startDate");
+CREATE INDEX "news_status_published_idx" ON "news" ("statusCode", "publishedAt");
+CREATE INDEX "news_kind_published_idx" ON "news" ("newsKindCode", "publishedAt");
+
+-- One row per news item and locale. The triggers below are its only writers.
+CREATE VIRTUAL TABLE news_fts USING fts5(
+  title,
+  summary,
+  bodyText,
+  authorName,
+  kindCode,
+  newsId UNINDEXED,
+  locale UNINDEXED,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+
+CREATE TRIGGER news_fts_insert AFTER INSERT ON news BEGIN
+  INSERT INTO news_fts (title, summary, bodyText, authorName, kindCode, newsId, locale)
+  SELECT
+    t.value ->> 'title',
+    t.value ->> 'summary',
+    t.value ->> 'bodyText',
+    concat_ws(' ', m.firstName, m.lastName, m.maternalName),
+    NEW.newsKindCode,
+    NEW.id,
+    t.key
+  FROM json_each(NEW.translations) t
+  JOIN member m ON m.id = NEW.authorId;
+END;
+
+CREATE TRIGGER news_fts_update AFTER UPDATE OF authorId, newsKindCode, translations ON news BEGIN
+  DELETE FROM news_fts WHERE newsId = NEW.id;
+  INSERT INTO news_fts (title, summary, bodyText, authorName, kindCode, newsId, locale)
+  SELECT
+    t.value ->> 'title',
+    t.value ->> 'summary',
+    t.value ->> 'bodyText',
+    concat_ws(' ', m.firstName, m.lastName, m.maternalName),
+    NEW.newsKindCode,
+    NEW.id,
+    t.key
+  FROM json_each(NEW.translations) t
+  JOIN member m ON m.id = NEW.authorId;
+END;
+
+CREATE TRIGGER news_fts_delete AFTER DELETE ON news BEGIN
+  DELETE FROM news_fts WHERE newsId = OLD.id;
+END;
+
+-- Setting authorId to itself fires news_fts_update, which reads the new name.
+CREATE TRIGGER news_fts_member_rename AFTER UPDATE OF firstName, lastName, maternalName ON member
+WHEN (OLD.firstName, OLD.lastName, OLD.maternalName) IS NOT (NEW.firstName, NEW.lastName, NEW.maternalName) BEGIN
+  UPDATE news SET authorId = authorId WHERE authorId = NEW.id;
+END;

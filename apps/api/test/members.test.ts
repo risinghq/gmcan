@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { seedMember, signIn } from "./factories.js";
+import { seedArticle, seedMember, seedProject, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "members.admin@example.test";
@@ -16,16 +16,8 @@ let adminId = 0;
 let researcherId = 0;
 let otherId = 0;
 
-async function insertMember(email: string, roleCode: "administrator" | "researcher") {
-  const id = await seedMember({ email, password: PASSWORD, roleCode });
-  await db
-    .insertInto("member_translation")
-    .values([
-      { memberId: id, locale: "es", bio: "Investigador." },
-      { memberId: id, locale: "en", bio: "Researcher." },
-    ])
-    .execute();
-  return id;
+function insertMember(email: string, roleCode: "administrator" | "researcher") {
+  return seedMember({ email, password: PASSWORD, roleCode });
 }
 
 function send(method: string, path: string, body?: unknown, cookie?: string) {
@@ -116,16 +108,7 @@ describe("admin member writes", () => {
   });
 
   test("a member on a byline cannot be deleted, and one on none can", async () => {
-    const { id: publicationId } = await db
-      .insertInto("publication")
-      .values({
-        kindCode: "journal_article",
-        publishedAt: "2026-01-01",
-        createdAt: "2026-01-01",
-        updatedAt: "2026-01-01",
-      })
-      .returning("id")
-      .executeTakeFirstOrThrow();
+    const publicationId = await seedArticle();
     await db.insertInto("publication_author").values({ publicationId, authorOrder: 1, memberId: otherId }).execute();
 
     expect(await inUse(otherId)).toBe(true);
@@ -142,43 +125,8 @@ describe("admin member writes", () => {
   });
 
   test("a member of a project cannot be deleted", async () => {
-    const stamps = { createdAt: "2026-01-01", updatedAt: "2026-01-01" };
-    const group = await db
-      .insertInto("research_group")
-      .values({
-        slug: "member-delete",
-        shortName: "GMCAN",
-        fullName: "GMCAN",
-        address: "Av. Universitaria 1801",
-        email: "gmcan@example.test",
-        phone: "+51 1 626 2000",
-        ...stamps,
-      })
-      .returning("id")
-      .executeTakeFirstOrThrow();
-    const line = await db
-      .insertInto("research_line")
-      .values({ groupId: group.id, ...stamps })
-      .returning("id")
-      .executeTakeFirstOrThrow();
-    const { id: projectId } = await db
-      .insertInto("project")
-      .values({
-        code: "MEMBER-DELETE",
-        fundedAmountMinor: 0,
-        statusCode: "active",
-        startDate: "2026-01-01",
-        researchLineId: line.id,
-        currencyCode: "pen",
-        fundingSourceCode: "vrip",
-        ...stamps,
-      })
-      .returning("id")
-      .executeTakeFirstOrThrow();
-    await db
-      .insertInto("project_member")
-      .values({ projectId, memberId: otherId, ...stamps })
-      .execute();
+    const projectId = await seedProject({ code: "MEMBER-DELETE" });
+    await db.insertInto("project_member").values({ projectId, memberId: otherId }).execute();
 
     expect(await inUse(otherId)).toBe(true);
     expect((await send("DELETE", `/admin/members/${otherId}`, undefined, admin)).status).toBe(409);
@@ -263,7 +211,7 @@ describe("own profile", () => {
     expect(await own.json()).toEqual({ publishable: false, missing: ["roleCode"] });
 
     const listed = (await (await send("GET", "/api/members")).json()) as Array<{ id: number; bio: string }>;
-    expect(listed.find((member) => member.id === otherId)).toMatchObject({ bio: "Investigador." });
+    expect(listed.find((member) => member.id === otherId)).toMatchObject({ bio: "Bio" });
     expect(listed.map((member) => member.id)).not.toContain(adminId);
   });
 

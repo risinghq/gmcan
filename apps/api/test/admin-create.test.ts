@@ -4,7 +4,7 @@ import type { AdminPublication, AdminResearchLine, PublicationWrite } from "@gmc
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { seedMember, signIn } from "./factories.js";
+import { seedGroup, seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "create.admin@example.test";
@@ -65,21 +65,8 @@ function researchLineBody(lineGroupId: number) {
 
 beforeAll(async () => {
   await seedMember({ email: ADMIN, password: PASSWORD, roleCode: "administrator" });
-  const group = await db
-    .insertInto("research_group")
-    .values({
-      slug: "create-test",
-      shortName: "CT",
-      fullName: "Create Test",
-      address: "Av. Universitaria 1801",
-      email: "gmcan@example.test",
-      phone: "+51 1 626 2000",
-      createdAt: SEEDED_AT,
-      updatedAt: SEEDED_AT,
-    })
-    .executeTakeFirstOrThrow();
-  groupId = Number(group.insertId);
-  const event = await db.insertInto("event").defaultValues().executeTakeFirstOrThrow();
+  groupId = await seedGroup("create-test");
+  const event = await db.insertInto("event").values({ translations: "{}" }).executeTakeFirstOrThrow();
   eventId = Number(event.insertId);
 
   admin = await signIn(ADMIN, PASSWORD);

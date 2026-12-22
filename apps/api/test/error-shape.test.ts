@@ -8,7 +8,7 @@ import { app } from "../app.js";
 import { db } from "../db/client.js";
 import { onError } from "../middleware/error.js";
 import { createNews } from "../services/news/commands.js";
-import { seedMember } from "./factories.js";
+import { seedGroup, seedMember } from "./factories.js";
 
 const EMAIL = "ana.torres@example.test";
 const PASSWORD = "correct horse battery";
@@ -166,43 +166,17 @@ describe("admin resources", () => {
 describe("admin group content", () => {
   test("malformed stored content is an internal_error naming the field, not a client error", async () => {
     const cookie = await cookieFor("administrator");
-    const group = await db
-      .insertInto("research_group")
-      .values({
-        slug: "gmcan-error-shape",
-        shortName: "GMCAN",
-        fullName: "Group",
-        address: "Av. Universitaria 1801",
-        email: "gmcan@example.test",
-        phone: "+51 1 626 2000",
-        createdAt: "2026-01-01",
-        updatedAt: "2026-01-01",
-      })
-      .executeTakeFirstOrThrow();
-    const groupId = Number(group.insertId);
+    const groupId = await seedGroup("gmcan-error-shape");
     const about = await db
       .insertInto("about")
-      .values({ groupId, createdAt: "2026-01-01", updatedAt: "2026-01-01" })
+      .values({ groupId, translations: "{}", createdAt: "2026-01-01", updatedAt: "2026-01-01" })
       .executeTakeFirstOrThrow();
     const aboutId = Number(about.insertId);
-    await db
-      .insertInto("about_translation")
-      .values({
-        aboutId,
-        locale: "es",
-        lead: "l",
-        description: "d",
-        photoCaption: "c",
-        objectives: "{}",
-        servicesLead: "s",
-        services: "[]",
-      })
-      .execute();
 
     const res = await send("GET", `/admin/group/${groupId}/about`, undefined, cookie);
     const body = (await res.clone().json()) as { error: { details: unknown } };
     await expectError(res, 500, "internal_error");
-    expect(body.error.details).toEqual({ field: `about:${aboutId}:es:objectives` });
+    expect(body.error.details).toEqual({ field: `about:${aboutId}:translations` });
 
     await db.deleteFrom("research_group").where("id", "=", groupId).execute();
   });

@@ -1,26 +1,33 @@
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { atomic, db, readBatch } from "../db/client.js";
 import { countQueries, countRoundTrips } from "./query-counter.js";
+
+beforeAll(async () => {
+  await db
+    .insertInto("journal")
+    .values([{ name: "Acta" }, { name: "Carbon" }])
+    .execute();
+});
 
 describe("readBatch", () => {
   test("sends its reads as one D1 call and keeps each query's rows apart", async () => {
     let results: readonly unknown[] = [];
     const trips = await countRoundTrips(async () => {
       results = await readBatch([
-        db.selectFrom("locale").select("code").orderBy("code"),
-        db.selectFrom("locale").select("code").where("code", "=", "en"),
-        db.selectFrom("locale").select("code").where("code", "=", "zz"),
+        db.selectFrom("journal").select("name").orderBy("name"),
+        db.selectFrom("journal").select("name").where("name", "=", "Acta"),
+        db.selectFrom("journal").select("name").where("name", "=", "Missing"),
       ]);
     });
     expect(trips).toBe(1);
-    expect(results).toEqual([[{ code: "en" }, { code: "es" }], [{ code: "en" }], []]);
+    expect(results).toEqual([[{ name: "Acta" }, { name: "Carbon" }], [{ name: "Acta" }], []]);
   });
 
   test("a failing statement rejects its own batch", async () => {
     const batch = readBatch([
-      db.selectFrom("locale").select("code"),
+      db.selectFrom("journal").select("name"),
       db.selectFrom("no_such_table" as never).selectAll(),
     ]);
     await expect(batch).rejects.toThrow();
@@ -31,14 +38,14 @@ describe("reads of one request", () => {
   test("reads that are not batched stay separate calls", async () => {
     const trips = await countRoundTrips(async () => {
       await Promise.all([
-        db.selectFrom("locale").select("code").execute(),
-        db.selectFrom("locale").select("code").execute(),
+        db.selectFrom("journal").select("name").execute(),
+        db.selectFrom("journal").select("name").execute(),
       ]);
     });
     expect(trips).toBe(2);
   });
 
-  test("/api/lookup reads its twelve lists in one call", async () => {
+  test("/api/lookup reads its lists in one call", async () => {
     let status = 0;
     const statements = await countQueries(async () => {
       status = (await app.request("/api/lookup")).status;
@@ -83,7 +90,7 @@ describe("concurrent requests", () => {
 
   test("a failing plain select does not reject a select issued in the same tick elsewhere", async () => {
     const [good, bad] = await Promise.allSettled([
-      db.selectFrom("locale").select("code").execute(),
+      db.selectFrom("journal").select("name").execute(),
       db
         .selectFrom("no_such_table" as never)
         .selectAll()
@@ -97,7 +104,7 @@ describe("concurrent requests", () => {
 describe("atomic", () => {
   test("stays one call", async () => {
     const trips = await countRoundTrips(() =>
-      atomic([db.selectFrom("locale").select("code"), db.selectFrom("locale").select("code")]),
+      atomic([db.selectFrom("journal").select("name"), db.selectFrom("journal").select("name")]),
     );
     expect(trips).toBe(1);
   });

@@ -48,8 +48,10 @@ function paper(authors: PublicationAuthorWrite[]): PublicationWrite {
 beforeAll(async () => {
   me = await seedMember({ email: EMAIL, password: PASSWORD, roleCode: "visitor" });
   other = await seedMember();
-  universityId = Number((await db.insertInto("university").defaultValues().executeTakeFirstOrThrow()).insertId);
-  eventId = Number((await db.insertInto("event").defaultValues().executeTakeFirstOrThrow()).insertId);
+  universityId = Number(
+    (await db.insertInto("university").values({ translations: "{}" }).executeTakeFirstOrThrow()).insertId,
+  );
+  eventId = Number((await db.insertInto("event").values({ translations: "{}" }).executeTakeFirstOrThrow()).insertId);
   cookie = await signIn(EMAIL, PASSWORD);
 });
 

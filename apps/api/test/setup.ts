@@ -37,7 +37,3 @@ plugin({
 });
 
 (await import("./query-counter.js")).installQueryCounter();
-const { seedLocales, seedLookups } = await import("../db/seed/lookups.js");
-
-await seedLocales();
-await seedLookups();
