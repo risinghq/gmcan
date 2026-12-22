@@ -1,0 +1,303 @@
+---
+import { languagePath } from "@app/shared/site-language";
+import MenuIcon from "@tabler/icons/outline/menu-2.svg";
+import SearchIcon from "@tabler/icons/outline/search.svg";
+import UserIcon from "@tabler/icons/outline/user.svg";
+
+import { siteFor } from "../lib/language";
+import { isSection, type SiteNav } from "../lib/nav";
+import HeaderSearch from "./HeaderSearch.astro";
+import LanguageSwitch from "./LanguageSwitch.astro";
+import LogoMark from "./LogoMark.astro";
+import NavMenu from "./NavMenu.astro";
+
+interface Props {
+  groupName: string;
+  nav: SiteNav;
+  /** The page's Spanish path, with its query. */
+  path: string;
+}
+
+const { groupName, nav, path } = Astro.props;
+const { language, t, href } = siteFor(Astro.currentLocale);
+const other = language === "es" ? "en" : "es";
+---
+
+<header>
+  <div class="strip">
+    <span class="affiliation">
+      {groupName} · {t("Facultad de Ciencias Físicas, UNMSM", "Faculty of Physical Sciences, UNMSM")}
+    </span>
+    <div class="strip-actions">
+      <LanguageSwitch path={path} />
+      <span class="divider"></span>
+      <a class="member-link" href={nav.login.href}>
+        <app-icon aria-hidden="true">
+          <UserIcon />
+        </app-icon>
+        {nav.login.label}
+      </a>
+    </div>
+  </div>
+
+  <div class="bar">
+    <a class="home-link" href={nav.home.href} aria-label={t("GMCAN, página de inicio", "GMCAN, home page")}>
+      <LogoMark />
+      <span class="wordmark">GMCAN</span>
+    </a>
+
+    <nav class="main-nav" aria-label={t("Principal", "Main")}>
+      {nav.main.map((item) =>
+        isSection(item) ? (
+          <NavMenu section={item} />
+        ) : (
+          <a
+            class:list={["nav-item", { active: item.current }]}
+            href={item.href}
+            aria-current={item.current ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        ),
+      )}
+    </nav>
+
+    <HeaderSearch />
+    <a
+      class="icon-link desktop-only narrow-only"
+      href={href("/search")}
+      aria-label={t("Buscar en el sitio", "Search the site")}
+    >
+      <app-icon aria-hidden="true">
+        <SearchIcon />
+      </app-icon>
+    </a>
+    <a class="button button-primary desktop-only" href={nav.join.href}>
+      {nav.join.label}
+    </a>
+
+    <a
+      class="icon-link mobile-only"
+      href={languagePath(path, other)}
+      hreflang={other}
+      lang={other}
+      aria-label={t("English version", "Versión en español")}
+    >
+      {other.toUpperCase()}
+    </a>
+    <a class="icon-link mobile-only" href={nav.login.href} aria-label={nav.login.label}>
+      <app-icon aria-hidden="true">
+        <UserIcon />
+      </app-icon>
+    </a>
+    <button
+      type="button"
+      class="menu-button mobile-only"
+      aria-label={t("Abrir menú", "Open menu")}
+      aria-haspopup="dialog"
+      command="show-modal"
+      commandfor="mobile-menu"
+    >
+      <app-icon aria-hidden="true">
+        <MenuIcon />
+      </app-icon>
+      {t("Menú", "Menu")}
+    </button>
+  </div>
+</header>
+
+<style lang="scss">
+  header {
+    display: block;
+    background-color: #ffffff;
+  }
+
+  .strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 44px;
+    padding-inline: var(--page-gutter);
+    border-bottom: 1px solid #e6ebe6;
+    background-color: var(--band);
+    color: var(--text-2);
+    font-size: 14px;
+  }
+
+  .affiliation {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .strip-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .divider {
+    width: 1px;
+    height: 20px;
+    background-color: var(--rule);
+  }
+
+  .member-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    app-icon {
+      font-size: 18px;
+    }
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 72px;
+    padding-inline: var(--page-gutter);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-right: auto;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .wordmark {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .main-nav {
+    display: flex;
+    align-self: stretch;
+    margin-right: 8px;
+  }
+
+  .nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 12px;
+    color: var(--text-2);
+    font-size: 15px;
+    text-decoration: none;
+    transition: box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1);
+
+    &:hover {
+      box-shadow: inset 0 -3px 0 #c9d1ca;
+    }
+
+    &.active {
+      color: var(--green-dark);
+      font-weight: 600;
+      box-shadow: inset 0 -3px 0 var(--green);
+    }
+
+    app-icon {
+      font-size: 16px;
+    }
+  }
+
+  .icon-link {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background-color: var(--green-faint);
+    }
+
+    app-icon {
+      font-size: 22px;
+    }
+  }
+
+  .button-primary {
+    margin-left: 8px;
+  }
+
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius);
+    background: #ffffff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+
+    app-icon {
+      font-size: 20px;
+    }
+  }
+
+  @media (width < 1100px) {
+    .strip,
+    .main-nav,
+    .desktop-only {
+      display: none;
+    }
+
+    .bar {
+      height: 64px;
+    }
+
+    .home-link {
+      --mark-width: 36px;
+    }
+
+    .wordmark {
+      font-size: 20px;
+    }
+  }
+
+  @media (width >= 1100px) {
+    .mobile-only {
+      display: none;
+    }
+  }
+
+  @media (width >= 1240px) {
+    .narrow-only {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-item {
+      transition: none;
+    }
+  }
+</style>

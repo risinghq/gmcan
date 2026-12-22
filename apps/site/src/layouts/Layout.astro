@@ -1,8 +1,17 @@
 ---
 import "../styles/global.scss";
+import { englishAppPath } from "@app/shared/site-language";
 import type { PublicGroup } from "@gmcan/contracts/public";
+import { PublicAnalyticsApi } from "@gmcan/contracts/routes";
 
+import AnalyticsNotice from "../components/AnalyticsNotice.astro";
+import MobileMenu from "../components/MobileMenu.astro";
+import PageHead from "../components/PageHead.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { read } from "../lib/api";
 import { siteFor } from "../lib/language";
+import { siteNav } from "../lib/nav";
 
 interface Props {
   group: PublicGroup;
@@ -10,21 +19,62 @@ interface Props {
   description: string;
 }
 
-const { title, description } = Astro.props;
-const { language } = siteFor(Astro.currentLocale);
+const { group, title, description } = Astro.props;
+const site = siteFor(Astro.currentLocale);
+const { pathname, search } = Astro.url;
+const path = englishAppPath(pathname) ?? pathname;
+const nav = siteNav(site, path);
+const analytics = await read(Astro, PublicAnalyticsApi.endpoints.get);
 ---
 
 <!doctype html>
-<html lang={language}>
+<html lang={site.language}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>GMCAN | {title}</title>
-    <meta name="description" content={description} />
+    <PageHead group={group} title={title} description={description} path={path} />
   </head>
   <body>
+    <a class="skip-link" href="#content">
+      {site.t("Ir al contenido", "Skip to content")}
+    </a>
+    <SiteHeader groupName={group.fullName} nav={nav} path={path + search} />
     <main id="content" tabindex="-1">
       <slot />
     </main>
+    <SiteFooter group={group} />
+    <AnalyticsNotice settings={analytics} />
+    <MobileMenu nav={nav} path={path + search} />
   </body>
 </html>
+
+<style lang="scss">
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background-color: #ffffff;
+  }
+
+  main {
+    flex: 1 0 auto;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .skip-link {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 1;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    background-color: var(--ink);
+    color: #ffffff;
+    transform: translateY(-200%);
+
+    &:focus-visible {
+      transform: none;
+    }
+  }
+</style>

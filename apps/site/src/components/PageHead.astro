@@ -1,0 +1,69 @@
+---
+import { languagePath, type SiteLanguage } from "@app/shared/site-language";
+import type { PublicGroup } from "@gmcan/contracts/public";
+
+import { siteFor } from "../lib/language";
+
+interface Props {
+  group: PublicGroup;
+  title: string;
+  description: string;
+  /** The page's Spanish path, without its query. */
+  path: string;
+}
+
+/** Sized 1.91:1, the ratio large link previews crop to. The alt text repeats the words drawn on it. */
+const SHARE_CARD = {
+  path: "/img/og.jpg",
+  width: "1200",
+  height: "630",
+  alt: "GMCAN, Grupo de Investigación de Métodos Computacionales Aplicado a Nanomateriales, UNMSM",
+};
+
+const { group, path } = Astro.props;
+const { language } = siteFor(Astro.currentLocale);
+const absolute = (each: string) => new URL(each, Astro.url.origin).toString();
+const languageUrl = (each: SiteLanguage) => absolute(languagePath(path, each));
+
+const title = `GMCAN | ${Astro.props.title}`;
+const description = (Astro.props.description || group.summary).replace(/\s+/g, " ").trim().slice(0, 300);
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "ResearchOrganization",
+  name: group.fullName,
+  alternateName: group.name,
+  url: Astro.url.origin,
+  logo: absolute("/img/gmcan.jpg"),
+  email: group.email,
+  telephone: group.phone,
+  address: group.address,
+  parentOrganization: { "@type": "CollegeOrUniversity", name: "Universidad Nacional Mayor de San Marcos" },
+};
+// Escaping `<` keeps content such as `</script>` from closing the element.
+const organizationJson = JSON.stringify(organization).replace(/</g, "\\u003c");
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="icon" type="image/x-icon" href="/img/icono.ico" />
+<link rel="canonical" href={languageUrl(language)} />
+<link rel="alternate" hreflang="es" href={languageUrl("es")} />
+<link rel="alternate" hreflang="en" href={languageUrl("en")} />
+<link rel="alternate" hreflang="x-default" href={languageUrl("es")} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="GMCAN" />
+<meta property="og:locale" content={language === "en" ? "en_US" : "es_PE"} />
+<meta property="og:url" content={languageUrl(language)} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={absolute(SHARE_CARD.path)} />
+<meta property="og:image:width" content={SHARE_CARD.width} />
+<meta property="og:image:height" content={SHARE_CARD.height} />
+<meta property="og:image:alt" content={SHARE_CARD.alt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={absolute(SHARE_CARD.path)} />
+<script is:inline type="application/ld+json" set:html={organizationJson} />

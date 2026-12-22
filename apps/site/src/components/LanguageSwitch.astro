@@ -1,0 +1,63 @@
+---
+import { languagePath } from "@app/shared/site-language";
+import { LOCALES } from "@gmcan/contracts/locale";
+
+import { siteFor } from "../lib/language";
+
+interface Props {
+  /** The page's Spanish path, with its query. */
+  path: string;
+}
+
+const { language, t } = siteFor(Astro.currentLocale);
+---
+
+<div role="group" aria-label={t("Idioma", "Language")}>
+  {LOCALES.map((option) => (
+    <a
+      href={languagePath(Astro.props.path, option)}
+      hreflang={option}
+      lang={option}
+      aria-current={option === language ? "true" : undefined}
+    >
+      {option.toUpperCase()}
+    </a>
+  ))}
+</div>
+
+<style lang="scss">
+  div {
+    display: flex;
+    align-items: center;
+  }
+
+  a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: inherit;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  a + a::before {
+    content: "|";
+    position: absolute;
+    left: 0;
+    color: var(--field-border);
+    font-weight: 400;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  a[aria-current] {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

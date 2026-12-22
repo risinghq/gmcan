@@ -1,0 +1,163 @@
+---
+import type { PublicGroup } from "@gmcan/contracts/public";
+
+import { siteFor } from "../lib/language";
+import CampusMap from "./CampusMap.astro";
+import LogoMark from "./LogoMark.astro";
+
+interface Props {
+  group: PublicGroup;
+}
+
+const { group } = Astro.props;
+const { t } = siteFor(Astro.currentLocale);
+const phoneHref = `tel:${group.phone.replace(/[^\d+]/g, "")}`;
+---
+
+<footer>
+  <div class="columns">
+    <div class="identity">
+      <LogoMark />
+      <p class="full-name">{group.fullName}</p>
+      <img
+        src="/img/logoUNMSM.avif"
+        alt="Universidad Nacional Mayor de San Marcos"
+        width="134"
+        height="42"
+        loading="lazy"
+      />
+    </div>
+
+    <section>
+      <h2>{t("Contacto", "Contact")}</h2>
+      <address>{group.address}</address>
+      <ul>
+        <li>
+          <a href={`mailto:${group.email}`}>{group.email}</a>
+        </li>
+        <li>
+          <a href={phoneHref}>{group.phone}</a>
+        </li>
+      </ul>
+    </section>
+
+    <div class="map">
+      <CampusMap />
+    </div>
+  </div>
+
+  <div class="legal">
+    <p>© {new Date().getFullYear()} GMCAN · Universidad Nacional Mayor de San Marcos</p>
+    <button type="button" class="text-link hit-area" data-analytics="reconsider" hidden>
+      {t("Preferencias de cookies", "Cookie preferences")}
+    </button>
+  </div>
+</footer>
+
+<style lang="scss">
+  footer {
+    padding: 56px var(--page-gutter) 24px;
+    background-color: var(--footer);
+    color: #e4e9e5;
+  }
+
+  .columns {
+    display: grid;
+    gap: 40px;
+    padding-bottom: 48px;
+
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1200px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr);
+    }
+  }
+
+  .map {
+    grid-column: 1 / -1;
+
+    @media (min-width: 768px) {
+      --map-ratio: 5 / 2;
+    }
+
+    @media (min-width: 1200px) {
+      --map-ratio: 8 / 5;
+      grid-column: auto;
+    }
+  }
+
+  .identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+
+    --mark-light: #f8f8f8;
+    --mark-dark: #e8e8e8;
+
+    img {
+      width: 134px;
+      height: auto;
+    }
+  }
+
+  .full-name {
+    max-width: 32ch;
+    margin: 0;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  address {
+    max-width: 34ch;
+    margin-bottom: 8px;
+    color: #c9d1cb;
+    font-style: normal;
+    line-height: 1.6;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #c9d1cb;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: #ffffff;
+    }
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    padding-top: 24px;
+    border-top: 1px solid #3a4243;
+    color: #b4bdb6;
+    font-size: 14px;
+
+    p {
+      margin: 0;
+    }
+  }
+</style>

@@ -1,0 +1,254 @@
+---
+import SearchIcon from "@tabler/icons/outline/search.svg";
+import UserIcon from "@tabler/icons/outline/user.svg";
+import CloseIcon from "@tabler/icons/outline/x.svg";
+
+import { siteFor } from "../lib/language";
+import { isSection, type NavLink, type SiteNav } from "../lib/nav";
+import LanguageSwitch from "./LanguageSwitch.astro";
+
+interface Props {
+  nav: SiteNav;
+  /** The page's Spanish path, with its query. */
+  path: string;
+}
+
+const { nav, path } = Astro.props;
+const { t, href } = siteFor(Astro.currentLocale);
+const search = t("Buscar", "Search");
+const current = (link: NavLink) => (link.current ? "page" : undefined);
+---
+
+<dialog id="mobile-menu" aria-label={t("Menú", "Menu")} closedby="any">
+  <div class="content">
+    <div class="head">
+      <LanguageSwitch path={path} />
+      <button type="button" class="close" aria-label={t("Cerrar", "Close")} command="close" commandfor="mobile-menu">
+        <app-icon aria-hidden="true">
+          <CloseIcon />
+        </app-icon>
+      </button>
+    </div>
+
+    <form role="search" method="get" action={href("/search")}>
+      <label>
+        <app-icon aria-hidden="true">
+          <SearchIcon />
+        </app-icon>
+        <input type="search" name="q" required autocomplete="off" aria-label={search} placeholder={search} />
+      </label>
+      <button type="submit" class="button">
+        {search}
+      </button>
+    </form>
+
+    <nav aria-label={t("Principal", "Main")}>
+      <a class:list={["item", { active: nav.home.current }]} href={nav.home.href} aria-current={current(nav.home)}>
+        {nav.home.label}
+      </a>
+      {nav.main.map((item) =>
+        isSection(item) ? (
+          <>
+            <h2 class="section">{item.label}</h2>
+            {item.links.map((link) => (
+              <a
+                class:list={["item", "sub-item", { active: link.current }]}
+                href={link.href}
+                aria-current={current(link)}
+              >
+                {link.label}
+              </a>
+            ))}
+          </>
+        ) : (
+          <a class:list={["item", { active: item.current }]} href={item.href} aria-current={current(item)}>
+            {item.label}
+          </a>
+        ),
+      )}
+    </nav>
+
+    <div class="actions">
+      <a class="button button-primary" href={nav.join.href}>
+        {nav.join.label}
+      </a>
+      <a class="button" href={nav.login.href}>
+        <app-icon aria-hidden="true">
+          <UserIcon />
+        </app-icon>
+        {nav.login.label}
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { openWithCommands } from "../scripts/dialog-commands";
+
+  const menu = document.querySelector<HTMLDialogElement>("#mobile-menu");
+  if (menu) openWithCommands(menu);
+</script>
+
+<style lang="scss">
+  dialog {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(360px, 88vw);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+    background-color: #ffffff;
+    box-shadow: 0 0 32px rgb(20 26 22 / 0.2);
+    color: var(--ink);
+
+    &[open] {
+      animation: drawer-from-right 240ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    &::backdrop {
+      background: rgb(20 26 22 / 0.45);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog[open] {
+      animation: none;
+    }
+  }
+
+  @keyframes drawer-from-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px 20px 32px;
+  }
+
+  form {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+
+    label {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 4px;
+      box-shadow:
+        -1px -1px 3px rgb(0 0 0 / 0.1),
+        1px 1px 3px rgb(0 0 0 / 0.1);
+      cursor: text;
+    }
+
+    app-icon {
+      font-size: 20px;
+      color: var(--green-dark);
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: 16px;
+      line-height: 24px;
+      letter-spacing: 0.3px;
+      color: #000000;
+    }
+
+    input::placeholder {
+      color: var(--text-3);
+    }
+
+    button {
+      flex: none;
+      height: auto;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+    }
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--ink);
+    font-size: 24px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--green-faint);
+    }
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .section {
+    margin: 16px 0 4px;
+    color: var(--text-3);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 16px;
+    text-decoration: none;
+
+    &.active {
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+  }
+
+  .sub-item {
+    padding-left: 12px;
+    border-left: 2px solid var(--rule);
+
+    &.active {
+      border-left-color: var(--green);
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+
+    .button {
+      gap: 8px;
+    }
+  }
+</style>

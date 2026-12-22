@@ -1,0 +1,131 @@
+---
+import { CONSENT_PROVIDERS, PROVIDER_NAME } from "@app/analytics/providers";
+import type { AnalyticsSettings } from "@gmcan/contracts/analytics";
+
+import { siteFor } from "../lib/language";
+
+interface Props {
+  settings: AnalyticsSettings;
+}
+
+/** Asks the visitor for permission. It sticks to the bottom and takes its own space, so it never covers the footer. */
+const { settings } = Astro.props;
+const { language, t } = siteFor(Astro.currentLocale);
+const asksFor = CONSENT_PROVIDERS.filter((provider) => settings[provider]);
+const names = new Intl.ListFormat(language, { type: "conjunction" }).format(
+  asksFor.map((provider) => PROVIDER_NAME[provider]),
+);
+---
+
+<aside
+  role="region"
+  aria-labelledby="analytics-notice-title"
+  tabindex="-1"
+  data-analytics="notice"
+  data-settings={JSON.stringify(settings)}
+  hidden
+>
+  <div class="body">
+    <p id="analytics-notice-title" class="title">
+      {t("¿Podemos contar tu visita?", "May we count your visit?")}
+    </p>
+    <p class="text">
+      {t(
+        `Usamos ${names} para saber qué páginas sirven y cuáles mejorar. Para eso se guardan cookies en tu navegador.`,
+        `We use ${names} to learn which pages help and which to improve. This stores cookies in your browser.`,
+      )}
+      {asksFor.includes("clarity") &&
+        t(
+          "También graba los clics y el recorrido por la página.",
+          "It also records clicks and movement through the page.",
+        )}
+    </p>
+  </div>
+  <div class="choices">
+    <button type="button" class="button button-outline" data-analytics="decline">
+      {t("Rechazar", "Decline")}
+    </button>
+    <button type="button" class="button button-outline" data-analytics="accept">
+      {t("Aceptar", "Accept")}
+    </button>
+  </div>
+</aside>
+
+<script>
+  import { startAnalytics } from "../scripts/analytics";
+
+  startAnalytics();
+</script>
+
+<style lang="scss">
+  aside {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 40px;
+    padding: 16px var(--page-gutter) max(16px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--rule);
+    background-color: #ffffff;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    aside {
+      transition:
+        opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+        transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+
+      @starting-style {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+    }
+  }
+
+  .body {
+    flex: 1 1 420px;
+    max-width: 68ch;
+  }
+
+  .title {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .text {
+    margin: 4px 0 0;
+    font-size: 15px;
+    color: var(--text-2);
+  }
+
+  .choices {
+    display: flex;
+    gap: 12px;
+
+    .button {
+      min-width: 128px;
+    }
+  }
+
+  @media (max-width: 599px) {
+    .choices {
+      flex: 1 1 100%;
+
+      .button {
+        flex: 1;
+      }
+    }
+  }
+</style>

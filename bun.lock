@@ -36,6 +36,7 @@
         "@gmcan/contracts": "workspace:*",
         "@tabler/icons": "^3.59.0",
         "astro": "^7.5.3",
+        "maplibre-gl": "^6.22.0",
       },
       "devDependencies": {
         "@astrojs/check": "^0.9.12",
