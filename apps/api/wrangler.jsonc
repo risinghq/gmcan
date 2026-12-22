@@ -26,12 +26,4 @@
     },
   ],
   "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "gmcan-assets" }],
-  // Calls per minute to one limited route from one visitor. The namespace is unique within the account.
-  "ratelimits": [
-    {
-      "name": "VISITOR_LIMIT",
-      "namespace_id": "3601",
-      "simple": { "limit": 10, "period": 60 },
-    },
-  ],
 }

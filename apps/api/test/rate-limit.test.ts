@@ -1,50 +1,67 @@
-import { afterEach, beforeEach, expect, test } from "bun:test";
-
-import { env } from "cloudflare:workers";
+import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 
 import { app } from "../app.js";
+import { db } from "../db/client.js";
+import { sweepExpiredCalls } from "../services/visitor-calls.js";
 
-const allowAll = env.VISITOR_LIMIT;
-let calls: Map<string, number>;
+const LOGIN = "/admin/auth/login";
+const CONTACT = "/api/email/contact";
 
-/** Allows two calls per key, as the binding would with a limit of two. */
-beforeEach(() => {
-  calls = new Map();
-  env.VISITOR_LIMIT = {
-    limit: async ({ key }) => {
-      const count = (calls.get(key) ?? 0) + 1;
-      calls.set(key, count);
-      return { success: count <= 2 };
-    },
-  };
+beforeEach(async () => {
+  await db.deleteFrom("visitor_calls").execute();
 });
 
 afterEach(() => {
-  env.VISITOR_LIMIT = allowAll;
+  setSystemTime();
 });
 
-const post = (path: string, visitor: string) =>
-  app.request(path, {
+async function post(path: string, visitor: string) {
+  const response = await app.request(path, {
     method: "POST",
     headers: { "content-type": "application/json", "CF-Connecting-IP": visitor },
     body: JSON.stringify({ email: "nobody@example.test", password: "wrong" }),
   });
+  const body = (await response.json()) as any;
+  return { status: response.status, code: body.error?.code };
+}
 
-test.each(["/admin/auth/login", "/api/email/password-reset/request", "/api/email/contact"])(
-  "%s refuses a visitor over the limit and still serves another",
+const postTimes = (count: number, path: string, visitor: string) =>
+  Promise.all(Array.from({ length: count }, () => post(path, visitor)));
+
+test.each([LOGIN, "/api/email/password-reset/request", CONTACT])(
+  "%s refuses a visitor's eleventh call in a minute and still serves another",
   async (path) => {
-    await post(path, "192.0.2.1");
-    await post(path, "192.0.2.1");
-
-    const refused = await post(path, "192.0.2.1");
-    expect(refused.status).toBe(429);
-    expect(((await refused.json()) as any).error.code).toBe("rate_limited");
+    const answers = await postTimes(11, path, "192.0.2.1");
+    expect(answers.filter(({ status }) => status === 429)).toEqual([{ status: 429, code: "rate_limited" }]);
 
     expect((await post(path, "192.0.2.2")).status).not.toBe(429);
   },
 );
 
 test("a limit on one route leaves the others open", async () => {
-  await Promise.all([1, 2, 3].map(() => post("/api/email/contact", "192.0.2.1")));
-  expect((await post("/admin/auth/login", "192.0.2.1")).status).toBe(401);
+  await postTimes(11, CONTACT, "192.0.2.1");
+  expect((await post(LOGIN, "192.0.2.1")).status).toBe(401);
+});
+
+test("a visitor is served again after a minute", async () => {
+  await postTimes(11, LOGIN, "192.0.2.1");
+  setSystemTime(new Date(Date.now() + 61_000));
+  expect((await post(LOGIN, "192.0.2.1")).status).toBe(401);
+});
+
+test("addresses in one IPv6 /64 share a count", async () => {
+  await postTimes(10, LOGIN, "2001:db8::1");
+  expect((await post(LOGIN, "2001:db8:0:0:a:b:c:d")).status).toBe(429);
+  expect((await post(LOGIN, "2001:db8:0:1::1")).status).toBe(401);
+});
+
+test("the sweep removes only finished counts", async () => {
+  await post(LOGIN, "192.0.2.1");
+  setSystemTime(new Date(Date.now() + 61_000));
+  await post(LOGIN, "192.0.2.2");
+
+  await sweepExpiredCalls();
+
+  const left = await db.selectFrom("visitor_calls").select("visitor").execute();
+  expect(left).toEqual([{ visitor: "192.0.2.2" }]);
 });
