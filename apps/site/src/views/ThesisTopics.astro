@@ -1,0 +1,62 @@
+---
+import { PublicGroupApi, PublicResearchApi } from "@gmcan/contracts/routes";
+
+import PageHeader from "../components/PageHeader.astro";
+import TopicGroup from "../components/TopicGroup.astro";
+import SectionLayout from "../layouts/SectionLayout.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+
+const { t, href } = siteFor(Astro.currentLocale);
+const [group, research] = await Promise.all([
+  read(Astro, PublicGroupApi.endpoints.get),
+  read(Astro, PublicResearchApi.endpoints.get),
+]);
+const lines = research.lines.filter((line) => line.thesisTopics.length > 0);
+const title = t("Temas de tesis abiertos", "Open thesis topics");
+const lead = t(
+  "Temas disponibles para tesis de pregrado y posgrado. Si uno te interesa, escríbenos indicando el tema y tu nivel de estudios.",
+  "Topics open for undergraduate and graduate theses. If one interests you, write to us with the topic and your level of study.",
+);
+---
+
+<SectionLayout group={group} title={title} description={lead}>
+  <PageHeader heading={title} lead={lead} />
+  {lines.map((line) => (
+    <TopicGroup line={line} />
+  ))}
+  <aside>
+    <p>
+      {t(
+        "¿Te interesa un tema? Indica cuál en el formulario y te responderá un investigador de esa línea.",
+        "Interested in a topic? Name it in the form and a researcher from that line will reply.",
+      )}
+    </p>
+    <a class="button button-primary" href={href("/join-us")}>
+      {t("Ir al formulario de contacto", "Go to the contact form")}
+    </a>
+  </aside>
+</SectionLayout>
+
+<style lang="scss">
+  aside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-top: 56px;
+    padding: 24px 28px;
+    border-radius: var(--radius);
+    background: var(--band);
+  }
+
+  p {
+    max-width: 56ch;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+</style>

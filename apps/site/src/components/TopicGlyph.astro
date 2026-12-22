@@ -1,0 +1,291 @@
+---
+/**
+ * Plays its motion once when it scrolls into view, and loops it while a pointer hovers or focus sits inside the
+ * nearest `[data-glyph-trigger]` ancestor.
+ */
+import { LINE_GLYPHS } from "@gmcan/contracts/codes";
+import type { TopicGlyph } from "@gmcan/contracts/public";
+
+interface Props {
+  glyph: TopicGlyph;
+}
+
+const { glyph } = Astro.props;
+const lineGlyphs: readonly TopicGlyph[] = LINE_GLYPHS;
+const viewBox = lineGlyphs.includes(glyph) ? "0 0 48 48" : "0 0 96 56";
+
+const filledCells = new Set([1, 4, 6, 9, 10, 13, 15, 18, 20, 23, 26, 28, 31]);
+const cells = Array.from({ length: 32 }, (_, i) => ({
+  x: 13 + (i % 8) * 10,
+  y: 13 + Math.floor(i / 8) * 10,
+  filled: filledCells.has(i),
+}));
+---
+
+<app-topic-glyph>
+  <svg viewBox={viewBox} aria-hidden="true" focusable="false">
+    {glyph === "nanoparticles" && (
+      <Fragment>
+        <g class="line-stroke paper">
+          <circle cx="18" cy="13.6" r="6" />
+          <circle cx="30" cy="13.6" r="6" />
+          <circle cx="12" cy="24" r="6" />
+          <circle cx="36" cy="24" r="6" />
+          <circle cx="18" cy="34.4" r="6" />
+          <circle cx="30" cy="34.4" r="6" />
+          <circle class="solid" cx="24" cy="24" r="6" />
+        </g>
+      </Fragment>
+    )}
+    {glyph === "hexagonal" && (
+      <Fragment>
+        <g class="line-stroke paper" stroke-linejoin="round">
+          <polygon points="16.2,9 24,13.5 24,22.5 16.2,27 8.4,22.5 8.4,13.5" />
+          <polygon points="31.8,9 39.6,13.5 39.6,22.5 31.8,27 24,22.5 24,13.5" />
+          <polygon class="solid" points="24,22.5 31.8,27 31.8,36 24,40.5 16.2,36 16.2,27" />
+        </g>
+      </Fragment>
+    )}
+    {glyph === "magnetism" && (
+      <Fragment>
+        <g class="line-stroke" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 38V11M8 15l4-4 4 4" />
+          <path d="M24 38V11M20 15l4-4 4 4" />
+          <path d="M36 38V11M32 15l4-4 4 4" />
+        </g>
+        <g class="dot">
+          <circle cx="12" cy="38" r="3" />
+          <circle cx="24" cy="38" r="3" />
+          <circle cx="36" cy="38" r="3" />
+        </g>
+      </Fragment>
+    )}
+    {glyph === "molecular-dynamics" && (
+      <Fragment>
+        <g class="atom">
+          <circle cx="22" cy="34" r="7" />
+          <circle cx="50" cy="20" r="7" />
+          <circle cx="72" cy="38" r="7" />
+        </g>
+        <g class="velocity" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M29 31l12-5M37 24l4 2-2 4" />
+          <path d="M57 18l13-6M66 10l4 2-2 4" />
+          <path d="M79 41l9 6M84 48l4-1-1-4" />
+        </g>
+      </Fragment>
+    )}
+    {glyph === "density-functional" && (
+      <Fragment>
+        <g class="shell" fill="none">
+          <ellipse cx="48" cy="28" rx="40" ry="23" stroke-opacity=".3" />
+          <ellipse cx="48" cy="28" rx="28" ry="16" stroke-opacity=".55" />
+          <ellipse cx="48" cy="28" rx="15" ry="9" />
+        </g>
+        <circle class="nucleus" cx="48" cy="28" r="3" />
+      </Fragment>
+    )}
+    {glyph === "monte-carlo" && (
+      <Fragment>
+        <g class="lattice">
+          {cells.map((cell) => (
+            <circle class:list={{ solid: cell.filled }} cx={cell.x} cy={cell.y} r="3" />
+          ))}
+        </g>
+      </Fragment>
+    )}
+    {glyph === "spin-dynamics" && (
+      <Fragment>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path class="axis" d="M48 50V6" />
+          <ellipse class="precession" cx="48" cy="14" rx="18" ry="5" />
+          <path class="spin" d="M48 50L65 15M60 17l5-2 1 5" />
+        </g>
+        <circle class="dot" cx="48" cy="50" r="3" />
+      </Fragment>
+    )}
+  </svg>
+</app-topic-glyph>
+
+<script>
+  import { animateGlyph } from "@app/public/components/glyph-motion";
+
+  for (const glyph of document.querySelectorAll<HTMLElement>("app-topic-glyph")) animateGlyph(glyph);
+</script>
+
+<style lang="scss">
+  app-topic-glyph {
+    display: block;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .line-stroke {
+    stroke: var(--green);
+    stroke-width: 1.75;
+  }
+
+  .paper,
+  .lattice {
+    fill: #fff;
+  }
+
+  .solid,
+  .dot {
+    fill: var(--green);
+  }
+
+  .atom {
+    fill: var(--green-faint);
+    stroke: var(--green);
+    stroke-width: 1.5;
+  }
+
+  .velocity {
+    stroke: var(--ink);
+    stroke-width: 1.25;
+  }
+
+  .shell {
+    stroke: var(--green);
+    stroke-width: 1.5;
+  }
+
+  .nucleus {
+    fill: var(--ink);
+  }
+
+  .lattice {
+    stroke: var(--green);
+    stroke-width: 1.25;
+  }
+
+  .axis {
+    stroke: var(--text-3);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+
+  .precession {
+    stroke: var(--green);
+    stroke-width: 1.25;
+    stroke-dasharray: 3 3;
+  }
+
+  .spin {
+    stroke: var(--ink);
+    stroke-width: 1.75;
+  }
+
+  $ease: cubic-bezier(0.65, 0, 0.35, 1);
+  $stagger: 120ms;
+
+  g > *,
+  .nucleus {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .line-stroke > path {
+    transform-origin: center bottom;
+  }
+
+  g > .spin {
+    transform-origin: left bottom;
+  }
+
+  @mixin motion($selector, $keyframes, $duration, $delay: 0s) {
+    app-topic-glyph:global(.playing) #{$selector} {
+      animation: $keyframes $duration $ease $delay infinite both;
+    }
+  }
+
+  @keyframes pulse {
+    50% {
+      transform: scale(1.18);
+    }
+  }
+
+  @keyframes settle {
+    50% {
+      transform: scale(0.88);
+    }
+  }
+
+  @keyframes lift {
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+
+  @keyframes tilt {
+    30% {
+      transform: rotate(-16deg);
+    }
+
+    70% {
+      transform: rotate(10deg);
+    }
+  }
+
+  @keyframes drift-up {
+    50% {
+      transform: translate(4px, -2px);
+    }
+  }
+
+  @keyframes drift-down {
+    50% {
+      transform: translate(3px, 2px);
+    }
+  }
+
+  @keyframes fade {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes breathe {
+    50% {
+      transform: scale(1.07);
+    }
+  }
+
+  @keyframes precess {
+    50% {
+      transform: scaleX(-1);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @include motion(".paper > circle.solid", pulse, 1.2s);
+
+    @for $i from 1 through 6 {
+      @include motion(".paper > circle:nth-child(#{$i})", settle, 1.2s, $i * 60ms);
+    }
+
+    @include motion("polygon.solid", lift, 1.2s);
+
+    @for $i from 1 through 3 {
+      @include motion(".line-stroke > path:nth-child(#{$i})", tilt, 1.4s, ($i - 1) * $stagger);
+    }
+
+    @include motion(".atom > circle:nth-child(-n + 2)", drift-up, 1.6s);
+    @include motion(".atom > circle:nth-child(3)", drift-down, 1.6s);
+    @include motion(".velocity > path", fade, 1.6s);
+
+    @for $i from 1 through 3 {
+      @include motion(".shell > ellipse:nth-child(#{4 - $i})", breathe, 1.6s, ($i - 1) * $stagger);
+    }
+
+    @include motion(".lattice > circle:nth-child(3n)", settle, 1.2s);
+    @include motion(".lattice > circle:nth-child(3n + 1)", settle, 1.2s, $stagger);
+    @include motion(".lattice > circle:nth-child(3n + 2)", settle, 1.2s, 2 * $stagger);
+
+    @include motion("g > .spin", precess, 2s);
+  }
+</style>

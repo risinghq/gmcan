@@ -1,0 +1,25 @@
+---
+import { PublicGroupApi } from "@gmcan/contracts/routes";
+
+import EquipmentTable from "../components/EquipmentTable.astro";
+import PageHeader from "../components/PageHeader.astro";
+import ProgramList from "../components/ProgramList.astro";
+import SectionLayout from "../layouts/SectionLayout.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+
+const { t } = siteFor(Astro.currentLocale);
+const group = await read(Astro, PublicGroupApi.endpoints.get);
+const params = { groupId: group.id };
+const [equipment, software] = await Promise.all([
+  read(Astro, PublicGroupApi.endpoints.equipment, { params }),
+  read(Astro, PublicGroupApi.endpoints.software, { params }),
+]);
+const title = t("Instalaciones y recursos", "Facilities and resources");
+---
+
+<SectionLayout group={group} title={title} description={group.facilities}>
+  <PageHeader heading={title} lead={group.facilities} />
+  {equipment.length > 0 && <EquipmentTable equipment={equipment} />}
+  {software.length > 0 && <ProgramList software={software} />}
+</SectionLayout>

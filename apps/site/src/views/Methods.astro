@@ -1,0 +1,26 @@
+---
+import { PublicGroupApi, PublicResearchApi } from "@gmcan/contracts/routes";
+
+import MethodEntry from "../components/MethodEntry.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SectionLayout from "../layouts/SectionLayout.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+
+const { t } = siteFor(Astro.currentLocale);
+const [group, { methods }] = await Promise.all([
+  read(Astro, PublicGroupApi.endpoints.get),
+  read(Astro, PublicResearchApi.endpoints.get),
+]);
+const lead = t(
+  "De la escala atómica a la magnética. Para cada método: qué calcula, en qué líneas lo usamos y con qué programas.",
+  "From the atomic scale to the magnetic. For each method: what it computes, which lines use it and with which software.",
+);
+---
+
+<SectionLayout group={group} title={t("Métodos", "Methods")} description={lead}>
+  <PageHeader heading={t("Métodos de simulación", "Simulation methods")} lead={lead} />
+  {methods.map((method) => (
+    <MethodEntry method={method} />
+  ))}
+</SectionLayout>

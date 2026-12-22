@@ -1,4 +1,4 @@
-import type { LookupData, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
+import type { LookupData, PublicPublicationWithAuthors, ResearchPublication } from "@gmcan/contracts/public";
 
 import { capitalized, dateText } from "./date";
 import type { Site } from "./language";
@@ -7,8 +7,7 @@ function named(items: readonly { id: number; name: string }[]): Map<number, stri
   return new Map(items.map((item) => [item.id, item.name]));
 }
 
-function venueOf(pub: PublicPublicationWithAuthors, lookup: LookupData) {
-  const { subtype } = pub;
+function venueOf({ subtype }: Pick<PublicPublicationWithAuthors, "subtype">, lookup: LookupData) {
   if (subtype.kindCode === "journal_article") {
     const { journalId, issue } = subtype.journalArticle;
     const journal = named(lookup.journals).get(journalId);
@@ -34,3 +33,8 @@ export function publicationEntry(pub: PublicPublicationWithAuthors, lookup: Look
 }
 
 export type PublicationEntry = ReturnType<typeof publicationEntry>;
+
+/** The year and venue under a publication's title in a short list. */
+export function publicationMeta(pub: ResearchPublication, lookup: LookupData): string {
+  return [pub.publishedAt.slice(0, 4), venueOf(pub, lookup).venue].filter(Boolean).join(" · ");
+}

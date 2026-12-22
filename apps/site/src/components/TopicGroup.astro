@@ -1,0 +1,71 @@
+---
+import type { PublicResearchLine } from "@gmcan/contracts/public";
+
+import { siteFor } from "../lib/language";
+
+interface Props {
+  line: PublicResearchLine;
+}
+
+const { line } = Astro.props;
+const { t } = siteFor(Astro.currentLocale);
+const count = line.thesisTopics.length;
+---
+
+<section aria-labelledby={`topics-${line.id}`}>
+  <header>
+    <h2 id={`topics-${line.id}`}>{line.name}</h2>
+    <p class="count">{count === 1 ? t("1 tema", "1 topic") : t(`${count} temas`, `${count} topics`)}</p>
+  </header>
+  <ol>
+    {line.thesisTopics.map((topic) => (
+      <li>{topic}</li>
+    ))}
+  </ol>
+</section>
+
+<style lang="scss">
+  section {
+    max-width: 72ch;
+    padding-top: 40px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .count {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  ol {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 14px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import { PublicGroupApi, PublicLookupApi, PublicResearchApi } from "@gmcan/contracts/routes";
+
+import LineEntry from "../components/LineEntry.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SectionLayout from "../layouts/SectionLayout.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+import { publicationMeta } from "../lib/publications";
+
+const { t } = siteFor(Astro.currentLocale);
+const [group, research, lookup] = await Promise.all([
+  read(Astro, PublicGroupApi.endpoints.get),
+  read(Astro, PublicResearchApi.endpoints.get),
+  read(Astro, PublicLookupApi.endpoints.get),
+]);
+const lines = research.lines.map((line) => ({
+  ...line,
+  publications: line.publications.map((pub) => ({ title: pub.title, meta: publicationMeta(pub, lookup) })),
+}));
+const title = t("Líneas de investigación", "Research lines");
+const lead = t(
+  "Líneas unidas por la simulación computacional. Cada una indica los métodos que usa y su producción publicada.",
+  "Lines joined by computational simulation. Each lists the methods it uses and its published work.",
+);
+---
+
+<SectionLayout group={group} title={title} description={lead}>
+  <PageHeader heading={title} lead={lead} />
+  {lines.map((line) => (
+    <LineEntry line={line} />
+  ))}
+</SectionLayout>

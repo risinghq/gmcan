@@ -1,0 +1,67 @@
+---
+import { PublicGroupApi } from "@gmcan/contracts/routes";
+
+import ObjectiveList from "../components/ObjectiveList.astro";
+import PageHeader from "../components/PageHeader.astro";
+import ServiceList from "../components/ServiceList.astro";
+import SectionLayout from "../layouts/SectionLayout.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+
+const { t } = siteFor(Astro.currentLocale);
+const group = await read(Astro, PublicGroupApi.endpoints.get);
+const [about] = await read(Astro, PublicGroupApi.endpoints.about, { params: { id: group.id } });
+if (!about) throw new Error("The group has no about content");
+const title = t("Quiénes somos", "Who we are");
+---
+
+<SectionLayout group={group} title={title} description={about.lead}>
+  <PageHeader heading={title} lead={about.lead} />
+  {about.asset && (
+    <figure>
+      <img src={about.asset} alt={about.photoCaption} width="750" height="500" fetchpriority="high" />
+      <figcaption>{about.photoCaption}</figcaption>
+    </figure>
+  )}
+  <div class="body" set:html={about.description} />
+  {about.objectives.length > 0 && <ObjectiveList objectives={about.objectives} />}
+  <ServiceList lead={about.servicesLead} services={about.services} email={group.email} />
+</SectionLayout>
+
+<style lang="scss">
+  figure {
+    margin: 32px 0 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 3.4;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--text-3);
+  }
+
+  .body {
+    max-width: 68ch;
+    margin-top: 32px;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+
+  .body :global(p) {
+    margin: 0 0 16px;
+    text-wrap: pretty;
+  }
+
+  .body > :global(:last-child) {
+    margin-bottom: 0;
+  }
+</style>
