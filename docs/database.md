@@ -95,6 +95,7 @@ default is `Generated`. Groups:
 | Files       | `asset` and `asset_audit`. An owner points at a file through a `<slot>AssetId` column ([assets](assets.md#owners-and-slots)) |
 | Search      | `news_fts`, an FTS5 virtual table kept current by triggers. It is not in `schema.ts`; a migration creates it.                |
 | Site        | `site_state`, one row whose `contentVersion` changes on every admin write ([caching](caching.md#content-version))            |
+| Limits      | `visitor_calls`, each visitor address's recent calls to a limited route ([authorization](authorization.md)). Swept hourly.   |
 
 A table with localized text keeps all of it in one `translations` column, a JSON
 object keyed by locale ([localization](localization.md#stored-text)).

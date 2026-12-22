@@ -36,7 +36,9 @@ One visitor address gets 10 sign-in attempts a minute, right or wrong. After
 that the API answers 429 `rate_limited` before it reads the account. The
 password reset request and the contact form have the same limit, each counted on
 its own. An endpoint takes the limit with `limited: true` in its contract
-([`middleware/rate-limit.ts`](../apps/api/middleware/rate-limit.ts)).
+([`middleware/rate-limit.ts`](../apps/api/middleware/rate-limit.ts)). The
+`visitor_calls` table holds the counts, because Cloudflare's rate limit binding
+counts late: live, it let 60 sign-ins through in 27 seconds.
 
 `POST /admin/auth/logout` deletes the session and answers `204` with
 `Clear-Site-Data: "cookies","storage"`. Login and logout are the only `/admin`

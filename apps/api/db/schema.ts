@@ -258,6 +258,13 @@ export interface SiteStateTable {
   contentVersion: string;
 }
 
+export interface VisitorCallsTable {
+  route: string;
+  visitor: string;
+  calls: number;
+  expiresAt: string;
+}
+
 export interface Database {
   asset: AssetTable;
   research_group: ResearchGroupTable;
@@ -285,4 +292,5 @@ export interface Database {
   news: NewsTable;
   analytics: AnalyticsTable;
   site_state: SiteStateTable;
+  visitor_calls: VisitorCallsTable;
 }

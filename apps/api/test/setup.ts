@@ -12,7 +12,6 @@ applyMigrations(sqlite, join(import.meta.dir, "../migrations"));
 const env = {
   DB: sqliteD1(sqlite),
   STORAGE: memoryBucket(),
-  VISITOR_LIMIT: { limit: async () => ({ success: true }) },
   NODE_ENV: "test",
   INSTITUTIONAL_EMAIL: "institutional@example.test",
 };
