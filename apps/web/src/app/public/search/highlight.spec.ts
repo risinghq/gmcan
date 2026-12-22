@@ -18,6 +18,13 @@ describe("highlight", () => {
     ]);
   });
 
+  it("marks a dash for a hyphen and keeps the original dash", () => {
+    expect(highlight("Nanoaleaciones Cu–Ag", "cu-ag")).toEqual([
+      { text: "Nanoaleaciones ", match: false },
+      { text: "Cu–Ag", match: true },
+    ]);
+  });
+
   it("leaves the text whole for a blank query or no match", () => {
     expect(highlight("Grafeno", "  ")).toEqual([{ text: "Grafeno", match: false }]);
     expect(highlight("Grafeno", "silicio")).toEqual([{ text: "Grafeno", match: false }]);
