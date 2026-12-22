@@ -172,6 +172,13 @@ describe("global search", () => {
     expect(results.publications).toHaveLength(1);
     expect(results.members).toHaveLength(1);
   });
+
+  test("a hyphen in the query finds text written with a dash", async () => {
+    const project = await insertProject("Cu–Ag–Au", null);
+
+    const { body } = await getJson("/api/search?q=cu-ag-au");
+    expect(GlobalSearchResultsSchema.parse(body).projects.map(({ id }) => id)).toEqual([project]);
+  });
 });
 
 describe("public members", () => {
