@@ -1,0 +1,46 @@
+---
+import "../styles/global.scss";
+import { siteFor } from "../lib/language";
+
+// Reads nothing from the API, whose failure is the usual reason this page is shown.
+const { language, t, href } = siteFor(Astro.currentLocale);
+const title = t("Algo salió mal", "Something went wrong");
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`GMCAN | ${title}`}</title>
+  </head>
+  <body>
+    <main>
+      <h1>{title}</h1>
+      <p>
+        {t(
+          "No pudimos cargar esta página. Inténtalo de nuevo en unos minutos.",
+          "We could not load this page. Try again in a few minutes.",
+        )}
+      </p>
+      <a class="button" href={href("/")}>
+        {t("Volver a inicio", "Go home")}
+      </a>
+    </main>
+  </body>
+</html>
+
+<style lang="scss">
+  body {
+    background-color: #ffffff;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 96px var(--page-gutter);
+    text-align: center;
+  }
+</style>

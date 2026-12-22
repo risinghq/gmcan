@@ -52,12 +52,13 @@ The refresh removes the key in a `finally`, so every way it ends releases the
 key. How it ends decides the entry:
 
 - The render is shareable: the entry is replaced and is fresh again.
+- The render answers 500 or above, for example because the API failed: the old
+  entry stays, and the next request finds the key absent and tries again.
+  Visitors keep getting `STALE` copies until the stale hour ends.
 - The render is anything else, such as a 404: the entry is deleted, so the next
   request is a `MISS`.
 - The refresh throws, for example because the site Worker is unavailable: the
-  error reaches `waitUntil`, the old entry stays, and the next request after the
-  failure finds the key absent and tries again. Visitors keep getting `STALE`
-  copies until the stale hour ends.
+  error reaches `waitUntil` and the old entry stays, as with a 500.
 
 When the runtime evicts the isolate, the set goes with it. The next request is
 served by a new isolate with an empty set, finds the entry still stale in the
