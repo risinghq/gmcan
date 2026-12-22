@@ -14,6 +14,7 @@ export const SITE_PATHS = [
   "news/:slug",
   "projects",
   "publications",
+  "search",
 ];
 
 const SITE_PAGE = new RegExp(`^(/en)?/(${SITE_PATHS.join("|").replaceAll(":slug", "[^/]+")})$`);

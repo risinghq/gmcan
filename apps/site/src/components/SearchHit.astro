@@ -1,0 +1,74 @@
+---
+import { highlight } from "@app/public/search/highlight";
+
+import type { SearchHit } from "../lib/search";
+
+interface Props {
+  hit: SearchHit;
+  query: string;
+}
+
+const { hit, query } = Astro.props;
+---
+
+<p class="meta">
+  <span class="type">{hit.type}</span>
+  {hit.meta && (
+    <Fragment>
+      {" · "}
+      {hit.meta}
+    </Fragment>
+  )}
+</p>
+<h2>
+  <a href={hit.link} target={hit.external ? "_blank" : undefined} rel={hit.external ? "noopener" : undefined}>
+    {highlight(hit.title, query).map(({ text, match }) => (match ? <mark>{text}</mark> : <span>{text}</span>))}
+  </a>
+</h2>
+{hit.sub && <p class="sub">{hit.sub}</p>}
+
+<style lang="scss">
+  p {
+    margin: 0;
+  }
+
+  .meta {
+    font-size: 14px;
+    color: var(--text-3);
+  }
+
+  .type {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--green-dark);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  mark {
+    background: var(--green-light);
+    color: inherit;
+  }
+
+  .sub {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+</style>

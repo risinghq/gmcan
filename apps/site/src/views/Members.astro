@@ -9,7 +9,7 @@ import PageHeader from "../components/PageHeader.astro";
 import Layout from "../layouts/Layout.astro";
 import { read } from "../lib/api";
 import { siteFor } from "../lib/language";
-import { memberName } from "../lib/members";
+import { memberName } from "../lib/member-name";
 
 const { t, href } = siteFor(Astro.currentLocale);
 const [members, group, lookup] = await Promise.all([

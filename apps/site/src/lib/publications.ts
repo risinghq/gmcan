@@ -22,7 +22,10 @@ function venueOf({ subtype }: Pick<PublicPublicationWithAuthors, "subtype">, loo
 }
 
 /** The kind's name, or the degree when it is a thesis. */
-function kindLabelOf({ kindCode, subtype }: PublicPublicationWithAuthors, lookup: LookupData): string {
+function kindLabelOf(
+  { kindCode, subtype }: Pick<PublicPublicationWithAuthors, "kindCode" | "subtype">,
+  lookup: LookupData,
+): string {
   const degree = subtype.kindCode === "thesis" ? subtype.thesis.thesisKindCode : null;
   const kind =
     lookup.thesisKinds.find(({ code }) => code === degree) ??
@@ -30,8 +33,11 @@ function kindLabelOf({ kindCode, subtype }: PublicPublicationWithAuthors, lookup
   return kind?.name ?? "";
 }
 
+/** What every listing returns; search leaves the record's own dates out. */
+type ListedPublication = Omit<PublicPublicationWithAuthors, "createdAt" | "updatedAt">;
+
 /** A publication with the labels its entry shows in place of lookup ids. */
-export function publicationEntry(pub: PublicPublicationWithAuthors, lookup: LookupData, { language }: Site) {
+export function publicationEntry(pub: ListedPublication, lookup: LookupData, { language }: Site) {
   const lines = named(lookup.researchLines);
   return {
     ...pub,

@@ -1,0 +1,203 @@
+---
+import { SEARCH_GROUPS, searchGroup } from "@app/public/search/query";
+import { pageNumber, paginate } from "@app/shared/utils/paginate";
+import { PublicGroupApi, PublicLookupApi, PublicSearchApi } from "@gmcan/contracts/routes";
+
+import Breadcrumb from "../components/Breadcrumb.astro";
+import Pagination from "../components/Pagination.astro";
+import SearchHit from "../components/SearchHit.astro";
+import TabLinks from "../components/TabLinks.astro";
+import Layout from "../layouts/Layout.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+import { searchHits } from "../lib/search";
+import { withParams } from "../lib/url";
+
+const PAGE_SIZE = 10;
+
+const site = siteFor(Astro.currentLocale);
+const { t } = site;
+const params = Astro.url.searchParams;
+const query = params.get("q")?.trim() ?? "";
+const [results, lookup, group] = await Promise.all([
+  query ? read(Astro, PublicSearchApi.endpoints.get, { query: { q: query } }) : null,
+  read(Astro, PublicLookupApi.endpoints.get),
+  read(Astro, PublicGroupApi.endpoints.get),
+]);
+
+const hits = results ? searchHits(results, lookup, site) : [];
+const asked = searchGroup(params.get("type"));
+const chosen = hits.some((hit) => hit.group === asked) ? asked : null;
+const shown = paginate(
+  hits.filter((hit) => !chosen || hit.group === chosen),
+  pageNumber(params.get("page") ?? undefined),
+  PAGE_SIZE,
+);
+
+const labels = {
+  publications: t("Publicaciones", "Publications"),
+  projects: t("Proyectos", "Projects"),
+  members: t("Miembros", "Members"),
+  news: t("Noticias", "News"),
+};
+const tabs = [null, ...SEARCH_GROUPS]
+  .map((name) => ({ name, count: hits.filter((hit) => !name || hit.group === name).length }))
+  .filter(({ count }) => count > 0)
+  .map(({ name, count }) => ({
+    label: `${name ? labels[name] : t("Todo", "All")} (${count})`,
+    href: withParams(Astro.url, { type: name, page: null }),
+    current: name === chosen,
+  }));
+
+const count = hits.length;
+const outcome =
+  count === 0
+    ? t("Sin resultados para", "No results for")
+    : count === 1
+      ? t("1 resultado para", "1 result for")
+      : t(`${count} resultados para`, `${count} results for`);
+const title = t("Búsqueda", "Search");
+---
+
+<Layout group={group} title={query || "UNMSM"} description="">
+  <div class="page">
+    <Breadcrumb trail={[{ label: title }]} />
+    <h1>{title}</h1>
+    <form role="search">
+      <label for="search-query">
+        {t(
+          "Buscar en publicaciones, proyectos, miembros y noticias",
+          "Search publications, projects, members and news",
+        )}
+      </label>
+      <input id="search-query" type="search" name="q" value={query} enterkeyhint="search" />
+      <button type="submit">{t("Buscar", "Search")}</button>
+    </form>
+    {query && (
+      <p role="status">
+        {outcome} <b>{t(`«${query}»`, `“${query}”`)}</b>
+      </p>
+    )}
+    {count > 0 && (
+      <div class="tabs">
+        <TabLinks label={t("Tipo de resultado", "Result type")} tabs={tabs} />
+      </div>
+      <ol>
+        {shown.items.map((hit) => (
+          <li>
+            <SearchHit hit={hit} query={query} />
+          </li>
+        ))}
+      </ol>
+    )}
+    {shown.pages > 1 && (
+      <div class="pagination">
+        <Pagination page={shown.page} pages={shown.pages} />
+      </div>
+    )}
+  </div>
+</Layout>
+
+<style lang="scss">
+  .page {
+    padding: 24px var(--page-gutter) 64px;
+    background: #ffffff;
+
+    @media (min-width: 961px) {
+      padding-bottom: 96px;
+    }
+  }
+
+  .page > :global(*) {
+    max-width: 820px;
+  }
+
+  h1 {
+    margin: 24px 0 0;
+    font-size: clamp(30px, 3.6vw, 44px);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  label {
+    flex-basis: 100%;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  input {
+    flex: 1 1 240px;
+    min-width: 0;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius);
+    font-size: 16px;
+    color: var(--ink);
+    background: #ffffff;
+
+    &:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 1px;
+    }
+  }
+
+  button {
+    height: 48px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--green);
+    cursor: pointer;
+    transition: background-color 150ms ease-out;
+
+    &:hover {
+      background: var(--green-dark);
+    }
+  }
+
+  p {
+    margin: 24px 0 0;
+    font-size: 16px;
+    color: var(--text-2);
+  }
+
+  b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .tabs {
+    margin-top: 12px;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .pagination {
+    margin-top: 32px;
+  }
+</style>
