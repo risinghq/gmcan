@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
+import { LatestNewsComponent } from "@app/public/components/latest-news.component";
 import { PageHeaderComponent } from "@app/public/components/page-header.component";
 
 import { FORMER_GROUP, type MemberGroup } from "./data";
@@ -9,7 +10,7 @@ import { MemberGroupComponent } from "./member-group.component";
 @Component({
   selector: "app-members-page",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BreadcrumbComponent, GroupNavComponent, MemberGroupComponent, PageHeaderComponent],
+  imports: [BreadcrumbComponent, GroupNavComponent, LatestNewsComponent, MemberGroupComponent, PageHeaderComponent],
   template: `
     <app-breadcrumb [trail]="trail" />
     <app-page-header i18n-heading heading="Miembros" [lead]="lead()" />
@@ -17,6 +18,7 @@ import { MemberGroupComponent } from "./member-group.component";
     @for (group of groups(); track group.code) {
       <app-member-group [group]="group" />
     }
+    <app-latest-news />
   `,
   styles: `
     :host {
@@ -42,6 +44,10 @@ import { MemberGroupComponent } from "./member-group.component";
 
     app-member-group {
       margin-top: 56px;
+    }
+
+    app-latest-news {
+      margin-top: 72px;
     }
   `,
 })

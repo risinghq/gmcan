@@ -12,6 +12,9 @@ h2 {
 }
 
 ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  column-gap: 32px;
   margin: 0;
   padding: 0;
   list-style: none;

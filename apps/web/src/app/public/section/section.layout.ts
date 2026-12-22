@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
 import { BreadcrumbComponent, type Crumb } from "@app/public/components/breadcrumb.component";
 
+import { LatestNewsComponent } from "../components/latest-news.component";
 import { injectCurrentUrl, pathOf } from "../shell/current-url";
 import { linkMatches, sectionOf } from "../site-map";
 import { SectionNavComponent } from "./section-nav.component";
@@ -9,7 +10,7 @@ import { SectionNavComponent } from "./section-nav.component";
 @Component({
   selector: "app-section-layout",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BreadcrumbComponent, RouterOutlet, SectionNavComponent],
+  imports: [BreadcrumbComponent, LatestNewsComponent, RouterOutlet, SectionNavComponent],
   template: `
     @if (section(); as section) {
       <app-breadcrumb [trail]="trail()" />
@@ -17,6 +18,7 @@ import { SectionNavComponent } from "./section-nav.component";
         <app-section-nav [section]="section" [path]="path()" />
         <div class="content">
           <router-outlet />
+          <app-latest-news />
         </div>
       </div>
     } @else {
@@ -51,6 +53,10 @@ import { SectionNavComponent } from "./section-nav.component";
     .content {
       min-width: 0;
       max-width: 820px;
+    }
+
+    app-latest-news {
+      margin-top: 72px;
     }
   `,
 })

@@ -1,7 +1,9 @@
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
+import { LatestNewsService } from "@app/public/components/latest-news.service";
 import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
 import type { PublicMember } from "@gmcan/contracts/public";
+import { of } from "rxjs";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { groupMembers } from "./data";
@@ -44,7 +46,15 @@ function render(members: PublicMember[] = MEMBERS): HTMLElement {
 }
 
 describe("MembersPage", () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRuntimeConfig(), provideRouter([])] }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [
+        provideRuntimeConfig(),
+        provideRouter([]),
+        { provide: LatestNewsService, useValue: { load: () => of({ items: [], total: 0 }) } },
+      ],
+    }),
+  );
 
   it("lists each category in lookup order with its members and drops empty ones", () => {
     const page = render();
