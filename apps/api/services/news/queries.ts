@@ -19,13 +19,8 @@ function matching(locale: Locale, match: string | null) {
   return sql<boolean>`news.id in (select newsId from news_fts where news_fts match ${match} and locale = ${locale})`;
 }
 
-/** Finds news by its own text, or null when `q` has no word. */
-export function newsTextSearch(locale: Locale, q: string) {
-  return matching(locale, ftsPrefixQuery(q, TEXT_COLUMNS));
-}
-
 /** Finds news by its text, its author or the name of its category, or null when `q` has no word. */
-function newsSearch(locale: Locale, q: string) {
+export function newsSearch(locale: Locale, q: string) {
   const kindsNamed = (word: string) =>
     labelEntries(NEWS_KIND_LABELS)
       .filter(([, names]) => fold(names[locale]).startsWith(fold(word)))

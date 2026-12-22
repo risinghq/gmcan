@@ -1,5 +1,5 @@
 ---
-import { PROJECT_STATUSES, readQuery, selectProjects } from "@app/public/projects/query";
+import { readQuery, selectProjects } from "@app/public/projects/query";
 import { PublicGroupApi, PublicProjectsApi } from "@gmcan/contracts/routes";
 
 import PageHeader from "../components/PageHeader.astro";
@@ -23,7 +23,7 @@ const query = readQuery(Object.fromEntries(Astro.url.searchParams));
 const found = selectProjects(projects, query);
 
 const statusLabels = { active: t("En ejecución", "Ongoing"), finished: t("Concluidos", "Finished") };
-const tabs = PROJECT_STATUSES.map((status) => ({
+const tabs = found.statuses.map((status) => ({
   label: `${statusLabels[status]} (${found.counts[status]})`,
   href: withParams(Astro.url, { status: status === "active" ? null : status, page: null }),
   current: status === query.status,

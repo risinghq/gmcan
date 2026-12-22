@@ -2,16 +2,17 @@ import type { Locale } from "@gmcan/contracts/locale";
 import { matchesQuery } from "@gmcan/contracts/text";
 
 import { db } from "../db/client.js";
+import { PUBLICATION_KIND_LABELS, THESIS_KIND_LABELS } from "../lib/labels.js";
 import { translated } from "../lib/translations.js";
 import { assetUrl } from "./assets/urls.js";
 import { publicLocalizedMemberSelectQuery, publicMember } from "./member/read-model.js";
-import { newsTextSearch } from "./news/queries.js";
+import { newsSearch } from "./news/queries.js";
 import { listProjectsLocalized } from "./project/queries.js";
 import { listPublications } from "./publication/queries.js";
 import { venuesByPublicationIds } from "./publication/relations.js";
 
 async function searchNewsRows(locale: Locale, q: string) {
-  const filter = newsTextSearch(locale, q);
+  const filter = newsSearch(locale, q);
   if (!filter) return [];
   return db
     .selectFrom("news")
@@ -30,6 +31,7 @@ async function searchNewsRows(locale: Locale, q: string) {
     ])
     .where(filter)
     .where("news.statusCode", "=", "published")
+    .orderBy("news.publishedAt", "desc")
     .execute();
 }
 
@@ -39,32 +41,41 @@ async function searchPublications(locale: Locale, q: string) {
     publications.map((publication) => publication.id),
     locale,
   );
-  return publications.filter((publication) =>
-    matchesQuery(q, [
+  return publications.filter((publication) => {
+    const degree = publication.subtype.kindCode === "thesis" ? publication.subtype.thesis.thesisKindCode : null;
+    return matchesQuery(q, [
       publication.title,
       publication.abstract,
+      publication.publishedAt.slice(0, 4),
+      PUBLICATION_KIND_LABELS[publication.kindCode][locale],
+      degree && THESIS_KIND_LABELS[degree][locale],
       ...publication.authors.map((author) => author.name),
       ...(venues.get(publication.id) ?? []),
-    ]),
-  );
+    ]);
+  });
 }
 
 async function searchProjects(locale: Locale, q: string) {
   const projects = await listProjectsLocalized(locale);
-  return projects.filter((project) =>
-    matchesQuery(q, [
-      project.title,
-      project.code,
-      project.description,
-      project.researchLine,
-      project.fundingSource,
-      ...project.members.map((member) => member.name),
-    ]),
-  );
+  return projects
+    .filter((project) =>
+      matchesQuery(q, [
+        project.title,
+        project.code,
+        project.description,
+        project.researchLine,
+        project.fundingSourceCode !== "none" ? project.fundingSource : null,
+        ...project.members.map((member) => member.name),
+      ]),
+    )
+    .toSorted((a, b) => b.startDate.localeCompare(a.startDate));
 }
 
 async function searchMembers(locale: Locale, q: string) {
-  const members = await publicLocalizedMemberSelectQuery(locale).execute();
+  const members = await publicLocalizedMemberSelectQuery(locale)
+    .orderBy("member.lastName")
+    .orderBy("member.firstName")
+    .execute();
   return members.filter((member) => matchesQuery(q, [member.firstName, member.lastName, member.maternalName]));
 }
 

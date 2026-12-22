@@ -231,13 +231,13 @@ describe("news list search", () => {
 describe("global news search", () => {
   beforeAll(seedNews);
 
-  test("matches title and summary only, in the requested locale", async () => {
+  test("finds published news by text, author and category in the requested locale", async () => {
     expect(await globalIds("nanomat")).toEqual([ids.nano]);
-    expect(await globalIds("sintesis")).toEqual([ids.nano]);
     expect(await globalIds("consejos")).toEqual([ids.time]);
+    expect(await globalIds("roberto")).toEqual(await publicIds("roberto"));
+    expect(await globalIds("roberto")).not.toEqual([]);
+    expect(await globalIds("investigacion")).toEqual([ids.nano]);
     expect(await globalIds("congreso")).toEqual([]);
-    expect(await globalIds("roberto")).toEqual([]);
-    expect(await globalIds("investigacion")).toEqual([]);
     expect(await globalIds("management", "es")).toEqual([]);
     expect(await globalIds("management", "en")).toEqual([ids.time]);
   });

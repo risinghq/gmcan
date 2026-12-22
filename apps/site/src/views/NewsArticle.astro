@@ -15,11 +15,11 @@ interface Props {
 }
 
 const { news } = Astro.props;
-const { t } = siteFor(Astro.currentLocale);
+const { t, href } = siteFor(Astro.currentLocale);
 const group = await read(Astro, PublicGroupApi.endpoints.get);
 
 const absolute = (path: string) => new URL(path, Astro.url.origin).href;
-const url = absolute(`/news/${news.slug}`);
+const url = absolute(href(`/news/${news.slug}`));
 const article = {
   "@context": "https://schema.org",
   "@type": "NewsArticle",
@@ -32,7 +32,7 @@ const article = {
     ? {
         "@type": "Person",
         name: news.authorName,
-        url: news.authorSlug ? absolute(`/members/${news.authorSlug}`) : undefined,
+        url: news.authorSlug ? absolute(href(`/members/${news.authorSlug}`)) : undefined,
       }
     : undefined,
   publisher: { "@type": "ResearchOrganization", name: "GMCAN", logo: absolute("/img/gmcan.jpg") },
