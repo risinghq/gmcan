@@ -2,6 +2,7 @@
   [backTo]="backTo()"
   [saveLabel]="item() ? 'Actualizar información' : 'Registrar nuevo miembro'"
   [deleteLabel]="item() ? 'Eliminar miembro del grupo' : null"
+  [deleteBlocked]="deleteBlocked()"
   [canSave]="form().valid() && !saving()"
   [busy]="saving()"
   (save)="save()"
@@ -87,3 +88,8 @@
     </fieldset>
   </form>
 </app-content-form>
+@if (item(); as member) { @if (own()) {
+<p class="field-hint">Para cambiar tu contraseña, ve a <a routerLink="/dashboard/profile">tu perfil</a>.</p>
+} @else {
+<app-member-password class="form-page" [memberId]="member.id" />
+} }

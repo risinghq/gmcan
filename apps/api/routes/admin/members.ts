@@ -22,7 +22,8 @@ export default routes(AdminMembersApi, {
     await updateMember(params.id, body, file && { file, actorId: c.get("memberId") });
     return OK;
   },
-  remove: async (_c, { params }) => {
+  remove: async (c, { params }) => {
+    if (params.id === c.get("memberId")) throw forbidden("You cannot delete your own account");
     await deleteMember(params.id);
     return OK;
   },

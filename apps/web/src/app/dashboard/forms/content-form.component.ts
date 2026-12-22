@@ -21,6 +21,8 @@ export class ContentFormComponent {
   readonly readOnly = input<string | null>(null);
   readonly saveLabel = input.required<string>();
   readonly deleteLabel = input<string | null>(null);
+  /** Why the record cannot be deleted. When set, the delete button is off and the reason shows beside it. */
+  readonly deleteBlocked = input<string | null>(null);
   readonly canSave = input.required<boolean>();
   readonly busy = input(false);
   readonly save = output();

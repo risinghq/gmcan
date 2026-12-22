@@ -202,6 +202,25 @@ export async function getAdminMember(id: number): Promise<AdminMember | undefine
         "genderCode",
         "photoAssetId",
       ])
+      .select((eb) =>
+        eb
+          .or([
+            eb.exists(eb.selectFrom("news").select("news.id").whereRef("news.authorId", "=", "member.id")),
+            eb.exists(
+              eb
+                .selectFrom("publication_author")
+                .select("publication_author.publicationId")
+                .whereRef("publication_author.memberId", "=", "member.id"),
+            ),
+            eb.exists(
+              eb
+                .selectFrom("project_member")
+                .select("project_member.projectId")
+                .whereRef("project_member.memberId", "=", "member.id"),
+            ),
+          ])
+          .as("inUse"),
+      )
       .where("id", "=", id),
     db.selectFrom("member_translation").select(["locale", "bio"]).where("memberId", "=", id),
   ]);
@@ -212,6 +231,7 @@ export async function getAdminMember(id: number): Promise<AdminMember | undefine
   return {
     ...withMemberPhoto(member),
     isActive: member.isActive === 1 ? 1 : 0,
+    inUse: Boolean(member.inUse),
     translations: translationsBy((locale) => ({ bio: bios.get(locale) ?? "" })),
   };
 }

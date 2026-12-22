@@ -65,6 +65,8 @@ export const AdminMemberSchema = MemberAdminFieldsSchema.extend({
   id: z.number(),
   dni: z.string(),
   photoUrl: z.string().nullable(),
+  /** The member has news, publications or projects, so the API refuses to delete them. */
+  inUse: z.boolean(),
   translations: translationsOf(z.object({ bio: z.string() })),
 });
 

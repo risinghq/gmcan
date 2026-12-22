@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal, viewChild } from "@angular/core";
 import { form, FormField, FormRoot } from "@angular/forms/signals";
+import { RouterLink } from "@angular/router";
 import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { PublishabilityChipComponent } from "@app/dashboard/members/publishability/chip.component";
 import { ApiClient } from "@app/shared/services/api-client";
+import { AuthService } from "@app/shared/services/auth.service";
 import { LookupService } from "@app/shared/services/lookup.service";
 import type { AdminMember } from "@gmcan/contracts/admin";
 import { PASSWORD_MIN_LENGTH } from "@gmcan/contracts/formats";
@@ -13,11 +15,20 @@ import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
 import { MemberFieldsComponent } from "./member-fields.component";
 import { memberFields, memberRules, toMemberCreate, toMemberWrite } from "./member-form";
+import { MemberPasswordComponent } from "./member-password.component";
 import { memberListUrl, memberStatusOf } from "./member-status";
 
 @Component({
   selector: "app-member-edit-page",
-  imports: [FormRoot, FormField, ContentFormComponent, MemberFieldsComponent, PublishabilityChipComponent],
+  imports: [
+    FormRoot,
+    FormField,
+    ContentFormComponent,
+    MemberFieldsComponent,
+    MemberPasswordComponent,
+    PublishabilityChipComponent,
+    RouterLink,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "../forms/content-form.scss",
   templateUrl: "./member.page.html",
@@ -27,7 +38,17 @@ export default class MemberPage implements HasUnsavedChanges {
 
   private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
+  private readonly user = inject(AuthService).user;
+  private readonly password = viewChild(MemberPasswordComponent);
   readonly lookup = inject(LookupService);
+
+  readonly own = computed(() => this.item() !== null && this.item()?.id === this.user()?.id);
+  readonly deleteBlocked = computed(() => {
+    if (this.own()) return "No puedes eliminar tu propia cuenta.";
+    if (this.item()?.inUse)
+      return "Tiene noticias, publicaciones o proyectos a su nombre. Si ya no está en el grupo, márcalo como ex-miembro.";
+    return null;
+  });
 
   readonly minPassword = PASSWORD_MIN_LENGTH;
   readonly edit = draft(() => memberFields(this.item()));
@@ -45,7 +66,7 @@ export default class MemberPage implements HasUnsavedChanges {
   readonly saving = signal(false);
 
   isDirty(): boolean {
-    return this.edit.changed() || this.image() !== null;
+    return this.edit.changed() || this.image() !== null || (this.password()?.isDirty() ?? false);
   }
 
   async save(): Promise<void> {

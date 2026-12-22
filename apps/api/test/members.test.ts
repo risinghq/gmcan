@@ -36,6 +36,11 @@ function send(method: string, path: string, body?: unknown, cookie?: string) {
   });
 }
 
+async function inUse(id: number): Promise<boolean> {
+  const res = await send("GET", `/admin/members/${id}`, undefined, admin);
+  return ((await res.json()) as { inUse: boolean }).inUse;
+}
+
 const profile = {
   email: RESEARCHER,
   firstName: "Ana María",
@@ -101,6 +106,11 @@ describe("admin member writes", () => {
     expect(res.status).toBe(400);
   });
 
+  test("an administrator cannot delete their own account", async () => {
+    expect((await send("DELETE", `/admin/members/${adminId}`, undefined, admin)).status).toBe(403);
+    expect((await send("GET", `/admin/members/${adminId}`, undefined, admin)).status).toBe(200);
+  });
+
   test("an update of an unknown member is not found", async () => {
     expect((await send("PUT", "/admin/members/999999", member, admin)).status).toBe(404);
   });
@@ -118,6 +128,7 @@ describe("admin member writes", () => {
       .executeTakeFirstOrThrow();
     await db.insertInto("publication_author").values({ publicationId, authorOrder: 1, memberId: otherId }).execute();
 
+    expect(await inUse(otherId)).toBe(true);
     const refused = await send("DELETE", `/admin/members/${otherId}`, undefined, admin);
     expect(refused.status).toBe(409);
     expect(
@@ -125,6 +136,7 @@ describe("admin member writes", () => {
     ).toEqual([{ memberId: otherId }]);
 
     await db.deleteFrom("publication").where("id", "=", publicationId).execute();
+    expect(await inUse(otherId)).toBe(false);
     expect((await send("DELETE", `/admin/members/${otherId}`, undefined, admin)).status).toBe(200);
     otherId = await insertMember(OTHER, "researcher");
   });
@@ -168,6 +180,7 @@ describe("admin member writes", () => {
       .values({ projectId, memberId: otherId, ...stamps })
       .execute();
 
+    expect(await inUse(otherId)).toBe(true);
     expect((await send("DELETE", `/admin/members/${otherId}`, undefined, admin)).status).toBe(409);
     expect(
       await db.selectFrom("project_member").select("memberId").where("projectId", "=", projectId).execute(),

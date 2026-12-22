@@ -11,9 +11,20 @@
   @if (readOnly() === null) {
     <div class="form-actions">
       @if (deleteLabel(); as label) {
-        <button type="button" class="button button-danger" [disabled]="busy()" (click)="remove.emit()">
-          {{ label }}
-        </button>
+        <div class="form-delete">
+          <button
+            type="button"
+            class="button button-danger"
+            [disabled]="busy() || deleteBlocked() !== null"
+            [attr.aria-describedby]="deleteBlocked() ? 'delete-blocked' : null"
+            (click)="remove.emit()"
+          >
+            {{ label }}
+          </button>
+          @if (deleteBlocked(); as reason) {
+            <p id="delete-blocked" class="field-hint">{{ reason }}</p>
+          }
+        </div>
       }
       <div class="form-submit">
         <ng-content select="[secondaryAction]" />
