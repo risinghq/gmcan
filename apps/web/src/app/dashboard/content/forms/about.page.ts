@@ -2,7 +2,7 @@ import { Dialog } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from "@angular/core";
 import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
-import { openPreview } from "@app/dashboard/components/preview/preview-frame.component";
+import { openPreview } from "@app/dashboard/components/preview/preview.dialog";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
@@ -17,7 +17,6 @@ import { ContentFormFlow } from "../../forms/content-form-flow";
 import { ContentFormComponent } from "../../forms/content-form.component";
 import { filledEach } from "../../forms/rules";
 import { LIST } from "../../paths";
-import { type AboutPreview, AboutPreviewDialog } from "./about-preview.dialog";
 import { ServiceFieldsComponent, serviceRules } from "./service-fields.component";
 import { TextListComponent } from "./text-list.component";
 
@@ -77,11 +76,8 @@ export default class AboutPage implements HasUnsavedChanges {
   preview(locale: Locale): void {
     const file = this.image();
     if (file && !this.imageUrl) this.imageUrl = URL.createObjectURL(file);
-    const data: AboutPreview = {
-      about: this.form().value()[locale],
-      photo: file ? this.imageUrl : this.about().asset,
-    };
-    openPreview(this.dialog, AboutPreviewDialog, data);
+    const asset = file ? this.imageUrl : this.about().asset;
+    openPreview(this.dialog, locale, { kind: "about", content: { ...this.form().value()[locale], asset } });
   }
 
   save(): Promise<void> {

@@ -1,0 +1,46 @@
+---
+import "../styles/global.scss";
+import type { PreviewDraft } from "@gmcan/contracts/public";
+import { PublicGroupApi } from "@gmcan/contracts/routes";
+
+import AboutBody from "../components/AboutBody.astro";
+import ArticleBody from "../components/ArticleBody.astro";
+import MethodEntry from "../components/MethodEntry.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+
+interface Props {
+  draft: PreviewDraft;
+}
+
+const { draft } = Astro.props;
+const { language, t } = siteFor(Astro.currentLocale);
+const email = draft.kind === "about" ? (await read(Astro, PublicGroupApi.endpoints.get)).email : "";
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t("Vista previa", "Preview")}</title>
+    {/* The dashboard's sandboxed frame blocks new windows, so a link in the draft goes nowhere. */}
+    <base target="_blank" />
+  </head>
+  <body>
+    {draft.kind === "news" && <ArticleBody article={draft.content} />}
+    {draft.kind === "about" && <AboutBody about={draft.content} email={email} />}
+    {draft.kind === "method" && <MethodEntry method={draft.content} />}
+  </body>
+</html>
+
+<style lang="scss">
+  body {
+    padding: 32px;
+    background-color: #ffffff;
+
+    @media (max-width: 600px) {
+      padding: 24px 16px;
+    }
+  }
+</style>

@@ -1,11 +1,10 @@
 import { applyEach, type FieldTree, maxLength, type SchemaPathTree } from "@angular/forms/signals";
 import type { MemberOption } from "@app/dashboard/forms/named-option";
-import type { ArticleContent } from "@app/public/news-article/article.component";
 import { filled } from "@app/shared/form-rules";
 import { dayValue, today } from "@app/shared/utils/date";
 import type { AdminNews, NewsWrite } from "@gmcan/contracts/admin";
 import { DEFAULT_LOCALE, type Locale, translationsBy } from "@gmcan/contracts/locale";
-import type { NewsKindCode, NewsStatusCode } from "@gmcan/contracts/public";
+import type { NewsArticle, NewsKindCode, NewsStatusCode } from "@gmcan/contracts/public";
 
 /** Native selects hold text, so the author and the kind are strings until the news is sent. */
 export interface NewsFields {
@@ -70,7 +69,7 @@ export interface PreviewSources {
 }
 
 /** The article as the public page would show it, before it is saved. */
-export function toArticleContent(value: NewsFields, locale: Locale, sources: PreviewSources): ArticleContent {
+export function toArticleContent(value: NewsFields, locale: Locale, sources: PreviewSources): NewsArticle {
   const { author } = sources;
   return {
     ...value.translations[locale],

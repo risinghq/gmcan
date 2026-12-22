@@ -15,10 +15,11 @@ runs `bun run reset`. `bun run dev` starts the API under `wrangler dev` on
 <http://localhost:3000>, the web app under `ng serve` on <http://localhost:4200>
 and the Astro pages under `astro dev` on <http://localhost:4321>. A link to an
 Astro page moves the browser from `:4200` to `:4321`. A link from there to an
-Angular page answers 404: go back to `:4200`. The Astro pages read the API
-through a service binding, so they need the API running. Both servers find each
-other in the registry folder `CLOUDFLARE_DEV_REGISTRY_PATH` names in their
-`start` scripts.
+Angular page answers 404: go back to `:4200`. The dashboard's content previews
+come from Astro, so they work only under `bun run preview`. The Astro pages read
+the API through a service binding, so they need the API running. Both servers
+find each other in the registry folder `CLOUDFLARE_DEV_REGISTRY_PATH` names in
+their `start` scripts.
 
 No Cloudflare account is needed. Wrangler emulates D1 and R2 under
 `apps/api/.wrangler/state`.

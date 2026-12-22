@@ -72,7 +72,7 @@
               {
                 "name": "@angular/platform-browser",
                 "importNames": ["DomSanitizer"],
-                "message": "Bind untrusted HTML through [innerHTML], which Angular sanitizes. Only the icon component trusts its own compiled SVG."
+                "message": "Bind untrusted HTML through [innerHTML], which Angular sanitizes. Only the icon component, for its own compiled SVG, and the preview frame, which runs no scripts, trust markup."
               },
               {
                 "name": "@angular/common/http",
@@ -98,7 +98,7 @@
               {
                 "name": "@angular/platform-browser",
                 "importNames": ["DomSanitizer"],
-                "message": "Bind untrusted HTML through [innerHTML], which Angular sanitizes. Only the icon component trusts its own compiled SVG."
+                "message": "Bind untrusted HTML through [innerHTML], which Angular sanitizes. Only the icon component, for its own compiled SVG, and the preview frame, which runs no scripts, trust markup."
               },
               {
                 "name": "@angular/common/http",
@@ -126,6 +126,7 @@
     },
     {
       "files": [
+        "apps/web/src/app/dashboard/components/preview/preview.dialog.ts",
         "apps/web/src/app/shared/components/icon/icon.component.ts",
         "apps/web/src/app/shared/services/api-client.ts"
       ],

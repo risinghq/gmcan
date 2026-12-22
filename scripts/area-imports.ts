@@ -12,7 +12,7 @@ const ALLOWED: Record<Area, readonly Area[]> = {
   shared: ["shared"],
   public: ["public", "shared"],
   auth: ["auth", "shared"],
-  dashboard: ["dashboard", "public", "shared"],
+  dashboard: ["dashboard", "shared"],
 };
 
 const SPECIFIER = /\bfrom\s+["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/g;

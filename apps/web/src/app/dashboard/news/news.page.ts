@@ -2,7 +2,7 @@ import { Dialog } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from "@angular/core";
 import { form, FormField, FormRoot } from "@angular/forms/signals";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
-import { openPreview } from "@app/dashboard/components/preview/preview-frame.component";
+import { openPreview } from "@app/dashboard/components/preview/preview.dialog";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { confirmAction } from "@app/dashboard/forms/confirm-dialog.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
@@ -21,7 +21,6 @@ import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
 import { LIST } from "../paths";
 import { draftReady, newsFields, newsRules, toArticleContent, toNewsWrite } from "./news-form";
-import { NewsPreviewDialog } from "./news-preview.dialog";
 
 const NEWS_LIST = LIST.news;
 
@@ -76,12 +75,12 @@ export default class NewsPage implements HasUnsavedChanges {
     const value = this.form().value();
     const file = this.image();
     if (file && !this.imageUrl) this.imageUrl = URL.createObjectURL(file);
-    const data = toArticleContent(value, locale, {
+    const content = toArticleContent(value, locale, {
       author: this.authors().find((member) => String(member.id) === value.authorId),
       kindName: this.kinds().find((kind) => kind.code === value.newsKindCode)?.name ?? "",
       asset: file ? this.imageUrl : (this.item()?.asset ?? null),
     });
-    openPreview(this.dialog, NewsPreviewDialog, data);
+    openPreview(this.dialog, locale, { kind: "news", content });
   }
 
   async publish(): Promise<void> {

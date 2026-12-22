@@ -1,0 +1,66 @@
+---
+import type { AboutArticle } from "@gmcan/contracts/public";
+
+import { siteFor } from "../lib/language";
+import { richText } from "../lib/rich-text";
+import ObjectiveList from "./ObjectiveList.astro";
+import PageHeader from "./PageHeader.astro";
+import ServiceList from "./ServiceList.astro";
+
+interface Props {
+  about: AboutArticle;
+  email: string;
+}
+
+const { about, email } = Astro.props;
+const { t } = siteFor(Astro.currentLocale);
+---
+
+<PageHeader heading={t("Quiénes somos", "Who we are")} lead={about.lead} />
+{about.asset && (
+  <figure>
+    <img src={about.asset} alt={about.photoCaption} width="750" height="500" fetchpriority="high" />
+    <figcaption>{about.photoCaption}</figcaption>
+  </figure>
+)}
+<div class="body" set:html={richText(about.description)} />
+{about.objectives.length > 0 && <ObjectiveList objectives={about.objectives} />}
+<ServiceList lead={about.servicesLead} services={about.services} email={email} />
+
+<style lang="scss">
+  figure {
+    margin: 32px 0 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 3.4;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--text-3);
+  }
+
+  .body {
+    max-width: 68ch;
+    margin-top: 32px;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+
+  .body :global(p) {
+    margin: 0 0 16px;
+    text-wrap: pretty;
+  }
+
+  .body > :global(:last-child) {
+    margin-bottom: 0;
+  }
+</style>

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal }
 import { applyEach, form, FormField, FormRoot } from "@angular/forms/signals";
 import { CheckGroupComponent } from "@app/dashboard/components/check-group.component";
 import { ImageFieldComponent } from "@app/dashboard/components/image-field/image-field.component";
-import { openPreview } from "@app/dashboard/components/preview/preview-frame.component";
+import { openPreview } from "@app/dashboard/components/preview/preview.dialog";
 import { RichTextEditorComponent } from "@app/dashboard/components/rich-text-editor/rich-text-editor.component";
 import { localeLabel } from "@app/dashboard/forms/locale-form";
 import type { NamedOption } from "@app/dashboard/forms/named-option";
@@ -20,7 +20,6 @@ import { ContentFormFlow } from "../../forms/content-form-flow";
 import { ContentFormComponent } from "../../forms/content-form.component";
 import { LIST } from "../../paths";
 import { glyphOf, METHOD_GLYPH_OPTIONS } from "./glyph-options";
-import { MethodPreviewDialog } from "./method-preview.dialog";
 
 const METHOD_LIST = LIST.methods;
 
@@ -101,7 +100,7 @@ export default class MethodPage implements HasUnsavedChanges {
       lines: [],
       software: this.software().filter((program) => selected.has(program.id)),
     };
-    openPreview(this.dialog, MethodPreviewDialog, method);
+    openPreview(this.dialog, locale, { kind: "method", content: method });
   }
 
   save(): Promise<void> {

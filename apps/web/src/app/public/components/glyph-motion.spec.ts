@@ -1,16 +1,8 @@
-import { Component } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { TopicGlyphComponent } from "./topic-glyph.component";
+import { animateGlyph } from "./glyph-motion";
 
 type Report = (entries: Partial<IntersectionObserverEntry>[]) => void;
-
-@Component({
-  imports: [TopicGlyphComponent],
-  template: `<article data-glyph-trigger><app-topic-glyph glyph="spin-dynamics" /><a href="#">Read</a></article>`,
-})
-class CardHost {}
 
 class FakeAnimation {
   iterations = Infinity;
@@ -29,16 +21,17 @@ class FakeAnimation {
 
 const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
 
-describe("TopicGlyphComponent", () => {
+describe("animateGlyph", () => {
   let report: Report;
   let card: HTMLElement;
   let glyph: HTMLElement;
   let animation: FakeAnimation;
+  let stop: () => void;
 
   const pointer = (type: string, pointerType = "mouse") =>
     card.dispatchEvent(Object.assign(new Event(type), { pointerType }));
 
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.stubGlobal(
       "IntersectionObserver",
       class {
@@ -50,16 +43,22 @@ describe("TopicGlyphComponent", () => {
       },
     );
 
-    const fixture = TestBed.createComponent(CardHost);
-    await fixture.whenStable();
-    card = fixture.nativeElement.querySelector("article");
-    glyph = fixture.nativeElement.querySelector("app-topic-glyph");
+    card = document.createElement("article");
+    card.dataset["glyphTrigger"] = "";
+    card.innerHTML = `<span></span><a href="#">Read</a>`;
+    document.body.append(card);
+    glyph = card.querySelector("span")!;
 
     animation = new FakeAnimation();
     glyph.getAnimations = () => [animation as unknown as Animation];
+    stop = animateGlyph(glyph);
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    stop();
+    card.remove();
+    vi.unstubAllGlobals();
+  });
 
   it("stays still until it scrolls into view", () => {
     report([{ isIntersecting: false }]);

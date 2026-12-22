@@ -1,0 +1,10 @@
+---
+import { readDraft } from "../../lib/preview";
+import Preview from "../../views/Preview.astro";
+
+const draft = await readDraft(Astro.request);
+if (typeof draft === "number") return new Response(null, { status: draft });
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<Preview draft={draft} />

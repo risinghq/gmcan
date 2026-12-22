@@ -1,0 +1,132 @@
+---
+import type { NewsArticle } from "@gmcan/contracts/public";
+
+import { longDate } from "../lib/date";
+import { siteFor } from "../lib/language";
+import { richText } from "../lib/rich-text";
+import Avatar from "./Avatar.astro";
+
+/** The slot follows the text, inside the article. */
+interface Props {
+  article: NewsArticle;
+}
+
+const { article } = Astro.props;
+const { language, t, href } = siteFor(Astro.currentLocale);
+---
+
+<article>
+  <p class="meta">
+    <span class="kind">{article.newsKindName}</span>
+    {" · "}
+    <time datetime={article.publishedAt}>{longDate(article.publishedAt, language)}</time>
+  </p>
+  <h1>{article.title}</h1>
+  {article.authorName && (
+    <div class="author">
+      <Avatar src={article.authorPhotoUrl} name={article.authorName} size={40} loading="eager" />
+      <p>
+        {t("Por", "By")}{" "}
+        {article.authorSlug ? (
+          <a href={href(`/members/${article.authorSlug}`)}>{article.authorName}</a>
+        ) : (
+          <strong>{article.authorName}</strong>
+        )}
+      </p>
+    </div>
+  )}
+  {article.asset && (
+    <figure>
+      <img src={article.asset} alt="" width="1280" height="720" fetchpriority="high" />
+    </figure>
+  )}
+  {article.summary && <p class="lead">{article.summary}</p>}
+  {article.body && <div class="body" set:html={richText(article.body)} />}
+  <slot />
+</article>
+
+<style lang="scss">
+  article {
+    max-width: 720px;
+    color: var(--ink);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .meta {
+    font-size: 15px;
+    color: var(--text-3);
+  }
+
+  .kind {
+    font-weight: 600;
+    color: var(--green);
+  }
+
+  h1 {
+    margin: 12px 0 0;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    font-size: 15px;
+  }
+
+  .author a,
+  strong {
+    font-weight: 600;
+  }
+
+  a {
+    color: var(--green-dark);
+    text-underline-offset: 3px;
+  }
+
+  figure {
+    margin: 32px 0 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  .lead {
+    margin-top: 32px;
+    font-size: 18px;
+    font-weight: 300;
+    line-height: 1.7;
+    white-space: pre-line;
+    text-wrap: pretty;
+  }
+
+  .body {
+    margin-top: 28px;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .body :global(:is(p, ul, ol)) {
+    margin: 0 0 1em;
+  }
+
+  .body :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+</style>

@@ -187,11 +187,14 @@ An Angular application with standalone components, zoneless change detection and
 lazy-loaded routes. Source is in [`apps/web/src/app`](../apps/web/src/app), with
 the `@app/*` path alias.
 
-`shared/` imports from no area. `public/` and `auth/` import from `shared/` and
-themselves. `dashboard/` may also import from `public/`, so a preview renders
-the real public component.
+`shared/` imports from no area. `public/`, `auth/` and `dashboard/` import from
+`shared/` and themselves.
 [`scripts/area-imports.ts`](../scripts/area-imports.ts) fails `bun run lint` on
 any other import.
+
+A dashboard preview posts the unsaved draft to `/preview`, where `apps/site`
+renders it with the public page's own markup. The dialog shows the answer in a
+frame that runs no scripts.
 
 A page, resolver or data loader calls `ApiClient.call` with an endpoint from
 `@gmcan/contracts/routes` in its own area. A service exists only where it holds
@@ -199,8 +202,8 @@ state across calls, as `GroupService` caches the group.
 
 | Directory                                                           | Owns                                                                      |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [`public/`](../apps/web/src/app/public)                             | What `apps/site` shares with the app: queries, groupings, preview pieces  |
-| [`public/components/`](../apps/web/src/app/public/components)       | UI of the previews: page header and topic drawings                        |
+| [`public/`](../apps/web/src/app/public)                             | What `apps/site` shares with the app: queries and groupings               |
+| [`public/components/`](../apps/web/src/app/public/components)       | The motion of the topic drawings, which `apps/site` runs                  |
 | [`dashboard/`](../apps/web/src/app/dashboard)                       | Dashboard pages, routed under `/dashboard`, one folder per section        |
 | [`dashboard/content/`](../apps/web/src/app/dashboard/content)       | Group content: group, about, research lines, methods, equipment, software |
 | [`dashboard/forms/`](../apps/web/src/app/dashboard/forms)           | The form shell, save flow, locale form and unsaved-changes guard data     |
