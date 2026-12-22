@@ -1,0 +1,91 @@
+---
+import type { PublicNewsListItem } from "@gmcan/contracts/public";
+
+import { dateText } from "../lib/date";
+import { siteFor } from "../lib/language";
+import HomeSection from "./HomeSection.astro";
+
+interface Props {
+  items: PublicNewsListItem[];
+  total: number;
+}
+
+const { items, total } = Astro.props;
+const { t, href, language } = siteFor(Astro.currentLocale);
+---
+
+<HomeSection
+  id="home-news"
+  lead={t("Conoce nuestras", "Explore our")}
+  heading={t("últimas noticias", "latest news")}
+>
+  <a slot="links" class="action-link" href={href("/news")}>
+    {t(`Todas las noticias (${total})`, `All news (${total})`)}
+  </a>
+  <ul>
+    {items.map((item) => (
+      <li>
+        <p class="meta">
+          <strong>{item.newsKindName}</strong>{" · "}<time datetime={item.publishedAt}
+            >{dateText(item.publishedAt, "day", language)}</time
+          >
+        </p>
+        <h3><a class="stretched-link" href={href(`/news/${item.slug}`)}>{item.title}</a></h3>
+        <p class="author">{t(`Por ${item.authorName}`, `By ${item.authorName}`)}</p>
+      </li>
+    ))}
+  </ul>
+</HomeSection>
+
+<style lang="scss">
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 32px 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+    border-top: 2px solid var(--ink);
+
+    &:hover h3 a {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-3);
+  }
+
+  .meta strong {
+    font-weight: 600;
+    color: var(--green-dark);
+  }
+
+  h3 {
+    margin: 12px 0 16px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+
+  .author {
+    margin-top: auto;
+    color: var(--text-2);
+  }
+</style>

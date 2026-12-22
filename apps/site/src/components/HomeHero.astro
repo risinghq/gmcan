@@ -1,0 +1,139 @@
+---
+import type { Counter } from "../lib/home";
+import { siteFor } from "../lib/language";
+
+interface Props {
+  summary: string;
+  counters: Counter[];
+}
+
+const { summary, counters } = Astro.props;
+const { t, href } = siteFor(Astro.currentLocale);
+---
+
+<section class="hero">
+  {/* An element, not a background, so the browser finds it in the HTML and loads it first. */}
+  <img class="backdrop" src="/img/graphene.avif" alt="" fetchpriority="high" />
+  <div class="intro">
+    <h1>
+      {t("Métodos computacionales aplicados a nanomateriales", "Computational methods applied to nanomaterials")}
+    </h1>
+    <p class="lead">{summary}</p>
+    <a class="button button-inverse" href={href("/about/research-lines")}>
+      {t("Ver líneas de investigación", "See research lines")}
+    </a>
+  </div>
+  <ul class="counters">
+    {counters.map((counter) => (
+      <li>
+        <a href={href(counter.path)}><strong>{counter.value}</strong>{" "}<span>{counter.label}</span></a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style lang="scss">
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    padding: 72px var(--page-gutter) 40px;
+    background-color: #0b120c;
+    color: #ffffff;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        90deg,
+        rgba(5, 10, 6, 0.95) 0%,
+        rgba(5, 10, 6, 0.86) 50%,
+        rgba(5, 10, 6, 0.7) 100%
+      );
+    }
+
+    @media (min-width: 961px) {
+      padding-block: 112px 48px;
+    }
+  }
+
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .intro {
+    max-width: 600px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+
+    @media (min-width: 961px) {
+      font-size: 58px;
+    }
+  }
+
+  .lead {
+    margin: 24px 0 32px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.86);
+
+    @media (min-width: 961px) {
+      font-size: 19px;
+    }
+  }
+
+  .counters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin: 56px 0 0;
+    padding: 24px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    list-style: none;
+
+    @media (min-width: 961px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 88px;
+    }
+
+    a {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    strong {
+      font-size: 30px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    span {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    a:hover span,
+    a:focus-visible span {
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+  }
+</style>

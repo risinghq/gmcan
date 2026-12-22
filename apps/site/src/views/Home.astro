@@ -1,0 +1,54 @@
+---
+import { PublicGroupApi, PublicHomeApi, PublicLookupApi } from "@gmcan/contracts/routes";
+
+import HomeEngagement from "../components/HomeEngagement.astro";
+import HomeHero from "../components/HomeHero.astro";
+import HomeLines from "../components/HomeLines.astro";
+import HomeMethods from "../components/HomeMethods.astro";
+import HomeNews from "../components/HomeNews.astro";
+import HomeRecentWork from "../components/HomeRecentWork.astro";
+import { read } from "../lib/api";
+import { homeCounters, projectCard, publicationCard } from "../lib/home";
+import { siteFor } from "../lib/language";
+import Layout from "../layouts/Layout.astro";
+
+const HOME_LINES = 3;
+
+const site = siteFor(Astro.currentLocale);
+const [group, home, lookup] = await Promise.all([
+  read(Astro, PublicGroupApi.endpoints.get),
+  read(Astro, PublicHomeApi.endpoints.get),
+  read(Astro, PublicLookupApi.endpoints.get),
+]);
+const cards = [
+  ...home.ongoingProjects.map((project) => projectCard(project, site)),
+  ...home.publications.map((pub) => publicationCard(pub, lookup, site)),
+];
+const publicationTotal = Object.values(home.publicationCounts).reduce((sum, count) => sum + count, 0);
+---
+
+<Layout group={group} title="UNMSM" description={group.summary}>
+  <HomeHero summary={group.summary} counters={homeCounters(home, site)} />
+  <HomeLines lines={home.researchLines.slice(0, HOME_LINES)} />
+  <div class="methods"><HomeMethods methods={home.methods} /></div>
+  <div class="recent-work"><HomeRecentWork cards={cards} publicationTotal={publicationTotal} /></div>
+  <HomeEngagement email={group.email} groupPhoto={home.groupPhoto} />
+  {home.news.length > 0 && (
+    <div class="news"><HomeNews items={home.news} total={home.newsCount} /></div>
+  )}
+</Layout>
+
+<style lang="scss">
+  .methods {
+    --section-start: 8px;
+  }
+
+  .recent-work {
+    border-top: 1px solid var(--rule);
+    background: var(--band);
+  }
+
+  .news {
+    border-top: 1px solid var(--rule);
+  }
+</style>

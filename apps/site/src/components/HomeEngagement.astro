@@ -1,0 +1,186 @@
+---
+import { siteFor } from "../lib/language";
+import HomeSection from "./HomeSection.astro";
+
+interface Props {
+  email: string;
+  groupPhoto: string | null;
+}
+
+const { email, groupPhoto } = Astro.props;
+const { t, href } = siteFor(Astro.currentLocale);
+
+const invitations = [
+  {
+    audience: t("Estudiantes y tesistas", "Students"),
+    offer: t(
+      "Temas abiertos para tesis de pregrado, maestría y doctorado en simulación de nanomateriales.",
+      "Open topics for undergraduate, master's and doctoral theses in nanomaterial simulation.",
+    ),
+    action: t("Ver temas de tesis abiertos", "See open thesis topics"),
+    link: href("/about/future-work"),
+  },
+  {
+    audience: t("Investigadores", "Researchers"),
+    offer: t(
+      "Colaboramos con grupos de modelado y laboratorios experimentales. Somos parte de la red NANODYF.",
+      "We work with modelling groups and experimental labs. We are part of the NANODYF network.",
+    ),
+    action: t("Escribir para proponer una colaboración", "Write to propose a collaboration"),
+    link: `mailto:${email}`,
+  },
+  {
+    audience: t("Empresas e instituciones", "Companies and institutions"),
+    offer: t(
+      "Simulación y asesoría computacional, desarrollo de programas especializados y capacitación.",
+      "Computational simulation and consulting, specialized software development and training.",
+    ),
+    action: t("Ver servicios", "See services"),
+    link: href("/about#servicios"),
+  },
+];
+---
+
+<HomeSection
+  id="home-engagement"
+  accent
+  lead={t(
+    "¿Estás interesado en hacer investigación con nosotros?",
+    "Interested in doing research with us?",
+  )}
+  heading={t("Tesis, colaboraciones y servicios", "Theses, collaborations and services")}
+>
+  <ul class="statement">
+    <li>
+      {t("Brindamos servicios a los", "We serve the")}{" "}<strong
+        >{t("grupos experimentales", "experimental groups")}</strong
+      >{" "}{t(
+        "de San Marcos y de otras instituciones académicas.",
+        "of San Marcos and other academic institutions.",
+      )}
+    </li>
+    <li>
+      {t("Asesoramos a la", "We advise the")}{" "}<strong
+        >{t("comunidad académica y empresarial", "academic and business community")}</strong
+      >.
+    </li>
+    <li>
+      {t("Nos encargamos del", "We take on the")}{" "}<strong
+        >{t(
+          "diseño e implementación de programas especializados",
+          "design and implementation of specialized software",
+        )}</strong
+      >.
+    </li>
+    <li>
+      {t(
+        "Promovemos los métodos computacionales en los",
+        "We promote computational methods at the",
+      )}{" "}<strong
+        >{t("niveles de enseñanza secundaria y universitaria", "secondary and university levels")}</strong
+      >.
+    </li>
+  </ul>
+  <div class="layout">
+    {groupPhoto && (
+      <figure>
+        <img src={groupPhoto} alt="" loading="lazy" />
+        <figcaption>
+          {t("Integrantes del GMCAN en la Ciudad Universitaria.", "GMCAN members at Ciudad Universitaria.")}
+        </figcaption>
+      </figure>
+    )}
+    <ul>
+      {invitations.map((invitation) => (
+        <li>
+          <h3>{invitation.audience}</h3>
+          <p>{invitation.offer}</p>
+          <a class="action-link" href={invitation.link}>{invitation.action}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</HomeSection>
+
+<style lang="scss">
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .statement {
+    display: grid;
+    gap: 20px 56px;
+    margin-bottom: 56px;
+
+    @media (min-width: 961px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    li {
+      font-size: clamp(19px, 1.7vw, 23px);
+      font-weight: 300;
+      line-height: 1.45;
+      color: var(--text-3);
+      text-wrap: pretty;
+    }
+
+    strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+  }
+
+  .layout {
+    display: grid;
+    gap: 40px 56px;
+    align-items: start;
+
+    @media (min-width: 961px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    li {
+      padding: 28px 0;
+      border-top: 1px solid var(--rule);
+
+      &:last-child {
+        border-bottom: 1px solid var(--rule);
+      }
+    }
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 19 / 10;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  figcaption {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--text-3);
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  p {
+    margin: 0 0 16px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-2);
+  }
+</style>

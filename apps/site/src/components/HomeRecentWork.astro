@@ -1,0 +1,43 @@
+---
+import type { WorkCard as Card } from "../lib/home";
+import { siteFor } from "../lib/language";
+import HomeSection from "./HomeSection.astro";
+import WorkCard from "./WorkCard.astro";
+
+interface Props {
+  cards: Card[];
+  publicationTotal: number;
+}
+
+const { cards, publicationTotal } = Astro.props;
+const { t, href } = siteFor(Astro.currentLocale);
+---
+
+<HomeSection
+  id="home-recent-work"
+  lead={t("Conoce nuestras", "Explore our")}
+  heading={t("publicaciones y proyectos recientes", "recent publications and projects")}
+>
+  <nav
+    slot="links"
+    class="links"
+    aria-label={t("Publicaciones y proyectos recientes", "Recent publications and projects")}
+  >
+    <a class="action-link" href={href("/publications")}>
+      {t(`Todas las publicaciones (${publicationTotal})`, `All publications (${publicationTotal})`)}
+    </a>
+    <a class="action-link" href={href("/projects")}>{t("Todos los proyectos", "All projects")}</a>
+  </nav>
+  <ul class="card-grid">
+    {cards.map((card) => <li><WorkCard card={card} /></li>)}
+  </ul>
+</HomeSection>
+
+<style lang="scss">
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    font-size: 15px;
+  }
+</style>
