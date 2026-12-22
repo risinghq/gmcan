@@ -1,6 +1,6 @@
 import type { Bound, Endpoint, Resource } from "@gmcan/contracts/endpoint";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
-import type { z } from "zod";
+import type * as z from "zod";
 
 import { invalidRequest } from "../lib/errors/app-error.js";
 import { requirePermission } from "../middleware/authz.js";

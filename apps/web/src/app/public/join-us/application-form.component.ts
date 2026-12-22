@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { form, FormField, FormRoot } from "@angular/forms/signals";
 import { fieldProblem, focusFirstProblem } from "@app/shared/form-rules";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { APPLICANT_PROFILES, type ContactRequest } from "@gmcan/contracts/public";
+import { APPLICANT_PROFILES } from "@gmcan/contracts/codes";
+import type { ContactRequest } from "@gmcan/contracts/public";
 
 import { applicationRules, blankApplication, toContactRequest } from "./application";
 import { PROFILE_TEXT } from "./profiles";

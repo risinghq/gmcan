@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { type Translations, translationsOf } from "../common/locale.js";
 import { TextSchema } from "../public/common.js";

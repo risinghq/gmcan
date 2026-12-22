@@ -1,4 +1,5 @@
-import { LINE_GLYPHS, type LineGlyph, METHOD_GLYPHS, type MethodGlyph, type TopicGlyph } from "@gmcan/contracts/public";
+import { LINE_GLYPHS, METHOD_GLYPHS } from "@gmcan/contracts/codes";
+import type { LineGlyph, MethodGlyph, TopicGlyph } from "@gmcan/contracts/public";
 
 const GLYPH_LABELS: Record<TopicGlyph, string> = {
   nanoparticles: "Nanopartículas",

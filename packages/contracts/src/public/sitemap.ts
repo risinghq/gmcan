@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 export const SitemapEntrySchema = z.object({ slug: z.string(), updatedAt: z.string() });
 

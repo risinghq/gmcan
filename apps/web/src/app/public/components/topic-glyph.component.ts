@@ -8,7 +8,8 @@ import {
   inject,
   input,
 } from "@angular/core";
-import { LINE_GLYPHS, type LineGlyph, type TopicGlyph } from "@gmcan/contracts/public";
+import { LINE_GLYPHS } from "@gmcan/contracts/codes";
+import type { LineGlyph, TopicGlyph } from "@gmcan/contracts/public";
 
 import { GlyphMotion } from "./glyph-motion";
 

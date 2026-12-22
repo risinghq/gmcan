@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { PublicNewsListItemSchema } from "./news.js";
 import { PublicProjectSchema } from "./project.js";

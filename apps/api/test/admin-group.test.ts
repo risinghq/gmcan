@@ -7,7 +7,7 @@ import {
   PublicGroupSchema,
   PublicSoftwareSchema,
 } from "@gmcan/contracts/public";
-import { z } from "zod";
+import * as z from "zod";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";

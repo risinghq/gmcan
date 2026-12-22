@@ -1,9 +1,7 @@
-import { z } from "zod";
+import * as z from "zod";
 
+import { LINE_GLYPHS, METHOD_GLYPHS } from "../common/codes.js";
 import { PublicPublicationSchema } from "./publication.js";
-
-export const LINE_GLYPHS = ["nanoparticles", "hexagonal", "magnetism"] as const;
-export const METHOD_GLYPHS = ["molecular-dynamics", "density-functional", "monte-carlo", "spin-dynamics"] as const;
 
 /** The drawn figure a topic shows in place of its photo. */
 export const LineGlyphSchema = z.enum(LINE_GLYPHS);

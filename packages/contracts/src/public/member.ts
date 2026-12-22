@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { MemberTypeCodeSchema, PrefixCodeSchema, RoleCodeSchema } from "./common.js";
 import { PublicProjectSchema } from "./project.js";

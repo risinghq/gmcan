@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { z } from "zod";
+import * as z from "zod";
 
 import { fileResponse } from "../../../http/file-response.js";
 import { validate } from "../../../http/validate.js";

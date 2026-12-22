@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { resource } from "../endpoint.js";
 import { AnalyticsSettingsSchema } from "../public/analytics.js";

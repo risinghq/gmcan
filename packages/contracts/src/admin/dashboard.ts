@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 export const DashboardCountSchema = z.object({ code: z.string(), label: z.string(), count: z.number() });
 

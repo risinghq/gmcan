@@ -1,9 +1,10 @@
-import { z } from "zod";
+import * as z from "zod";
 
+import { YEAR_PATTERN } from "../common/codes.js";
 import { NewsKindCodeSchema, NewsStatusCodeSchema } from "./common.js";
 
 /** The year a news item was published, as four digits. */
-export const NewsYearSchema = z.string().regex(/^\d{4}$/);
+export const NewsYearSchema = z.string().regex(YEAR_PATTERN);
 
 export const PublicNewsListQuerySchema = z.object({
   q: z.string().trim().optional(),

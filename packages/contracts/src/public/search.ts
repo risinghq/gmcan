@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { NewsKindCodeSchema, NewsStatusCodeSchema } from "./common.js";
 import { PublicMemberSchema } from "./member.js";

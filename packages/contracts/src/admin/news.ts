@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { DEFAULT_LOCALE, LOCALES, translationsOf } from "../common/locale.js";
 import { DateSchema, NewsKindCodeSchema, NewsStatusCodeSchema } from "../public/common.js";

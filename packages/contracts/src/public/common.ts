@@ -1,5 +1,6 @@
-import { z } from "zod";
+import * as z from "zod";
 
+import { NEWS_KIND_CODES } from "../common/codes.js";
 import { PASSWORD_MIN_LENGTH, SLUG_PATTERN } from "../common/formats.js";
 
 export const AssetLinksSchema = z.object({
@@ -11,7 +12,7 @@ export const SlugParamSchema = z.object({ slug: z.string().regex(SLUG_PATTERN) }
 export const IdParamSchema = z.object({ id: z.coerce.number().int().positive() });
 export const GroupIdParamSchema = z.object({ groupId: z.coerce.number().int().positive() });
 
-export const NewsKindCodeSchema = z.enum(["general", "research", "event"]);
+export const NewsKindCodeSchema = z.enum(NEWS_KIND_CODES);
 export const NewsStatusCodeSchema = z.enum(["draft", "published", "archived"]);
 export const PublicationKindCodeSchema = z.enum(["journal_article", "conference_paper", "thesis"]);
 export const ThesisKindCodeSchema = z.enum(["phd", "masters", "undergraduate"]);

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { TextSchema } from "./common.js";
 import { ResearchRefSchema } from "./research.js";

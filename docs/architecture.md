@@ -49,6 +49,7 @@ import. Its entry points are listed in
 | `@gmcan/contracts/admin`    | Shapes of the admin API, permissions and roles                      |
 | `@gmcan/contracts/error`    | The error envelope and its codes ([API errors](api.md#errors))      |
 | `@gmcan/contracts/formats`  | Slug and password rules as plain values, free of zod                |
+| `@gmcan/contracts/codes`    | Fixed codes as plain values, so public pages load no zod            |
 | `@gmcan/contracts/endpoint` | `resource()`, the endpoint type, and the request and response types |
 | `@gmcan/contracts/api`      | The endpoint tables: one entry per method and path the API serves   |
 | `@gmcan/contracts/routes`   | The tables without schemas, for the web; `bun run routes` writes it |

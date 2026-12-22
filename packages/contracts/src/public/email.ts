@@ -1,8 +1,7 @@
-import { z } from "zod";
+import * as z from "zod";
 
+import { APPLICANT_PROFILES } from "../common/codes.js";
 import { PasswordSchema } from "./common.js";
-
-export const APPLICANT_PROFILES = ["student", "researcher", "organization"] as const;
 
 export const ContactRequestSchema = z.object({
   profile: z.enum(APPLICANT_PROFILES),

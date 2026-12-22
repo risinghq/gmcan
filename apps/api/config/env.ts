@@ -1,5 +1,5 @@
 import { env as workerEnv } from "cloudflare:workers";
-import { z } from "zod";
+import * as z from "zod";
 
 const EnvSchema = z
   .object({

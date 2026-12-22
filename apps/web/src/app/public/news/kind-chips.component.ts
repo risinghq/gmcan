@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { LookupService } from "@app/shared/services/lookup.service";
-import { type NewsKindCode, NewsKindCodeSchema } from "@gmcan/contracts/public";
+import { NEWS_KIND_CODES } from "@gmcan/contracts/codes";
+import type { NewsKindCode } from "@gmcan/contracts/public";
 
 interface Chip {
   label: string;
@@ -76,9 +77,11 @@ export class NewsKindChipsComponent {
   protected readonly chips = computed((): Chip[] => {
     const counts = this.counts();
     const names = new Map(this.lookup.newsKinds().map((kind) => [kind.code, kind.name]));
-    const kinds = NewsKindCodeSchema.options
-      .filter((kind) => counts[kind] > 0 || kind === this.active())
-      .map((kind) => ({ label: names.get(kind) ?? kind, count: counts[kind], kind }));
+    const kinds = NEWS_KIND_CODES.filter((kind) => counts[kind] > 0 || kind === this.active()).map((kind) => ({
+      label: names.get(kind) ?? kind,
+      count: counts[kind],
+      kind,
+    }));
     const total = kinds.reduce((sum, chip) => sum + chip.count, 0);
     return [{ label: $localize`:all news kinds:Todas`, count: total, kind: null }, ...kinds];
   });

@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { JSONValue } from "hono/utils/types";
-import type { z } from "zod";
+import type * as z from "zod";
 
 /**
  * Every JSON body leaves through its contract schema. Keys the contract does not declare are

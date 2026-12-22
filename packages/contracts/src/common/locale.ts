@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 /** The site's languages. The first is the default for a request that names none of them. */
 export const LOCALES = ["es", "en"] as const;

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { errorOf } from "@gmcan/contracts/error";
 import { Hono } from "hono";
-import { z } from "zod";
+import * as z from "zod";
 
 import { respond } from "../http/respond.js";
 import { onError } from "../middleware/error.js";

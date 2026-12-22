@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 /** An upload names one owner and one of its slots. */
 export const ASSET_SLOTS = {
