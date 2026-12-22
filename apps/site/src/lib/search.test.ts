@@ -75,3 +75,10 @@ test("links to the source, or to the page that lists the result", () => {
     ["/en/news/premio", false],
   ]);
 });
+
+test("keeps the PDF of a publication whose title links to its DOI", () => {
+  const asset = { inline: "/api/assets/7", download: "/api/assets/7/download" };
+  const publications = [{ ...ARTICLE, doi: "10.1000/grafeno", asset }];
+  const [hit] = searchHits({ ...RESULTS, publications } as unknown as GlobalSearchResults, LOOKUP, siteFor("es"));
+  expect(hit).toMatchObject({ link: "https://doi.org/10.1000/grafeno", pdf: asset });
+});

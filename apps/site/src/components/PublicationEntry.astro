@@ -2,6 +2,7 @@
 import { siteFor } from "../lib/language";
 import type { PublicationEntry } from "../lib/publications";
 import Disclosure from "./Disclosure.astro";
+import PdfLinks from "./PdfLinks.astro";
 import PublicationAuthors from "./PublicationAuthors.astro";
 
 interface Props {
@@ -16,9 +17,8 @@ interface Props {
 const { publication: pub, level = 2, withKind = false, highlight } = Astro.props;
 const Heading = `h${level}` as const;
 const { t } = siteFor(Astro.currentLocale);
-const pdf = pub.kindCode === "conference_paper" ? null : pub.asset;
 const doi = pub.doi ? `https://doi.org/${pub.doi}` : null;
-const target = doi ?? pub.url ?? pdf?.inline;
+const target = doi ?? pub.url ?? pub.pdf?.inline;
 ---
 
 <article>
@@ -54,16 +54,7 @@ const target = doi ?? pub.url ?? pdf?.inline;
           </a>
         )
       )}
-      {pdf && (
-        <>
-          <a href={pdf.inline} target="_blank" rel="noopener">
-            {t("Ver PDF", "View PDF")}
-          </a>
-          <a href={pdf.download} download>
-            {t("Descargar", "Download")}
-          </a>
-        </>
-      )}
+      {pub.pdf && <PdfLinks pdf={pub.pdf} />}
     </div>
   )}
   {pub.abstract && (

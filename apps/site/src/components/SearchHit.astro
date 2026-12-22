@@ -2,6 +2,7 @@
 import { highlight } from "@app/public/search/highlight";
 
 import type { SearchHit } from "../lib/search";
+import PdfLinks from "./PdfLinks.astro";
 
 interface Props {
   hit: SearchHit;
@@ -26,6 +27,11 @@ const { hit, query } = Astro.props;
   </a>
 </h2>
 {hit.sub && <p class="sub">{hit.sub}</p>}
+{hit.pdf && (
+  <div class="files">
+    <PdfLinks pdf={hit.pdf} />
+  </div>
+)}
 
 <style lang="scss">
   p {
@@ -70,5 +76,10 @@ const { hit, query } = Astro.props;
     font-size: 15px;
     line-height: 1.5;
     color: var(--text-2);
+  }
+
+  .files {
+    display: flex;
+    gap: 16px;
   }
 </style>
