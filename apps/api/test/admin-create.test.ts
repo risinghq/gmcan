@@ -190,11 +190,12 @@ describe("admin delete", () => {
     const res = await send("DELETE", `/admin/research-lines/${researchLineId}`);
     expect(res.status).toBe(409);
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe("in_use");
-    expect((await send("GET", `/admin/research-lines/${researchLineId}`)).status).toBe(200);
+    expect((await read<AdminResearchLine>(`/admin/research-lines/${researchLineId}`)).inUse).toBe(true);
   });
 
   test("deletes a research line no project uses", async () => {
     const id = await created(await send("POST", "/admin/research-lines", researchLineBody(groupId)));
+    expect((await read<AdminResearchLine>(`/admin/research-lines/${id}`)).inUse).toBe(false);
 
     expect((await send("DELETE", `/admin/research-lines/${id}`)).status).toBe(200);
     expect((await send("GET", `/admin/research-lines/${id}`)).status).toBe(404);

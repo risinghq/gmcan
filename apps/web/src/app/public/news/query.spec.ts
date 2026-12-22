@@ -4,9 +4,9 @@ import { readNewsQuery } from "./query";
 
 describe("readNewsQuery", () => {
   it("reads the search, category, year and page", () => {
-    expect(readNewsQuery({ q: "nano", kind: "event", year: "2024", page: "2" })).toEqual({
+    expect(readNewsQuery({ q: "nano", kind: "3", year: "2024", page: "2" })).toEqual({
       q: "nano",
-      kind: "event",
+      kind: 3,
       year: "2024",
       page: 2,
     });

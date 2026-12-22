@@ -1,31 +1,23 @@
 ---
-import { NEWS_KIND_CODES } from "@gmcan/contracts/codes";
-import type { NewsKindCode } from "@gmcan/contracts/public";
-
 import { siteFor } from "../lib/language";
 import { withParams } from "../lib/url";
 
 interface Props {
-  active: NewsKindCode | null;
-  counts: Record<NewsKindCode, number>;
-  kinds: { code: string; name: string }[];
+  active: number | null;
+  kinds: { id: number; name: string; count: number }[];
 }
 
-const { active, counts, kinds } = Astro.props;
+const { active, kinds } = Astro.props;
 const { t } = siteFor(Astro.currentLocale);
-const names = new Map(kinds.map(({ code, name }) => [code, name]));
-const shown = NEWS_KIND_CODES.filter((kind) => counts[kind] > 0 || kind === active);
-const total = shown.reduce((sum, kind) => sum + counts[kind], 0);
-const chips = [
-  { kind: null, label: t("Todas", "All"), count: total },
-  ...shown.map((kind) => ({ kind, label: names.get(kind) ?? kind, count: counts[kind] })),
-];
+const shown = kinds.filter(({ id, count }) => count > 0 || id === active);
+const total = shown.reduce((sum, { count }) => sum + count, 0);
+const chips = [{ id: null, name: t("Todas", "All"), count: total }, ...shown];
 ---
 
 <nav aria-label={t("Categoría", "Category")}>
-  {chips.map(({ kind, label, count }) => (
-    <a href={withParams(Astro.url, { kind, page: null })} aria-current={kind === active ? "true" : undefined}>
-      {label} <span>{count}</span>
+  {chips.map(({ id, name, count }) => (
+    <a href={withParams(Astro.url, { kind: id, page: null })} aria-current={id === active ? "true" : undefined}>
+      {name} <span>{count}</span>
     </a>
   ))}
 </nav>

@@ -19,7 +19,6 @@ export type PublicationThesisKindCode = "phd" | "masters" | "undergraduate";
 export type ProjectStatusCode = "planned" | "active" | "completed" | "archived";
 export type ProjectCurrencyCode = "pen" | "usd";
 export type NewsStatusCode = "draft" | "published" | "archived";
-export type NewsNewsKindCode = "general" | "research" | "event";
 
 export interface AssetTable {
   id: Generated<number>;
@@ -237,13 +236,18 @@ export interface ProjectMemberTable {
   memberId: number;
 }
 
+export interface NewsKindTable {
+  id: Generated<number>;
+  translations: string;
+}
+
 export interface NewsTable {
   id: Generated<number>;
   slug: string;
   statusCode: NewsStatusCode;
   publishedAt: string;
   authorId: number;
-  newsKindCode: NewsNewsKindCode;
+  newsKindId: number;
   photoAssetId: number | null;
   translations: string;
   createdAt: string;
@@ -299,6 +303,7 @@ export interface Database {
   funding_source: FundingSourceTable;
   project: ProjectTable;
   project_member: ProjectMemberTable;
+  news_kind: NewsKindTable;
   news: NewsTable;
   analytics: AnalyticsTable;
   site_state: SiteStateTable;

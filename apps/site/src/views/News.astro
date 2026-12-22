@@ -1,6 +1,6 @@
 ---
 import { NEWS_PAGE_SIZE, readNewsQuery } from "@app/public/news/query";
-import { PublicGroupApi, PublicLookupApi, PublicNewsApi } from "@gmcan/contracts/routes";
+import { PublicGroupApi, PublicNewsApi } from "@gmcan/contracts/routes";
 
 import Breadcrumb from "../components/Breadcrumb.astro";
 import NewsEntry from "../components/NewsEntry.astro";
@@ -13,11 +13,11 @@ import { siteFor } from "../lib/language";
 
 const { t } = siteFor(Astro.currentLocale);
 const query = readNewsQuery(Object.fromEntries(Astro.url.searchParams));
-const [listing, lookup, group] = await Promise.all([
+const [listing, group] = await Promise.all([
   read(Astro, PublicNewsApi.endpoints.list, {
     query: {
       ...(query.q && { q: query.q }),
-      ...(query.kind && { newsKindCode: query.kind }),
+      ...(query.kind && { newsKindId: query.kind }),
       ...(query.year && { year: query.year }),
       sortBy: "publishedAt",
       sortOrder: "desc",
@@ -25,7 +25,6 @@ const [listing, lookup, group] = await Promise.all([
       pageSize: NEWS_PAGE_SIZE,
     },
   }),
-  read(Astro, PublicLookupApi.endpoints.get),
   read(Astro, PublicGroupApi.endpoints.get),
 ]);
 const pages = Math.ceil(listing.total / NEWS_PAGE_SIZE);
@@ -40,7 +39,7 @@ const title = t("Noticias", "News");
       <NewsFilters query={query} years={listing.years} />
     </div>
     <div class="kinds" data-live="kinds">
-      <NewsKindChips active={query.kind} counts={listing.counts} kinds={lookup.newsKinds} />
+      <NewsKindChips active={query.kind} kinds={listing.kinds} />
     </div>
     <div data-live="results">
       {listing.items.length > 0 ? (

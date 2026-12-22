@@ -3,7 +3,6 @@ import type {
   CurrencyCode,
   GenderCode,
   MemberTypeCode,
-  NewsKindCode,
   PrefixCode,
   PublicationKindCode,
   RoleCode,
@@ -45,12 +44,6 @@ export const THESIS_KIND_LABELS: Record<ThesisKindCode, Translations<string>> = 
   phd: { es: "Doctorado", en: "PhD" },
   masters: { es: "Maestría", en: "Master's" },
   undergraduate: { es: "Pregrado", en: "Undergraduate" },
-};
-
-export const NEWS_KIND_LABELS: Record<NewsKindCode, Translations<string>> = {
-  general: { es: "General", en: "General" },
-  research: { es: "Investigación", en: "Research" },
-  event: { es: "Evento", en: "Event" },
 };
 
 export const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = { pen: "S/", usd: "$" };

@@ -43,7 +43,7 @@ async function seed(rows: number) {
       statusCode: "published",
       publishedAt: "2026-03-01",
       authorId: memberId,
-      newsKindCode: "general",
+      newsKindId: 1,
       translations: {
         es: { title: `Noticia ${i}`, summary: "resumen", body: "cuerpo" },
         en: { title: `News ${i}`, summary: "summary", body: "body" },

@@ -34,7 +34,7 @@ function write(overrides: Partial<NewsWrite> = {}): NewsWrite {
     statusCode: "published",
     publishedAt: "2026-03-04",
     authorId,
-    newsKindCode: "research",
+    newsKindId: 2,
     translations: { es: text("Noticia"), en: text("News") },
     ...overrides,
   };
@@ -85,7 +85,7 @@ describe("admin news", () => {
       statusCode: "published",
       publishedAt: body.publishedAt,
       authorId,
-      newsKindCode: "research",
+      newsKindId: 2,
       translations: body.translations,
       asset: null,
     });

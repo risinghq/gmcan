@@ -21,10 +21,10 @@
           </div>
           <div class="field">
             <label class="field-label required" for="news-kind">Categoría</label>
-            <select id="news-kind" class="field-control" [formField]="form.newsKindCode">
+            <select id="news-kind" class="field-control" [formField]="form.newsKindId">
               <option value="" disabled>Elige una categoría</option>
-              @for (kind of kinds(); track kind.code) {
-              <option [value]="kind.code">{{ kind.name }}</option>
+              @for (kind of kinds(); track kind.id) {
+              <option [value]="kind.id">{{ kind.name }}</option>
               }
             </select>
           </div>
@@ -67,7 +67,13 @@
     </fieldset>
     }
   </form>
-  <button secondaryAction type="button" class="button" [disabled]="!draftReady() || saving()" (click)="saveDraft()">
+  <button
+    secondaryAction
+    type="button"
+    class="button"
+    [disabled]="!draftReady() || saving() || (!published() && !isDirty())"
+    (click)="saveDraft()"
+  >
     {{ published() ? "Dejar de publicar y guardar cambios" : "Guardar borrador" }}
   </button>
 </app-content-form>

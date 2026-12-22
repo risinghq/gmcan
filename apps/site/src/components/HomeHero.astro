@@ -17,9 +17,14 @@ const { t, href } = siteFor(Astro.currentLocale);
   <div class="intro">
     <h1>{t("Métodos computacionales aplicados a nanomateriales", "Computational methods applied to nanomaterials")}</h1>
     <p class="lead">{summary}</p>
-    <a class="button button-inverse" href={href("/about/research-lines")}>
-      {t("Ver líneas de investigación", "See research lines")}
-    </a>
+    <div class="actions">
+      <a class="button button-inverse" href={href("/about/research-lines")}>
+        {t("Ver líneas de investigación", "See research lines")}
+      </a>
+      <a class="about" href={href("/about")}>
+        {t("Conócenos", "About us")}
+      </a>
+    </div>
   </div>
   <ul class="counters">
     {counters.map((counter) => (
@@ -95,6 +100,28 @@ const { t, href } = siteFor(Astro.currentLocale);
 
     @media (min-width: 961px) {
       font-size: 19px;
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+  }
+
+  .about {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+
+    &:hover {
+      text-decoration-thickness: 2px;
     }
   }
 

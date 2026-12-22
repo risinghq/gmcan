@@ -1,17 +1,16 @@
 import type { AdminNewsListItem, AdminNewsListQuery, AdminNewsListResponse } from "@gmcan/contracts/admin";
 import type { Locale } from "@gmcan/contracts/locale";
-import type { NewsKindCode, PublicNewsListQuery } from "@gmcan/contracts/public";
-import { fold } from "@gmcan/contracts/text";
+import type { PublicNewsListQuery } from "@gmcan/contracts/public";
 import { sql, type Selectable } from "kysely";
 
 import { db, readBatch } from "../../db/client.js";
 import type { NewsTable } from "../../db/schema.js";
 import { ftsPrefixQuery } from "../../lib/fts.js";
-import { labelEntries, NEWS_KIND_LABELS } from "../../lib/labels.js";
 import { parseTranslations, translated } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
+import { newsKindsQuery } from "../news-kind/queries.js";
 
-const TEXT_COLUMNS = ["title", "summary", "bodyText"];
+const SEARCHED_COLUMNS = ["title", "summary", "bodyText", "authorName", "kindName"];
 
 /** A filter on `news.id` for an FTS expression over one locale, or null when there is no expression. */
 function matching(locale: Locale, match: string | null) {
@@ -21,22 +20,12 @@ function matching(locale: Locale, match: string | null) {
 
 /** Finds news by its text, its author or the name of its category, or null when `q` has no word. */
 export function newsSearch(locale: Locale, q: string) {
-  const kindsNamed = (word: string) =>
-    labelEntries(NEWS_KIND_LABELS)
-      .filter(([, names]) => fold(names[locale]).startsWith(fold(word)))
-      .map(([code]) => `kindCode : "${code}"`);
-  return matching(locale, ftsPrefixQuery(q, [...TEXT_COLUMNS, "authorName"], kindsNamed));
-}
-
-/** The category's name in SQL, to sort by it. */
-function kindLabel(locale: Locale) {
-  const cases = labelEntries(NEWS_KIND_LABELS).map(
-    ([code, names]) => sql`when ${sql.lit(code)} then ${sql.lit(names[locale])}`,
-  );
-  return sql<string>`case news.newsKindCode ${sql.join(cases, sql` `)} end`;
+  return matching(locale, ftsPrefixQuery(q, SEARCHED_COLUMNS));
 }
 
 const newsYear = sql<string>`substr(news.publishedAt, 1, 4)`;
+
+const sum = (counts: readonly number[]) => counts.reduce((total, count) => total + count, 0);
 
 const newestFirst = (years: readonly string[]) => [...new Set(years)].toSorted().toReversed();
 
@@ -55,9 +44,11 @@ function newsAuthor(row: NewsAuthorRow) {
 export async function listPublicNews(locale: Locale, query: PublicNewsListQuery) {
   const offset = (query.page - 1) * query.pageSize;
   const text = translated("news", locale);
+  const kind = translated("news_kind", locale);
 
   let base = db
     .selectFrom("news")
+    .innerJoin("news_kind", "news_kind.id", "news.newsKindId")
     .leftJoin("member", "member.id", "news.authorId")
     .where("news.statusCode", "=", "published");
 
@@ -65,15 +56,11 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
   if (search) base = base.where(search);
 
   const groupsQuery = base
-    .select(({ fn }) => [
-      "news.newsKindCode as newsKindCode",
-      newsYear.as("year"),
-      fn.count<number>("news.id").as("count"),
-    ])
-    .groupBy(["news.newsKindCode", newsYear]);
+    .select(({ fn }) => ["news.newsKindId as newsKindId", newsYear.as("year"), fn.count<number>("news.id").as("count")])
+    .groupBy(["news.newsKindId", newsYear]);
 
   if (query.year !== undefined) base = base.where(newsYear, "=", query.year);
-  if (query.newsKindCode !== undefined) base = base.where("news.newsKindCode", "=", query.newsKindCode);
+  if (query.newsKindId !== undefined) base = base.where("news.newsKindId", "=", query.newsKindId);
 
   const rowsQuery = base
     .select([
@@ -84,7 +71,8 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
       text("summary").as("summary"),
       "news.publishedAt as publishedAt",
       "news.authorId as authorId",
-      "news.newsKindCode as newsKindCode",
+      "news.newsKindId as newsKindId",
+      kind("name").as("newsKindName"),
       "member.firstName as firstName",
       "member.lastName as lastName",
       "member.maternalName as maternalName",
@@ -97,14 +85,15 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
     .limit(query.pageSize)
     .offset(offset);
 
-  const [groups, rows] = await readBatch([groupsQuery, rowsQuery]);
+  const [groups, rows, kindRows] = await readBatch([groupsQuery, rowsQuery, newsKindsQuery(locale)]);
 
-  const counts: Record<NewsKindCode, number> = { general: 0, research: 0, event: 0 };
-  for (const group of groups) {
-    if (query.year === undefined || group.year === query.year) counts[group.newsKindCode] += Number(group.count);
-  }
-  const total =
-    query.newsKindCode === undefined ? counts.general + counts.research + counts.event : counts[query.newsKindCode];
+  const inYear = groups.filter((group) => query.year === undefined || group.year === query.year);
+  const kinds = kindRows.map(({ id, name }) => ({
+    id,
+    name,
+    count: sum(inYear.filter((group) => group.newsKindId === id).map((group) => Number(group.count))),
+  }));
+  const chosen = kinds.filter(({ id }) => query.newsKindId === undefined || id === query.newsKindId);
 
   return {
     items: rows.map((row) => {
@@ -118,15 +107,15 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
         asset: assetUrl(row.photoAssetId),
         authorId: row.authorId,
         authorSlug: row.authorSlug ?? "",
-        newsKindCode: row.newsKindCode,
+        newsKindId: row.newsKindId,
         authorName: author.authorName,
         authorPhotoUrl: author.authorPhotoUrl,
-        newsKindName: NEWS_KIND_LABELS[row.newsKindCode][locale],
+        newsKindName: row.newsKindName,
       };
     }),
-    total,
+    total: sum(chosen.map(({ count }) => count)),
     years: newestFirst(groups.map((group) => group.year)),
-    counts,
+    kinds,
     page: query.page,
     pageSize: query.pageSize,
   };
@@ -134,8 +123,10 @@ export async function listPublicNews(locale: Locale, query: PublicNewsListQuery)
 
 export async function getPublicNewsDetail(slug: string, locale: Locale) {
   const text = translated("news", locale);
+  const kind = translated("news_kind", locale);
   const row = await db
     .selectFrom("news")
+    .innerJoin("news_kind", "news_kind.id", "news.newsKindId")
     .leftJoin("member", "member.id", "news.authorId")
     .select([
       "news.id as id",
@@ -147,7 +138,8 @@ export async function getPublicNewsDetail(slug: string, locale: Locale) {
       "news.statusCode as statusCode",
       "news.publishedAt as publishedAt",
       "news.authorId as authorId",
-      "news.newsKindCode as newsKindCode",
+      "news.newsKindId as newsKindId",
+      kind("name").as("newsKindName"),
       "news.updatedAt as updatedAt",
       "news.createdAt as createdAt",
       "member.firstName as firstName",
@@ -167,17 +159,21 @@ export async function getPublicNewsDetail(slug: string, locale: Locale) {
     authorSlug: row.authorSlug ?? "",
     asset: assetUrl(row.photoAssetId),
     ...newsAuthor(row),
-    newsKindName: NEWS_KIND_LABELS[row.newsKindCode][locale],
+    newsKindName: row.newsKindName,
   };
 }
 
 export async function listAdminNews(locale: Locale, query: AdminNewsListQuery): Promise<AdminNewsListResponse> {
   const offset = (query.page - 1) * query.pageSize;
   const text = translated("news", locale);
-  let base = db.selectFrom("news").innerJoin("member", "member.id", "news.authorId");
+  const kind = translated("news_kind", locale);
+  let base = db
+    .selectFrom("news")
+    .innerJoin("news_kind", "news_kind.id", "news.newsKindId")
+    .innerJoin("member", "member.id", "news.authorId");
 
   if (query.statusCode !== undefined) base = base.where("news.statusCode", "=", query.statusCode);
-  if (query.newsKindCode !== undefined) base = base.where("news.newsKindCode", "=", query.newsKindCode);
+  if (query.newsKindId !== undefined) base = base.where("news.newsKindId", "=", query.newsKindId);
   if (query.authorId !== undefined) base = base.where("news.authorId", "=", query.authorId);
   if (query.year !== undefined) base = base.where(newsYear, "=", query.year);
   const search = newsSearch(locale, query.q ?? "");
@@ -192,7 +188,8 @@ export async function listAdminNews(locale: Locale, query: AdminNewsListQuery): 
       "news.publishedAt as publishedAt",
       "news.statusCode as statusCode",
       "news.authorId as authorId",
-      "news.newsKindCode as newsKindCode",
+      "news.newsKindId as newsKindId",
+      kind("name").as("newsKindName"),
       "member.firstName as firstName",
       "member.lastName as lastName",
       "member.maternalName as maternalName",
@@ -202,7 +199,7 @@ export async function listAdminNews(locale: Locale, query: AdminNewsListQuery): 
     .$if(query.sortBy === "title", (qb) => qb.orderBy(text("title"), query.sortOrder))
     .$if(query.sortBy === "statusCode", (qb) => qb.orderBy("news.statusCode", query.sortOrder))
     .$if(query.sortBy === "authorName", (qb) => qb.orderBy("member.firstName", query.sortOrder))
-    .$if(query.sortBy === "categoryName", (qb) => qb.orderBy(kindLabel(locale), query.sortOrder))
+    .$if(query.sortBy === "categoryName", (qb) => qb.orderBy(kind("name"), query.sortOrder))
     .orderBy("news.id", "desc")
     .limit(query.pageSize)
     .offset(offset);
@@ -219,8 +216,8 @@ export async function listAdminNews(locale: Locale, query: AdminNewsListQuery): 
       publishedAt: row.publishedAt,
       statusCode: row.statusCode,
       authorId: row.authorId,
-      newsKindCode: row.newsKindCode,
-      categoryName: NEWS_KIND_LABELS[row.newsKindCode][locale],
+      newsKindId: row.newsKindId,
+      categoryName: row.newsKindName,
       authorName: author.authorName,
       authorPhotoUrl: author.authorPhotoUrl,
     };
@@ -243,7 +240,7 @@ export function toAdminNewsView(row: Selectable<NewsTable>) {
     updatedAt: row.updatedAt,
     createdAt: row.createdAt,
     authorId: row.authorId,
-    newsKindCode: row.newsKindCode,
+    newsKindId: row.newsKindId,
     asset: assetUrl(row.photoAssetId),
     translations: parseTranslations("news", row),
   };

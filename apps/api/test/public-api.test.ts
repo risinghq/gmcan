@@ -41,7 +41,7 @@ function newsInput(statusCode: "published" | "draft" | "archived", title: string
     statusCode,
     publishedAt: "2026-03-01",
     authorId: memberId,
-    newsKindCode: "general" as const,
+    newsKindId: 1,
     translations: {
       es: { title, summary: "resumen", body: "cuerpo" },
       en: { title, summary: "summary", body: "body" },

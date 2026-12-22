@@ -23,6 +23,7 @@ import {
   memberResolver,
   ownProfileResolver,
   newsItemResolver,
+  newsKindItemResolver,
   projectItemResolver,
   publicationItemResolver,
   universityItemResolver,
@@ -122,6 +123,12 @@ export default [
         loadComponent: () => import("./news/list/news-categories.page"),
         title: "Noticias - Categorías",
       },
+      ...form(
+        LIST.newsCategories,
+        { loadComponent: () => import("./news/news-category.page"), resolve: { item: newsKindItemResolver } },
+        "Noticias - Agregar categoría",
+        { title: "Noticias - Editar categoría" },
+      ),
       ...form(
         LIST.news,
         {

@@ -1,8 +1,10 @@
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 
+import type { PublicNewsListResponse } from "@gmcan/contracts/public";
+
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { seedArticle, seedMember, seedProject, signIn } from "./factories.js";
+import { seedArticle, seedMember, seedNews, seedProject, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "refs.admin@example.test";
@@ -30,6 +32,14 @@ beforeAll(async () => {
 async function citeJournal(journalId: number) {
   const id = await seedArticle();
   await db.updateTable("publication").set({ journalId }).where("id", "=", id).execute();
+}
+
+function named(es: string, en: string) {
+  return { translations: { es: { name: es }, en: { name: en } } };
+}
+
+async function codeOf(res: Response) {
+  return ((await res.json()) as { error: { code: string } }).error.code;
 }
 
 async function clearReferenceData() {
@@ -185,13 +195,33 @@ describe("reference data", () => {
     ]);
 
     const duplicate = await send("POST", path, { name: "VRIP" }, admin);
-    expect(((await duplicate.json()) as { error: { code: string } }).error.code).toBe("conflict");
+    expect(await codeOf(duplicate)).toBe("conflict");
     const refused = await send("DELETE", `${path}/${vrip}`, undefined, admin);
-    expect(((await refused.json()) as { error: { code: string } }).error.code).toBe("in_use");
+    expect(await codeOf(refused)).toBe("in_use");
     expect(await (await send("GET", `${path}/${vrip}`, undefined, admin)).json()).toMatchObject({ inUse: true });
 
     expect((await send("DELETE", `${path}/${concytec}`, undefined, admin)).status).toBe(200);
     expect((await send("GET", `${path}/${concytec}`, undefined, admin)).status).toBe(404);
+  });
+
+  test("a renamed news category names its news everywhere, and one in use cannot be deleted", async () => {
+    const path = "/admin/ref/news-kind";
+    const created = await send("POST", path, named("Convocatoria", "Call"), admin);
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: number };
+    const newsId = await seedNews({ authorId: await seedMember(), newsKindId: id });
+
+    expect(await codeOf(await send("POST", path, named("Convocatoria", "Notice"), admin))).toBe("conflict");
+    expect((await send("PUT", `${path}/${id}`, named("Becas", "Grants"), admin)).status).toBe(200);
+    const found = (await (await app.request("/api/news?q=becas")).json()) as PublicNewsListResponse;
+    expect(found.items.map((item) => item.id)).toEqual([newsId]);
+    expect(found.kinds).toContainEqual({ id, name: "Becas", count: 1 });
+
+    expect(await codeOf(await send("DELETE", `${path}/${id}`, undefined, admin))).toBe("in_use");
+    expect(await (await send("GET", `${path}/${id}`, undefined, admin)).json()).toMatchObject({ inUse: true });
+    await db.deleteFrom("news").execute();
+    expect((await send("DELETE", `${path}/${id}`, undefined, admin)).status).toBe(200);
+    expect((await send("GET", `${path}/${id}`, undefined, admin)).status).toBe(404);
   });
 
   test("a researcher reads reference data and cannot write it", async () => {

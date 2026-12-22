@@ -19,7 +19,7 @@ import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { dateText } from "@app/shared/utils/date";
 import { type AdminNewsListItem, AdminNewsSortBySchema } from "@gmcan/contracts/admin";
-import { NewsKindCodeSchema, NewsStatusCodeSchema } from "@gmcan/contracts/public";
+import { NewsStatusCodeSchema } from "@gmcan/contracts/public";
 import { AdminNewsApi } from "@gmcan/contracts/routes";
 import { switchMap } from "rxjs";
 
@@ -106,7 +106,7 @@ export default class NewsListPage implements Sortable {
     return {
       q: this.search() || undefined,
       statusCode: NewsStatusCodeSchema.safeParse(this.status()).data,
-      newsKindCode: NewsKindCodeSchema.safeParse(this.newsType()).data,
+      newsKindId: Number(this.newsType()) || undefined,
       year: this.year() || undefined,
       sortBy: AdminNewsSortBySchema.safeParse(sort?.column).data ?? "publishedAt",
       sortOrder: sort?.direction ?? "desc",

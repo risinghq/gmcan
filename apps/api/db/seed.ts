@@ -1,6 +1,7 @@
 import { seedAssets } from "./seed/assets.js";
 import {
   seedNews,
+  seedNewsKinds,
   seedFundingSources,
   seedJournals,
   seedUniversities,
@@ -20,6 +21,7 @@ export async function seed(password: string) {
   await seedSoftware();
   await seedAbout();
   await seedMembers(password);
+  await seedNewsKinds();
   await seedNews();
   await seedJournals();
   await seedUniversities();

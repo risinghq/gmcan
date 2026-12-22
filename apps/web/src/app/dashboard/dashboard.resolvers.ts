@@ -3,7 +3,13 @@ import type { ActivatedRouteSnapshot, ResolveFn } from "@angular/router";
 import { type MemberOption, type NamedOption, toMemberOptions, toOptions } from "@app/dashboard/forms/named-option";
 import { ApiClient } from "@app/shared/services/api-client";
 import { AuthzService } from "@app/shared/services/authz.service";
-import type { AdminEvent, AdminFundingSource, AdminJournal, AdminUniversity } from "@gmcan/contracts/admin";
+import type {
+  AdminEvent,
+  AdminFundingSource,
+  AdminJournal,
+  AdminNewsKind,
+  AdminUniversity,
+} from "@gmcan/contracts/admin";
 import type { AdminMember, AdminNews, AdminProject, AdminPublication, AuthorCandidate } from "@gmcan/contracts/admin";
 import type { PublicEvent } from "@gmcan/contracts/public";
 import {
@@ -13,6 +19,7 @@ import {
   AdminJournalsApi,
   AdminMembersApi,
   AdminNewsApi,
+  AdminNewsKindsApi,
   AdminOwnPublicationsApi,
   AdminProjectsApi,
   AdminPublicationsApi,
@@ -53,6 +60,11 @@ export const fundingSourcesResolver: ResolveFn<NamedOption[]> = () =>
 export const fundingSourceItemResolver: ResolveFn<AdminFundingSource | null> = (route) => {
   const api = inject(ApiClient);
   return byId(route, (id) => api.call(AdminFundingSourcesApi.endpoints.get, { params: { id } }));
+};
+
+export const newsKindItemResolver: ResolveFn<AdminNewsKind | null> = (route) => {
+  const api = inject(ApiClient);
+  return byId(route, (id) => api.call(AdminNewsKindsApi.endpoints.get, { params: { id } }));
 };
 
 export const journalItemResolver: ResolveFn<AdminJournal | null> = (route) => {

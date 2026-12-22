@@ -77,7 +77,7 @@ export function seedNews(values: Partial<NewsWrite> & Pick<NewsWrite, "authorId"
   const text = { title: "Noticia", summary: "Resumen", body: "<p>Cuerpo</p>" };
   return createNews({
     statusCode: "published",
-    newsKindCode: "general",
+    newsKindId: 1,
     translations: { es: text, en: text },
     ...values,
   });

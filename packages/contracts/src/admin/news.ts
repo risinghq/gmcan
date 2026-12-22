@@ -1,7 +1,7 @@
 import * as z from "zod";
 
 import { DEFAULT_LOCALE, LOCALES, translationsOf } from "../common/locale.js";
-import { DateSchema, NewsKindCodeSchema, NewsStatusCodeSchema } from "../public/common.js";
+import { DateSchema, NewsStatusCodeSchema } from "../public/common.js";
 import { NewsYearSchema } from "../public/news.js";
 
 const NewsTextSchema = z.string().trim();
@@ -18,7 +18,7 @@ export const NewsWriteFieldsSchema = z.object({
   /** A create without one is published today. */
   publishedAt: DateSchema.optional(),
   authorId: z.number().int(),
-  newsKindCode: NewsKindCodeSchema,
+  newsKindId: z.number().int(),
 });
 
 /** A draft needs only its title in the default language. Any other status needs every text in every language. */
@@ -41,7 +41,7 @@ export const AdminNewsSchema = z.object({
   statusCode: NewsStatusCodeSchema,
   publishedAt: z.string(),
   authorId: z.number(),
-  newsKindCode: NewsKindCodeSchema,
+  newsKindId: z.number().int(),
   createdAt: z.string(),
   updatedAt: z.string(),
   translations: translationsOf(z.object({ title: z.string(), summary: z.string(), body: z.string() })),
@@ -54,7 +54,7 @@ export const AdminNewsSortBySchema = z.enum(["publishedAt", "title", "statusCode
 export const AdminNewsListQuerySchema = z.object({
   q: z.string().trim().optional(),
   statusCode: NewsStatusCodeSchema.optional(),
-  newsKindCode: NewsKindCodeSchema.optional(),
+  newsKindId: z.coerce.number().int().positive().optional(),
   authorId: z.coerce.number().int().optional(),
   year: NewsYearSchema.optional(),
   sortBy: AdminNewsSortBySchema.default("publishedAt"),
@@ -69,9 +69,8 @@ export const AdminNewsListItemSchema = z.object({
   publishedAt: z.string(),
   statusCode: NewsStatusCodeSchema,
   authorId: z.number(),
-  newsKindCode: NewsKindCodeSchema,
-  /** Null when the news kind has no translation in the request locale. */
-  categoryName: z.string().nullable(),
+  newsKindId: z.number().int(),
+  categoryName: z.string(),
   authorName: z.string(),
   authorPhotoUrl: z.string().nullable(),
 });

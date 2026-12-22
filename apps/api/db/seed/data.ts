@@ -8,7 +8,6 @@ import type {
   LineGlyph,
   MemberTypeCode,
   MethodGlyph,
-  NewsKindCode,
   NewsStatusCode,
   PrefixCode,
   ProjectStatusCode,
@@ -87,12 +86,17 @@ export interface SeedMember {
   photo: string | null;
 }
 
+export interface SeedNewsKind {
+  id: number;
+  name: Localized<string>;
+}
+
 export interface SeedNews {
   id: number;
   statusCode: NewsStatusCode;
   publishedAt: string;
   authorEmail: string;
-  newsKindCode: NewsKindCode;
+  newsKindId: number;
   translations: Localized<{ title: string; summary: string; body: string }>;
   photo: string | null;
 }
@@ -163,6 +167,7 @@ export const seedData = {
   equipment: read<SeedEquipment[]>("equipment"),
   about: read<SeedAbout>("about"),
   members: read<SeedMember[]>("members"),
+  newsKinds: read<SeedNewsKind[]>("news-kinds"),
   news: read<SeedNews[]>("news"),
   journals: read<SeedJournal[]>("journals"),
   fundingSources: read<SeedFundingSource[]>("funding-sources"),

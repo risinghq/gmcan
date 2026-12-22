@@ -45,10 +45,11 @@ shared link stays valid. The slug of a news draft follows its title until it is
 published, since nobody has the link yet. A malformed slug is a `400`, an
 unknown one a `404`.
 
-`GET /news` takes `q`, `newsKindCode`, `sortBy` (`publishedAt` or `title`),
-`sortOrder` (`asc` or `desc`), `page` (default 1) and `pageSize` (default 10).
-It lists `published` items only and answers `{ items, total, page, pageSize }`.
-The query schema is in
+`GET /news` takes `q`, `newsKindId`, `year`, `sortBy` (`publishedAt` or
+`title`), `sortOrder` (`asc` or `desc`), `page` (default 1) and `pageSize`
+(default 10). It lists `published` items only and answers
+`{ items, kinds, years, total, page, pageSize }`. `kinds` is every category with
+its count under the same search and year. The query schema is in
 [`packages/contracts/src/public/news.ts`](../packages/contracts/src/public/news.ts).
 
 Public endpoints never return a member's dni, email, birth date or gender.

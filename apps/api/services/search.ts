@@ -23,7 +23,7 @@ async function searchNewsRows(locale: Locale, q: string) {
       translated("news", locale)("title").as("title"),
       "news.publishedAt",
       "news.authorId",
-      "news.newsKindCode",
+      "news.newsKindId",
       "news.statusCode",
       "news.photoAssetId",
       "member.firstName as authorFirstName",

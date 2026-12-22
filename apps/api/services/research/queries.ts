@@ -54,16 +54,21 @@ export async function listHomeMethods(locale: Locale): Promise<HomeMethod[]> {
 }
 
 export async function toAdminResearchLineViews(rows: ResearchLineRow[]): Promise<AdminResearchLine[]> {
-  const links = await queryInChunks(
-    rows.map((row) => row.id),
-    (chunk) =>
+  const ids = rows.map((row) => row.id);
+  const [links, projects] = await Promise.all([
+    queryInChunks(ids, (chunk) =>
       db
         .selectFrom("research_line_method")
         .select(["researchLineId", "methodId"])
         .where("researchLineId", "in", chunk)
         .orderBy("methodId")
         .execute(),
-  );
+    ),
+    queryInChunks(ids, (chunk) =>
+      db.selectFrom("project").select("researchLineId").distinct().where("researchLineId", "in", chunk).execute(),
+    ),
+  ]);
+  const used = new Set(projects.map((project) => project.researchLineId));
   return rows.map((row) => ({
     id: row.id,
     groupId: row.groupId,
@@ -72,6 +77,7 @@ export async function toAdminResearchLineViews(rows: ResearchLineRow[]): Promise
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     methodIds: links.filter((link) => link.researchLineId === row.id).map((link) => link.methodId),
+    inUse: used.has(row.id),
     translations: parseTranslations("research_line", row),
   }));
 }

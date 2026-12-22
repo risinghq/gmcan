@@ -64,6 +64,9 @@ import {
   EventWriteSchema,
   AdminFundingSourceSchema,
   AdminJournalSchema,
+  AdminNewsKindSchema,
+  NewsKindSchema,
+  NewsKindWriteSchema,
   FundingSourceSchema,
   FundingSourceWriteSchema,
   JournalSchema,
@@ -340,6 +343,15 @@ export const AdminFundingSourcesApi = resource(
     list: z.array(FundingSourceSchema),
     item: AdminFundingSourceSchema,
     write: FundingSourceWriteSchema,
+  }),
+);
+
+export const AdminNewsKindsApi = resource(
+  "/admin/ref/news-kind",
+  crud("refs.read", "refs.write", {
+    list: z.array(NewsKindSchema),
+    item: AdminNewsKindSchema,
+    write: NewsKindWriteSchema,
   }),
 );
 

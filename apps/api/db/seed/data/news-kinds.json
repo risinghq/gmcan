@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": { "es": "General", "en": "General" } },
+  { "id": 2, "name": { "es": "Investigación", "en": "Research" } },
+  { "id": 3, "name": { "es": "Evento", "en": "Event" } }
+]

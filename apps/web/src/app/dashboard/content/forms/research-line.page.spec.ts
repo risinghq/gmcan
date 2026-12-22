@@ -20,6 +20,7 @@ const LINE: AdminResearchLine = {
   asset: null,
   glyph: "magnetism",
   methodIds: [1],
+  inUse: false,
   translations: {
     es: { name: "Magnetismo", description: "<p>Espines.</p>", systems: "Imanes", thesisTopics: ["Skyrmiones"] },
     en: { name: "Magnetism", description: "<p>Spins.</p>", systems: "Magnets", thesisTopics: ["Skyrmions"] },

@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 
 import type { Locale } from "@gmcan/contracts/locale";
+import type { PublicNewsListResponse } from "@gmcan/contracts/public";
 import { sql } from "kysely";
 
 import { db } from "../db/client.js";
@@ -20,7 +21,7 @@ function nanoInput(): NewsInput {
     statusCode: "published",
     publishedAt: "2026-03-01",
     authorId: members.roberto,
-    newsKindCode: "research",
+    newsKindId: 2,
     translations: {
       es: {
         title: "Síntesis de nanomateriales",
@@ -45,7 +46,7 @@ async function seedNews() {
     statusCode: "published",
     publishedAt: "2026-02-01",
     authorId: members.ana,
-    newsKindCode: "general",
+    newsKindId: 1,
     translations: {
       es: { title: "Gestión del tiempo", summary: "Consejos para estudiantes", body: "cuerpo" },
       en: { title: "Time management", summary: "Tips for students", body: "body" },
@@ -55,7 +56,7 @@ async function seedNews() {
     statusCode: "draft",
     publishedAt: "2026-01-01",
     authorId: members.ana,
-    newsKindCode: "event",
+    newsKindId: 3,
     translations: {
       es: { title: "Congreso anual", summary: "Inscripciones abiertas", body: "cuerpo" },
       en: { title: "Annual congress", summary: "Registration open", body: "body" },
@@ -74,7 +75,10 @@ async function publicIds(q: string | undefined, locale: Locale = "es") {
   return res.items.map((item) => item.id);
 }
 
-function publicByKind(query: { q?: string; newsKindCode?: "research"; year?: string }) {
+const countsOf = ({ kinds }: PublicNewsListResponse) =>
+  Object.fromEntries(kinds.filter(({ count }) => count > 0).map(({ name, count }) => [name, count]));
+
+function publicByKind(query: { q?: string; newsKindId?: number; year?: string }) {
   return listPublicNews("es", { sortBy: "publishedAt", sortOrder: "desc", page: 1, pageSize: 10, ...query });
 }
 
@@ -112,7 +116,7 @@ describe("news list search", () => {
 
     const old = await publicByKind({ year: "2024" });
     expect(old.items.map((item) => item.id)).toEqual([ids.time]);
-    expect(old.counts).toEqual({ general: 1, research: 0, event: 0 });
+    expect(countsOf(old)).toEqual({ General: 1 });
     expect(old.years).toEqual(["2026", "2024"]);
 
     const admin = await listAdminNews("es", {
@@ -175,7 +179,7 @@ describe("news list search", () => {
 
     const byKind = await listAdminNews("es", {
       q: "ana",
-      newsKindCode: "event",
+      newsKindId: 3,
       sortBy: "publishedAt",
       sortOrder: "desc",
       page: 1,
@@ -196,10 +200,10 @@ describe("news list search", () => {
   });
 
   test("counts published news per kind across the search, whatever kind is chosen", async () => {
-    const research = await publicByKind({ newsKindCode: "research" });
-    expect(research.counts).toEqual({ general: 1, research: 1, event: 0 });
+    const research = await publicByKind({ newsKindId: 2 });
+    expect(countsOf(research)).toEqual({ General: 1, Investigación: 1 });
     expect(research.total).toBe(1);
-    expect((await publicByKind({ q: "ana" })).counts).toEqual({ general: 1, research: 0, event: 0 });
+    expect(countsOf(await publicByKind({ q: "ana" }))).toEqual({ General: 1 });
   });
 
   test.each(['"', "-", "*", '"-*()', "^:+", "  "])(
@@ -258,7 +262,7 @@ describe("index stays in sync with writes", () => {
     const input = nanoInput();
     input.translations.es.title = "Grafeno";
     input.authorId = members.lucia;
-    input.newsKindCode = "general";
+    input.newsKindId = 1;
     await updateNews(ids.nano, input);
 
     expect(await publicIds("sint")).toEqual([]);

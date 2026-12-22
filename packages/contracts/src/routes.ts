@@ -149,6 +149,17 @@ export const AdminNewsApi: Routes<typeof Tables.AdminNewsApi> = {
   },
 };
 
+export const AdminNewsKindsApi: Routes<typeof Tables.AdminNewsKindsApi> = {
+  base: "/admin/ref/news-kind",
+  endpoints: {
+    list: { method: "GET", path: "/", base: "/admin/ref/news-kind" },
+    get: { method: "GET", path: "/:id", base: "/admin/ref/news-kind" },
+    create: { method: "POST", path: "/", base: "/admin/ref/news-kind", status: 201 },
+    update: { method: "PUT", path: "/:id", base: "/admin/ref/news-kind" },
+    remove: { method: "DELETE", path: "/:id", base: "/admin/ref/news-kind" },
+  },
+};
+
 export const AdminOwnPublicationsApi: Routes<typeof Tables.AdminOwnPublicationsApi> = {
   base: "/admin/account/publications",
   endpoints: {

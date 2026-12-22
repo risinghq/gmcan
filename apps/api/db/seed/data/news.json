@@ -4,7 +4,7 @@
     "statusCode": "published",
     "publishedAt": "2020-12-29",
     "authorEmail": "researcher@unmsm.edu.pe",
-    "newsKindCode": "research",
+    "newsKindId": 2,
     "translations": {
       "es": {
         "title": "¿Cómo puede ayudar el grafeno en la lucha contra el Coronavirus?",
@@ -24,7 +24,7 @@
     "statusCode": "published",
     "publishedAt": "2022-11-10",
     "authorEmail": "researcher@unmsm.edu.pe",
-    "newsKindCode": "research",
+    "newsKindId": 2,
     "translations": {
       "es": {
         "title": "Introducción al método de dinámica molecular DL_POLY",
@@ -44,7 +44,7 @@
     "statusCode": "published",
     "publishedAt": "2022-10-17",
     "authorEmail": "researcher@unmsm.edu.pe",
-    "newsKindCode": "general",
+    "newsKindId": 1,
     "translations": {
       "es": {
         "title": "Primera Escuela de Computación Cuántica",
@@ -64,7 +64,7 @@
     "statusCode": "published",
     "publishedAt": "2022-10-24",
     "authorEmail": "researcher@unmsm.edu.pe",
-    "newsKindCode": "event",
+    "newsKindId": 3,
     "translations": {
       "es": {
         "title": "Encuentro Científico Internacional de verano 2023",
@@ -84,7 +84,7 @@
     "statusCode": "published",
     "publishedAt": "2024-06-03",
     "authorEmail": "robert.guzman@unmsm.edu.pe",
-    "newsKindCode": "research",
+    "newsKindId": 2,
     "translations": {
       "es": {
         "title": "Introducción a los métodos de modelado computacional en Ciencia de los Materiales.",
@@ -104,7 +104,7 @@
     "statusCode": "published",
     "publishedAt": "2024-06-11",
     "authorEmail": "chachi.rojas@unmsm.edu.pe",
-    "newsKindCode": "event",
+    "newsKindId": 3,
     "translations": {
       "es": {
         "title": "Integración de Dinámica Molecular y Machine Learning con Microscopia Electrónica",

@@ -9,8 +9,8 @@
     </select>
     <select class="filter-select" aria-label="Filtrar por categoría" (change)="onNewsType($event)">
       <option value="">Todas las categorías</option>
-      @for (newsType of newsTypes(); track newsType.code) {
-      <option [value]="newsType.code">{{ newsType.name }}</option>
+      @for (newsType of newsTypes(); track newsType.id) {
+      <option [value]="newsType.id">{{ newsType.name }}</option>
       }
     </select>
     <select class="filter-select" aria-label="Filtrar por año" (change)="onYear($event)">

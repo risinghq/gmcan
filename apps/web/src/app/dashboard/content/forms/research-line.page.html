@@ -2,6 +2,7 @@
   [backTo]="list"
   [saveLabel]="item() ? 'Guardar cambios' : 'Guardar línea'"
   [deleteLabel]="item() ? 'Eliminar línea' : null"
+  [deleteBlocked]="item()?.inUse ? 'Hay proyectos en esta línea de investigación.' : null"
   [canSave]="form().valid() && isDirty() && !saving()"
   [busy]="saving()"
   (save)="save()"

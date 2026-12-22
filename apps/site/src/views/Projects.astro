@@ -38,7 +38,7 @@ const title = t("Proyectos", "Projects");
 <SectionLayout group={group} title={title} description={group.projectsSection}>
   <PageHeader heading={title} lead={group.projectsSection} ruled={false} />
   <div class="tabs" data-live="tabs">
-    <TabLinks label={t("Estado del proyecto", "Project status")} tabs={tabs} />
+    {tabs.length > 1 && <TabLinks label={t("Estado del proyecto", "Project status")} tabs={tabs} />}
   </div>
   <div class="search">
     <SearchForm kept={{ status: Astro.url.searchParams.get("status") }}>
@@ -77,6 +77,10 @@ const title = t("Proyectos", "Projects");
   .tabs,
   .pages {
     margin-top: 32px;
+  }
+
+  .tabs:not(:has(a)) {
+    display: none;
   }
 
   .search {

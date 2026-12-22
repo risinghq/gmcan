@@ -16,7 +16,7 @@ const { t } = siteFor(Astro.currentLocale);
 ---
 
 <div class="filters">
-  <SearchForm kept={{ kind: query.kind }}>
+  <SearchForm kept={{ kind: query.kind === null ? null : String(query.kind) }}>
     <SearchField label={t("Buscar por título, texto o autor", "Search by title, text or author")} q={query.q} />
     <FilterSelect label={t("Año", "Year")} name="year">
       <option value="">{t("Todos", "All")}</option>

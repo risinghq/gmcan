@@ -20,11 +20,23 @@ export type UniversityTranslation = z.infer<typeof UniversityTranslationSchema>;
 export const EventTranslationSchema = z.object({ name: TextSchema, city: TextSchema, country: TextSchema });
 export type EventTranslation = z.infer<typeof EventTranslationSchema>;
 
+export const NewsKindTranslationSchema = z.object({ name: TextSchema });
+export type NewsKindTranslations = Translations<z.infer<typeof NewsKindTranslationSchema>>;
+
 export type UniversityTranslations = Translations<UniversityTranslation>;
 export type EventTranslations = Translations<EventTranslation>;
 
 export const UniversityWriteSchema = z.object({ translations: translationsOf(UniversityTranslationSchema) });
 export const EventWriteSchema = z.object({ translations: translationsOf(EventTranslationSchema) });
+
+export const NewsKindWriteSchema = z.object({ translations: translationsOf(NewsKindTranslationSchema) });
+
+export const NewsKindSchema = z.object({ id: z.number(), name: z.string() });
+export const AdminNewsKindSchema = z.object({
+  id: z.number(),
+  translations: translationsOf(z.object({ name: z.string() })),
+  ...inUse,
+});
 
 export const UniversitySchema = z.object({
   id: z.number(),
@@ -49,3 +61,5 @@ export type UniversityWrite = z.infer<typeof UniversityWriteSchema>;
 export type EventWrite = z.infer<typeof EventWriteSchema>;
 export type AdminUniversity = z.infer<typeof AdminUniversitySchema>;
 export type AdminEvent = z.infer<typeof AdminEventSchema>;
+export type NewsKindWrite = z.infer<typeof NewsKindWriteSchema>;
+export type AdminNewsKind = z.infer<typeof AdminNewsKindSchema>;
