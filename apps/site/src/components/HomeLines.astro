@@ -28,7 +28,11 @@ const { t, href } = siteFor(Astro.currentLocale);
             line.asset && <img src={line.asset} alt="" width="72" height="72" loading="lazy" />
           )}
         </div>
-        <h3><a class="stretched-link" href={href("/about/research-lines")}>{line.name}</a></h3>
+        <h3>
+          <a class="stretched-link" href={href("/about/research-lines")}>
+            {line.name}
+          </a>
+        </h3>
         <p>{line.description}</p>
       </li>
     ))}

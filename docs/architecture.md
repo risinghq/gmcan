@@ -22,21 +22,19 @@ A visitor opens `/en/projects`:
    301 ([`moved-url.ts`](../apps/web/src/moved-url.ts)).
 2. It looks the page up in the edge cache
    ([`edge-cache.ts`](../apps/web/src/edge-cache.ts), [caching](caching.md)).
-3. On a miss, a page listed in
-   [`site-pages.ts`](../apps/web/src/app/public/site-pages.ts) comes from
-   [`apps/site`](#appssite). Angular renders any other page on the server
-   ([`app.routes.server.ts`](../apps/web/src/app/app.routes.server.ts)). The
-   route's resolver calls `ProjectsDataService`
-   ([`projects/data.ts`](../apps/web/src/app/public/projects/data.ts)), which
-   calls `GET /api/projects`. The server's `HttpBackend`
-   ([`api-binding.backend.ts`](../apps/web/src/app/api-binding.backend.ts))
-   sends it straight to the API Worker through the `API` service binding.
+3. On a miss, [`apps/site`](#appssite) renders the page. It renders every page
+   except sign-in, password reset, the error page and the dashboard
+   ([`site-pages.ts`](../apps/web/src/app/public/site-pages.ts)). The page's
+   view calls `GET /api/projects` on the API Worker through the `API` service
+   binding.
 4. In the API, [`app.ts`](../apps/api/app.ts) picks the locale, the route
    validates the query, and the projects service reads D1 and returns JSON with
    file URLs on the site's origin.
-5. The browser receives the HTML, then loads the app, which reads further data
-   from `/api` and `/admin` on the same origin. `server.ts` proxies those calls
-   to the API Worker, through the edge cache for public reads.
+5. The browser receives the HTML and a few small scripts.
+
+Sign-in and the dashboard load the Angular app instead, which reads `/api` and
+`/admin` on the same origin. `server.ts` proxies those calls to the API Worker,
+through the edge cache for public reads.
 
 Under `bun run dev` the app runs under `ng serve` on `:4200` and calls the API
 on `:3000` directly ([development](development.md)).
@@ -177,11 +175,11 @@ analytics notice.
 | [`components/`](../apps/site/src/components) | Markup more than one view can render                                |
 | [`lib/`](../apps/site/src/lib)               | API reads, languages, dates and URLs                                |
 
-`SITE_PATHS` in [`site-pages.ts`](../apps/web/src/app/public/site-pages.ts) says
-which paths Astro serves. The web Worker sends those paths to `apps/site`, and
-the Angular router leaves the app with a full page load when a link points to
-one. To move a page, build its view, add its two route files and add its path to
-`SITE_PATHS`.
+[`site-pages.ts`](../apps/web/src/app/public/site-pages.ts) names the paths that
+belong to Angular. The web Worker sends every other path to `apps/site`, unknown
+ones included, and the Angular router leaves the app with a full page load when
+a link points to one. To add a page, build its view and add its two route files.
+Set a status or a redirect in the route file: Astro ignores both inside a view.
 
 ## `apps/web`
 
@@ -199,23 +197,23 @@ A page, resolver or data loader calls `ApiClient.call` with an endpoint from
 `@gmcan/contracts/routes` in its own area. A service exists only where it holds
 state across calls, as `GroupService` caches the group.
 
-| Directory                                                           | Owns                                                                       |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [`public/`](../apps/web/src/app/public)                             | Public pages, routed at the root (`/`, `/news`, …)                         |
-| [`public/components/`](../apps/web/src/app/public/components)       | UI that only public pages render: headers, pagination, publication entries |
-| [`dashboard/`](../apps/web/src/app/dashboard)                       | Dashboard pages, routed under `/dashboard`, one folder per section         |
-| [`dashboard/content/`](../apps/web/src/app/dashboard/content)       | Group content: group, about, research lines, methods, equipment, software  |
-| [`dashboard/forms/`](../apps/web/src/app/dashboard/forms)           | The form shell, save flow, locale form and unsaved-changes guard data      |
-| [`dashboard/lists/`](../apps/web/src/app/dashboard/lists)           | The list table and name list                                               |
-| [`dashboard/components/`](../apps/web/src/app/dashboard/components) | Dashboard-only UI: image field, rich text editor, toolbars, chips          |
-| [`dashboard/guards/`](../apps/web/src/app/dashboard/guards)         | Dashboard route guards                                                     |
-| [`auth/`](../apps/web/src/app/auth)                                 | Login and password reset pages                                             |
-| [`shared/services/`](../apps/web/src/app/shared/services)           | `ApiClient` and the services that hold state: group, session, auth, SEO    |
-| [`shared/testing/`](../apps/web/src/app/shared/testing)             | The fake `ApiClient` specs answer endpoints with                           |
-| [`shared/components/`](../apps/web/src/app/shared/components)       | UI more than one area renders: avatar, icon, logo, tab links               |
-| [`shared/routing/`](../apps/web/src/app/shared/routing)             | Page title strategy and route-derived data                                 |
-| [`shared/utils/`](../apps/web/src/app/shared/utils)                 | Pure formatting: dates, money, person names                                |
-| [`shared/models/`](../apps/web/src/app/shared/models)               | Site languages and the empty group record                                  |
+| Directory                                                           | Owns                                                                      |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [`public/`](../apps/web/src/app/public)                             | What `apps/site` shares with the app: queries, groupings, preview pieces  |
+| [`public/components/`](../apps/web/src/app/public/components)       | UI of the previews: page header and topic drawings                        |
+| [`dashboard/`](../apps/web/src/app/dashboard)                       | Dashboard pages, routed under `/dashboard`, one folder per section        |
+| [`dashboard/content/`](../apps/web/src/app/dashboard/content)       | Group content: group, about, research lines, methods, equipment, software |
+| [`dashboard/forms/`](../apps/web/src/app/dashboard/forms)           | The form shell, save flow, locale form and unsaved-changes guard data     |
+| [`dashboard/lists/`](../apps/web/src/app/dashboard/lists)           | The list table and name list                                              |
+| [`dashboard/components/`](../apps/web/src/app/dashboard/components) | Dashboard-only UI: image field, rich text editor, toolbars, chips         |
+| [`dashboard/guards/`](../apps/web/src/app/dashboard/guards)         | Dashboard route guards                                                    |
+| [`auth/`](../apps/web/src/app/auth)                                 | Login and password reset pages                                            |
+| [`shared/services/`](../apps/web/src/app/shared/services)           | `ApiClient` and the services that hold state: group, session, auth        |
+| [`shared/testing/`](../apps/web/src/app/shared/testing)             | The fake `ApiClient` specs answer endpoints with                          |
+| [`shared/components/`](../apps/web/src/app/shared/components)       | UI more than one area renders: avatar, icon, logo, tab links              |
+| [`shared/routing/`](../apps/web/src/app/shared/routing)             | Page title strategy and route-derived data                                |
+| [`shared/utils/`](../apps/web/src/app/shared/utils)                 | Pure formatting: dates, money, person names                               |
+| [`shared/models/`](../apps/web/src/app/shared/models)               | Site languages and the empty group record                                 |
 
 ### A dashboard form
 
@@ -281,18 +279,17 @@ request with credentials, adds `Accept-Language` to public API calls, and clears
 the session state when an admin call returns 401, redirecting to `/login` if the
 user is on a dashboard page. Services call the API only through `ApiClient`,
 with an entry of the endpoint tables; the lint forbids `HttpClient` elsewhere.
-API and site base URLs come from `SiteUrls`
+The API's base URL comes from `SiteUrls`
 ([`shared/services/site-urls.ts`](../apps/web/src/app/shared/services/site-urls.ts)),
 as [configuration](configuration.md#web-app) describes.
 
 [`server.ts`](../apps/web/src/server.ts) is the web Worker's entry point. It
 serves `/config.json`, sends `/api/*` and `/admin/*` through the edge cache
-([caching](caching.md)), hands the paths in `SITE_PATHS` to `apps/site`, and
-everything else to the Angular server renderer or the static assets. Each render
-gets a `RenderContext`
-([`render-context.ts`](../apps/web/src/app/render-context.ts)) through Angular's
-`REQUEST_CONTEXT`: the `API` binding and the site's origin. The render's URLs
-and its `HttpBackend` come from that context, so concurrent renders share no
-state. Old URLs answer 301 with one hop
+([caching](caching.md)), hands Angular's own paths to its server renderer or the
+static assets, and every other page to `apps/site`. Each render gets a
+`RenderContext` ([`render-context.ts`](../apps/web/src/app/render-context.ts))
+through Angular's `REQUEST_CONTEXT`: the `API` binding and the site's origin.
+The render's URLs and its `HttpBackend` come from that context, so concurrent
+renders share no state. Old URLs answer 301 with one hop
 ([`moved-url.ts`](../apps/web/src/moved-url.ts)): public pages that sat under
 `/home`, `?lang=` links, and English URLs of the Spanish-only dashboard.

@@ -11,7 +11,9 @@ const { id, heading, lead, accent = false } = Astro.props;
 
 <section aria-labelledby={id}>
   <div class="head">
-    <h2 id={id}><span class:list={["lead-in", { accent }]}>{lead}</span>{" "}{heading}</h2>
+    <h2 id={id}>
+      <span class:list={["lead-in", { accent }]}>{lead}</span> {heading}
+    </h2>
     <slot name="links" />
   </div>
   <slot />

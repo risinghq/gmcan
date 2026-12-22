@@ -1,9 +1,4 @@
-import type {
-  LookupData,
-  PublicHome,
-  PublicProject,
-  PublicPublicationWithAuthors,
-} from "@gmcan/contracts/public";
+import type { LookupData, PublicHome, PublicProject, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
 
 import { dateText } from "./date";
 import type { Site } from "./language";
@@ -31,15 +26,14 @@ export interface WorkCard {
   reference: string | null;
 }
 
+function counter(value: number, path: string, one: string, many: string): Counter {
+  return { value, path, label: value === 1 ? one : many };
+}
+
 export function homeCounters(
   { memberCount, publicationCounts }: Pick<PublicHome, "memberCount" | "publicationCounts">,
   { t }: Site,
 ): Counter[] {
-  const counter = (value: number, path: string, one: string, many: string): Counter => ({
-    value,
-    path,
-    label: value === 1 ? one : many,
-  });
   return [
     counter(
       memberCount,

@@ -10,8 +10,16 @@ const linkAttributes = card.external ? { target: "_blank", rel: "noopener" } : {
 ---
 
 <article class="surface-card">
-  <p class="meta"><strong>{card.kind}</strong>{" · "}<span>{card.date}</span></p>
-  <h3><a class="stretched-link" href={card.href} {...linkAttributes}>{card.title}</a></h3>
+  <p class="meta">
+    <strong>{card.kind}</strong>
+    {" · "}
+    <span>{card.date}</span>
+  </p>
+  <h3>
+    <a class="stretched-link" href={card.href} {...linkAttributes}>
+      {card.title}
+    </a>
+  </h3>
   {card.source && <p class="source">{card.source}</p>}
   <p class="people">{card.people}</p>
   <footer>

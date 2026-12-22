@@ -14,11 +14,7 @@ const { items, total } = Astro.props;
 const { t, href, language } = siteFor(Astro.currentLocale);
 ---
 
-<HomeSection
-  id="home-news"
-  lead={t("Conoce nuestras", "Explore our")}
-  heading={t("últimas noticias", "latest news")}
->
+<HomeSection id="home-news" lead={t("Conoce nuestras", "Explore our")} heading={t("últimas noticias", "latest news")}>
   <a slot="links" class="action-link" href={href("/news")}>
     {t(`Todas las noticias (${total})`, `All news (${total})`)}
   </a>
@@ -26,11 +22,15 @@ const { t, href, language } = siteFor(Astro.currentLocale);
     {items.map((item) => (
       <li>
         <p class="meta">
-          <strong>{item.newsKindName}</strong>{" · "}<time datetime={item.publishedAt}
-            >{dateText(item.publishedAt, "day", language)}</time
-          >
+          <strong>{item.newsKindName}</strong>
+          {" · "}
+          <time datetime={item.publishedAt}>{dateText(item.publishedAt, "day", language)}</time>
         </p>
-        <h3><a class="stretched-link" href={href(`/news/${item.slug}`)}>{item.title}</a></h3>
+        <h3>
+          <a class="stretched-link" href={href(`/news/${item.slug}`)}>
+            {item.title}
+          </a>
+        </h3>
         <p class="author">{t(`Por ${item.authorName}`, `By ${item.authorName}`)}</p>
       </li>
     ))}

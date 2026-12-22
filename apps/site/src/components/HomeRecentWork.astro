@@ -26,10 +26,16 @@ const { t, href } = siteFor(Astro.currentLocale);
     <a class="action-link" href={href("/publications")}>
       {t(`Todas las publicaciones (${publicationTotal})`, `All publications (${publicationTotal})`)}
     </a>
-    <a class="action-link" href={href("/projects")}>{t("Todos los proyectos", "All projects")}</a>
+    <a class="action-link" href={href("/projects")}>
+      {t("Todos los proyectos", "All projects")}
+    </a>
   </nav>
   <ul class="card-grid">
-    {cards.map((card) => <li><WorkCard card={card} /></li>)}
+    {cards.map((card) => (
+      <li>
+        <WorkCard card={card} />
+      </li>
+    ))}
   </ul>
 </HomeSection>
 

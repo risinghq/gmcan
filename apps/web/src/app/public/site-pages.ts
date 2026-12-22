@@ -1,27 +1,8 @@
-/**
- * Public pages the Astro worker renders, as router paths without the language prefix. Angular renders the rest.
- * `:slug` is the only parameter `isSitePage` knows.
- */
-export const SITE_PATHS = [
-  "about",
-  "about/facilities",
-  "about/future-work",
-  "about/methods",
-  "about/research-lines",
-  "join-us",
-  "members",
-  "members/:slug",
-  "news",
-  "news/:slug",
-  "projects",
-  "publications",
-  "search",
-];
-
-const SITE_PAGE = new RegExp(`^(/en)?/(${SITE_PATHS.join("|").replaceAll(":slug", "[^/]+")})$`);
+/** The paths Angular renders, with everything below them. The Astro worker renders the rest, unknown paths included. */
+const ANGULAR_AREA = /^(\/en)?\/(dashboard|login|error|reset-password)(\/|$)/;
 
 export function isSitePage({ pathname }: URL): boolean {
-  return SITE_PAGE.test(pathname);
+  return !ANGULAR_AREA.test(pathname);
 }
 
 export function isSiteAsset({ pathname }: URL): boolean {

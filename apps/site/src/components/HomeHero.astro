@@ -15,9 +15,7 @@ const { t, href } = siteFor(Astro.currentLocale);
   {/* An element, not a background, so the browser finds it in the HTML and loads it first. */}
   <img class="backdrop" src="/img/graphene.avif" alt="" fetchpriority="high" />
   <div class="intro">
-    <h1>
-      {t("Métodos computacionales aplicados a nanomateriales", "Computational methods applied to nanomaterials")}
-    </h1>
+    <h1>{t("Métodos computacionales aplicados a nanomateriales", "Computational methods applied to nanomaterials")}</h1>
     <p class="lead">{summary}</p>
     <a class="button button-inverse" href={href("/about/research-lines")}>
       {t("Ver líneas de investigación", "See research lines")}
@@ -26,7 +24,9 @@ const { t, href } = siteFor(Astro.currentLocale);
   <ul class="counters">
     {counters.map((counter) => (
       <li>
-        <a href={href(counter.path)}><strong>{counter.value}</strong>{" "}<span>{counter.label}</span></a>
+        <a href={href(counter.path)}>
+          <strong>{counter.value}</strong> <span>{counter.label}</span>
+        </a>
       </li>
     ))}
   </ul>
@@ -46,12 +46,7 @@ const { t, href } = siteFor(Astro.currentLocale);
       position: absolute;
       inset: 0;
       z-index: -1;
-      background: linear-gradient(
-        90deg,
-        rgba(5, 10, 6, 0.95) 0%,
-        rgba(5, 10, 6, 0.86) 50%,
-        rgba(5, 10, 6, 0.7) 100%
-      );
+      background: linear-gradient(90deg, rgba(5, 10, 6, 0.95) 0%, rgba(5, 10, 6, 0.86) 50%, rgba(5, 10, 6, 0.7) 100%);
     }
 
     @media (min-width: 961px) {

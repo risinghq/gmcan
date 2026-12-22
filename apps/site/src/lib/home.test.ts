@@ -1,5 +1,6 @@
-import type { LookupData, PublicProject, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
 import { expect, test } from "bun:test";
+
+import type { LookupData, PublicProject, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
 
 import { homeCounters, peopleLine, projectCard, publicationCard } from "./home";
 import { siteFor } from "./language";
@@ -53,11 +54,12 @@ test("a long list of people ends with how many are left out", () => {
   expect(peopleLine(names, english)).toBe("A, B, C, D, E and 2 more");
 });
 
+function linkOf(changes: Partial<PublicPublicationWithAuthors>) {
+  const { href, external, reference } = publicationCard({ ...article, ...changes }, lookup, english);
+  return { href, external, reference };
+}
+
 test("a publication links to its DOI, then its own page, then our list", () => {
-  const linkOf = (changes: Partial<PublicPublicationWithAuthors>) => {
-    const { href, external, reference } = publicationCard({ ...article, ...changes }, lookup, english);
-    return { href, external, reference };
-  };
   expect(linkOf({ doi: "10.1/x", url: "https://example.org" })).toEqual({
     href: "https://doi.org/10.1/x",
     external: true,

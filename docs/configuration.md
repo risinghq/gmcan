@@ -66,12 +66,11 @@ turns the service off.
 | Google Analytics 4       | After the visitor accepts | Where visitors come from      |
 | Microsoft Clarity        | After the visitor accepts | Recordings and click heatmaps |
 
-[`AnalyticsService`](../apps/web/src/app/analytics/analytics.service.ts) loads
-them on public pages only. Sign-in, password reset and the dashboard open in a
-new document when Google or Clarity is running, so neither records them. A
-browser that sends Global Privacy Control or Do Not Track loads none and sees no
-question. The visitor changes the answer from the footer. Turning on another
-service asks again.
+[`analytics.ts`](../apps/site/src/scripts/analytics.ts) loads them, on the pages
+`apps/site` renders only. Sign-in, password reset and the dashboard are
+Angular's and load none of them. A browser that sends Global Privacy Control or
+Do Not Track loads none and sees no question. The visitor changes the answer
+from the footer. Turning on another service asks again.
 
 A Cloudflare token belongs to one host. A new host, such as a custom domain,
 needs its own site in the rising account:

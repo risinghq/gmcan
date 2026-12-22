@@ -7,10 +7,10 @@ import HomeLines from "../components/HomeLines.astro";
 import HomeMethods from "../components/HomeMethods.astro";
 import HomeNews from "../components/HomeNews.astro";
 import HomeRecentWork from "../components/HomeRecentWork.astro";
+import Layout from "../layouts/Layout.astro";
 import { read } from "../lib/api";
 import { homeCounters, projectCard, publicationCard } from "../lib/home";
 import { siteFor } from "../lib/language";
-import Layout from "../layouts/Layout.astro";
 
 const HOME_LINES = 3;
 
@@ -28,17 +28,29 @@ const publicationTotal = Object.values(home.publicationCounts).reduce((sum, coun
 ---
 
 <Layout group={group} title="UNMSM" description={group.summary}>
-  <HomeHero summary={group.summary} counters={homeCounters(home, site)} />
-  <HomeLines lines={home.researchLines.slice(0, HOME_LINES)} />
-  <div class="methods"><HomeMethods methods={home.methods} /></div>
-  <div class="recent-work"><HomeRecentWork cards={cards} publicationTotal={publicationTotal} /></div>
-  <HomeEngagement email={group.email} groupPhoto={home.groupPhoto} />
-  {home.news.length > 0 && (
-    <div class="news"><HomeNews items={home.news} total={home.newsCount} /></div>
-  )}
+  <div class="home">
+    <HomeHero summary={group.summary} counters={homeCounters(home, site)} />
+    <HomeLines lines={home.researchLines.slice(0, HOME_LINES)} />
+    <div class="methods">
+      <HomeMethods methods={home.methods} />
+    </div>
+    <div class="recent-work">
+      <HomeRecentWork cards={cards} publicationTotal={publicationTotal} />
+    </div>
+    <HomeEngagement email={group.email} groupPhoto={home.groupPhoto} />
+    {home.news.length > 0 && (
+      <div class="news">
+        <HomeNews items={home.news} total={home.newsCount} />
+      </div>
+    )}
+  </div>
 </Layout>
 
 <style lang="scss">
+  .home {
+    background: #ffffff;
+  }
+
   .methods {
     --section-start: 8px;
   }

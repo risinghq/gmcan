@@ -44,41 +44,29 @@ const invitations = [
 <HomeSection
   id="home-engagement"
   accent
-  lead={t(
-    "¿Estás interesado en hacer investigación con nosotros?",
-    "Interested in doing research with us?",
-  )}
+  lead={t("¿Estás interesado en hacer investigación con nosotros?", "Interested in doing research with us?")}
   heading={t("Tesis, colaboraciones y servicios", "Theses, collaborations and services")}
 >
   <ul class="statement">
     <li>
-      {t("Brindamos servicios a los", "We serve the")}{" "}<strong
-        >{t("grupos experimentales", "experimental groups")}</strong
-      >{" "}{t(
-        "de San Marcos y de otras instituciones académicas.",
-        "of San Marcos and other academic institutions.",
-      )}
+      {t("Brindamos servicios a los", "We serve the")}{" "}
+      <strong>{t("grupos experimentales", "experimental groups")}</strong>{" "}
+      {t("de San Marcos y de otras instituciones académicas.", "of San Marcos and other academic institutions.")}
     </li>
     <li>
-      {t("Asesoramos a la", "We advise the")}{" "}<strong
-        >{t("comunidad académica y empresarial", "academic and business community")}</strong
-      >.
+      {t("Asesoramos a la", "We advise the")}{" "}
+      <strong>{t("comunidad académica y empresarial", "academic and business community")}</strong>.
     </li>
     <li>
-      {t("Nos encargamos del", "We take on the")}{" "}<strong
-        >{t(
-          "diseño e implementación de programas especializados",
-          "design and implementation of specialized software",
-        )}</strong
-      >.
+      {t("Nos encargamos del", "We take on the")}{" "}
+      <strong>
+        {t("diseño e implementación de programas especializados", "design and implementation of specialized software")}
+      </strong>
+      .
     </li>
     <li>
-      {t(
-        "Promovemos los métodos computacionales en los",
-        "We promote computational methods at the",
-      )}{" "}<strong
-        >{t("niveles de enseñanza secundaria y universitaria", "secondary and university levels")}</strong
-      >.
+      {t("Promovemos los métodos computacionales en los", "We promote computational methods at the")}{" "}
+      <strong>{t("niveles de enseñanza secundaria y universitaria", "secondary and university levels")}</strong>.
     </li>
   </ul>
   <div class="layout">
@@ -95,7 +83,9 @@ const invitations = [
         <li>
           <h3>{invitation.audience}</h3>
           <p>{invitation.offer}</p>
-          <a class="action-link" href={invitation.link}>{invitation.action}</a>
+          <a class="action-link" href={invitation.link}>
+            {invitation.action}
+          </a>
         </li>
       ))}
     </ul>

@@ -29,7 +29,11 @@ const { t, href } = siteFor(Astro.currentLocale);
             method.asset && <img src={method.asset} alt="" loading="lazy" />
           )}
         </div>
-        <h3><a class="stretched-link" href={href("/about/methods")}>{method.name}</a></h3>
+        <h3>
+          <a class="stretched-link" href={href("/about/methods")}>
+            {method.name}
+          </a>
+        </h3>
         <div class="description" set:html={richText(method.description)} />
       </li>
     ))}

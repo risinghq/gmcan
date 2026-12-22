@@ -1,6 +1,7 @@
-import { Component, RESPONSE_INIT, inject, ChangeDetectionStrategy } from "@angular/core";
-import { Router, RouterLink } from "@angular/router";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { RouterLink } from "@angular/router";
 
+/** The dashboard's page for an unknown address or a missing record. */
 @Component({
   selector: "app-not-found",
   templateUrl: "./not-found.page.html",
@@ -8,12 +9,4 @@ import { Router, RouterLink } from "@angular/router";
   imports: [RouterLink],
   styleUrl: "./not-found.page.scss",
 })
-export default class NotFoundPage {
-  private response = inject(RESPONSE_INIT, { optional: true });
-
-  readonly dashboard = inject(Router).url.startsWith("/dashboard");
-
-  constructor() {
-    if (this.response) this.response.status = 404;
-  }
-}
+export default class NotFoundPage {}
