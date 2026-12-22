@@ -37,13 +37,17 @@ const latest = items.filter(({ slug }) => slug !== exclude).slice(0, SHOWN);
         </li>
       ))}
     </ul>
-    <a class="all" href={href("/news")}>
+    <a class="all action-link" href={href("/news")}>
       {t(`Todas las noticias (${total})`, `All news (${total})`)}
     </a>
   </aside>
 )}
 
 <style lang="scss">
+  aside {
+    container-type: inline-size;
+  }
+
   h2 {
     margin: 0;
     padding-bottom: 12px;
@@ -55,11 +59,16 @@ const latest = items.filter(({ slug }) => slug !== exclude).slice(0, SHOWN);
 
   ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
-    column-gap: 32px;
+    column-gap: 24px;
     margin: 0;
     padding: 0;
     list-style: none;
+
+    /* One row for every item, so none is left alone on a second one. */
+    @container (min-width: 960px) {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
   }
 
   li {
@@ -78,7 +87,7 @@ const latest = items.filter(({ slug }) => slug !== exclude).slice(0, SHOWN);
 
   .kind {
     font-weight: 600;
-    color: var(--green);
+    color: var(--green-dark);
   }
 
   h3 {
@@ -106,7 +115,5 @@ const latest = items.filter(({ slug }) => slug !== exclude).slice(0, SHOWN);
     min-height: 44px;
     margin-top: 8px;
     font-size: 15px;
-    font-weight: 600;
-    color: var(--green-dark);
   }
 </style>

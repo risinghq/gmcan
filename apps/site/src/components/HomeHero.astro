@@ -51,6 +51,13 @@ const { t, href } = siteFor(Astro.currentLocale);
 
     @media (min-width: 961px) {
       padding-block: 112px 48px;
+
+      /* The text keeps to the left and the counters to the bottom, so the picture shows in the corner they leave. */
+      &::before {
+        background:
+          linear-gradient(0deg, rgba(5, 10, 6, 0.86) 0%, rgba(5, 10, 6, 0.7) 30%, rgba(5, 10, 6, 0) 55%),
+          linear-gradient(90deg, rgba(5, 10, 6, 0.95) 0%, rgba(5, 10, 6, 0.86) 45%, rgba(5, 10, 6, 0.25) 100%);
+      }
     }
   }
 

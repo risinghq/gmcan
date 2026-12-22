@@ -1,6 +1,7 @@
 ---
 import { siteFor } from "../lib/language";
 import type { PublicationEntry } from "../lib/publications";
+import Disclosure from "./Disclosure.astro";
 import PublicationAuthors from "./PublicationAuthors.astro";
 
 interface Props {
@@ -61,10 +62,9 @@ const target = doi ?? pub.url ?? pdf;
     </div>
   )}
   {pub.abstract && (
-    <details>
-      <summary>{t("Resumen", "Abstract")}</summary>
-      <p>{pub.abstract}</p>
-    </details>
+    <div class="abstract">
+      <Disclosure label={t("Resumen", "Abstract")} text={pub.abstract} />
+    </div>
   )}
 </article>
 
@@ -122,8 +122,8 @@ const target = doi ?? pub.url ?? pdf;
 
   .tag {
     padding: 2px 8px;
-    border-radius: 4px;
-    background: #f1f3f1;
+    border-radius: var(--radius);
+    background: var(--band);
     line-height: 20px;
     color: var(--text-2);
   }
@@ -147,26 +147,7 @@ const target = doi ?? pub.url ?? pdf;
     overflow-wrap: anywhere;
   }
 
-  details {
+  .abstract {
     margin-top: 6px;
-  }
-
-  summary {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--green);
-    cursor: pointer;
-  }
-
-  details p {
-    max-width: 70ch;
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.65;
-    color: var(--text-2);
-    text-wrap: pretty;
   }
 </style>

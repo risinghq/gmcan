@@ -1,0 +1,69 @@
+---
+/** A labelled list of choices in a filter form. The options go in the slot. */
+import ChevronDown from "@tabler/icons/outline/chevron-down.svg";
+
+interface Props {
+  label: string;
+  name: string;
+}
+
+const { label, name } = Astro.props;
+---
+
+<label>
+  <span>{label}</span>
+  <span class="control">
+    <select name={name} autocomplete="off">
+      <slot />
+    </select>
+    <app-icon aria-hidden="true">
+      <ChevronDown />
+    </app-icon>
+  </span>
+</label>
+
+<style lang="scss">
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .control {
+    position: relative;
+  }
+
+  select {
+    appearance: none;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 40px 0 14px;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius);
+    background: #ffffff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    color: var(--ink);
+
+    &:focus-visible {
+      border-color: var(--green);
+      outline: 2px solid var(--green);
+      outline-offset: 0;
+    }
+  }
+
+  app-icon {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    font-size: 18px;
+    color: var(--text-3);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+</style>

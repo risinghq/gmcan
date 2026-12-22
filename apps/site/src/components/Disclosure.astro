@@ -1,0 +1,58 @@
+---
+/** A block of text a list entry keeps closed until the reader asks for it. */
+import ChevronDown from "@tabler/icons/outline/chevron-down.svg";
+
+interface Props {
+  label: string;
+  text: string;
+}
+
+const { label, text } = Astro.props;
+---
+
+<details>
+  <summary>
+    {label}
+    <app-icon aria-hidden="true">
+      <ChevronDown />
+    </app-icon>
+  </summary>
+  <p>{text}</p>
+</details>
+
+<style lang="scss">
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--green-dark);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  app-icon {
+    font-size: 18px;
+    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  details[open] app-icon {
+    transform: rotate(180deg);
+  }
+
+  p {
+    max-width: 68ch;
+    margin: 4px 0 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-2);
+    white-space: pre-line;
+    text-wrap: pretty;
+  }
+</style>

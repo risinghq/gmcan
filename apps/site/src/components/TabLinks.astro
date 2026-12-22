@@ -41,7 +41,33 @@ const { label, tabs } = Astro.props;
   }
 
   a[aria-current] {
-    color: var(--green);
+    color: var(--green-dark);
     box-shadow: inset 0 -3px 0 var(--green);
+  }
+
+  /* Fades the right edge while more tabs wait there. A row that fits has no scroll timeline, so it never fades. */
+  @property --fade {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes tabs-edge {
+    0%,
+    85% {
+      --fade: 40px;
+    }
+
+    100% {
+      --fade: 0px;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    nav {
+      mask-image: linear-gradient(90deg, #000000 calc(100% - var(--fade)), transparent);
+      animation: tabs-edge linear both;
+      animation-timeline: scroll(self inline);
+    }
   }
 </style>

@@ -1,6 +1,6 @@
 import type { AdminMethod, AdminResearchLine } from "@gmcan/contracts/admin";
 import type { Locale } from "@gmcan/contracts/locale";
-import type { PublicGroupTopic } from "@gmcan/contracts/public";
+import type { HomeLine, HomeMethod } from "@gmcan/contracts/public";
 import type { Selectable } from "kysely";
 
 import { db, queryInChunks } from "../../db/client.js";
@@ -10,10 +10,6 @@ import { assetUrl } from "../assets/urls.js";
 
 type ResearchLineRow = Selectable<ResearchLineTable>;
 type MethodRow = Selectable<MethodTable>;
-
-function topic({ photoAssetId, ...row }: Omit<PublicGroupTopic, "asset"> & { photoAssetId: number | null }) {
-  return { ...row, asset: assetUrl(photoAssetId) } satisfies PublicGroupTopic;
-}
 
 export function listResearchLines(): Promise<ResearchLineRow[]> {
   return db.selectFrom("research_line").selectAll().orderBy("id").execute();
@@ -31,26 +27,30 @@ export function getMethod(id: number): Promise<MethodRow | undefined> {
   return db.selectFrom("method").selectAll().where("id", "=", id).executeTakeFirst();
 }
 
-export async function listResearchLineTopics(locale: Locale): Promise<PublicGroupTopic[]> {
+function withAsset<Row extends { photoAssetId: number | null }>({ photoAssetId, ...row }: Row) {
+  return { ...row, asset: assetUrl(photoAssetId) };
+}
+
+export async function listHomeLines(locale: Locale): Promise<HomeLine[]> {
   const line = translated("research_line", locale);
   const rows = await db
     .selectFrom("research_line")
-    .select(["id", "groupId", "createdAt", "updatedAt", "photoAssetId", "glyph"])
+    .select(["id", "photoAssetId", "glyph"])
     .select([line("name").as("name"), line("description").as("description")])
     .orderBy("id")
     .execute();
-  return rows.map(topic);
+  return rows.map(withAsset);
 }
 
-export async function listMethodTopics(locale: Locale): Promise<PublicGroupTopic[]> {
+export async function listHomeMethods(locale: Locale): Promise<HomeMethod[]> {
   const method = translated("method", locale);
   const rows = await db
     .selectFrom("method")
-    .select(["id", "groupId", "createdAt", "updatedAt", "photoAssetId", "glyph"])
-    .select([method("name").as("name"), method("description").as("description")])
+    .select(["id", "photoAssetId", "glyph"])
+    .select([method("name").as("name"), method("summary").as("summary")])
     .orderBy("id")
     .execute();
-  return rows.map(topic);
+  return rows.map(withAsset);
 }
 
 export async function toAdminResearchLineViews(rows: ResearchLineRow[]): Promise<AdminResearchLine[]> {
