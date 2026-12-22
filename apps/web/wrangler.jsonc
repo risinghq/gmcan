@@ -11,5 +11,8 @@
   "assets": { "binding": "ASSETS", "directory": "dist/tesisFront/browser" },
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // The browser reaches the API only through this site, so its session cookie stays same-site.
-  "services": [{ "binding": "API", "service": "gmcan-api" }],
+  "services": [
+    { "binding": "API", "service": "gmcan-api" },
+    { "binding": "SITE", "service": "gmcan-site" },
+  ],
 }

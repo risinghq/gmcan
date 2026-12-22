@@ -7,11 +7,14 @@ import { CONTENT_VERSION_PATH, contentVersionReader } from "./content-version";
 import { cachedApiFetch, cachedPageFetch, type ServiceBinding, type WorkerContext } from "./edge-cache";
 import { movedLocation } from "./moved-url";
 import { robotsTxt, sitemapResponse } from "./seo-files";
+import { isSiteAsset, isSitePage } from "./site-pages";
 
 interface WebEnv {
   /** The API worker served under /api and /admin so the browser stays on one origin. */
   API?: ServiceBinding;
   ASSETS?: ServiceBinding;
+  /** The worker that renders the pages moved to Astro. */
+  SITE?: ServiceBinding;
   /** The site's canonical public URL, defaulting to the request origin. */
   APP_URL?: string;
   CF_VERSION_METADATA?: { id: string };
@@ -34,7 +37,10 @@ function edgeCache(): Cache {
 
 /** Browsers revalidate pages on every visit; the colo's copy is what keeps them fast. */
 async function renderPage(request: Request, env: WebEnv, context: RenderContext): Promise<Response> {
-  const rendered = await engine.handle(request, context);
+  const rendered =
+    env.SITE && isSitePage(new URL(request.url))
+      ? await env.SITE.fetch(request)
+      : await engine.handle(request, context);
   if (!rendered) return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });
   if (rendered.headers.has("Cache-Control")) return rendered;
   const response = new Response(rendered.body, rendered);
@@ -60,6 +66,8 @@ async function handle(request: Request, env: WebEnv = {}, ctx?: WorkerContext): 
     );
   }
   if (api && apiArea(url)) return cachedApiFetch(request, contentVersion, api, edgeCache(), ctx);
+
+  if (env.SITE && isSiteAsset(url)) return env.SITE.fetch(request);
 
   const moved = movedLocation(url);
   if (moved) return Response.redirect(new URL(moved, url.origin), 301);
