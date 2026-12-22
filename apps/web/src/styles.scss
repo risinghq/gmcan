@@ -8,8 +8,12 @@
 @use "styles/link-list";
 @use "styles/forms";
 
-@import "@fontsource/ibm-plex-sans/latin-300.css";
-@import "@fontsource/ibm-plex-sans/latin-400.css";
-@import "@fontsource/ibm-plex-sans/latin-500.css";
-@import "@fontsource/ibm-plex-sans/latin-600.css";
-@import "@fontsource/ibm-plex-sans/latin-700.css";
+/* Only the latin subset, which holds every letter of Spanish and English. The package's own stylesheet
+   also declares the others, and one stray symbol makes the browser download a whole extra file. */
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+}

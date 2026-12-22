@@ -34,7 +34,7 @@
     "@angular/platform-server": "^22.3.2",
     "@angular/router": "^22.3.2",
     "@angular/ssr": "^22.3.0",
-    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
     "@gmcan/contracts": "workspace:*",
     "@simplewebauthn/browser": "^14",
     "@tabler/icons": "^3.56.0",
