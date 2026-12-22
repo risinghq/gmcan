@@ -1,16 +1,16 @@
 ---
-import type { PublicResearchLine } from "@gmcan/contracts/public";
+import type { LookupData, PublicResearchLine } from "@gmcan/contracts/public";
 
 import { siteFor } from "../lib/language";
+import { publicationMeta } from "../lib/publications";
 import TopicGlyph from "./TopicGlyph.astro";
 
 interface Props {
-  line: Omit<PublicResearchLine, "publications"> & {
-    publications: { title: string; meta: string }[];
-  };
+  line: PublicResearchLine;
+  lookup: LookupData;
 }
 
-const { line } = Astro.props;
+const { line, lookup } = Astro.props;
 const { t, href } = siteFor(Astro.currentLocale);
 ---
 
@@ -55,7 +55,7 @@ const { t, href } = siteFor(Astro.currentLocale);
         {line.publications.map((publication) => (
           <li>
             <span class="title">{publication.title}</span>
-            <span class="meta">{publication.meta}</span>
+            <span class="meta">{publicationMeta(publication, lookup)}</span>
           </li>
         ))}
       </ul>

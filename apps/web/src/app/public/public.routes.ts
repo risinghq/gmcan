@@ -5,7 +5,6 @@ import type { Derive } from "@app/shared/routing/derived-data";
 import { personName } from "@app/shared/utils/person-name";
 import type { PublicNewsDetail } from "@gmcan/contracts/public";
 
-import { AboutDataService } from "./about/data";
 import { homeResolver } from "./home/resolver";
 import type { MemberProfile } from "./member/data";
 import { memberProfileResolver } from "./member/resolver";
@@ -14,7 +13,6 @@ import { NewsArticleService } from "./news-article/data";
 import { NewsListingService } from "./news/data";
 import { readNewsQuery } from "./news/query";
 import { openSitePageGuard } from "./open-site-page.guard";
-import { researchResolver } from "./research/resolver";
 import { SearchPageService } from "./search/data";
 import { SITE_PATHS } from "./site-pages";
 
@@ -47,42 +45,6 @@ export default [
         loadComponent: () => import("./members/members.page"),
         resolve: { groups: () => inject(MembersDataService).load() },
         title: $localize`Miembros`,
-      },
-      {
-        path: "",
-        loadComponent: () => import("./section/section.layout"),
-        children: [
-          {
-            path: "about",
-            loadComponent: () => import("./about/about-us/about-us.page"),
-            resolve: { about: () => inject(AboutDataService).getAbout() },
-            title: $localize`Quiénes somos`,
-          },
-          {
-            path: "about/research-lines",
-            loadComponent: () => import("./research/lines/lines.page"),
-            resolve: { research: researchResolver },
-            title: $localize`Líneas de investigación`,
-          },
-          {
-            path: "about/methods",
-            loadComponent: () => import("./research/methods/methods.page"),
-            resolve: { research: researchResolver },
-            title: $localize`Métodos`,
-          },
-          {
-            path: "about/facilities",
-            loadComponent: () => import("./about/facilities/facilities.page"),
-            resolve: { facilities: () => inject(AboutDataService).getFacilities() },
-            title: $localize`Instalaciones y recursos`,
-          },
-          {
-            path: "about/future-work",
-            loadComponent: () => import("./research/thesis-topics/thesis-topics.page"),
-            resolve: { research: researchResolver },
-            title: $localize`Temas de tesis abiertos`,
-          },
-        ],
       },
       {
         path: "news/:slug",
