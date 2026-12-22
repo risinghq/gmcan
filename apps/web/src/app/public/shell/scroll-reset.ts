@@ -6,15 +6,15 @@ import { distinctUntilChanged, filter, map, skip } from "rxjs";
 
 import { pathOf } from "./current-url";
 
-/** Scrolls to the top when the path changes. A query or fragment change keeps the position. */
-export function resetScrollOnPathChange(): void {
+/** Scrolls to the top when the path or the page of a list changes. A filter or fragment change keeps the position. */
+export function resetScrollOnPageChange(): void {
   const router = inject(Router);
   const scroller = inject(ViewportScroller);
 
   router.events
     .pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map((event) => pathOf(event.urlAfterRedirects)),
+      map(({ urlAfterRedirects: url }) => `${pathOf(url)} ${router.parseUrl(url).queryParams["page"] ?? 1}`),
       distinctUntilChanged(),
       skip(1),
       takeUntilDestroyed(),

@@ -1,13 +1,14 @@
 import { Dialog } from "@angular/cdk/dialog";
+import { ViewportScroller } from "@angular/common";
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { provideRouter } from "@angular/router";
+import { provideRouter, Router } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { createGroup } from "@app/shared/models/group";
 import { provideRuntimeConfig } from "@app/shared/testing/runtime-config";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import PublicShellLayout from "./shell.layout";
 
@@ -112,6 +113,29 @@ describe("PublicShellLayout", () => {
     expect(document.body.querySelector("[role=dialog]")).toBeNull();
     expect(menuButton.getAttribute("aria-expanded")).toBe("false");
     expect(activeNavItem()).toEqual(["Miembros"]);
+  });
+
+  it("searches the site from the header and clears the box", async () => {
+    await harness.navigateByUrl("/members");
+    const field = header().querySelector<HTMLInputElement>("app-header-search input")!;
+
+    field.value = "  grafeno ";
+    field.form!.requestSubmit();
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe("/search?q=grafeno");
+    expect(field.value).toBe("");
+  });
+
+  it("scrolls to the top on another page of a list but not on a filter", async () => {
+    await harness.navigateByUrl("/news");
+    const scroll = vi.spyOn(TestBed.inject(ViewportScroller), "scrollToPosition");
+
+    await harness.navigateByUrl("/news?kind=event");
+    expect(scroll).not.toHaveBeenCalled();
+
+    await harness.navigateByUrl("/news?kind=event&page=2");
+    expect(scroll).toHaveBeenCalledExactlyOnceWith([0, 0]);
   });
 
   it("points each language at the same page and query", async () => {

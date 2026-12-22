@@ -11,7 +11,7 @@ import { UiStateService } from "@app/shared/services/ui-state.service";
 import { tap } from "rxjs";
 
 import { MobileMenuComponent } from "./mobile-menu.component";
-import { resetScrollOnPathChange } from "./scroll-reset";
+import { resetScrollOnPageChange } from "./scroll-reset";
 import { SiteFooterComponent } from "./site-footer.component";
 import { SiteHeaderComponent } from "./site-header.component";
 
@@ -43,7 +43,7 @@ export default class PublicShellLayout {
   readonly menuOpen = signal(false);
 
   constructor() {
-    resetScrollOnPathChange();
+    resetScrollOnPageChange();
     this.analytics.start();
   }
 

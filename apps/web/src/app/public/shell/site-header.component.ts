@@ -16,6 +16,7 @@ import {
   type SiteSection,
 } from "../site-map";
 import { injectCurrentUrl, pathOf } from "./current-url";
+import { HeaderSearchComponent } from "./header-search.component";
 import { injectLanguageHrefs } from "./language-hrefs";
 import { LanguageSwitchComponent } from "./language-switch.component";
 
@@ -28,6 +29,7 @@ import { LanguageSwitchComponent } from "./language-switch.component";
     CdkMenu,
     CdkMenuItem,
     CdkMenuTrigger,
+    HeaderSearchComponent,
     IconComponent,
     LogoMarkComponent,
     LanguageSwitchComponent,

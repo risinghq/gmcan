@@ -47,7 +47,8 @@
     }
   </nav>
 
-  <a class="icon-link desktop-only" routerLink="/search" i18n-aria-label aria-label="Buscar en el sitio">
+  <app-header-search class="wide-only" />
+  <a class="icon-link desktop-only narrow-only" routerLink="/search" i18n-aria-label aria-label="Buscar en el sitio">
     <app-icon name="search" />
   </a>
   <a class="button button-primary desktop-only" [routerLink]="join.path">{{ join.label }}</a>

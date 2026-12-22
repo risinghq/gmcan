@@ -134,6 +134,10 @@
   }
 }
 
+app-header-search {
+  width: 200px;
+}
+
 .button-primary {
   margin-left: 8px;
 }
@@ -180,6 +184,19 @@
 
 @media (width >= 1100px) {
   .mobile-only {
+    display: none;
+  }
+}
+
+/* Below 1240px the box would crowd the navigation, so an icon links to the search page. */
+@media (width < 1240px) {
+  .wide-only {
+    display: none;
+  }
+}
+
+@media (width >= 1240px) {
+  .narrow-only {
     display: none;
   }
 }

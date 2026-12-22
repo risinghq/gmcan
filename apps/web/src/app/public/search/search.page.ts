@@ -1,13 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { Router } from "@angular/router";
 import { BreadcrumbComponent } from "@app/public/components/breadcrumb.component";
+import { PaginationComponent } from "@app/shared/components/pagination/pagination.component";
 import { type TabLink, TabLinksComponent } from "@app/shared/components/tab-links.component";
+import { pageNumber, paginate } from "@app/shared/utils/paginate";
 import type { GlobalSearchResults } from "@gmcan/contracts/public";
 
 import { SearchHitComponent } from "./hit.component";
 import { SearchHits } from "./hits";
 import { SEARCH_GROUPS, type SearchGroup, searchGroup } from "./query";
 import { SearchFormComponent } from "./search-form.component";
+
+const PAGE_SIZE = 10;
 
 const GROUP_LABEL: Record<SearchGroup, string> = {
   publications: $localize`Publicaciones`,
@@ -19,7 +23,7 @@ const GROUP_LABEL: Record<SearchGroup, string> = {
 @Component({
   selector: "app-search-page",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BreadcrumbComponent, SearchFormComponent, SearchHitComponent, TabLinksComponent],
+  imports: [BreadcrumbComponent, PaginationComponent, SearchFormComponent, SearchHitComponent, TabLinksComponent],
   templateUrl: "./search.page.html",
   styles: `
     :host {
@@ -74,6 +78,10 @@ const GROUP_LABEL: Record<SearchGroup, string> = {
       padding: 22px 0;
       border-bottom: 1px solid var(--rule);
     }
+
+    app-pagination {
+      margin-top: 32px;
+    }
   `,
 })
 export default class SearchPage {
@@ -83,6 +91,7 @@ export default class SearchPage {
   readonly search = input.required<GlobalSearchResults>();
   readonly q = input<string>();
   readonly type = input<string>();
+  readonly page = input<string>();
 
   protected readonly trail = [{ label: $localize`Búsqueda` }];
   protected readonly query = computed(() => this.q()?.trim() ?? "");
@@ -100,21 +109,22 @@ export default class SearchPage {
 
   protected readonly shown = computed(() => {
     const group = this.group();
-    return group ? this.hits().filter((hit) => hit.group === group) : this.hits();
+    const hits = group ? this.hits().filter((hit) => hit.group === group) : this.hits();
+    return paginate(hits, pageNumber(this.page()), PAGE_SIZE);
   });
 
   protected readonly tabs = computed<TabLink[]>(() => {
     const group = this.group();
     const all: TabLink = {
       label: `${$localize`:all search results:Todo`} (${this.hits().length})`,
-      queryParams: { type: null },
+      queryParams: { type: null, page: null },
       current: !group,
     };
     const groups = this.counts()
       .filter((entry) => entry.count)
       .map((entry) => ({
         label: `${GROUP_LABEL[entry.group]} (${entry.count})`,
-        queryParams: { type: entry.group },
+        queryParams: { type: entry.group, page: null },
         current: entry.group === group,
       }));
 

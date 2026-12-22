@@ -9,8 +9,10 @@
 } @if (hits().length) {
 <app-tab-links i18n-label label="Tipo de resultado" [tabs]="tabs()" />
 <ol>
-  @for (hit of shown(); track hit.key) {
+  @for (hit of shown().items; track hit.key) {
   <li><app-search-hit [hit]="hit" [query]="query()" /></li>
   }
 </ol>
-}
+@if (shown().pages > 1) {
+<app-pagination [page]="shown().page" [pages]="shown().pages" />
+} }

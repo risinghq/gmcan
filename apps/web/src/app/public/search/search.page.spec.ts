@@ -160,6 +160,9 @@ describe("SearchPage", () => {
     await harness.navigateByUrl("/search?q=grafeno");
 
     expect(texts("mark")).toEqual(["Grafeno", "GRAFENO", "grafeno", "Grafeno", "grafeno"]);
+
+    await harness.navigateByUrl("/search?q=afe&type=projects");
+    expect(texts("app-search-hit h2")).toEqual(["Nanoestructuras de grafeno"]);
   });
 
   it("shows only the chosen group", async () => {
@@ -180,6 +183,18 @@ describe("SearchPage", () => {
     expect(link("Nanoestructuras de grafeno").getAttribute("href")).toBe("/projects?q=B20130811");
     expect(link("Rosa Grafeno").getAttribute("href")).toBe("/members/rosa-grafeno");
     expect(link("Cómo puede ayudar el grafeno").getAttribute("href")).toBe("/news/grafeno-coronavirus");
+  });
+
+  it("pages a long list of hits and starts another tab from its first page", async () => {
+    search.mockReturnValueOnce({
+      ...RESULTS,
+      publications: Array.from({ length: 12 }, (_, index) => publication(index + 1, `Grafeno ${index + 1}`, null)),
+    });
+    await harness.navigateByUrl("/search?q=grafeno&type=publications&page=2");
+
+    expect(texts("app-search-hit h2")).toEqual(["Grafeno 11", "Grafeno 12"]);
+    expect(texts("app-pagination [aria-current]")).toEqual(["2"]);
+    expect(page().querySelector("app-tab-links a")?.getAttribute("href")).toBe("/search?q=grafeno");
   });
 
   it("asks nothing of the API without a query", async () => {
