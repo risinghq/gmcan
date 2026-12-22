@@ -45,6 +45,7 @@ export function publicationEntry(pub: ListedPublication, lookup: LookupData, { l
     kindLabel: kindLabelOf(pub, lookup),
     date: capitalized(dateText(pub.publishedAt, "month", language)),
     lines: pub.researchLineIds.flatMap((id) => lines.get(id) ?? []),
+    pdf: pub.kindCode === "conference_paper" ? null : pub.asset,
   };
 }
 

@@ -4,7 +4,7 @@ import type { GlobalSearchResults, LookupData } from "@gmcan/contracts/public";
 import { dateText } from "./date";
 import type { Site } from "./language";
 import { memberName } from "./member-name";
-import { publicationEntry } from "./publications";
+import { type PublicationEntry, publicationEntry } from "./publications";
 
 export interface SearchHit {
   group: SearchGroup;
@@ -14,6 +14,7 @@ export interface SearchHit {
   link: string;
   external: boolean;
   sub: string;
+  pdf?: PublicationEntry["pdf"];
 }
 
 type Item<K extends keyof GlobalSearchResults> = GlobalSearchResults[K][number];
@@ -24,8 +25,7 @@ const year = (date: string) => date.slice(0, 4);
 
 function publicationHit(item: Item<"publications">, lookup: LookupData, site: Site): SearchHit {
   const pub = publicationEntry(item, lookup, site);
-  const file = pub.kindCode === "conference_paper" ? null : pub.asset?.inline;
-  const source = (pub.doi ? `https://doi.org/${pub.doi}` : pub.url) ?? file;
+  const source = (pub.doi ? `https://doi.org/${pub.doi}` : pub.url) ?? pub.pdf?.inline;
   const listing = new URLSearchParams({ type: pub.kindCode, q: pub.title });
   return {
     group: "publications",
@@ -35,6 +35,7 @@ function publicationHit(item: Item<"publications">, lookup: LookupData, site: Si
     link: source ?? `${site.href("/publications")}?${listing}`,
     external: Boolean(source),
     sub: names(pub.authors),
+    pdf: pub.pdf,
   };
 }
 
