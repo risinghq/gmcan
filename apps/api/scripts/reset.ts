@@ -24,7 +24,7 @@ const remote = process.argv.includes("--remote");
 
 const password = process.env.SEED_PASSWORD ?? "";
 if (password.length < 8) {
-  console.error("Set SEED_PASSWORD, at least 8 characters, in the root .env. Copy .env.example to start.");
+  console.error("Set SEED_PASSWORD, at least 8 characters, in the root .env.");
   process.exit(1);
 }
 
@@ -79,7 +79,7 @@ async function printAccounts(url: string) {
     return member ? [member] : [];
   });
 
-  console.log(`\nSign in at ${url}/login with the password ${password}:`);
+  console.log(`\nSign in at ${url}/login with the SEED_PASSWORD from .env:`);
   for (const member of shown) console.log(`  ${member.roleCode.padEnd(16)}${member.email}`);
   const others = seedData.members.length - shown.length;
   console.log(`${others} more sample members share it. db/seed/data/members.json lists them.`);

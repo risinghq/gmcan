@@ -10,16 +10,17 @@ bun run dev
 [`mise.toml`](../mise.toml). `bun run setup` copies
 [`.env.example`](../.env.example) to `.env` and
 [`apps/api/.dev.vars.example`](../apps/api/.dev.vars.example) to
-`apps/api/.dev.vars` where they are missing, installs the dependencies, then
-runs `bun run reset`. `bun run dev` starts the API under `wrangler dev` on
-<http://localhost:3000>, the web app under `ng serve` on <http://localhost:4200>
-and the Astro pages under `astro dev` on <http://localhost:4321>. A link to an
-Astro page moves the browser from `:4200` to `:4321`. A link from there to an
-Angular page answers 404: go back to `:4200`. The dashboard's content previews
-come from Astro, so they work only under `bun run preview`. The Astro pages read
-the API through a service binding, so they need the API running. Both servers
-find each other in the registry folder `CLOUDFLARE_DEV_REGISTRY_PATH` names in
-their `start` scripts.
+`apps/api/.dev.vars` where they are missing, with a random `SEED_PASSWORD` in
+`.env`. It installs the dependencies, then runs `bun run reset`. `bun run dev`
+starts the API under `wrangler dev` on <http://localhost:3000>, the web app
+under `ng serve` on <http://localhost:4200> and the Astro pages under
+`astro dev` on <http://localhost:4321>. A link to an Astro page moves the
+browser from `:4200` to `:4321`. A link from there to an Angular page answers
+404: go back to `:4200`. The dashboard's content previews come from Astro, so
+they work only under `bun run preview`. The Astro pages read the API through a
+service binding, so they need the API running. Both servers find each other in
+the registry folder `CLOUDFLARE_DEV_REGISTRY_PATH` names in their `start`
+scripts.
 
 No Cloudflare account is needed. Wrangler emulates D1 and R2 under
 `apps/api/.wrangler/state`.
@@ -29,7 +30,7 @@ No Cloudflare account is needed. Wrangler emulates D1 and R2 under
 ```console
 $ bun run reset
 ...
-Sign in at http://localhost:4200/login with the password password123:
+Sign in at http://localhost:4200/login with the SEED_PASSWORD from .env:
   administrator   admin@unmsm.edu.pe
   researcher      researcher@unmsm.edu.pe
   visitor         visitor@unmsm.edu.pe
@@ -38,7 +39,7 @@ Sign in at http://localhost:4200/login with the password password123:
 
 `bun run reset` deletes the local database and bucket and fills them again with
 the sample data ([database](database.md#sample-data)). Run it whenever local
-data gets in the way. The password is `SEED_PASSWORD` in `.env`.
+data gets in the way.
 
 ## Preview the production build
 

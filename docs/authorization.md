@@ -8,7 +8,7 @@ needs a signed-in member. The public API (`/api/*`) needs nothing.
 ```console
 $ curl -i -c cookies.txt -X POST http://localhost:3000/admin/auth/login \
     -H 'Content-Type: application/json' \
-    -d '{"email":"admin@unmsm.edu.pe","password":"password123"}'
+    -d '{"email":"admin@unmsm.edu.pe","password":"<SEED_PASSWORD>"}'
 HTTP/1.1 200 OK
 ...
 {"user":{"id":1,"email":"admin@unmsm.edu.pe","roleCode":"administrator", ... "capabilities":["news.read","news.write", ...]}}
