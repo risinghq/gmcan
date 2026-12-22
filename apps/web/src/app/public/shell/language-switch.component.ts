@@ -28,6 +28,7 @@ import { injectLanguageHrefs } from "./language-hrefs";
     }
 
     a {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -40,7 +41,8 @@ import { injectLanguageHrefs } from "./language-hrefs";
 
     a + a::before {
       content: "|";
-      margin-right: 8px;
+      position: absolute;
+      left: 0;
       color: var(--field-border);
       font-weight: 400;
     }
