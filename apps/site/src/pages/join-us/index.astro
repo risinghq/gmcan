@@ -1,0 +1,11 @@
+---
+import { answerApplication } from "../../lib/apply";
+import JoinUs from "../../views/JoinUs.astro";
+
+const outcome = await answerApplication(Astro);
+// The redirect keeps a reload from sending the application again.
+if (outcome.status === 303) return Astro.redirect(`${Astro.url.pathname}?sent`, 303);
+Astro.response.status = outcome.status;
+---
+
+<JoinUs {...outcome} />

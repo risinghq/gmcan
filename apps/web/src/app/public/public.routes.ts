@@ -16,11 +16,6 @@ export default [
       },
       ...SITE_PATHS.map((path) => ({ path, canActivate: [openSitePageGuard], children: [] })),
       {
-        path: "join-us",
-        loadComponent: () => import("./join-us/join-us.page"),
-        title: $localize`Investiga con nosotros`,
-      },
-      {
         path: "**",
         loadComponent: () => import("@app/shared/not-found/not-found.page"),
         title: $localize`Página no encontrada`,

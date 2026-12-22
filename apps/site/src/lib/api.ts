@@ -1,4 +1,10 @@
-import { type Endpoint, pathOf, type Response as Output, type Route } from "@gmcan/contracts/endpoint";
+import {
+  type Endpoint,
+  pathOf,
+  type Request as Sent,
+  type Response as Output,
+  type Route,
+} from "@gmcan/contracts/endpoint";
 import { env } from "cloudflare:workers";
 
 import { siteFor } from "./language";
@@ -31,6 +37,21 @@ export async function find<E extends Endpoint>(
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`${url.pathname} answered ${response.status}`);
   return response.json();
+}
+
+/** Sends a body to a public endpoint in the page's language and says whether the API accepted it. */
+export async function post<E extends Endpoint>(
+  page: Page,
+  route: Route<E>,
+  { body }: Sent<E> & { body: unknown },
+): Promise<boolean> {
+  const { language } = siteFor(page.currentLocale);
+  const response = await env.API.fetch(new URL(pathOf(route), page.url.origin), {
+    method: "POST",
+    headers: { "Accept-Language": language, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return response.ok;
 }
 
 /** Reads a public endpoint that always has an answer. */

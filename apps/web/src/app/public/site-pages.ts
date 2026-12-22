@@ -8,6 +8,7 @@ export const SITE_PATHS = [
   "about/future-work",
   "about/methods",
   "about/research-lines",
+  "join-us",
   "members",
   "members/:slug",
   "news",

@@ -1,0 +1,441 @@
+---
+import { APPLICANT_PROFILES } from "@gmcan/contracts/codes";
+import { PublicGroupApi, PublicLookupApi } from "@gmcan/contracts/routes";
+
+import Breadcrumb from "../components/Breadcrumb.astro";
+import Layout from "../layouts/Layout.astro";
+import { read } from "../lib/api";
+import type { ApplicationField } from "../lib/application";
+import type { Outcome } from "../lib/apply";
+import { siteFor } from "../lib/language";
+
+type Props = Outcome;
+
+const { status, values, checked } = Astro.props;
+const { t, href } = siteFor(Astro.currentLocale);
+const { problems = {}, first } = checked ?? {};
+const failed = status === 502;
+const sent = status === 200 && Astro.url.searchParams.has("sent");
+const [lookup, group] = await Promise.all([
+  read(Astro, PublicLookupApi.endpoints.get),
+  read(Astro, PublicGroupApi.endpoints.get),
+]);
+
+const title = t("Investiga con nosotros", "Work with us");
+const profiles = {
+  student: {
+    title: t("Estudiante o tesista", "Student or thesis candidate"),
+    description: t(
+      "Pregrado, maestría o doctorado. Revisa antes los temas de tesis abiertos.",
+      "Undergraduate, master's or PhD. Check the open thesis topics first.",
+    ),
+    affiliation: t("Universidad y carrera", "University and degree"),
+    help: t(
+      "Indica tu nivel de estudios y, si lo tienes, el tema de tesis que te interesa.",
+      "Give your level of study and, if you have one, the thesis topic you are interested in.",
+    ),
+  },
+  researcher: {
+    title: t("Investigador", "Researcher"),
+    description: t(
+      "Propuestas de colaboración, estancias o proyectos conjuntos.",
+      "Collaboration proposals, research stays or joint projects.",
+    ),
+    affiliation: t("Institución", "Institution"),
+    help: t("Describe brevemente la colaboración que propones.", "Briefly describe the collaboration you propose."),
+  },
+  organization: {
+    title: t("Empresa o institución", "Company or institution"),
+    description: t(
+      "Servicios de simulación, asesoría, programas a medida o capacitación.",
+      "Simulation services, consulting, custom software or training.",
+    ),
+    affiliation: t("Empresa o institución", "Company or institution"),
+    help: t("Describe el servicio que necesitas y los plazos.", "Describe the service you need and the timeline."),
+  },
+};
+const chosen = profiles[values.profile];
+
+const messages = {
+  missing: t("Completa este campo.", "Fill in this field."),
+  invalid: t("Escribe un correo válido, como nombre@dominio.com.", "Enter a valid email, such as name@domain.com."),
+};
+const errorOf = (field: ApplicationField) => {
+  const problem = problems[field];
+  return problem && messages[problem];
+};
+/** Marks a control with a problem, points it to its message and focuses the first one. */
+const problemOf = (field: ApplicationField, help?: string) => {
+  const error = errorOf(field) && `join-${field}-error`;
+  return {
+    "aria-invalid": error ? ("true" as const) : undefined,
+    "aria-describedby": [help, error].filter(Boolean).join(" ") || undefined,
+    autofocus: field === first,
+  };
+};
+---
+
+<Layout group={group} title={title} description="">
+  <div class="page">
+    <Breadcrumb trail={[{ label: title }]} />
+    <div class="content">
+      <h1>{title}</h1>
+      <div role="status">
+        {sent && (
+          <>
+            <h2>{t("Solicitud enviada", "Request sent")}</h2>
+            <p>
+              {t(
+                "Gracias. Te responderemos por correo en un plazo de dos semanas.",
+                "Thank you. We will reply by email within two weeks.",
+              )}
+            </p>
+            <a class="action-link" href={href("/")}>
+              {t("Volver al inicio", "Back to home")}
+            </a>
+          </>
+        )}
+      </div>
+      {!sent && (
+        <>
+          <p class="lead">
+            {t(
+              "Cuéntanos quién eres y qué te interesa. Respondemos por correo en un plazo de dos semanas.",
+              "Tell us who you are and what interests you. We reply by email within two weeks.",
+            )}
+          </p>
+          <form method="post" action={href("/join-us")} novalidate data-application-form>
+            <fieldset>
+              <legend>{t("¿Cuál es tu perfil?", "What is your profile?")}</legend>
+              <div class="profiles">
+                {APPLICANT_PROFILES.map((code) => (
+                  <label class="profile">
+                    <span class="profile-title">
+                      <input
+                        type="radio"
+                        name="profile"
+                        value={code}
+                        checked={code === values.profile}
+                        data-affiliation={profiles[code].affiliation}
+                        data-help={profiles[code].help}
+                      />
+                      {profiles[code].title}
+                    </span>
+                    <span class="profile-description">{profiles[code].description}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div class="fields">
+              <div class="field wide">
+                <label class="field-label" for="join-name">
+                  {t("Nombre completo", "Full name")}
+                </label>
+                <input
+                  class="field-control"
+                  id="join-name"
+                  name="name"
+                  value={values.name}
+                  autocomplete="name"
+                  {...problemOf("name")}
+                />
+                {errorOf("name") && (
+                  <p class="field-error" id="join-name-error">
+                    {errorOf("name")}
+                  </p>
+                )}
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="join-email">
+                  {t("Correo electrónico", "Email")}
+                </label>
+                <input
+                  class="field-control"
+                  id="join-email"
+                  name="email"
+                  type="email"
+                  value={values.email}
+                  autocomplete="email"
+                  {...problemOf("email")}
+                />
+                {errorOf("email") && (
+                  <p class="field-error" id="join-email-error">
+                    {errorOf("email")}
+                  </p>
+                )}
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="join-phone">
+                  {t("Teléfono", "Phone")}
+                  <span class="optional">{t("Opcional", "Optional")}</span>
+                </label>
+                <input
+                  class="field-control"
+                  id="join-phone"
+                  name="phone"
+                  type="tel"
+                  value={values.phone}
+                  autocomplete="tel"
+                />
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="join-affiliation" data-affiliation-label>
+                  {chosen.affiliation}
+                </label>
+                <input
+                  class="field-control"
+                  id="join-affiliation"
+                  name="affiliation"
+                  value={values.affiliation}
+                  autocomplete="organization"
+                  {...problemOf("affiliation")}
+                />
+                {errorOf("affiliation") && (
+                  <p class="field-error" id="join-affiliation-error">
+                    {errorOf("affiliation")}
+                  </p>
+                )}
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="join-researchLine">
+                  {t("Línea de interés", "Research line")}
+                </label>
+                <select class="field-control" id="join-researchLine" name="researchLine">
+                  <option value="">{t("Aún no lo sé", "Not sure yet")}</option>
+                  {lookup.researchLines.map((line) => (
+                    <option value={line.name} selected={line.name === values.researchLine}>
+                      {line.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div class="field wide">
+                <label class="field-label" for="join-message">
+                  {t("Mensaje", "Message")}
+                </label>
+                <p class="field-hint" id="join-message-help" data-message-help>
+                  {chosen.help}
+                </p>
+                <textarea
+                  class="field-control"
+                  id="join-message"
+                  name="message"
+                  rows="5"
+                  set:text={values.message}
+                  {...problemOf("message", "join-message-help")}
+                />
+                {errorOf("message") && (
+                  <p class="field-error" id="join-message-error">
+                    {errorOf("message")}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <p class="notice">
+              {t(
+                "Todos los campos son obligatorios salvo los marcados como opcionales. Usaremos tus datos solo para responder a esta solicitud.",
+                "All fields are required unless marked optional. We use your data only to answer this request.",
+              )}
+            </p>
+            {failed && (
+              <p class="field-error" role="alert">
+                {t(
+                  "No pudimos enviar tu solicitud. Inténtalo de nuevo más tarde.",
+                  "We could not send your request. Please try again later.",
+                )}
+              </p>
+            )}
+            <div>
+              <button class="button button-primary" type="submit" autofocus={failed}>
+                {t("Enviar solicitud", "Send request")}
+              </button>
+            </div>
+          </form>
+        </>
+      )}
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import { startApplicationForm } from "../scripts/application-form";
+
+  const form = document.querySelector<HTMLFormElement>("[data-application-form]");
+  if (form) startApplicationForm(form);
+</script>
+
+<style lang="scss">
+  .page {
+    padding: 24px var(--page-gutter) 64px;
+    background: #ffffff;
+
+    @media (min-width: 961px) {
+      padding-bottom: 96px;
+    }
+  }
+
+  .content {
+    max-width: 820px;
+  }
+
+  h1 {
+    margin: 24px 0 0;
+    font-size: clamp(30px, 3.6vw, 44px);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  h2 {
+    margin: 32px 0 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .content > p,
+  [role="status"] p {
+    max-width: 64ch;
+    margin: 16px 0 0;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+
+  .content > .lead {
+    font-weight: 300;
+  }
+
+  .action-link {
+    display: inline-block;
+    margin-top: 24px;
+    font-size: 16px;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin-top: 40px;
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .profiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  .profile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 21px;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius);
+    background: #ffffff;
+    cursor: pointer;
+    transition: border-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+
+    &:hover {
+      border-color: var(--green);
+    }
+
+    &:has(input:checked) {
+      padding: 20px;
+      border: 2px solid var(--green);
+      background: #f3f8f3;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+  }
+
+  .profile-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--green);
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .profile-description {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-3);
+  }
+
+  .profile:has(input:checked) .profile-description {
+    color: var(--text-2);
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 20px 24px;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .optional {
+    // Screen readers read an inline block as its own word.
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 0;
+    color: var(--text-3);
+  }
+
+  .notice {
+    max-width: 64ch;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-3);
+  }
+
+  .button {
+    min-height: 48px;
+    padding: 0 28px;
+    font-size: 16px;
+  }
+</style>
