@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { CurrencyCodeSchema, FundingSourceCodeSchema, ProjectStatusCodeSchema } from "./common.js";
+import { CurrencyCodeSchema, ProjectStatusCodeSchema } from "./common.js";
 
 export const PublicProjectMemberSchema = z.object({
   memberId: z.number(),
@@ -20,9 +20,8 @@ export const PublicProjectSchema = z.object({
   endDate: z.string().nullable(),
   researchLineId: z.number(),
   currencyCode: CurrencyCodeSchema,
-  fundingSourceCode: FundingSourceCodeSchema,
   researchLine: z.string().nullable(),
-  fundingSource: z.string(),
+  fundingSource: z.string().nullable(),
   createdAt: z.string().nullable(),
   updatedAt: z.string().nullable(),
   members: z.array(PublicProjectMemberSchema),

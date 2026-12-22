@@ -4,7 +4,7 @@ import { form } from "@angular/forms/signals";
 import type { AdminProject } from "@gmcan/contracts/admin";
 import { describe, expect, it } from "vitest";
 
-import { projectFields, projectRules, toProjectWrite } from "./project-form";
+import { NO_FUNDING, projectFields, projectRules, toProjectWrite } from "./project-form";
 
 const project: AdminProject = {
   id: 5,
@@ -17,7 +17,7 @@ const project: AdminProject = {
   endDate: "2025-02-28",
   researchLineId: 2,
   currencyCode: "pen",
-  fundingSourceCode: "vrip",
+  fundingSourceId: null,
   memberIds: [7, 9],
   translations: {
     es: { title: "Imanes", description: "Descripción" },
@@ -41,6 +41,14 @@ describe("project form", () => {
     const { id: _id, createdAt: _created, updatedAt: _updated, ...write } = project;
     expect(fields().valid()).toBe(true);
     expect(toProjectWrite(fields().value(), "completed")).toEqual(write);
+  });
+
+  it("writes the chosen funding source, or none", () => {
+    const fields = projectForm({ ...project, fundingSourceId: 3 }, true);
+    expect(toProjectWrite(fields().value(), "completed").fundingSourceId).toBe(3);
+
+    fields.fundingSourceId().value.set(NO_FUNDING);
+    expect(toProjectWrite(fields().value(), "completed").fundingSourceId).toBeNull();
   });
 
   it("drops the end date of an ongoing project", () => {

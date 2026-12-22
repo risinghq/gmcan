@@ -13,10 +13,13 @@ export class LookupService {
 
   private readonly data = signal<LookupData>(this.getEmptyLookup());
 
-  /** The build extracts routes with no API URL, so the call fails and the lookup stays empty. */
+  /**
+   * Runs at start and after each dashboard write, so it skips the browser cache. A failed call keeps the current data;
+   * at build time there is no API URL, so the lookup stays empty.
+   */
   async load(): Promise<void> {
     const data = await firstValueFrom(
-      this.api.call(PublicLookupApi.endpoints.get).pipe(catchError(() => of(this.getEmptyLookup()))),
+      this.api.call(PublicLookupApi.endpoints.get, { cache: "no-cache" }).pipe(catchError(() => of(this.data()))),
     );
     this.data.set(data);
   }
@@ -27,7 +30,6 @@ export class LookupService {
       publicationKinds: [],
       thesisKinds: [],
       newsKinds: [],
-      fundingSources: [],
       currencies: [],
       roles: [],
       genders: [],
@@ -53,10 +55,6 @@ export class LookupService {
 
   newsKinds() {
     return this.data().newsKinds;
-  }
-
-  fundingSources() {
-    return this.data().fundingSources;
   }
 
   currencies() {

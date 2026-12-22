@@ -46,14 +46,14 @@ export default class GroupPage implements HasUnsavedChanges {
     });
   });
   readonly saving = signal(false);
-  private readonly images = new Map<GroupSlot, File>();
+  private readonly images = signal<ReadonlyMap<GroupSlot, File>>(new Map());
 
   isDirty(): boolean {
-    return this.edit.changed() || this.images.size > 0;
+    return this.edit.changed() || this.images().size > 0;
   }
 
   pick(slot: GroupSlot, file: File): void {
-    this.images.set(slot, file);
+    this.images.update((images) => new Map(images).set(slot, file));
   }
 
   save(): Promise<void> {
@@ -63,9 +63,9 @@ export default class GroupPage implements HasUnsavedChanges {
       work: async () => {
         await firstValueFrom(this.groups.updateGroup(id, this.form().value()));
         await Promise.all(
-          [...this.images].map(async ([slot, file]) => {
+          [...this.images()].map(async ([slot, file]) => {
             await firstValueFrom(this.groups.uploadAsset(id, slot, file));
-            this.images.delete(slot);
+            this.images.update((images) => new Map([...images].filter(([picked]) => picked !== slot)));
           }),
         );
         this.edit.commit();

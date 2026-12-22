@@ -114,10 +114,11 @@ to its HTTP status. Input that fails validation answers 400 `invalid_request`
 with the zod issues in `details`.
 
 `code` is one of `invalid_request`, `unauthorized`, `forbidden`, `not_found`,
-`conflict`, `invariant_violation`, `rate_limited` (429,
-[too many calls](authorization.md)), `internal_error`, `upstream_failure` (502)
-and `unavailable` (503, email is not configured). `traceId` is a fresh UUID per
-error response, and the log entry of an unexpected error carries it
+`conflict`, `in_use` (a delete of a record others refer to),
+`invariant_violation`, `rate_limited` (429, [too many calls](authorization.md)),
+`internal_error`, `upstream_failure` (502) and `unavailable` (503, email is not
+configured). `traceId` is a fresh UUID per error response, and the log entry of
+an unexpected error carries it
 ([Observability](observability.md#find-the-cause-of-a-failure)). The web app
 turns the envelope into its error page
 ([`shared/errors/app-error.ts`](../apps/web/src/app/shared/errors/app-error.ts)).

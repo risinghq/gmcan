@@ -24,6 +24,15 @@ export async function getEventLocalized(id: number, locale: Locale) {
 
 /** The event with its translations keyed by locale, or undefined when no event has this id. */
 export async function getEventTranslations(id: number) {
-  const row = await db.selectFrom("event").selectAll().where("id", "=", id).executeTakeFirst();
-  return row && { id, translations: parseTranslations("event", row) };
+  const row = await db
+    .selectFrom("event")
+    .selectAll()
+    .select((eb) =>
+      eb
+        .exists(eb.selectFrom("publication").select("publication.id").whereRef("publication.eventId", "=", "event.id"))
+        .as("inUse"),
+    )
+    .where("id", "=", id)
+    .executeTakeFirst();
+  return row && { id, inUse: Boolean(row.inUse), translations: parseTranslations("event", row) };
 }

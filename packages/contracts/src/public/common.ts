@@ -18,7 +18,6 @@ export const PublicationKindCodeSchema = z.enum(["journal_article", "conference_
 export const ThesisKindCodeSchema = z.enum(["phd", "masters", "undergraduate"]);
 export const ProjectStatusCodeSchema = z.enum(["planned", "active", "completed", "archived"]);
 export const CurrencyCodeSchema = z.enum(["pen", "usd"]);
-export const FundingSourceCodeSchema = z.enum(["vrip", "none"]);
 export const RoleCodeSchema = z.enum(["administrator", "researcher", "visitor"]);
 export const MemberTypeCodeSchema = z.enum([
   "researcher",
@@ -60,7 +59,6 @@ export type PublicationKindCode = z.infer<typeof PublicationKindCodeSchema>;
 export type ThesisKindCode = z.infer<typeof ThesisKindCodeSchema>;
 export type ProjectStatusCode = z.infer<typeof ProjectStatusCodeSchema>;
 export type CurrencyCode = z.infer<typeof CurrencyCodeSchema>;
-export type FundingSourceCode = z.infer<typeof FundingSourceCodeSchema>;
 export type RoleCode = z.infer<typeof RoleCodeSchema>;
 export type MemberTypeCode = z.infer<typeof MemberTypeCodeSchema>;
 export type PrefixCode = z.infer<typeof PrefixCodeSchema>;

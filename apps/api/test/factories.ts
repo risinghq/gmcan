@@ -123,7 +123,7 @@ export async function seedProject(values: Partial<Insertable<ProjectTable>> & { 
       startDate: STAMP,
       researchLineId: line.id,
       currencyCode: "pen",
-      fundingSourceCode: "vrip",
+      fundingSourceId: null,
       translations: inEveryLocale({ title: values.code, description: "d" }),
       createdAt: STAMP,
       updatedAt: STAMP,

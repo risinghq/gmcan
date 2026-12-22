@@ -17,6 +17,8 @@ import {
   adminResearchLinesResolver,
   authorCandidatesResolver,
   eventItemResolver,
+  fundingSourceItemResolver,
+  fundingSourcesResolver,
   journalItemResolver,
   memberResolver,
   ownProfileResolver,
@@ -101,6 +103,7 @@ const PROJECT_RESOLVE = {
   item: projectItemResolver,
   members: memberOptionsResolver,
   researchLines: adminResearchLinesResolver,
+  fundingSources: fundingSourcesResolver,
 };
 
 export default [
@@ -140,9 +143,18 @@ export default [
       { path: at(LIST.projects), loadComponent: () => import("./projects/list/project-list.page"), title: "Proyectos" },
       {
         path: at(LIST.fundingSources),
-        loadComponent: () => import("./projects/funding/funding-sources.page"),
+        loadComponent: () => import("./projects/funding/funding-source-list.page"),
         title: "Proyectos - Fuentes de financiamiento",
       },
+      ...form(
+        LIST.fundingSources,
+        {
+          loadComponent: () => import("./projects/funding/funding-source.page"),
+          resolve: { item: fundingSourceItemResolver },
+        },
+        "Proyectos - Agregar fuente de financiamiento",
+        { title: "Proyectos - Editar fuente de financiamiento" },
+      ),
       ...form(
         LIST.projects,
         { loadComponent: () => import("./projects/project.page"), resolve: PROJECT_RESOLVE },

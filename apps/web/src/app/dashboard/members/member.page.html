@@ -3,7 +3,7 @@
   [saveLabel]="item() ? 'Actualizar información' : 'Registrar nuevo miembro'"
   [deleteLabel]="item() ? 'Eliminar miembro del grupo' : null"
   [deleteBlocked]="deleteBlocked()"
-  [canSave]="form().valid() && !saving()"
+  [canSave]="form().valid() && changed() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"

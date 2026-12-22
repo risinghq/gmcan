@@ -205,6 +205,11 @@ CREATE TABLE "publication_research_line" (
   primary key ("publicationId", "researchLineId")
 );
 
+CREATE TABLE "funding_source" (
+  "id" integer not null primary key autoincrement,
+  "name" text not null unique check (trim("name") <> '')
+);
+
 CREATE TABLE "project" (
   "id" integer not null primary key autoincrement,
   "code" text not null unique check (trim("code") <> ''),
@@ -212,7 +217,8 @@ CREATE TABLE "project" (
   "startDate" text not null check ("startDate" is date("startDate")),
   "endDate" text check ("endDate" is date("endDate")),
   "researchLineId" integer not null references "research_line" ("id") on delete restrict,
-  "fundingSourceCode" text not null check ("fundingSourceCode" in ('vrip', 'none')),
+  -- Null means the project has no funding.
+  "fundingSourceId" integer references "funding_source" ("id") on delete restrict,
   "fundedAmountMinor" integer not null default 0 check ("fundedAmountMinor" >= 0),
   "currencyCode" text not null check ("currencyCode" in ('pen', 'usd')),
   "translations" text not null check (json_valid("translations")),

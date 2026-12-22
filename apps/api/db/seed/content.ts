@@ -48,6 +48,15 @@ export async function seedJournals() {
   );
 }
 
+export async function seedFundingSources() {
+  await insertInChunks(seedData.fundingSources, (chunk) =>
+    db
+      .insertInto("funding_source")
+      .values(chunk)
+      .onConflict((oc) => oc.doNothing()),
+  );
+}
+
 export async function seedUniversities() {
   await insertInChunks(
     seedData.universities.map((university) => ({
@@ -87,7 +96,7 @@ export async function seedProjects() {
       endDate: project.endDate,
       researchLineId: project.researchLineId,
       currencyCode: project.currencyCode,
-      fundingSourceCode: project.fundingSourceCode,
+      fundingSourceId: project.fundingSourceId,
       translations: JSON.stringify(project.translations),
       createdAt: today,
       updatedAt: today,

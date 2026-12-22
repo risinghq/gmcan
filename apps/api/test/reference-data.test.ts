@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { seedArticle, seedMember, signIn } from "./factories.js";
+import { seedArticle, seedMember, seedProject, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "refs.admin@example.test";
@@ -37,6 +37,8 @@ async function clearReferenceData() {
   await db.deleteFrom("event").execute();
   await db.deleteFrom("university").execute();
   await db.deleteFrom("journal").execute();
+  await db.deleteFrom("project").execute();
+  await db.deleteFrom("funding_source").execute();
 }
 
 beforeEach(clearReferenceData);
@@ -59,6 +61,7 @@ describe("events", () => {
         es: { name: "Congreso Andino", city: "Lima", country: "Perú" },
         en: { name: "Andean Congress", city: "Lima", country: "Peru" },
       },
+      inUse: false,
     });
 
     expect(await (await send("GET", "/admin/events", undefined, admin)).json()).toEqual([
@@ -101,7 +104,6 @@ describe("reference data", () => {
       "publicationKinds",
       "thesisKinds",
       "newsKinds",
-      "fundingSources",
       "currencies",
       "roles",
       "genders",
@@ -142,6 +144,7 @@ describe("reference data", () => {
     expect(await (await send("GET", `/admin/ref/university/${id}`, undefined, admin)).json()).toEqual({
       id,
       translations,
+      inUse: false,
     });
 
     const renamed = { ...translations, es: { name: "U. de Lima" } };
@@ -162,7 +165,33 @@ describe("reference data", () => {
 
     const res = await send("DELETE", `/admin/ref/journal/${id}`, undefined, admin);
     expect(res.status).toBe(409);
-    expect((await send("GET", `/admin/ref/journal/${id}`, undefined, admin)).status).toBe(200);
+    expect(await (await send("GET", `/admin/ref/journal/${id}`, undefined, admin)).json()).toMatchObject({
+      inUse: true,
+    });
+  });
+
+  test("funding sources list by name, and one a project uses cannot be deleted", async () => {
+    const path = "/admin/ref/funding-source";
+    const add = async (name: string) =>
+      ((await (await send("POST", path, { name }, admin)).json()) as { id: number }).id;
+    const vrip = await add("VRIP");
+    const concytec = await add("CONCYTEC");
+    await seedProject({ code: "PRJ-FUNDED", fundingSourceId: vrip });
+
+    expect((await send("PUT", `${path}/${concytec}`, { name: "Concytec" }, admin)).status).toBe(200);
+    expect(await (await send("GET", path, undefined, admin)).json()).toEqual([
+      { id: concytec, name: "Concytec" },
+      { id: vrip, name: "VRIP" },
+    ]);
+
+    const duplicate = await send("POST", path, { name: "VRIP" }, admin);
+    expect(((await duplicate.json()) as { error: { code: string } }).error.code).toBe("conflict");
+    const refused = await send("DELETE", `${path}/${vrip}`, undefined, admin);
+    expect(((await refused.json()) as { error: { code: string } }).error.code).toBe("in_use");
+    expect(await (await send("GET", `${path}/${vrip}`, undefined, admin)).json()).toMatchObject({ inUse: true });
+
+    expect((await send("DELETE", `${path}/${concytec}`, undefined, admin)).status).toBe(200);
+    expect((await send("GET", `${path}/${concytec}`, undefined, admin)).status).toBe(404);
   });
 
   test("a researcher reads reference data and cannot write it", async () => {

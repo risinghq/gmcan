@@ -11,6 +11,7 @@ const STATUS_OF: Record<AppErrorCode, ErrorHttpStatus> = {
   unauthorized: 401,
   forbidden: 403,
   not_found: 404,
+  in_use: 409,
   conflict: 409,
   invariant_violation: 422,
   rate_limited: 429,
@@ -19,6 +20,7 @@ const STATUS_OF: Record<AppErrorCode, ErrorHttpStatus> = {
   unavailable: 503,
 };
 
+/** The code of a bare HTTP status. The last code listed for a status wins, so 409 reads as `conflict`. */
 const CODE_OF = Object.fromEntries(Object.entries(STATUS_OF).map(([code, status]) => [status, code])) as Record<
   ErrorHttpStatus,
   AppErrorCode
@@ -72,6 +74,8 @@ export function onError(err: unknown, c: Context) {
   }
 
   if (isConstraintViolation(err)) {
+    // Only a delete can fail because other records hold a reference to its record.
+    if (c.req.method === "DELETE") return jsonError(c, 409, "in_use", "Other records use this one");
     return jsonError(c, 409, "conflict", "The change conflicts with related records");
   }
 

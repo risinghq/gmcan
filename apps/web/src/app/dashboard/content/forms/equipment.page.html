@@ -2,7 +2,7 @@
   [backTo]="list"
   [saveLabel]="item() ? 'Guardar cambios' : 'Guardar equipo'"
   [deleteLabel]="item() ? 'Eliminar equipo' : null"
-  [canSave]="form().valid() && !saving()"
+  [canSave]="form().valid() && isDirty() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"

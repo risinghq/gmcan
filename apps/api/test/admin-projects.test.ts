@@ -38,7 +38,7 @@ function write(overrides: Partial<ProjectWrite> = {}): ProjectWrite {
     endDate: null,
     researchLineId,
     currencyCode: "pen",
-    fundingSourceCode: "vrip",
+    fundingSourceId: null,
     memberIds: [adminId],
     translations: { es: text("Proyecto"), en: text("Project") },
     ...overrides,
@@ -99,7 +99,7 @@ describe("admin projects", () => {
       endDate: null,
       researchLineId,
       currencyCode: "pen",
-      fundingSourceCode: "vrip",
+      fundingSourceId: null,
       translations: body.translations,
     });
     expect(project.memberIds.toSorted()).toEqual([adminId, memberId].toSorted());

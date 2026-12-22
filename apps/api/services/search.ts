@@ -64,7 +64,7 @@ async function searchProjects(locale: Locale, q: string) {
         project.code,
         project.description,
         project.researchLine,
-        project.fundingSourceCode !== "none" ? project.fundingSource : null,
+        project.fundingSource,
         ...project.members.map((member) => member.name),
       ]),
     )

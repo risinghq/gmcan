@@ -93,7 +93,7 @@ function createProject(code: string, researchLineId: number, endDate: string | n
     endDate,
     researchLineId,
     currencyCode: "pen",
-    fundingSourceCode: "vrip",
+    fundingSourceId: null,
     memberIds: [adminId],
     translations: {
       es: { title: `Proyecto ${code}`, description: "Descripción" },

@@ -182,14 +182,14 @@ describe("admin delete", () => {
         memberIds: [],
         researchLineId,
         currencyCode: "pen",
-        fundingSourceCode: "vrip",
+        fundingSourceId: null,
         translations: { es: { title: "Proyecto", description: "D" }, en: { title: "Project", description: "D" } },
       }),
     );
 
     const res = await send("DELETE", `/admin/research-lines/${researchLineId}`);
     expect(res.status).toBe(409);
-    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("conflict");
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("in_use");
     expect((await send("GET", `/admin/research-lines/${researchLineId}`)).status).toBe(200);
   });
 

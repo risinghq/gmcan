@@ -2,7 +2,7 @@
   [backTo]="home"
   [note]="null"
   saveLabel="Guardar cambios"
-  [canSave]="form().valid() && !saving()"
+  [canSave]="form().valid() && isDirty() && !saving()"
   [busy]="saving()"
   (save)="save()"
 >

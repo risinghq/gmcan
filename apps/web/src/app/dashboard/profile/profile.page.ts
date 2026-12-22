@@ -48,7 +48,9 @@ export default class ProfilePage implements HasUnsavedChanges {
   readonly emailTaken = signal(false);
   readonly saving = signal(false);
 
-  readonly canSave = computed(() => this.form().valid() && !this.saving());
+  /** Changes that the save button sends. The password has its own button. */
+  private readonly changed = computed(() => this.edit.changed() || this.image() !== null);
+  readonly canSave = computed(() => this.form().valid() && this.changed() && !this.saving());
   readonly canChangePassword = computed(() => this.password().valid() && !this.saving());
   readonly mismatch = computed(() => {
     const confirm = this.password.confirmPassword();
@@ -60,7 +62,7 @@ export default class ProfilePage implements HasUnsavedChanges {
   );
 
   isDirty(): boolean {
-    return this.edit.changed() || this.image() !== null || this.password().dirty();
+    return this.changed() || this.password().dirty();
   }
 
   async save(): Promise<void> {

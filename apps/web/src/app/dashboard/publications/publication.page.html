@@ -3,7 +3,7 @@
   [saveLabel]="item() ? 'Actualizar información' : 'Guardar ' + copy().noun"
   [readOnly]="editable() ? null : 'Solo el autor principal puede editar este registro.'"
   [deleteLabel]="item() && manages() ? 'Eliminar ' + copy().noun : null"
-  [canSave]="form().valid() && !mainAuthorLost() && !saving()"
+  [canSave]="form().valid() && isDirty() && !mainAuthorLost() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"

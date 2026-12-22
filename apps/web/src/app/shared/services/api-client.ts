@@ -5,13 +5,17 @@ import { Observable, defer } from "rxjs";
 
 import { SiteUrls } from "./site-urls";
 
-type Args<E extends Endpoint> = object extends Request<E> ? [request?: Request<E>] : [request: Request<E>];
+/** `cache` is the browser cache mode of the fetch. */
+type Call<E extends Endpoint> = Request<E> & { cache?: RequestCache };
+
+type Args<E extends Endpoint> = object extends Request<E> ? [request?: Call<E>] : [request: Call<E>];
 
 interface Sent {
   params?: Record<string, string | number>;
   query?: object;
   body?: object;
   file?: Blob;
+  cache?: RequestCache;
 }
 
 /** Calls an endpoint of the API's tables, so the web and the API share one path, method and schema per call. */
@@ -27,6 +31,7 @@ export class ApiClient {
       this.http.request<Response<E>>(route.method, this.urls.api + pathOf(route, sent.params), {
         params: sent.query && definedParams(sent.query),
         body: route.file ? formOf(sent) : sent.body,
+        cache: sent.cache,
       }),
     );
   }

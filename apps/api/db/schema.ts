@@ -17,7 +17,6 @@ export type AssetAuditAction = "upload" | "replace" | "soft_delete";
 export type PublicationKindCode = "journal_article" | "conference_paper" | "thesis";
 export type PublicationThesisKindCode = "phd" | "masters" | "undergraduate";
 export type ProjectStatusCode = "planned" | "active" | "completed" | "archived";
-export type ProjectFundingSourceCode = "vrip" | "none";
 export type ProjectCurrencyCode = "pen" | "usd";
 export type NewsStatusCode = "draft" | "published" | "archived";
 export type NewsNewsKindCode = "general" | "research" | "event";
@@ -213,6 +212,11 @@ export interface PublicationResearchLineTable {
   researchLineId: number;
 }
 
+export interface FundingSourceTable {
+  id: Generated<number>;
+  name: string;
+}
+
 export interface ProjectTable {
   id: Generated<number>;
   code: string;
@@ -220,7 +224,7 @@ export interface ProjectTable {
   startDate: string;
   endDate: string | null;
   researchLineId: number;
-  fundingSourceCode: ProjectFundingSourceCode;
+  fundingSourceId: number | null;
   fundedAmountMinor: Generated<number>;
   currencyCode: ProjectCurrencyCode;
   translations: string;
@@ -292,6 +296,7 @@ export interface Database {
   publication: PublicationTable;
   publication_author: PublicationAuthorTable;
   publication_research_line: PublicationResearchLineTable;
+  funding_source: FundingSourceTable;
   project: ProjectTable;
   project_member: ProjectMemberTable;
   news: NewsTable;

@@ -2,7 +2,7 @@
   [backTo]="list"
   [saveLabel]="item() ? 'Guardar cambios' : 'Guardar software'"
   [deleteLabel]="item() ? 'Eliminar software' : null"
-  [canSave]="form().valid() && !saving()"
+  [canSave]="form().valid() && isDirty() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"

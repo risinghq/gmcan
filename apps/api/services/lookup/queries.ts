@@ -3,7 +3,6 @@ import type { Locale } from "@gmcan/contracts/locale";
 import { db, readBatch } from "../../db/client.js";
 import {
   CURRENCY_SYMBOLS,
-  FUNDING_SOURCE_LABELS,
   GENDER_LABELS,
   labelEntries,
   localizedOptions,
@@ -39,7 +38,6 @@ export async function getLookupData(locale: Locale) {
     publicationKinds: localizedOptions(PUBLICATION_KIND_LABELS, locale),
     thesisKinds: localizedOptions(THESIS_KIND_LABELS, locale),
     newsKinds: localizedOptions(NEWS_KIND_LABELS, locale),
-    fundingSources: labelEntries(FUNDING_SOURCE_LABELS).map(([code, name]) => ({ code, name })),
     currencies: labelEntries(CURRENCY_SYMBOLS).map(([code, symbol]) => ({ code, symbol })),
     roles: labelEntries(ROLE_LABELS).map(([code, name]) => ({ code, name })),
     genders: labelEntries(GENDER_LABELS).map(([code, name]) => ({ code, name })),

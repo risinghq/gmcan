@@ -2,7 +2,7 @@
   [backTo]="listPath()"
   [saveLabel]="item() ? 'Actualizar información' : 'Guardar proyecto'"
   [deleteLabel]="item() ? 'Eliminar proyecto' : null"
-  [canSave]="form().valid() && !saving()"
+  [canSave]="form().valid() && isDirty() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"
@@ -27,10 +27,11 @@
     <div class="field-row">
       <div class="field">
         <label class="field-label required" for="project-funding">Fuente de financiamiento</label>
-        <select id="project-funding" class="field-control" [formField]="form.fundingSourceCode">
+        <select id="project-funding" class="field-control" [formField]="form.fundingSourceId">
           <option value="" disabled>Elige una fuente</option>
-          @for (source of fundingSources(); track source.code) {
-          <option [value]="source.code">{{ source.name }}</option>
+          <option [value]="noFunding">Sin financiamiento</option>
+          @for (source of fundingSources(); track source.id) {
+          <option [value]="source.id">{{ source.name }}</option>
           }
         </select>
       </div>

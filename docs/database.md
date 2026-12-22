@@ -89,7 +89,7 @@ default is `Generated`. Groups:
 
 | Group       | Tables                                                                                                                       |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Content     | `news`, `publication`, `project`, `event`, `journal`, `university`                                                           |
+| Content     | `news`, `publication`, `project`, `event`, `journal`, `university`, `funding_source`                                         |
 | Group pages | `research_group`, `research_line`, `method`, `equipment`, `software`, `about`                                                |
 | People      | `member`, `session`, `password_reset`, and the links `project_member`, `publication_author`                                  |
 | Files       | `asset` and `asset_audit`. An owner points at a file through a `<slot>AssetId` column ([assets](assets.md#owners-and-slots)) |
@@ -102,8 +102,8 @@ A table with localized text keeps all of it in one `translations` column, a JSON
 object keyed by locale ([localization](localization.md#stored-text)).
 
 The fixed lists (roles, member types, publication, thesis and news kinds,
-currencies, funding sources, genders and prefixes) have no tables. The database
-stores the code and checks it ([codes](contracts.md#codes)), and
+currencies, genders and prefixes) have no tables. The database stores the code
+and checks it ([codes](contracts.md#codes)), and
 [`lib/labels.ts`](../apps/api/lib/labels.ts) holds the names.
 
 `publication` holds articles, conference papers and theses. Its

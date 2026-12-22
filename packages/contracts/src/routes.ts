@@ -78,6 +78,17 @@ export const AdminEventsApi: Routes<typeof Tables.AdminEventsApi> = {
   },
 };
 
+export const AdminFundingSourcesApi: Routes<typeof Tables.AdminFundingSourcesApi> = {
+  base: "/admin/ref/funding-source",
+  endpoints: {
+    list: { method: "GET", path: "/", base: "/admin/ref/funding-source" },
+    get: { method: "GET", path: "/:id", base: "/admin/ref/funding-source" },
+    create: { method: "POST", path: "/", base: "/admin/ref/funding-source", status: 201 },
+    update: { method: "PUT", path: "/:id", base: "/admin/ref/funding-source" },
+    remove: { method: "DELETE", path: "/:id", base: "/admin/ref/funding-source" },
+  },
+};
+
 export const AdminGroupApi: Routes<typeof Tables.AdminGroupApi> = {
   base: "/admin/group",
   endpoints: {

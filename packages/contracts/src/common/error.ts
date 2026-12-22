@@ -4,6 +4,7 @@ export const APP_ERROR_CODES = [
   "forbidden",
   "not_found",
   "conflict",
+  "in_use",
   "rate_limited",
   "upstream_failure",
   "unavailable",

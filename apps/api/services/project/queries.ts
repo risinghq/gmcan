@@ -3,7 +3,6 @@ import type { Locale } from "@gmcan/contracts/locale";
 import type { ProjectStatusCode } from "@gmcan/contracts/public";
 
 import { db, queryInChunks, readBatch } from "../../db/client.js";
-import { FUNDING_SOURCE_LABELS } from "../../lib/labels.js";
 import { parseTranslations, translated } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
 import { memberFullName } from "../member/name.js";
@@ -13,6 +12,7 @@ async function listProjectsLocalizedRows(locale: Locale, statusCode?: ProjectSta
   let query = db
     .selectFrom("project")
     .innerJoin("research_line", "research_line.id", "project.researchLineId")
+    .leftJoin("funding_source", "funding_source.id", "project.fundingSourceId")
     .select([
       "project.id as id",
       text("title").as("title"),
@@ -24,7 +24,7 @@ async function listProjectsLocalizedRows(locale: Locale, statusCode?: ProjectSta
       "project.endDate as endDate",
       "project.researchLineId as researchLineId",
       "project.currencyCode as currencyCode",
-      "project.fundingSourceCode as fundingSourceCode",
+      "funding_source.name as fundingSource",
       "project.createdAt as createdAt",
       "project.updatedAt as updatedAt",
       translated("research_line", locale)("name").as("researchLine"),
@@ -35,8 +35,7 @@ async function listProjectsLocalizedRows(locale: Locale, statusCode?: ProjectSta
       .innerJoin("project_member", "project_member.projectId", "project.id")
       .where("project_member.memberId", "=", memberId);
   }
-  const rows = await query.orderBy("project.id").execute();
-  return rows.map((row) => Object.assign(row, { fundingSource: FUNDING_SOURCE_LABELS[row.fundingSourceCode] }));
+  return query.orderBy("project.id").execute();
 }
 
 async function listAdminProjectRows(locale: Locale, statusCode?: ProjectStatusCode, q?: string) {
@@ -54,7 +53,7 @@ async function listAdminProjectRows(locale: Locale, statusCode?: ProjectStatusCo
       "project.endDate as endDate",
       "project.researchLineId as researchLineId",
       "project.currencyCode as currencyCode",
-      "project.fundingSourceCode as fundingSourceCode",
+      "project.fundingSourceId as fundingSourceId",
     ]);
 
   if (statusCode !== undefined) query = query.where("project.statusCode", "=", statusCode);
@@ -147,7 +146,7 @@ export async function listAdminProjects(
     endDate: project.endDate,
     researchLineId: project.researchLineId,
     currencyCode: project.currencyCode,
-    fundingSourceCode: project.fundingSourceCode,
+    fundingSourceId: project.fundingSourceId,
     members: membersByProject.get(project.id) ?? [],
   }));
 }
