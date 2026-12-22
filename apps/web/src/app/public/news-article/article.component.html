@@ -28,6 +28,3 @@
 @if (item.body) {
   <div class="body" [innerHTML]="item.body"></div>
 }
-@if (url(); as url) {
-  <app-news-share [url]="url" [title]="item.title" />
-}

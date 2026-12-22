@@ -1,0 +1,79 @@
+---
+import type { PublicNewsListItem } from "@gmcan/contracts/public";
+
+import { dateText } from "../lib/date";
+import { siteFor } from "../lib/language";
+
+interface Props {
+  news: PublicNewsListItem;
+}
+
+const { news } = Astro.props;
+const { language, href } = siteFor(Astro.currentLocale);
+---
+
+<article>
+  <p class="meta">
+    <span class="kind">{news.newsKindName}</span>
+    {" · "}
+    <time datetime={news.publishedAt}>{dateText(news.publishedAt, "day", language)}</time>
+    {news.authorName && ` · ${news.authorName}`}
+  </p>
+  <h2>
+    <a href={href(`/news/${news.slug}`)}>{news.title}</a>
+  </h2>
+  {news.summary && <p class="summary">{news.summary}</p>}
+</article>
+
+<style lang="scss">
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  p,
+  h2 {
+    margin: 0;
+  }
+
+  .meta {
+    font-size: 14px;
+    color: var(--text-3);
+  }
+
+  .kind {
+    font-weight: 600;
+    color: var(--green);
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--green-dark);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+</style>

@@ -5,8 +5,6 @@ import { SessionService } from "@app/shared/services/session.service";
 import { dateText } from "@app/shared/utils/date";
 import type { PublicNewsDetail } from "@gmcan/contracts/public";
 
-import { NewsShareComponent } from "./share.component";
-
 export type ArticleContent = Pick<
   PublicNewsDetail,
   | "title"
@@ -23,7 +21,7 @@ export type ArticleContent = Pick<
 @Component({
   selector: "app-news-article",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarComponent, NewsShareComponent, RouterLink],
+  imports: [AvatarComponent, RouterLink],
   templateUrl: "./article.component.html",
   styleUrl: "./article.component.scss",
 })
@@ -31,7 +29,6 @@ export class NewsArticleComponent {
   private readonly locale = inject(SessionService).siteLanguage;
 
   readonly news = input.required<ArticleContent>();
-  readonly url = input<string | null>(null);
 
   protected readonly date = computed(() => dateText(this.news().publishedAt, "longDate", this.locale));
 }

@@ -10,6 +10,8 @@ export const SITE_PATHS = [
   "about/research-lines",
   "members",
   "members/:slug",
+  "news",
+  "news/:slug",
   "projects",
   "publications",
 ];

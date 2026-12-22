@@ -15,6 +15,11 @@ export function dateText(value: string, style: keyof typeof STYLES, language: Si
   return names.map(part).join(" ");
 }
 
+/** "18 de junio de 2024" or "June 18, 2024", as each language writes it in a sentence. */
+export function longDate(value: string, language: SiteLanguage): string {
+  return new Intl.DateTimeFormat(language, { dateStyle: "long", timeZone: "UTC" }).format(new Date(value));
+}
+
 export function capitalized(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

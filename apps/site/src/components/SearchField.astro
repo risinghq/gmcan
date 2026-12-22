@@ -3,11 +3,11 @@ import SearchIcon from "@tabler/icons/outline/search.svg";
 
 interface Props {
   label: string;
-  placeholder: string;
+  placeholder?: string;
   q: string;
 }
 
-const { label, placeholder, q } = Astro.props;
+const { label, placeholder = "", q } = Astro.props;
 ---
 
 <label>

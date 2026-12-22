@@ -23,7 +23,7 @@ const PREVIEW: ArticleContent = {
 const squash = (node: Element | null) => node?.textContent?.replace(/\s+/g, " ").trim();
 
 describe("NewsPreviewDialog", () => {
-  it("shows the draft as the public article, without share links", async () => {
+  it("shows the draft as the public article", async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     openPreview(TestBed.inject(Dialog), NewsPreviewDialog, PREVIEW);
     await TestBed.inject(ApplicationRef).whenStable();
@@ -32,6 +32,5 @@ describe("NewsPreviewDialog", () => {
     expect(pane.querySelector("h1")?.textContent).toBe("Integración de Dinámica Molecular");
     expect(squash(pane.querySelector(".meta"))).toBe("Eventos · 11 de junio de 2024");
     expect(squash(pane.querySelector(".author p"))).toBe("Por Justo Rojas");
-    expect(pane.querySelector("app-news-share")).toBeNull();
   });
 });

@@ -1,0 +1,113 @@
+---
+import { NEWS_PAGE_SIZE, readNewsQuery } from "@app/public/news/query";
+import { PublicGroupApi, PublicLookupApi, PublicNewsApi } from "@gmcan/contracts/routes";
+
+import Breadcrumb from "../components/Breadcrumb.astro";
+import NewsEntry from "../components/NewsEntry.astro";
+import NewsFilters from "../components/NewsFilters.astro";
+import NewsKindChips from "../components/NewsKindChips.astro";
+import Pagination from "../components/Pagination.astro";
+import Layout from "../layouts/Layout.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+
+const { t } = siteFor(Astro.currentLocale);
+const query = readNewsQuery(Object.fromEntries(Astro.url.searchParams));
+const [listing, lookup, group] = await Promise.all([
+  read(Astro, PublicNewsApi.endpoints.list, {
+    query: {
+      ...(query.q && { q: query.q }),
+      ...(query.kind && { newsKindCode: query.kind }),
+      ...(query.year && { year: query.year }),
+      sortBy: "publishedAt",
+      sortOrder: "desc",
+      page: query.page,
+      pageSize: NEWS_PAGE_SIZE,
+    },
+  }),
+  read(Astro, PublicLookupApi.endpoints.get),
+  read(Astro, PublicGroupApi.endpoints.get),
+]);
+const pages = Math.ceil(listing.total / NEWS_PAGE_SIZE);
+const title = t("Noticias", "News");
+---
+
+<Layout group={group} title={title} description="">
+  <div class="page">
+    <Breadcrumb trail={[{ label: title }]} />
+    <h1>{title}</h1>
+    <div class="search">
+      <NewsFilters query={query} years={listing.years} />
+    </div>
+    <div class="kinds" data-live="kinds">
+      <NewsKindChips active={query.kind} counts={listing.counts} kinds={lookup.newsKinds} />
+    </div>
+    <div data-live="results">
+      {listing.items.length > 0 ? (
+        <ol>
+          {listing.items.map((news) => (
+            <li>
+              <NewsEntry news={news} />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="empty" aria-live="polite">
+          {query.q || query.year
+            ? t("Ninguna noticia coincide con la búsqueda.", "No news matches your search.")
+            : t("No hay noticias en esta categoría.", "There is no news in this category.")}
+        </p>
+      )}
+      {pages > 1 && (
+        <div class="pages">
+          <Pagination page={query.page} pages={pages} />
+        </div>
+      )}
+    </div>
+  </div>
+</Layout>
+
+<style lang="scss">
+  .page {
+    padding: 24px var(--page-gutter) 64px;
+    background: #ffffff;
+
+    @media (min-width: 961px) {
+      padding-bottom: 96px;
+    }
+  }
+
+  .page > :global(*) {
+    max-width: 820px;
+  }
+
+  h1 {
+    margin: 24px 0 0;
+    font-size: clamp(30px, 3.6vw, 44px);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .search,
+  .kinds {
+    margin-top: 24px;
+  }
+
+  ol {
+    margin: 24px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+    list-style: none;
+  }
+
+  .pages {
+    margin-top: 32px;
+  }
+
+  .empty {
+    margin: 28px 0 0;
+    font-size: 16px;
+    color: var(--text-3);
+  }
+</style>

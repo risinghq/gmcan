@@ -8,7 +8,7 @@ describe("isSitePage", () => {
     (path) => expect(isSitePage(new URL(path, "https://gmcan.test"))).toBe(true),
   );
 
-  it.each(["/", "/news/ana", "/members/ana/extra", "/dashboard/members", "/dashboard/members/3"])(
+  it.each(["/", "/search", "/members/ana/extra", "/dashboard/members", "/dashboard/members/3"])(
     "leaves %s to Angular",
     (path) => expect(isSitePage(new URL(path, "https://gmcan.test"))).toBe(false),
   );

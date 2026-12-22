@@ -44,7 +44,6 @@
     "3923968834204789781": "Software",
     "7454668461049399198": "Breadcrumb",
     "1926157928707021468": "Home",
-    "2209146665775001452": "Latest news",
     "2546130889654545072": "By {$INTERPOLATION}",
     "2271945804306403336": "All news ({$INTERPOLATION})",
     "3288929269450232418": "Pagination",
@@ -116,10 +115,6 @@
     "4697720561247589563": "Publications",
     "7029444851070174011": " By {$START_BLOCK_IF}{$START_LINK}{$INTERPOLATION}{$CLOSE_LINK}{$CLOSE_BLOCK_IF}{$START_BLOCK_ELSE}{$START_TAG_STRONG}{$INTERPOLATION}{$CLOSE_TAG_STRONG}{$CLOSE_BLOCK_ELSE}",
     "248162934856830193": "News",
-    "3367646580763901870": "Share",
-    "7159627112785313048": "Category",
-    "4030076799559469157": "All",
-    "5763835256292918203": "There is no news in this category.",
     "1872099000671699527": "Projects",
     "8643836441124583103": "Research lines",
     "3551717041566748198": "Methods",
@@ -132,8 +127,6 @@
     "6163472509992373065": "Decline",
     "3905178848571662288": "Accept",
     "5526752367349394463": " Cookie preferences ",
-    "4448379371353374337": "Year",
-    "4668330519234171686": "All",
     "8690172729480072183": "Used in",
     "1730508922414540667": "How the method works",
     "4552774010120691426": "Finished project",
@@ -174,8 +167,6 @@
     "7324724941436469185": "You cancelled or the time ran out. Try again.",
     "1045106780184706981": "That passkey does not belong to an active account.",
     "4303873892408222292": "Could not sign in with the passkey. Try again.",
-    "988627002428981835": " Sign in with a passkey ",
-    "1959349354440263273": "Search by title, text or author",
-    "218155963155376176": "No news matches your search."
+    "988627002428981835": " Sign in with a passkey "
   }
 }

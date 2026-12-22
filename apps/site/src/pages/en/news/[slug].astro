@@ -1,0 +1,10 @@
+---
+import { findNews } from "../../../lib/news";
+import NewsArticle from "../../../views/NewsArticle.astro";
+import NotFound from "../../../views/NotFound.astro";
+
+const news = await findNews(Astro);
+if (!news) Astro.response.status = 404;
+---
+
+{news ? <NewsArticle news={news} /> : <NotFound />}

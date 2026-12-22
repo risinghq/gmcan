@@ -1,0 +1,189 @@
+---
+import type { PublicNewsDetail } from "@gmcan/contracts/public";
+import { PublicGroupApi } from "@gmcan/contracts/routes";
+
+import Avatar from "../components/Avatar.astro";
+import Breadcrumb from "../components/Breadcrumb.astro";
+import ShareLinks from "../components/ShareLinks.astro";
+import WithNews from "../components/WithNews.astro";
+import Layout from "../layouts/Layout.astro";
+import { read } from "../lib/api";
+import { longDate } from "../lib/date";
+import { siteFor } from "../lib/language";
+import { richText } from "../lib/rich-text";
+
+interface Props {
+  news: PublicNewsDetail;
+}
+
+const { news } = Astro.props;
+const { language, t, href } = siteFor(Astro.currentLocale);
+const group = await read(Astro, PublicGroupApi.endpoints.get);
+
+const absolute = (path: string) => new URL(path, Astro.url.origin).href;
+const url = absolute(`/news/${news.slug}`);
+const article = {
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  headline: news.title,
+  description: news.summary,
+  image: news.asset ? [news.asset] : undefined,
+  datePublished: news.publishedAt,
+  dateModified: news.updatedAt ?? news.publishedAt,
+  author: news.authorName
+    ? {
+        "@type": "Person",
+        name: news.authorName,
+        url: news.authorSlug ? absolute(`/members/${news.authorSlug}`) : undefined,
+      }
+    : undefined,
+  publisher: { "@type": "ResearchOrganization", name: "GMCAN", logo: absolute("/img/gmcan.jpg") },
+  mainEntityOfPage: url,
+};
+---
+
+<Layout group={group} title={news.title} description={news.summary} image={news.asset} structuredData={article}>
+  <div class="page">
+    <Breadcrumb trail={[{ label: t("Noticias", "News"), path: "/news" }]} />
+    <div class="content">
+      <WithNews exclude={news.slug}>
+        <article>
+          <p class="meta">
+            <span class="kind">{news.newsKindName}</span>
+            {" · "}
+            <time datetime={news.publishedAt}>{longDate(news.publishedAt, language)}</time>
+          </p>
+          <h1>{news.title}</h1>
+          {news.authorName && (
+            <div class="author">
+              <Avatar src={news.authorPhotoUrl} name={news.authorName} size={40} loading="eager" />
+              <p>
+                {t("Por", "By")}{" "}
+                {news.authorSlug ? (
+                  <a href={href(`/members/${news.authorSlug}`)}>{news.authorName}</a>
+                ) : (
+                  <strong>{news.authorName}</strong>
+                )}
+              </p>
+            </div>
+          )}
+          {news.asset && (
+            <figure>
+              <img src={news.asset} alt="" width="1280" height="720" fetchpriority="high" />
+            </figure>
+          )}
+          {news.summary && <p class="lead">{news.summary}</p>}
+          {news.body && <div class="body" set:html={richText(news.body)} />}
+          <div class="share">
+            <ShareLinks url={url} title={news.title} />
+          </div>
+        </article>
+      </WithNews>
+    </div>
+  </div>
+</Layout>
+
+<style lang="scss">
+  .page {
+    padding: 24px var(--page-gutter) 64px;
+    background: #ffffff;
+
+    @media (min-width: 961px) {
+      padding-bottom: 96px;
+    }
+  }
+
+  .content {
+    margin-top: 24px;
+  }
+
+  article {
+    max-width: 720px;
+    color: var(--ink);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .meta {
+    font-size: 15px;
+    color: var(--text-3);
+  }
+
+  .kind {
+    font-weight: 600;
+    color: var(--green);
+  }
+
+  h1 {
+    margin: 12px 0 0;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    font-size: 15px;
+  }
+
+  .author a,
+  strong {
+    font-weight: 600;
+  }
+
+  a {
+    color: var(--green-dark);
+    text-underline-offset: 3px;
+  }
+
+  figure {
+    margin: 32px 0 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  .lead {
+    margin-top: 32px;
+    font-size: 18px;
+    font-weight: 300;
+    line-height: 1.7;
+    white-space: pre-line;
+    text-wrap: pretty;
+  }
+
+  .body {
+    margin-top: 28px;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .body :global(:is(p, ul, ol)) {
+    margin: 0 0 1em;
+  }
+
+  .body :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+
+  .share {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+</style>

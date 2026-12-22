@@ -1,0 +1,72 @@
+---
+import { siteFor } from "../lib/language";
+
+interface Props {
+  url: string;
+  title: string;
+}
+
+const { t } = siteFor(Astro.currentLocale);
+const u = encodeURIComponent(Astro.props.url);
+const text = encodeURIComponent(Astro.props.title);
+const links = [
+  { name: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+  { name: "X", href: `https://x.com/intent/post?url=${u}&text=${text}` },
+  { name: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+  { name: "WhatsApp", href: `https://wa.me/?text=${text}%20${u}` },
+];
+---
+
+<div class="share">
+  <span id="news-share">{t("Compartir", "Share")}</span>
+  <ul aria-labelledby="news-share">
+    {links.map(({ name, href }) => (
+      <li>
+        <a href={href} target="_blank" rel="noopener noreferrer">
+          {name}
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style lang="scss">
+  .share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  span {
+    font-size: 15px;
+    color: var(--text-3);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 150ms ease-out;
+  }
+
+  a:hover,
+  a:focus-visible {
+    border-color: var(--green);
+  }
+</style>

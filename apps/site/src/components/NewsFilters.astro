@@ -1,0 +1,68 @@
+---
+import type { NewsQuery } from "@app/public/news/query";
+
+import { siteFor } from "../lib/language";
+import SearchField from "./SearchField.astro";
+import SearchForm from "./SearchForm.astro";
+
+interface Props {
+  query: NewsQuery;
+  years: string[];
+}
+
+const { query, years } = Astro.props;
+const { t } = siteFor(Astro.currentLocale);
+---
+
+<div class="filters">
+  <SearchForm kept={{ kind: query.kind }}>
+    <SearchField label={t("Buscar por título, texto o autor", "Search by title, text or author")} q={query.q} />
+    <label>
+      <span>{t("Año", "Year")}</span>
+      <select name="year" autocomplete="off">
+        <option value="">{t("Todos", "All")}</option>
+        {years.map((year) => (
+          <option value={year} selected={year === query.year}>
+            {year}
+          </option>
+        ))}
+      </select>
+    </label>
+  </SearchForm>
+</div>
+
+<style lang="scss">
+  .filters > :global(form) {
+    @media (min-width: 721px) {
+      grid-template-columns: minmax(0, 1fr) 160px;
+    }
+  }
+
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius);
+    background: #ffffff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+
+    &:focus-visible {
+      border-color: var(--green);
+      outline: 2px solid var(--green);
+      outline-offset: 0;
+    }
+  }
+</style>

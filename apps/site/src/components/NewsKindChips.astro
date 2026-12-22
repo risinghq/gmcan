@@ -1,0 +1,72 @@
+---
+import { NEWS_KIND_CODES } from "@gmcan/contracts/codes";
+import type { NewsKindCode } from "@gmcan/contracts/public";
+
+import { siteFor } from "../lib/language";
+import { withParams } from "../lib/url";
+
+interface Props {
+  active: NewsKindCode | null;
+  counts: Record<NewsKindCode, number>;
+  kinds: { code: string; name: string }[];
+}
+
+const { active, counts, kinds } = Astro.props;
+const { t } = siteFor(Astro.currentLocale);
+const names = new Map(kinds.map(({ code, name }) => [code, name]));
+const shown = NEWS_KIND_CODES.filter((kind) => counts[kind] > 0 || kind === active);
+const total = shown.reduce((sum, kind) => sum + counts[kind], 0);
+const chips = [
+  { kind: null, label: t("Todas", "All"), count: total },
+  ...shown.map((kind) => ({ kind, label: names.get(kind) ?? kind, count: counts[kind] })),
+];
+---
+
+<nav aria-label={t("Categoría", "Category")}>
+  {chips.map(({ kind, label, count }) => (
+    <a href={withParams(Astro.url, { kind, page: null })} aria-current={kind === active ? "true" : undefined}>
+      {label} <span>{count}</span>
+    </a>
+  ))}
+</nav>
+
+<style lang="scss">
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--green);
+    }
+  }
+
+  span {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-3);
+  }
+
+  [aria-current] {
+    border-color: var(--green);
+    background: var(--green-light);
+    box-shadow: inset 0 0 0 1px var(--green);
+    color: var(--green-dark);
+
+    span {
+      color: inherit;
+    }
+  }
+</style>
