@@ -1,17 +1,32 @@
 :host {
+  position: relative;
+  isolation: isolate;
   display: block;
   padding: 72px var(--page-gutter) 40px;
   background-color: #0b120c;
-  background-image:
-    linear-gradient(90deg, rgba(5, 10, 6, 0.95) 0%, rgba(5, 10, 6, 0.86) 50%, rgba(5, 10, 6, 0.7) 100%),
-    url("./graphene.avif");
-  background-position: center;
-  background-size: cover;
   color: #ffffff;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgba(5, 10, 6, 0.95) 0%, rgba(5, 10, 6, 0.86) 50%, rgba(5, 10, 6, 0.7) 100%);
+  }
 
   @media (min-width: 961px) {
     padding-block: 112px 48px;
   }
+}
+
+/* An element, not a background, so the browser finds it in the HTML and loads it first. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .intro {
