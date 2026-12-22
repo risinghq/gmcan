@@ -22,3 +22,5 @@
 13. [Caching](caching.md): the edge cache of pages and uploaded files.
 14. [Measure performance](measure-performance.md): cold and warm time to first
     byte on throwaway copies of the deployed Workers.
+15. [Observability](observability.md): which step a request waits on, traces,
+    and finding the cause of a failure.

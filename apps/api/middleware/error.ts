@@ -24,9 +24,24 @@ const CODE_OF = Object.fromEntries(Object.entries(STATUS_OF).map(([code, status]
 >;
 
 /** Build the API error envelope. Callers should throw `AppError` instead. */
-function jsonError(c: Context, status: ErrorHttpStatus, code: AppErrorCode, message: string, details?: unknown) {
-  const body: ErrorEnvelope = { ok: false, error: { code, status, message, details, traceId: randomUUID() } };
+function jsonError(
+  c: Context,
+  status: ErrorHttpStatus,
+  code: AppErrorCode,
+  message: string,
+  details?: unknown,
+  traceId: string = randomUUID(),
+) {
+  const body: ErrorEnvelope = { ok: false, error: { code, status, message, details, traceId } };
   return c.json(body, status);
+}
+
+/** Answers 500 and logs the error under the answer's traceId, so a reported id finds its log entry. */
+function unexpectedError(c: Context, message: string, err: unknown) {
+  const traceId = randomUUID();
+  const { message: cause, stack } = err instanceof Error ? err : new Error(String(err));
+  console.error({ message, traceId, method: c.req.method, path: c.req.path, cause, stack });
+  return jsonError(c, 500, "internal_error", "Internal server error", undefined, traceId);
 }
 
 /** Return the status only when the error contract declares it. */
@@ -52,16 +67,14 @@ export function onError(err: unknown, c: Context) {
     if (status) return jsonError(c, status, CODE_OF[status], err.message);
     // An undeclared status cannot be represented accurately in the error contract.
     // Add the status to the contract before throwing it.
-    console.error(`HTTPException with undeclared status ${err.status}`, err);
-    return jsonError(c, 500, "internal_error", "Internal server error");
+    return unexpectedError(c, `HTTPException with undeclared status ${err.status}`, err);
   }
 
   if (isConstraintViolation(err)) {
     return jsonError(c, 409, "conflict", "The change conflicts with related records");
   }
 
-  console.error("Unhandled error in API route", err);
-  return jsonError(c, 500, "internal_error", "Internal server error");
+  return unexpectedError(c, "Unhandled error in API route", err);
 }
 
 export function onNotFound(c: Context) {

@@ -1,3 +1,4 @@
+import { ContentVersionApi } from "@gmcan/contracts/api";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 
@@ -9,6 +10,7 @@ import { onError, onNotFound } from "./middleware/error.js";
 import { publicCache } from "./middleware/public-cache.js";
 import { requireRequestLocale } from "./middleware/public-locale.js";
 import { requireSession } from "./middleware/session.js";
+import { serverTiming } from "./middleware/timing.js";
 import AdminAccountRoutes from "./routes/admin/account.js";
 import AdminAnalyticsRoutes from "./routes/admin/analytics.js";
 import AdminAssetsRoutes from "./routes/admin/assets.js";
@@ -61,6 +63,8 @@ app.use(
   }),
 );
 
+app.use(ContentVersionApi.base, serverTiming);
+publicContentApi.use("*", serverTiming);
 publicContentApi.use("*", requireRequestLocale);
 publicContentApi.use("*", publicCache);
 mount(publicContentApi, "/api", [

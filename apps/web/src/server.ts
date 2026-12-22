@@ -1,11 +1,18 @@
 import { AngularAppEngine, createRequestHandler } from "@angular/ssr";
+import { Timing, TIMING_HEADER } from "@gmcan/contracts/timing";
 
 import { apiArea } from "./app/api-area";
 import { isSiteAsset, isSitePage } from "./app/public/site-pages";
 import type { RenderContext } from "./app/render-context";
 import { runtimeConfigFor } from "./app/runtime-config";
 import { CONTENT_VERSION_PATH, contentVersionReader } from "./content-version";
-import { cachedFileFetch, cachedPageFetch, type ServiceBinding, type WorkerContext } from "./edge-cache";
+import {
+  cachedFileFetch,
+  cachedPageFetch,
+  type PageCache,
+  type ServiceBinding,
+  type WorkerContext,
+} from "./edge-cache";
 import { movedLocation } from "./moved-url";
 import { robotsTxt, sitemapResponse } from "./seo-files";
 
@@ -23,24 +30,28 @@ interface WebEnv {
 // Cloudflare reports the scheme after terminating TLS.
 // The host always comes from the request itself.
 const engine = new AngularAppEngine({ trustProxyHeaders: ["x-forwarded-proto"] });
-let readContentVersion: (() => Promise<string>) | undefined;
-
 /** One reader per isolate, so the version is asked at most once per window however many requests arrive. */
-function versionReader(api: ServiceBinding, origin: string): () => Promise<string> {
-  readContentVersion ??= contentVersionReader(() => api.fetch(new Request(`${origin}${CONTENT_VERSION_PATH}`)));
-  return readContentVersion;
+const readContentVersion = contentVersionReader();
+
+function timedBinding(name: string, binding: ServiceBinding, timing: Timing): ServiceBinding {
+  return { fetch: (request) => timing.measureResponse(name, () => binding.fetch(request)) };
 }
 
-function edgeCache(): Cache {
-  return (caches as unknown as { default: Cache }).default;
+function timedEdgeCache(timing: Timing): PageCache {
+  const cache = (caches as unknown as { default: Cache }).default;
+  return {
+    match: (key) => timing.measure("cache", () => cache.match(key)),
+    put: (key, response) => cache.put(key, response),
+    delete: (key) => cache.delete(key),
+  };
 }
 
 /** Browsers revalidate pages on every visit; the colo's copy is what keeps them fast. */
-async function renderPage(request: Request, env: WebEnv, context: RenderContext): Promise<Response> {
+async function renderPage(request: Request, env: WebEnv, context: RenderContext, timing: Timing): Promise<Response> {
   const rendered =
     env.SITE && isSitePage(new URL(request.url))
-      ? await env.SITE.fetch(request)
-      : await engine.handle(request, context);
+      ? await timedBinding("site", env.SITE, timing).fetch(request)
+      : await timing.measure("angular", () => engine.handle(request, context));
   if (!rendered) return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });
   if (rendered.headers.has("Cache-Control")) return rendered;
   const response = new Response(rendered.body, rendered);
@@ -48,23 +59,32 @@ async function renderPage(request: Request, env: WebEnv, context: RenderContext)
   return response;
 }
 
-async function handle(request: Request, env: WebEnv = {}, ctx?: WorkerContext): Promise<Response> {
+async function handle(
+  request: Request,
+  env: WebEnv,
+  ctx: WorkerContext | undefined,
+  timing: Timing,
+): Promise<Response> {
   const url = new URL(request.url);
   const origin = env.APP_URL ?? url.origin;
-  const context: RenderContext = { api: env.API, origin };
+  const api = env.API && timedBinding("api", env.API, timing);
+  const context: RenderContext = { api, origin };
 
   if (url.pathname === "/config.json") {
     return Response.json(runtimeConfigFor(context), { headers: { "Cache-Control": "no-store" } });
   }
   if (url.pathname === "/robots.txt") return robotsTxt(origin);
 
-  const api = env.API;
-  const contentVersion = api ? versionReader(api, url.origin) : async () => "";
+  const contentVersion = async () => {
+    if (!env.API) return "";
+    const source = timedBinding("version", env.API, timing);
+    return readContentVersion(() => source.fetch(new Request(`${url.origin}${CONTENT_VERSION_PATH}`)));
+  };
   if (api && url.pathname === "/sitemap.xml") {
     return sitemapResponse(origin, () => api.fetch(new Request(`${url.origin}/api/sitemap`)));
   }
   if (api && url.pathname.startsWith("/api/assets/")) {
-    return cachedFileFetch(request, contentVersion, api, edgeCache(), ctx);
+    return cachedFileFetch(request, contentVersion, api, timedEdgeCache(timing), ctx);
   }
   if (api && apiArea(url)) return api.fetch(request);
 
@@ -73,11 +93,21 @@ async function handle(request: Request, env: WebEnv = {}, ctx?: WorkerContext): 
   const moved = movedLocation(url);
   if (moved) return Response.redirect(new URL(moved, url.origin), 301);
 
-  if (!api) return renderPage(request, env, context);
+  const render = () => renderPage(request, env, context, timing);
+  if (!api) return render();
   const version = { deploy: env.CF_VERSION_METADATA?.id ?? "local", content: await contentVersion() };
-  return cachedPageFetch(request, version, () => renderPage(request, env, context), edgeCache(), ctx);
+  return cachedPageFetch(request, version, render, timedEdgeCache(timing), ctx);
 }
 
-export const reqHandler = createRequestHandler((request) => handle(request));
+/** Answers with the steps the request waited on, replacing the header of a cached or inner response. */
+async function timedFetch(request: Request, env: WebEnv = {}, ctx?: WorkerContext): Promise<Response> {
+  const timing = new Timing();
+  const handled = await handle(request, env, ctx, timing);
+  const response = new Response(handled.body, handled);
+  response.headers.set(TIMING_HEADER, timing.toHeader());
+  return response;
+}
 
-export default { fetch: handle };
+export const reqHandler = createRequestHandler((request) => timedFetch(request));
+
+export default { fetch: timedFetch };

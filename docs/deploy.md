@@ -119,7 +119,9 @@ curl -si -X POST https://<site>/admin/auth/login \
   -d '{"email":"admin@gmcan.dev","password":"<SEED_PASSWORD>"}'
 ```
 
-`bunx wrangler tail gmcan-web` and `bunx wrangler tail gmcan-api` stream logs.
+When a check fails, [Observability](observability.md) shows how to find the
+cause. `bunx wrangler tail <worker>` streams the logs of `gmcan-web`,
+`gmcan-site` or `gmcan-api`.
 
 Public reads and pages are cached at the edge, so an edit shows within about a
 minute ([caching](caching.md)).

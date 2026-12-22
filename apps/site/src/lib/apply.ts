@@ -17,6 +17,7 @@ export async function answerApplication(page: {
   request: Request;
   url: URL;
   currentLocale: string | undefined;
+  locals: App.Locals;
 }): Promise<Outcome> {
   if (page.request.method !== "POST") return { status: 200, values: readApplication(), checked: null };
 

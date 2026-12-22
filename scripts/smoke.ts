@@ -23,7 +23,7 @@ const STATIC_PAGES = [
 
 async function detailPage(list: string, page: string): Promise<string[]> {
   const response = await fetch(`${origin}${list}`);
-  if (!response.ok) throw new Error(`${list} answered ${response.status}`);
+  if (!response.ok) throw new Error(failedStatus(list, response));
 
   const body = (await response.json()) as { slug: string }[] | { items: { slug: string }[] };
   const [first] = Array.isArray(body) ? body : body.items;
@@ -38,9 +38,14 @@ async function pages(): Promise<string[]> {
   return [...STATIC_PAGES, ...details.flat()];
 }
 
+/** The cf-ray finds the request's trace. See docs/observability.md. */
+function failedStatus(path: string, { status, headers }: Response): string {
+  return `${path}: status ${status}, cf-ray ${headers.get("cf-ray")}, waited on ${headers.get("Server-Timing")}`;
+}
+
 async function problem(path: string): Promise<string | undefined> {
   const response = await fetch(`${origin}${path}`);
-  if (response.status !== 200) return `${path}: status ${response.status}`;
+  if (response.status !== 200) return failedStatus(path, response);
 
   const headings = (await response.text()).match(/<h1[\s>]/g)?.length ?? 0;
   if (headings !== 1) return `${path}: ${headings} h1 elements`;
@@ -48,7 +53,7 @@ async function problem(path: string): Promise<string | undefined> {
 
 async function missingPageProblem(): Promise<string | undefined> {
   const response = await fetch(`${origin}/no-such-page`);
-  if (response.status !== 404) return `/no-such-page: status ${response.status}, expected 404`;
+  if (response.status !== 404) return `${failedStatus("/no-such-page", response)}, expected 404`;
 }
 
 const paths = await pages();
