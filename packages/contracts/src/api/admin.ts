@@ -118,7 +118,7 @@ function crud<
 }
 
 export const AdminAuthApi = resource("/admin/auth", {
-  login: { method: "POST", path: "/login", body: LoginRequestSchema, response: LoginResponseSchema },
+  login: { method: "POST", path: "/login", limited: true, body: LoginRequestSchema, response: LoginResponseSchema },
   logout: { method: "POST", path: "/logout", response: NoContentSchema, status: 204 },
   passkeyOptions: { method: "POST", path: "/passkey/options", response: PasskeyOptionsSchema },
   passkeyLogin: { method: "POST", path: "/passkey", body: PasskeyAnswerSchema, response: LoginResponseSchema },

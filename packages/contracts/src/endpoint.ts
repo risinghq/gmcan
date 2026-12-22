@@ -10,12 +10,14 @@ export type FileRule = "required" | "optional";
  * One HTTP endpoint: the API binds its handler to it and the web calls it through it. The path is
  * relative to its resource's base and names each param as `:name`. Without a permission, any caller
  * may use it; with one, the caller's session must hold it. An endpoint with a file is multipart: its
- * body travels as JSON in the `data` field and the file in the `file` field.
+ * body travels as JSON in the `data` field and the file in the `file` field. A limited endpoint answers
+ * `rate_limited` to a visitor who calls it too often.
  */
 export interface Endpoint {
   method: Method;
   path: string;
   permission?: Permission;
+  limited?: true;
   params?: z.ZodType;
   query?: z.ZodType;
   body?: z.ZodType;

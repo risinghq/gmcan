@@ -24,6 +24,13 @@ import { Credentials, SignInFormComponent } from "./sign-in-form.component";
 
 type View = "signIn" | "reset" | "sent";
 
+function signInRejection(error: unknown): string {
+  if (toNavigationAppError(error).code === "rate_limited") {
+    return $localize`Demasiados intentos. Espera un minuto e inténtalo de nuevo.`;
+  }
+  return $localize`El correo o la contraseña no coinciden.`;
+}
+
 function passkeyRejection(error: unknown): string {
   if (error instanceof Error && error.name === "NotAllowedError") {
     return $localize`Cancelaste o se acabó el tiempo. Inténtalo de nuevo.`;
@@ -89,7 +96,7 @@ export default class LoginPage {
       .pipe(finalize(() => this.pending.set(false)))
       .subscribe({
         next: () => void this.router.navigate(["/dashboard"]),
-        error: () => this.rejection.set($localize`El correo o la contraseña no coinciden.`),
+        error: (error: unknown) => this.rejection.set(signInRejection(error)),
       });
   }
 

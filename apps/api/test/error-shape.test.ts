@@ -265,7 +265,7 @@ describe("requests no route handles", () => {
       throw new HTTPException(409, { message: "Already there" });
     });
     host.get("/undeclared", () => {
-      throw new HTTPException(429, { message: "Slow down" });
+      throw new HTTPException(418, { message: "Teapot" });
     });
     await expectError(await host.request("/declared"), 409, "conflict");
     await expectError(await host.request("/undeclared"), 500, "internal_error");
