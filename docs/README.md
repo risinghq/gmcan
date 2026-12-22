@@ -19,6 +19,6 @@
     locale.
 12. [State](state.md): states that concurrent requests can change, and who moves
     them.
-13. [Caching](caching.md): the edge cache of pages and public API reads.
+13. [Caching](caching.md): the edge cache of pages and uploaded files.
 14. [Measure performance](measure-performance.md): cold and warm time to first
     byte on throwaway copies of the deployed Workers.

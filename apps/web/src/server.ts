@@ -5,7 +5,7 @@ import { isSiteAsset, isSitePage } from "./app/public/site-pages";
 import type { RenderContext } from "./app/render-context";
 import { runtimeConfigFor } from "./app/runtime-config";
 import { CONTENT_VERSION_PATH, contentVersionReader } from "./content-version";
-import { cachedApiFetch, cachedPageFetch, type ServiceBinding, type WorkerContext } from "./edge-cache";
+import { cachedFileFetch, cachedPageFetch, type ServiceBinding, type WorkerContext } from "./edge-cache";
 import { movedLocation } from "./moved-url";
 import { robotsTxt, sitemapResponse } from "./seo-files";
 
@@ -61,11 +61,12 @@ async function handle(request: Request, env: WebEnv = {}, ctx?: WorkerContext): 
   const api = env.API;
   const contentVersion = api ? versionReader(api, url.origin) : async () => "";
   if (api && url.pathname === "/sitemap.xml") {
-    return sitemapResponse(origin, () =>
-      cachedApiFetch(new Request(`${url.origin}/api/sitemap`), contentVersion, api, edgeCache(), ctx),
-    );
+    return sitemapResponse(origin, () => api.fetch(new Request(`${url.origin}/api/sitemap`)));
   }
-  if (api && apiArea(url)) return cachedApiFetch(request, contentVersion, api, edgeCache(), ctx);
+  if (api && url.pathname.startsWith("/api/assets/")) {
+    return cachedFileFetch(request, contentVersion, api, edgeCache(), ctx);
+  }
+  if (api && apiArea(url)) return api.fetch(request);
 
   if (env.SITE && isSiteAsset(url)) return env.SITE.fetch(request);
 

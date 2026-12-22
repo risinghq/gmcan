@@ -33,8 +33,7 @@ A visitor opens `/en/projects`:
 5. The browser receives the HTML and a few small scripts.
 
 Sign-in and the dashboard load the Angular app instead, which reads `/api` and
-`/admin` on the same origin. `server.ts` proxies those calls to the API Worker,
-through the edge cache for public reads.
+`/admin` on the same origin. `server.ts` proxies those calls to the API Worker.
 
 Under `bun run dev` the app runs under `ng serve` on `:4200` and calls the API
 on `:3000` directly ([development](development.md)).
@@ -287,12 +286,13 @@ The API's base URL comes from `SiteUrls`
 as [configuration](configuration.md#web-app) describes.
 
 [`server.ts`](../apps/web/src/server.ts) is the web Worker's entry point. It
-serves `/config.json`, sends `/api/*` and `/admin/*` through the edge cache
-([caching](caching.md)), hands Angular's own paths to its server renderer or the
-static assets, and every other page to `apps/site`. Each render gets a
-`RenderContext` ([`render-context.ts`](../apps/web/src/app/render-context.ts))
-through Angular's `REQUEST_CONTEXT`: the `API` binding and the site's origin.
-The render's URLs and its `HttpBackend` come from that context, so concurrent
-renders share no state. Old URLs answer 301 with one hop
+serves `/config.json`, sends `/api/*` and `/admin/*` to the API Worker, keeps
+uploaded files and pages in the edge cache ([caching](caching.md)), hands
+Angular's own paths to its server renderer or the static assets, and every other
+page to `apps/site`. Each render gets a `RenderContext`
+([`render-context.ts`](../apps/web/src/app/render-context.ts)) through Angular's
+`REQUEST_CONTEXT`: the `API` binding and the site's origin. The render's URLs
+and its `HttpBackend` come from that context, so concurrent renders share no
+state. Old URLs answer 301 with one hop
 ([`moved-url.ts`](../apps/web/src/moved-url.ts)): public pages that sat under
 `/home`, `?lang=` links, and English URLs of the Spanish-only dashboard.

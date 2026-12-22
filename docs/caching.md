@@ -1,25 +1,25 @@
 # Caching
 
-The web Worker keeps rendered pages and public API reads in the Cache API
+The web Worker keeps rendered pages and uploaded files in the Cache API
 (`caches.default`) of the data center that served the request.
-[`server.ts`](../apps/web/src/server.ts) sends every `/api/*` and `/admin/*`
-request, and every page request, through
-[`edge-cache.ts`](../apps/web/src/edge-cache.ts).
+[`server.ts`](../apps/web/src/server.ts) sends every page and `/api/assets/*`
+request through [`edge-cache.ts`](../apps/web/src/edge-cache.ts). Every other
+`/api/*` and `/admin/*` request goes straight to the API Worker. Server renders
+read the API directly, and their result is what the page cache holds.
 
-## API reads
+## Files
 
-A repeat read skips the hop to the API Worker and every query behind it.
+A repeat read skips the hop to the API Worker and the read from R2.
 
-| Aspect            | Rule                                                                                                                                                                                |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What is cached    | `GET` responses that are `200` and carry `Cache-Control: public` with a positive `max-age`. Other methods and `/api/email/*` skip the cache.                                        |
-| Who marks them    | [`middleware/public-cache.ts`](../apps/api/middleware/public-cache.ts) adds `public, max-age=60` to successful public reads that set no policy of their own.                        |
-| Not cached        | Admin responses, which send no public policy.                                                                                                                                       |
-| Key               | The request URL, query string included; the `Accept-Language` header, because the API picks the content language from it; and the [content version](#content-version).              |
-| Expiry            | Fresh for 60 seconds, then stale for an hour, as the web Worker records on the stored copy. Asset copies are fresh for 60 seconds and never stale.                                  |
-| Who populates it  | The web Worker, with `cache.put` on a miss and when the background refresh of a stale entry gets a shareable answer. Nothing else writes to it.                                     |
-| What invalidates  | A new [content version](#content-version), which moves every request to new keys. A refresh replaces an entry, or deletes it when the API's answer is not shareable, such as a 404. |
-| Visible to client | `X-Cache: HIT`, `STALE` or `MISS` on a response that was shareable or came from the cache. Other API responses carry no `X-Cache` header.                                           |
+| Aspect            | Rule                                                                                                                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What is cached    | `GET /api/assets/*` responses that are `200` and carry `Cache-Control: public` with a positive `max-age`.                                                                                                                       |
+| Who marks them    | [`http/file-response.ts`](../apps/api/http/file-response.ts) for inline files. [`middleware/public-cache.ts`](../apps/api/middleware/public-cache.ts) adds `public, max-age=60` to downloads, which set no policy of their own. |
+| Key               | The request URL, query string included, and the [content version](#content-version).                                                                                                                                            |
+| Expiry            | Fresh for 60 seconds and never stale.                                                                                                                                                                                           |
+| Who populates it  | The web Worker, with `cache.put` on a miss. Nothing else writes to it.                                                                                                                                                          |
+| What invalidates  | A new [content version](#content-version), which moves every request to new keys.                                                                                                                                               |
+| Visible to client | `X-Cache: HIT` or `MISS` on a response that was shareable or came from the cache.                                                                                                                                               |
 
 Inline public files answer `public, max-age=31536000, immutable`
 ([`http/file-response.ts`](../apps/api/http/file-response.ts)). The edge still
@@ -28,13 +28,13 @@ keeps it for a year, so deleting a file does not remove it from that browser.
 
 ## Entry states
 
-Each entry is in one of four states. It is absent until a request misses; it is
-fresh from the `put` until 60 seconds later, and `HIT`s serve it unchanged; then
-it is stale for an hour, and the next request gets it as `STALE` while the web
-Worker fetches a new copy in the background; then the runtime treats it as
-absent again. Only the web Worker moves an entry between states, and each data
-center has its own copy, so two visitors in different cities can see different
-versions during the same minute.
+A page entry is absent until a request misses; it is fresh from the `put` until
+60 seconds later, and `HIT`s serve it unchanged; then it is stale for an hour,
+and the next request gets it as `STALE` while the web Worker renders a new copy
+in the background; then the runtime treats it as absent again. A file entry is
+absent again after its 60 fresh seconds. Only the web Worker moves an entry
+between states, and each data center has its own copy, so two visitors in
+different cities can see different versions during the same minute.
 
 The web Worker also keeps a `refreshing` set of cache keys, in the module scope
 of `edge-cache.ts`. It stops a burst of requests for one stale entry from each
@@ -42,20 +42,19 @@ starting a refresh. It lives in the memory of one isolate, so it is not shared
 with other isolates or other data centers, and it holds no data a visitor sees.
 A key has two states:
 
-| State  | Entered when                                          | Left when                                                               |
-| ------ | ----------------------------------------------------- | ----------------------------------------------------------------------- |
-| Absent | The isolate starts, or a refresh for the key finishes | A request finds the entry stale and starts its refresh                  |
-| Held   | The request that found the entry stale adds the key   | The refresh ends: the API answered, the API call threw, or `put` failed |
+| State  | Entered when                                          | Left when                                                              |
+| ------ | ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| Absent | The isolate starts, or a refresh for the key finishes | A request finds the entry stale and starts its refresh                 |
+| Held   | The request that found the entry stale adds the key   | The refresh ends: the page rendered, the render threw, or `put` failed |
 
 While a key is held, other requests for it get the stale copy and start nothing.
 The refresh removes the key in a `finally`, so every way it ends releases the
 key. How it ends decides the entry:
 
-- The API answers with a shareable response: the entry is replaced and is fresh
-  again.
-- The API answers with anything else, such as a 404: the entry is deleted, so
-  the next request is a `MISS`.
-- The refresh throws, for example because the API Worker is unavailable: the
+- The render is shareable: the entry is replaced and is fresh again.
+- The render is anything else, such as a 404: the entry is deleted, so the next
+  request is a `MISS`.
+- The refresh throws, for example because the site Worker is unavailable: the
   error reaches `waitUntil`, the old entry stays, and the next request after the
   failure finds the key absent and tries again. Visitors keep getting `STALE`
   copies until the stale hour ends.
@@ -81,7 +80,7 @@ picks one. `GET /api/content-version` answers it with `no-store`.
 
 The web Worker reads it at most once every 10 seconds per isolate
 ([`content-version.ts`](../apps/web/src/content-version.ts)) and puts it in
-every API and page key. When the API cannot answer, the isolate keeps the last
+every file and page key. When the API cannot answer, the isolate keeps the last
 version it read.
 
 ## What a visitor sees after an edit
@@ -91,8 +90,8 @@ keeps serving the old keys for up to 10 seconds. Then its requests miss and
 fetch new copies. A visitor's browser can still hold its own copy of an API
 response for up to 60 seconds (`max-age=60`).
 
-Server-side rendering reaches the API through the service binding directly, not
-through the API cache, so a new render always reads the current content.
+Server-side rendering reaches the API through the service binding directly, so a
+new render always reads the current content.
 
 ## Pages
 
@@ -100,7 +99,7 @@ through the API cache, so a new render always reads the current content.
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | What is cached | `GET` pages that answer `200` with `text/html` and set no cookie. For the dashboard, `/login` and `/reset-password`, which render in the browser ([`app.routes.server.ts`](../apps/web/src/app/app.routes.server.ts)), that is the empty shell. |
 | Key            | The page URL, the deployed version (`CF_VERSION_METADATA`) and the [content version](#content-version), so a deploy or an admin write starts an empty page cache.                                                                               |
-| Expiry         | Fresh for 60 seconds, then stale for an hour, with the same `HIT`, `STALE` and `MISS` states as API reads.                                                                                                                                      |
+| Expiry         | Fresh for 60 seconds, then stale for an hour, answered as `HIT`, `STALE` and `MISS` in `X-Cache`.                                                                                                                                               |
 | Browser        | Pages answer `Cache-Control: no-cache`, so a browser revalidates every visit and the edge copy keeps it fast.                                                                                                                                   |
 
 The language of a page is part of its URL (`/en/...`), so the key needs no

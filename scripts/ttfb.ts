@@ -221,18 +221,21 @@ async function publicApiRoutes(origin: string): Promise<Route[]> {
 }
 
 async function discoverRoutes(origin: string): Promise<Route[]> {
+  const apiRoutes = await publicApiRoutes(origin);
+  const file = apiRoutes.find((route) => route.path.startsWith("/api/assets/"));
+  if (!file) throw new Error("The API lists no /api/assets route to time the data center cache with");
   return [
     { name: "web /config.json", worker: "web", method: "GET", path: "/config.json", status: 200 },
     { name: "web / (home page)", worker: "web", method: "GET", path: "/", status: 200 },
     {
-      name: "web /api/lookup (data center cache)",
+      name: "web /api/assets/:id (data center cache)",
       worker: "web",
       method: "GET",
-      path: "/api/lookup",
+      path: file.path,
       status: 200,
       cached: true,
     },
-    ...(await publicApiRoutes(origin)),
+    ...apiRoutes,
     {
       name: "POST /admin/auth/login (unknown email)",
       worker: "api",

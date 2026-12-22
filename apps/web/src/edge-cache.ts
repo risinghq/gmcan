@@ -84,8 +84,8 @@ function variantKey(url: string, variants: Record<string, string>): Request {
   return new Request(keyUrl, { method: "GET" });
 }
 
-/** Returns whether the API marked the response as safe to share between visitors. */
-function isShareableApiResponse(response: Response): boolean {
+/** Returns whether the API marked the file as safe to share between visitors. */
+function isShareableFile(response: Response): boolean {
   const cacheControl = response.headers.get("Cache-Control") ?? "";
   return response.status === 200 && /\bpublic\b/.test(cacheControl) && /\bmax-age=[1-9]/.test(cacheControl);
 }
@@ -99,30 +99,23 @@ function isShareablePage(response: Response): boolean {
   );
 }
 
-/**
- * Serves public API reads from the colo's cache, one entry per URL, language and content version.
- * The API picks the content language from Accept-Language.
- */
-export async function cachedApiFetch(
+/** Serves uploaded files from the colo's cache, one entry per URL and content version, never past the fresh period. */
+export async function cachedFileFetch(
   request: Request,
   contentVersion: () => Promise<string>,
   api: ServiceBinding,
   cache: Cache,
   ctx?: WorkerContext,
 ): Promise<Response> {
-  const { pathname } = new URL(request.url);
-  if (request.method !== "GET" || pathname.startsWith("/api/email/")) return api.fetch(request);
+  if (request.method !== "GET") return api.fetch(request);
 
   return serveCached(
     () => api.fetch(request),
     cache,
     {
-      key: variantKey(request.url, {
-        __language: request.headers.get("Accept-Language") ?? "",
-        __content: await contentVersion(),
-      }),
-      retainSeconds: pathname.startsWith("/api/assets/") ? FRESH_SECONDS : FRESH_SECONDS + STALE_SECONDS,
-      isShareable: isShareableApiResponse,
+      key: variantKey(request.url, { __content: await contentVersion() }),
+      retainSeconds: FRESH_SECONDS,
+      isShareable: isShareableFile,
     },
     ctx,
   );
