@@ -10,6 +10,7 @@ import {
   provideClientHydration,
   withEventReplay,
   withHttpTransferCacheOptions,
+  withI18nSupport,
   withNoIncrementalHydration,
 } from "@angular/platform-browser";
 import {
@@ -44,6 +45,8 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(
       withEventReplay(),
       withNoIncrementalHydration(),
+      // Without it, Angular discards the server HTML of every component that has i18n text and renders it again.
+      withI18nSupport(),
       // authInterceptor sends every request with credentials, which Angular excludes from the transfer cache by
       // default. Public API responses carry no per-user data, so they are safe to embed in the server-rendered page.
       withHttpTransferCacheOptions({
