@@ -17,7 +17,9 @@ job in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs, in order:
    no longer has.
 5. `bun scripts/smoke.ts <site>`, which fails the run unless every public page
    answers 200 with one `<h1>` and an unknown path answers 404. It opens the
-   first news item and member when they exist.
+   first news item and member when they exist. It tries a failed page again for
+   30 seconds and prints each retry, because the previous version of a Worker
+   can still answer just after a deploy.
 
 Both frontends ship the builds that the `check` job tested.
 
@@ -32,7 +34,7 @@ browser ──► gmcan-web (pages, static files, /api and /admin proxy)
                 │  service binding SITE
                 ├──► gmcan-site (Astro) ──► gmcan-api
                 │  service binding API
-                └──► gmcan-api (Hono) ──► D1 database  gmcan
+                └──► gmcan-api (Hono) ──► D1 database  gmcan-db
                                      └──► R2 bucket    gmcan-assets
 ```
 
@@ -43,20 +45,21 @@ browser ──► gmcan-web (pages, static files, /api and /admin proxy)
 | `gmcan-api`  | [`apps/api/wrangler.jsonc`](../apps/api/wrangler.jsonc)   | The API. It has no public URL                                                  |
 
 The browser talks to one origin, so the `SameSite=Strict` session cookie is sent
-on every API call. `gmcan-api` runs in `aws:us-east-1` (`placement` in its
-`wrangler.jsonc`), beside the D1 primary. `bunx wrangler d1 info gmcan` names
-the primary's region in `running_in_region`; move the placement with it.
+on every API call.
+
+`gmcan-site`, `gmcan-api` and the D1 primary all run in Virginia. A page makes
+several reads in a row, so the distance between them counts several times and
+the distance to the visitor once. `placement` in each `wrangler.jsonc` sets the
+region of the Workers. A database keeps the data center it was created in, so
+[create it there](#create-the-database).
 
 ## First deployment
 
 Run from `apps/api` unless noted. The Workers free plan is enough.
 
-1. Create the resources, then put the database id wrangler prints into
-   `d1_databases[0].database_id` in
-   [`wrangler.jsonc`](../apps/api/wrangler.jsonc):
+1. [Create the database](#create-the-database), then the bucket:
 
    ```sh
-   bunx wrangler d1 create gmcan
    bunx wrangler r2 bucket create gmcan-assets
    ```
 
@@ -107,6 +110,23 @@ Run from `apps/api` unless noted. The Workers free plan is enough.
 
 Email stays off until you configure it ([email](email.md)).
 
+### Create the database
+
+```sh
+bunx wrangler d1 create gmcan-db --location enam
+```
+
+Put the id it prints into `d1_databases[0].database_id` in
+[`wrangler.jsonc`](../apps/api/wrangler.jsonc). The location covers all of
+eastern North America, so check where the database landed:
+
+```sh
+bunx wrangler d1 execute DB --remote --json --command 'select 1' | grep served_by_colo
+```
+
+`IAD` is Virginia. While it names another data center and the database is still
+empty, delete it and create it again.
+
 ## Check a deployment
 
 ```sh
@@ -144,7 +164,7 @@ gh workflow run reset.yml
 [`.github/workflows/reset.yml`](../.github/workflows/reset.yml) runs
 `bun run reset:remote` with the `production` secrets and the password in
 [`.env.example`](../.env.example), then fails unless `admin@gmcan.dev` signs in.
-It replaces every row and file of the deployment
+It replaces every row and file of the deployment except the analytics settings
 ([database](database.md#sample-data)). With a token in `.env`,
 `bun run reset:remote` does the same from a checkout.
 
@@ -157,6 +177,6 @@ Delete the database, then empty and delete the bucket. R2 refuses to delete a
 bucket that still holds objects. Then repeat steps 1, 2 and 6.
 
 ```sh
-bunx wrangler d1 delete gmcan
+bunx wrangler d1 delete gmcan-db
 bunx wrangler r2 bucket delete gmcan-assets
 ```

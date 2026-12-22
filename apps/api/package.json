@@ -24,8 +24,8 @@
     "start": "CLOUDFLARE_DEV_REGISTRY_PATH=../../.wrangler/registry wrangler dev --port 3000",
     "deploy": "wrangler deploy",
     "typegen": "wrangler types --strict-vars=false",
-    "migrate": "wrangler d1 migrations apply gmcan --local",
-    "migrate:remote": "wrangler d1 migrations apply gmcan --remote",
+    "migrate": "wrangler d1 migrations apply DB --local",
+    "migrate:remote": "wrangler d1 migrations apply DB --remote",
     "reset": "bun --env-file=../../.env scripts/reset.ts",
     "reset:remote": "bun --env-file=../../.env scripts/reset.ts --remote",
     "test": "bun test --timeout 60000 --parallel"

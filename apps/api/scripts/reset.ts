@@ -1,6 +1,7 @@
 // Replaces a database and its bucket with the sample data. Without flags it rebuilds the local D1 and
 // R2 emulation under .wrangler/state. With --remote it seeds a scratch copy, then replaces the deployed
 // D1 database with that copy and uploads its files to the deployed R2 bucket.
+// The deployed analytics settings stay.
 import { Database } from "bun:sqlite";
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -45,12 +46,12 @@ function wrangler(...args: string[]) {
 }
 
 function remoteQuery<Row>(sql: string): Row[] {
-  const output = run(["d1", "execute", "gmcan", "--remote", "--json", "--command", sql], "pipe");
+  const output = run(["d1", "execute", "DB", "--remote", "--json", "--command", sql], "pipe");
   const [statement] = JSON.parse(output) as Array<{ results: Row[] }>;
   return statement?.results ?? [];
 }
 
-wrangler("d1", "migrations", "apply", "gmcan", "--local", "--persist-to", stateDir);
+wrangler("d1", "migrations", "apply", "DB", "--local", "--persist-to", stateDir);
 const platform = await import("./cloudflare-bun.js");
 try {
   const { seed } = await import("../db/seed.js");
@@ -89,10 +90,13 @@ async function replaceRemote() {
   const oldKeys = tables.some((table) => table.name === "asset")
     ? remoteQuery<{ storageKey: string }>("select storageKey from asset").map((row) => row.storageKey)
     : [];
+  const analytics = tables.some((table) => table.name === "analytics")
+    ? remoteQuery<SettingsRow>("select * from analytics")
+    : [];
 
   if (tables.length > 0) runRemoteSql("drop.sql", dropAll(tables));
-  wrangler("d1", "migrations", "apply", "gmcan", "--remote");
-  runRemoteSql("seed.sql", dumpData());
+  wrangler("d1", "migrations", "apply", "DB", "--remote");
+  runRemoteSql("seed.sql", dumpData(analytics));
 
   const newKeys = await uploadObjects();
   for (const key of oldKeys.filter((old) => !newKeys.has(old))) {
@@ -103,10 +107,13 @@ async function replaceRemote() {
 function runRemoteSql(name: string, sql: string) {
   const file = join(stateDir, name);
   writeFileSync(file, sql);
-  wrangler("d1", "execute", "gmcan", "--remote", "--yes", "--file", file);
+  wrangler("d1", "execute", "DB", "--remote", "--yes", "--file", file);
 }
 
-function dumpData(): string {
+type SettingsRow = Record<string, string | number | null>;
+
+/** The scratch copy as SQL, followed by the analytics settings of the deployed database. */
+function dumpData(analytics: SettingsRow[]): string {
   const dbDir = join(stateDir, "v3/d1/miniflare-D1DatabaseObject");
   const files = readdirSync(dbDir).filter((name) => name.endsWith(".sqlite") && name !== "metadata.sqlite");
   const [file] = files;
@@ -121,15 +128,30 @@ function dumpData(): string {
   ).toReversed();
 
   const statements = ["PRAGMA defer_foreign_keys = on;"];
+  const columnsOf = (table: string) =>
+    sqlite
+      .query<{ name: string }, []>(`select name from pragma_table_info('${table}')`)
+      .all()
+      .map((column) => column.name);
   for (const table of tables) {
-    const columns = sqlite.query<{ name: string }, []>(`select name from pragma_table_info('${table}')`).all();
-    const names = columns.map((column) => `"${column.name}"`);
+    const names = columnsOf(table).map((name) => `"${name}"`);
     const quoted = names.map((name) => `quote(${name})`).join(" || ',' || ");
     const rows = sqlite.query<{ values: string }, []>(`select ${quoted} as "values" from "${table}"`).all();
     for (const row of rows) statements.push(`INSERT INTO "${table}" (${names.join(",")}) VALUES (${row.values});`);
   }
+  // The new schema can lack a column the deployed one had.
+  const settingsColumns = columnsOf("analytics");
+  for (const row of analytics) {
+    const names = settingsColumns.filter((name) => name in row);
+    const values = names.map((name) => sqlLiteral(row[name] ?? null));
+    statements.push(`INSERT INTO "analytics" (${names.map((name) => `"${name}"`)}) VALUES (${values});`);
+  }
   sqlite.close();
   return statements.join("\n");
+}
+
+function sqlLiteral(value: string | number | null): string {
+  return typeof value === "string" ? `'${value.replaceAll("'", "''")}'` : String(value);
 }
 
 async function uploadObjects(): Promise<Set<string>> {

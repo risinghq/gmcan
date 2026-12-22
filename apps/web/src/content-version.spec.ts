@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { contentVersionReader, VERSION_SECONDS } from "./content-version";
+import { contentVersionReader, VERSION_SECONDS, VERSION_STALE_SECONDS } from "./content-version";
 
 function source() {
   let version = "a";
@@ -42,6 +42,25 @@ describe("contentVersionReader", () => {
     vi.advanceTimersByTime(VERSION_SECONDS * 1000);
     expect(await read()).toBe("b");
     expect(api.calls()).toBe(2);
+  });
+
+  it("asks again in the background, once, while the last version is recent", async () => {
+    const api = source();
+    const pending: Promise<unknown>[] = [];
+    const ctx = { waitUntil: (work: Promise<unknown>) => void pending.push(work) };
+    const readVersion = contentVersionReader();
+    const read = () => readVersion(() => api.load(), ctx);
+    await read();
+    api.change("b");
+    vi.advanceTimersByTime(VERSION_SECONDS * 1000);
+    expect(await Promise.all([read(), read()])).toEqual(["a", "a"]);
+    expect(pending).toHaveLength(1);
+    await Promise.all(pending);
+    expect(await read()).toBe("b");
+
+    api.change("c");
+    vi.advanceTimersByTime(VERSION_STALE_SECONDS * 1000);
+    expect(await read()).toBe("c");
   });
 
   it("keeps the last version while the API cannot answer", async () => {

@@ -7,6 +7,8 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true, "traces": { "enabled": true } },
+  // A page reads the API several times in a row. Running beside it makes each read cheap.
+  "placement": { "mode": "targeted", "region": "aws:us-east-1" },
   "assets": { "binding": "ASSETS", "directory": "dist" },
   "services": [{ "binding": "API", "service": "gmcan-api" }],
 }

@@ -24,17 +24,17 @@ Each step has a duration (`dur`) and the moment it began (`start`), in
 milliseconds. A dot means "inside": `site.home.db` is the database time of the
 `home` read that the site Worker made.
 
-| Step          | What was waited on                                               |
-| ------------- | ---------------------------------------------------------------- |
-| `version`     | The API's content version, asked at most every ten seconds       |
-| `cache`       | The data center's cache                                          |
-| `site`        | The site Worker, from call to answer                             |
-| `site.<read>` | One API read made by the page, named after its route             |
-| `….db`        | Time with a D1 call open, with the number of calls and of rounds |
-| `….total`     | The inner Worker's own time                                      |
-| `angular`     | A page rendered by Angular                                       |
-| `api`         | An API request passed through, or an uploaded file               |
-| `total`       | All of `gmcan-web`                                               |
+| Step          | What was waited on                                                 |
+| ------------- | ------------------------------------------------------------------ |
+| `version`     | The [content version](caching.md#content-version); zero when known |
+| `cache`       | The data center's cache                                            |
+| `site`        | The site Worker, from call to answer                               |
+| `site.<read>` | One API read made by the page, named after its route               |
+| `….db`        | Time with a D1 call open, with the number of calls and of rounds   |
+| `….total`     | The inner Worker's own time                                        |
+| `angular`     | A page rendered by Angular                                         |
+| `api`         | An API request passed through, or an uploaded file                 |
+| `total`       | All of `gmcan-web`                                                 |
 
 - **Network between two Workers** is a step minus its own total: `site.home`
   minus `site.home.total`.

@@ -21,6 +21,24 @@ const STATIC_PAGES = [
   "/about/future-work",
 ];
 
+/** The previous version of a Worker can still answer for some seconds after a deploy. */
+const SETTLE_MS = 30_000;
+const RETRY_MS = 3_000;
+
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** Runs a check until it passes or the deploy has had time to settle. */
+async function settled<T>(check: () => Promise<T>, deadline = Date.now() + SETTLE_MS): Promise<T> {
+  try {
+    return await check();
+  } catch (error) {
+    if (Date.now() + RETRY_MS > deadline) throw error;
+    console.log(`Trying again: ${messageOf(error)}`);
+    await Bun.sleep(RETRY_MS);
+    return settled(check, deadline);
+  }
+}
+
 async function detailPage(list: string, page: string): Promise<string[]> {
   const response = await fetch(`${origin}${list}`);
   if (!response.ok) throw new Error(failedStatus(list, response));
@@ -32,8 +50,8 @@ async function detailPage(list: string, page: string): Promise<string[]> {
 
 async function pages(): Promise<string[]> {
   const details = await Promise.all([
-    detailPage("/api/news?pageSize=1", "/news"),
-    detailPage("/api/members?pageSize=1", "/members"),
+    settled(() => detailPage("/api/news?pageSize=1", "/news")),
+    settled(() => detailPage("/api/members?pageSize=1", "/members")),
   ]);
   return [...STATIC_PAGES, ...details.flat()];
 }
@@ -43,22 +61,24 @@ function failedStatus(path: string, { status, headers }: Response): string {
   return `${path}: status ${status}, cf-ray ${headers.get("cf-ray")}, waited on ${headers.get("Server-Timing")}`;
 }
 
-async function problem(path: string): Promise<string | undefined> {
+async function checkPage(path: string): Promise<void> {
   const response = await fetch(`${origin}${path}`);
-  if (response.status !== 200) return failedStatus(path, response);
+  if (response.status !== 200) throw new Error(failedStatus(path, response));
 
   const headings = (await response.text()).match(/<h1[\s>]/g)?.length ?? 0;
-  if (headings !== 1) return `${path}: ${headings} h1 elements`;
+  if (headings !== 1) throw new Error(`${path}: ${headings} h1 elements`);
 }
 
-async function missingPageProblem(): Promise<string | undefined> {
+async function checkMissingPage(): Promise<void> {
   const response = await fetch(`${origin}/no-such-page`);
-  if (response.status !== 404) return `${failedStatus("/no-such-page", response)}, expected 404`;
+  if (response.status !== 404) throw new Error(`${failedStatus("/no-such-page", response)}, expected 404`);
 }
 
 const paths = await pages();
-const problems = (await Promise.all([...paths.map(problem), missingPageProblem()])).filter(Boolean);
+const checks = [...paths.map((path) => () => checkPage(path)), checkMissingPage];
+const results = await Promise.allSettled(checks.map((check) => settled(check)));
+const problems = results.filter((result) => result.status === "rejected");
 
-for (const line of problems) console.error(line);
-console.log(`${paths.length + 1 - problems.length}/${paths.length + 1} pages passed`);
+for (const { reason } of problems) console.error(messageOf(reason));
+console.log(`${checks.length - problems.length}/${checks.length} pages passed`);
 process.exit(problems.length ? 1 : 0);
