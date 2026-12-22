@@ -4,13 +4,14 @@ export const APP_ERROR_CODES = [
   "forbidden",
   "not_found",
   "conflict",
+  "rate_limited",
   "upstream_failure",
   "unavailable",
   "invariant_violation",
   "internal_error",
 ] as const;
 
-export const ERROR_HTTP_STATUSES = [400, 401, 403, 404, 409, 422, 500, 502, 503] as const;
+export const ERROR_HTTP_STATUSES = [400, 401, 403, 404, 409, 422, 429, 500, 502, 503] as const;
 
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];
 export type ErrorHttpStatus = (typeof ERROR_HTTP_STATUSES)[number];

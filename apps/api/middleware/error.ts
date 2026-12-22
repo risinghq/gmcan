@@ -13,6 +13,7 @@ const STATUS_OF: Record<AppErrorCode, ErrorHttpStatus> = {
   not_found: 404,
   conflict: 409,
   invariant_violation: 422,
+  rate_limited: 429,
   internal_error: 500,
   upstream_failure: 502,
   unavailable: 503,

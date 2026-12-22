@@ -54,9 +54,12 @@ async function failureOf(url: URL, response: Response): Promise<string> {
   return `${url.pathname} answered ${response.status}, traceId ${error?.traceId ?? "unknown"}`;
 }
 
-/** Sends a body to a public endpoint in the page's language and says whether the API accepted it. */
+/**
+ * Sends a body to a public endpoint in the page's language and says whether the API accepted it. It
+ * passes on the visitor's address, which the API's rate limit counts by.
+ */
 export async function post<E extends Endpoint>(
-  page: Page,
+  page: Page & { request: Request },
   route: Route<E>,
   { body }: Sent<E> & { body: unknown },
 ): Promise<boolean> {
@@ -64,7 +67,11 @@ export async function post<E extends Endpoint>(
   const response = await page.locals.timing.measureResponse(stepOf(route), () =>
     env.API.fetch(new URL(pathOf(route), page.url.origin), {
       method: "POST",
-      headers: { "Accept-Language": language, "Content-Type": "application/json" },
+      headers: {
+        "Accept-Language": language,
+        "Content-Type": "application/json",
+        "CF-Connecting-IP": page.request.headers.get("CF-Connecting-IP") ?? "",
+      },
       body: JSON.stringify(body),
     }),
   );

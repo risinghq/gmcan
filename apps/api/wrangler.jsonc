@@ -13,7 +13,7 @@
   "vars": {
     "NODE_ENV": "production",
     "FRONTEND_URL": "https://gmcan-web.empirical.workers.dev",
-    // Resend's shared test sender. It delivers only to the Resend account owner's address.
+    // Resend's shared test sender. It delivers only to the Resend account owner and Resend's test inbox.
     "EMAIL_FROM": "onboarding@resend.dev",
   },
   "triggers": { "crons": ["17 * * * *"] },
@@ -26,4 +26,12 @@
     },
   ],
   "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "gmcan-assets" }],
+  // Calls per minute to one limited route from one visitor. The namespace is unique within the account.
+  "ratelimits": [
+    {
+      "name": "VISITOR_LIMIT",
+      "namespace_id": "3601",
+      "simple": { "limit": 10, "period": 60 },
+    },
+  ],
 }

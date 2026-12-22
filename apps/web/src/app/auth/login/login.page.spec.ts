@@ -140,6 +140,21 @@ describe("LoginPage", () => {
     expect(button("Ingresar")?.disabled).toBe(false);
   });
 
+  it("asks a visitor who tried too often to wait instead of blaming the password", async () => {
+    await open();
+    await type("sign-in-email", "ana@example.test");
+    await type("sign-in-password", "secret");
+    await click("Ingresar");
+
+    const error = { code: "rate_limited", status: 429, message: "Too many requests", traceId: "t" };
+    http.expectOne(LOGIN).flush({ ok: false, error }, { status: 429, statusText: "Too Many Requests" });
+    await fixture.whenStable();
+
+    expect(page().querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+      "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+    );
+  });
+
   it("carries the typed email to the reset form and confirms where the link went", async () => {
     await open();
     await type("sign-in-email", "ana@example.test");

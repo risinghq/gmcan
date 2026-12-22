@@ -113,8 +113,14 @@ export const ContentVersionApi = resource("/api/content-version", {
 });
 
 export const EmailApi = resource("/api/email", {
-  contact: { method: "POST", path: "/contact", body: ContactRequestSchema, response: ok },
-  requestReset: { method: "POST", path: "/password-reset/request", body: PasswordResetRequestSchema, response: ok },
+  contact: { method: "POST", path: "/contact", limited: true, body: ContactRequestSchema, response: ok },
+  requestReset: {
+    method: "POST",
+    path: "/password-reset/request",
+    limited: true,
+    body: PasswordResetRequestSchema,
+    response: ok,
+  },
   verifyReset: { method: "POST", path: "/password-reset/verify", body: PasswordResetTokenSchema, response: ok },
   confirmReset: { method: "POST", path: "/password-reset/confirm", body: PasswordResetConfirmSchema, response: ok },
 });

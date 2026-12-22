@@ -4,6 +4,7 @@ import type * as z from "zod";
 
 import { invalidRequest } from "../lib/errors/app-error.js";
 import { requirePermission } from "../middleware/authz.js";
+import { limitVisitor } from "../middleware/rate-limit.js";
 import { respond } from "./respond.js";
 import { validate } from "./validate.js";
 
@@ -50,6 +51,7 @@ export function mount(app: Hono, prefix: string, all: Routes[]) {
 
 function guards(endpoint: Bound): MiddlewareHandler[] {
   const all: MiddlewareHandler[] = [];
+  if (endpoint.limited) all.push(limitVisitor);
   if (endpoint.permission) all.push(requirePermission(endpoint.permission));
   if (endpoint.params) all.push(validate("param", endpoint.params));
   if (endpoint.query) all.push(validate("query", endpoint.query));
