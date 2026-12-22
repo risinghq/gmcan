@@ -16,6 +16,7 @@ import AdminAnalyticsRoutes from "./routes/admin/analytics.js";
 import AdminAssetsRoutes from "./routes/admin/assets.js";
 import AdminAuthRoutes from "./routes/admin/auth.js";
 import AdminDashboardRoutes from "./routes/admin/dashboard.js";
+import AdminEmailRoutes from "./routes/admin/email.js";
 import AdminEventsRoutes from "./routes/admin/events.js";
 import { AdminEquipmentRoutes, AdminGroupRoutes, AdminSoftwareRoutes } from "./routes/admin/group.js";
 import AdminJournalsRoutes from "./routes/admin/journals.js";
@@ -97,6 +98,7 @@ mount(adminApi, "/admin", [
   AdminAssetsRoutes,
   AdminDashboardRoutes,
   AdminAnalyticsRoutes,
+  AdminEmailRoutes,
   AdminMembersRoutes,
   AdminNewsRoutes,
   AdminPublicationsRoutes,

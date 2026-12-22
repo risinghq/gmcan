@@ -18,6 +18,7 @@ import externalLink from "@tabler/icons/outline/external-link.svg";
 import fileDescription from "@tabler/icons/outline/file-description.svg";
 import fileTypePdf from "@tabler/icons/outline/file-type-pdf.svg";
 import gripVertical from "@tabler/icons/outline/grip-vertical.svg";
+import inbox from "@tabler/icons/outline/inbox.svg";
 import layoutDashboard from "@tabler/icons/outline/layout-dashboard.svg";
 import menu from "@tabler/icons/outline/menu-2.svg";
 import news from "@tabler/icons/outline/news.svg";
@@ -47,6 +48,7 @@ export const ICONS = {
   "file-description": fileDescription,
   "file-type-pdf": fileTypePdf,
   "grip-vertical": gripVertical,
+  inbox,
   "layout-dashboard": layoutDashboard,
   mail: mailFilled,
   "map-pin": mapPinFilled,

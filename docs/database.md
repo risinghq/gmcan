@@ -68,15 +68,15 @@ bun run reset:remote   # the deployed database and bucket
 
 Both read `SEED_PASSWORD` from the root `.env` and give it to every sample
 member. The sample data is in [`db/seed/data`](../apps/api/db/seed/data); every
-member email is on `gmcan.dev`.
+member email is on `unmsm.edu.pe`.
 
 `reset` deletes `apps/api/.wrangler/state`, applies the migrations and seeds.
 `reset:remote` seeds a scratch copy the same way, then drops every table of the
 deployed database, applies the migrations, and loads the copy's rows with
 `wrangler d1 execute --remote`. It uploads the files with
 `wrangler r2 object put --remote` and deletes the old objects the new rows no
-longer name. The `analytics` row holds settings, not sample data, so a remote
-reset puts it back. Both print the accounts to sign in with.
+longer name. The `analytics` and `email_settings` rows hold settings, not sample
+data, so a remote reset puts them back. Both print the accounts to sign in with.
 
 ## Tables
 
@@ -95,6 +95,7 @@ default is `Generated`. Groups:
 | Files       | `asset` and `asset_audit`. An owner points at a file through a `<slot>AssetId` column ([assets](assets.md#owners-and-slots)) |
 | Search      | `news_fts`, an FTS5 virtual table kept current by triggers. It is not in `schema.ts`; a migration creates it.                |
 | Site        | `site_state`, one row whose `contentVersion` changes on every admin write ([caching](caching.md#content-version))            |
+| Settings    | `analytics` and `email_settings`, one row each, written from the dashboard                                                   |
 | Limits      | `visitor_calls`, each visitor address's recent calls to a limited route ([authorization](authorization.md)). Swept hourly.   |
 
 A table with localized text keeps all of it in one `translations` column, a JSON

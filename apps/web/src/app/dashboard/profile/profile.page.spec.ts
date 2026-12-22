@@ -13,7 +13,7 @@ import ProfilePage from "./profile.page";
 const ADMIN = {
   id: 1,
   dni: "seed-1",
-  email: "admin@gmcan.dev",
+  email: "admin@unmsm.edu.pe",
   firstName: "Admin",
   lastName: "Dev",
   maternalName: null,

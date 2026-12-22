@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { sql } from "kysely";
 
 import { getFrontendUrl } from "../../config.js";
+import { env } from "../../config/env.js";
 import { atomic, db } from "../../db/client.js";
 import { escapeHtml } from "../../lib/html.js";
 import type { Mail } from "../../services/mail.js";
@@ -55,6 +56,7 @@ export async function sendPasswordReset(email: string, send: (mail: Mail) => Pro
     const token = await issueResetToken(member.id);
     const resetUrl = escapeHtml(`${getFrontendUrl()}/reset-password?token=${token}`);
     await send({
+      from: env.PASSWORD_RESET_FROM,
       to: [email],
       subject: "Password Reset - GMCAN",
       html: `

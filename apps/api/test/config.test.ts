@@ -10,16 +10,15 @@ describe("environment", () => {
     const env = parseEnv(validEnv);
     expect(env.NODE_ENV).toBe("development");
     expect(env.EMAIL_FROM).toBeUndefined();
-    expect(env.INSTITUTIONAL_EMAIL).toBeUndefined();
   });
 
   test.each([
     ["an empty RESEND_API_KEY", { ...validEnv, RESEND_API_KEY: "" }, "RESEND_API_KEY"],
     ["an EMAIL_FROM that is not an address", { ...validEnv, EMAIL_FROM: "not-an-address" }, "EMAIL_FROM"],
     [
-      "an INSTITUTIONAL_EMAIL that is not an address",
-      { ...validEnv, INSTITUTIONAL_EMAIL: "not-an-address" },
-      "INSTITUTIONAL_EMAIL",
+      "a PASSWORD_RESET_FROM that is not an address",
+      { ...validEnv, PASSWORD_RESET_FROM: "not-an-address" },
+      "PASSWORD_RESET_FROM",
     ],
   ])("%s is rejected and named", (_case, raw, key) => {
     expect(() => parseEnv(raw)).toThrow(key);

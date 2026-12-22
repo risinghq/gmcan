@@ -9,12 +9,15 @@ import {
   sendPasswordReset,
 } from "../../../services/account/password-reset.js";
 import { applicationMail } from "../../../services/application-mail.js";
-import { institutionalAddress, type Mailer, resendMailer } from "../../../services/mail.js";
+import { readEmailSettings } from "../../../services/email-settings.js";
+import { mailNotConfigured, type Mailer, resendMailer } from "../../../services/mail.js";
 
 export function emailRoutes(mailer: Mailer = resendMailer) {
   return routes(EmailApi, {
     contact: async (_c, { body }) => {
-      await mailer.send(applicationMail(body, institutionalAddress()));
+      const { applicationRecipient } = await readEmailSettings();
+      if (!applicationRecipient) throw mailNotConfigured();
+      await mailer.send(applicationMail(body, applicationRecipient));
       return OK;
     },
 

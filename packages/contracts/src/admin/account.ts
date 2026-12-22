@@ -17,6 +17,8 @@ export const PermissionSchema = z.enum([
   "refs.write",
   "analytics.read",
   "analytics.write",
+  "email.read",
+  "email.write",
   "account.self.read",
   "account.self.write",
 ]);

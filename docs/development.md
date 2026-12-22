@@ -30,9 +30,9 @@ No Cloudflare account is needed. Wrangler emulates D1 and R2 under
 $ bun run reset
 ...
 Sign in at http://localhost:4200/login with the password password123:
-  administrator   admin@gmcan.dev
-  researcher      researcher@gmcan.dev
-  visitor         visitor@gmcan.dev
+  administrator   admin@unmsm.edu.pe
+  researcher      researcher@unmsm.edu.pe
+  visitor         visitor@unmsm.edu.pe
 29 more sample members share it. db/seed/data/members.json lists them.
 ```
 

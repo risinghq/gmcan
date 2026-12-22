@@ -26,6 +26,7 @@ export const LIST = {
 } as const;
 
 export const ANALYTICS_FORM = `${ROOT}/analytics`;
+export const EMAIL_FORM = `${ROOT}/email`;
 export const GROUP_FORM = `${ROOT}/content/group`;
 export const ABOUT_FORM = `${ROOT}/content/about`;
 

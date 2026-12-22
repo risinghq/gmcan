@@ -34,6 +34,6 @@ jobs:
           set -a && . ./.env && set +a
           status=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$SITE/admin/auth/login" \
             -H 'Content-Type: application/json' -H "Origin: $SITE" \
-            -d "{\"email\":\"admin@gmcan.dev\",\"password\":\"$SEED_PASSWORD\"}")
+            -d "{\"email\":\"admin@unmsm.edu.pe\",\"password\":\"$SEED_PASSWORD\"}")
           echo "login returned $status"
           test "$status" = 200

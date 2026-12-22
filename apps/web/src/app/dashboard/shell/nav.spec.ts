@@ -43,7 +43,15 @@ describe("visibleNav", () => {
   it("shows every link to a member with every capability", () => {
     const all = DASHBOARD_NAV.flatMap((section) => section.links.map((link) => link.path));
     expect(
-      paths(["news.write", "members.read", "publications.write", "projects.write", "content.write", "analytics.write"]),
+      paths([
+        "news.write",
+        "members.read",
+        "publications.write",
+        "projects.write",
+        "content.write",
+        "analytics.write",
+        "email.write",
+      ]),
     ).toEqual(all);
   });
 });

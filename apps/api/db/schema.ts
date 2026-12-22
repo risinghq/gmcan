@@ -265,6 +265,11 @@ export interface VisitorCallsTable {
   expiresAt: string;
 }
 
+export interface EmailSettingsTable {
+  id: number;
+  applicationRecipient: string;
+}
+
 export interface Database {
   asset: AssetTable;
   research_group: ResearchGroupTable;
@@ -293,4 +298,5 @@ export interface Database {
   analytics: AnalyticsTable;
   site_state: SiteStateTable;
   visitor_calls: VisitorCallsTable;
+  email_settings: EmailSettingsTable;
 }

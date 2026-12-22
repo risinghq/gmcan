@@ -1,6 +1,6 @@
 [
   {
-    "email": "admin@gmcan.dev",
+    "email": "admin@unmsm.edu.pe",
     "firstName": "Admin",
     "lastName": "Dev",
     "maternalName": null,
@@ -15,7 +15,7 @@
     "photo": null
   },
   {
-    "email": "researcher@gmcan.dev",
+    "email": "researcher@unmsm.edu.pe",
     "firstName": "Justo",
     "lastName": "Rojas",
     "maternalName": "Tapia",
@@ -30,7 +30,7 @@
     "photo": "members/justo-rojas.webp"
   },
   {
-    "email": "visitor@gmcan.dev",
+    "email": "visitor@unmsm.edu.pe",
     "firstName": "Octavio",
     "lastName": "Rodriguez",
     "maternalName": "Salmon",
@@ -45,7 +45,7 @@
     "photo": null
   },
   {
-    "email": "chachi.rojas@gmcan.dev",
+    "email": "chachi.rojas@unmsm.edu.pe",
     "firstName": "Chachi",
     "lastName": "Rojas",
     "maternalName": "Ayala",
@@ -60,7 +60,7 @@
     "photo": "members/chachi-rojas.webp"
   },
   {
-    "email": "jose.manco@gmcan.dev",
+    "email": "jose.manco@unmsm.edu.pe",
     "firstName": "Jose Antonio",
     "lastName": "Manco",
     "maternalName": "Chávez",
@@ -75,7 +75,7 @@
     "photo": null
   },
   {
-    "email": "denis.murillo@gmcan.dev",
+    "email": "denis.murillo@unmsm.edu.pe",
     "firstName": "Denis",
     "lastName": "Murillo",
     "maternalName": null,
@@ -90,7 +90,7 @@
     "photo": null
   },
   {
-    "email": "cesar.perez@gmcan.dev",
+    "email": "cesar.perez@unmsm.edu.pe",
     "firstName": "César Enrique",
     "lastName": "Pérez",
     "maternalName": "Villegas",
@@ -105,7 +105,7 @@
     "photo": null
   },
   {
-    "email": "jose.solano@gmcan.dev",
+    "email": "jose.solano@unmsm.edu.pe",
     "firstName": "José",
     "lastName": "Solano",
     "maternalName": null,
@@ -120,7 +120,7 @@
     "photo": null
   },
   {
-    "email": "robert.espinoza@gmcan.dev",
+    "email": "robert.espinoza@unmsm.edu.pe",
     "firstName": "Robert",
     "lastName": "Espinoza",
     "maternalName": null,
@@ -135,7 +135,7 @@
     "photo": null
   },
   {
-    "email": "gustavo.cuba@gmcan.dev",
+    "email": "gustavo.cuba@unmsm.edu.pe",
     "firstName": "Gustavo",
     "lastName": "Cuba",
     "maternalName": "Supanta",
@@ -150,7 +150,7 @@
     "photo": null
   },
   {
-    "email": "jose.torres@gmcan.dev",
+    "email": "jose.torres@unmsm.edu.pe",
     "firstName": "José Manuel",
     "lastName": "Torres",
     "maternalName": "Estela",
@@ -165,7 +165,7 @@
     "photo": null
   },
   {
-    "email": "robert.guzman@gmcan.dev",
+    "email": "robert.guzman@unmsm.edu.pe",
     "firstName": "Robert Mikhail",
     "lastName": "Guzman",
     "maternalName": "Arellano",
@@ -180,7 +180,7 @@
     "photo": null
   },
   {
-    "email": "milida.pinto@gmcan.dev",
+    "email": "milida.pinto@unmsm.edu.pe",
     "firstName": "Milida",
     "lastName": "Pinto",
     "maternalName": "Vergara",
@@ -195,7 +195,7 @@
     "photo": null
   },
   {
-    "email": "heisemberg.tarazona@gmcan.dev",
+    "email": "heisemberg.tarazona@unmsm.edu.pe",
     "firstName": "Heisemberg",
     "lastName": "Tarazona",
     "maternalName": null,
@@ -210,7 +210,7 @@
     "photo": null
   },
   {
-    "email": "elena.maita@gmcan.dev",
+    "email": "elena.maita@unmsm.edu.pe",
     "firstName": "Elena",
     "lastName": "Maita",
     "maternalName": null,
@@ -225,7 +225,7 @@
     "photo": null
   },
   {
-    "email": "victor.tello@gmcan.dev",
+    "email": "victor.tello@unmsm.edu.pe",
     "firstName": "Victor",
     "lastName": "Tello",
     "maternalName": null,
@@ -240,7 +240,7 @@
     "photo": null
   },
   {
-    "email": "melquicedec.martinez@gmcan.dev",
+    "email": "melquicedec.martinez@unmsm.edu.pe",
     "firstName": "Melquicedec",
     "lastName": "Martinez",
     "maternalName": null,
@@ -255,7 +255,7 @@
     "photo": null
   },
   {
-    "email": "ricardo.quispe@gmcan.dev",
+    "email": "ricardo.quispe@unmsm.edu.pe",
     "firstName": "Ricardo Angelo",
     "lastName": "Quispe",
     "maternalName": "Mendizábal",
@@ -270,7 +270,7 @@
     "photo": null
   },
   {
-    "email": "juan.gonzales@gmcan.dev",
+    "email": "juan.gonzales@unmsm.edu.pe",
     "firstName": "Juan",
     "lastName": "Gonzales",
     "maternalName": null,
@@ -285,7 +285,7 @@
     "photo": null
   },
   {
-    "email": "pedro.rojas@gmcan.dev",
+    "email": "pedro.rojas@unmsm.edu.pe",
     "firstName": "Pedro Esteban",
     "lastName": "Rojas",
     "maternalName": "Fernández",
@@ -300,7 +300,7 @@
     "photo": null
   },
   {
-    "email": "valeria.aliaga@gmcan.dev",
+    "email": "valeria.aliaga@unmsm.edu.pe",
     "firstName": "Valeria",
     "lastName": "Aliaga",
     "maternalName": null,
@@ -315,7 +315,7 @@
     "photo": null
   },
   {
-    "email": "dario.escriba@gmcan.dev",
+    "email": "dario.escriba@unmsm.edu.pe",
     "firstName": "Dario",
     "lastName": "Escriba",
     "maternalName": "Quispe",
@@ -330,7 +330,7 @@
     "photo": null
   },
   {
-    "email": "cristopher.cabanillas@gmcan.dev",
+    "email": "cristopher.cabanillas@unmsm.edu.pe",
     "firstName": "Cristopher Jair",
     "lastName": "Cabanillas",
     "maternalName": "Casas",
@@ -345,7 +345,7 @@
     "photo": null
   },
   {
-    "email": "renzo.vizarreta@gmcan.dev",
+    "email": "renzo.vizarreta@unmsm.edu.pe",
     "firstName": "Renzo Alfredo",
     "lastName": "Vizarreta",
     "maternalName": "Palacios",
@@ -360,7 +360,7 @@
     "photo": "members/renzo-vizarreta.webp"
   },
   {
-    "email": "mauricio.mere@gmcan.dev",
+    "email": "mauricio.mere@unmsm.edu.pe",
     "firstName": "Mauricio",
     "lastName": "Mere",
     "maternalName": "Cárdenas",
@@ -375,7 +375,7 @@
     "photo": null
   },
   {
-    "email": "tony.milla@gmcan.dev",
+    "email": "tony.milla@unmsm.edu.pe",
     "firstName": "Tony Wenceslao",
     "lastName": "Milla",
     "maternalName": "Robles",
@@ -390,7 +390,7 @@
     "photo": null
   },
   {
-    "email": "juan.gomez@gmcan.dev",
+    "email": "juan.gomez@unmsm.edu.pe",
     "firstName": "Juan Rafael",
     "lastName": "Gomez",
     "maternalName": "Quispe",
@@ -405,7 +405,7 @@
     "photo": null
   },
   {
-    "email": "fabrizzio.villanueva@gmcan.dev",
+    "email": "fabrizzio.villanueva@unmsm.edu.pe",
     "firstName": "Fabrizzio Antonio",
     "lastName": "Villanueva",
     "maternalName": "Penedo",
@@ -420,7 +420,7 @@
     "photo": "members/fabrizzio-villanueva.webp"
   },
   {
-    "email": "carlos.galvez@gmcan.dev",
+    "email": "carlos.galvez@unmsm.edu.pe",
     "firstName": "Carlos Guillermo",
     "lastName": "Galvez",
     "maternalName": null,
@@ -435,7 +435,7 @@
     "photo": null
   },
   {
-    "email": "franklin.vilca@gmcan.dev",
+    "email": "franklin.vilca@unmsm.edu.pe",
     "firstName": "Franklin",
     "lastName": "Vilca",
     "maternalName": null,
@@ -450,7 +450,7 @@
     "photo": null
   },
   {
-    "email": "angel.terrazas@gmcan.dev",
+    "email": "angel.terrazas@unmsm.edu.pe",
     "firstName": "Angel",
     "lastName": "Terrazas",
     "maternalName": "Palomino",
@@ -465,7 +465,7 @@
     "photo": null
   },
   {
-    "email": "frank.chico@gmcan.dev",
+    "email": "frank.chico@unmsm.edu.pe",
     "firstName": "Frank",
     "lastName": "Chico",
     "maternalName": null,

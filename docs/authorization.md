@@ -8,10 +8,10 @@ needs a signed-in member. The public API (`/api/*`) needs nothing.
 ```console
 $ curl -i -c cookies.txt -X POST http://localhost:3000/admin/auth/login \
     -H 'Content-Type: application/json' \
-    -d '{"email":"admin@gmcan.dev","password":"password123"}'
+    -d '{"email":"admin@unmsm.edu.pe","password":"password123"}'
 HTTP/1.1 200 OK
 ...
-{"user":{"id":1,"email":"admin@gmcan.dev","roleCode":"administrator", ... "capabilities":["news.read","news.write", ...]}}
+{"user":{"id":1,"email":"admin@unmsm.edu.pe","roleCode":"administrator", ... "capabilities":["news.read","news.write", ...]}}
 
 $ curl -b cookies.txt http://localhost:3000/admin/dashboard/summary
 ```
@@ -66,6 +66,7 @@ Each member has one role. Permissions are fixed per role in
 | `content.read`, `refs.read`               |      yes      |    yes     |   yes   |
 | `content.write`, `refs.write`             |      yes      |            |         |
 | `analytics.read`, `analytics.write`       |      yes      |            |         |
+| `email.read`, `email.write`               |      yes      |            |         |
 | `account.self.read`, `account.self.write` |      yes      |    yes     |   yes   |
 
 `content` covers the group pages, research lines, methods, equipment, software

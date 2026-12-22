@@ -37,9 +37,9 @@ import { addOwnPublicationGuard } from "@app/dashboard/guards/own-publication.gu
 import type { Derive } from "@app/shared/routing/derived-data";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { PublicationKindCode } from "@gmcan/contracts/public";
-import { AdminAnalyticsApi } from "@gmcan/contracts/routes";
+import { AdminAnalyticsApi, AdminEmailApi } from "@gmcan/contracts/routes";
 
-import { ANALYTICS_FORM, LIST } from "./paths";
+import { ANALYTICS_FORM, EMAIL_FORM, LIST } from "./paths";
 
 const ROOT = LIST.home.length + 1;
 
@@ -237,6 +237,13 @@ export default [
         loadComponent: () => import("./analytics/analytics.page"),
         resolve: { settings: () => inject(ApiClient).call(AdminAnalyticsApi.endpoints.get) },
         title: "Visitas del sitio",
+        canDeactivate: [canDeactivateGuard],
+      },
+      {
+        path: at(EMAIL_FORM),
+        loadComponent: () => import("./email/email.page"),
+        resolve: { settings: () => inject(ApiClient).call(AdminEmailApi.endpoints.get) },
+        title: "Correo de solicitudes",
         canDeactivate: [canDeactivateGuard],
       },
       {

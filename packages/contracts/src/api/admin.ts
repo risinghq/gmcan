@@ -23,6 +23,7 @@ import {
   SoftwareWriteSchema,
 } from "../admin/content.js";
 import { DashboardSummarySchema } from "../admin/dashboard.js";
+import { EmailSettingsSchema, EmailSettingsWriteSchema } from "../admin/email.js";
 import { AboutWriteSchema, AdminAboutSchema, AdminGroupSchema, GroupWriteSchema } from "../admin/group.js";
 import {
   AdminMemberListItemSchema,
@@ -202,6 +203,11 @@ export const AdminAnalyticsApi = resource("/admin/analytics", {
     body: AnalyticsSettingsSchema,
     response: ok,
   },
+});
+
+export const AdminEmailApi = resource("/admin/email", {
+  get: { method: "GET", path: "/", permission: "email.read", response: EmailSettingsSchema },
+  update: { method: "PUT", path: "/", permission: "email.write", body: EmailSettingsWriteSchema, response: ok },
 });
 
 export const AdminNewsApi = resource(

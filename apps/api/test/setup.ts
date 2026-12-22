@@ -13,7 +13,7 @@ const env = {
   DB: sqliteD1(sqlite),
   STORAGE: memoryBucket(),
   NODE_ENV: "test",
-  INSTITUTIONAL_EMAIL: "institutional@example.test",
+  PASSWORD_RESET_FROM: "resets@example.test",
 };
 
 let testFile: string | undefined;

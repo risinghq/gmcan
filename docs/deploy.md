@@ -136,7 +136,7 @@ curl -s 'https://<site>/api/news?pageSize=1'
 curl -s -o /dev/null -w '%{http_code}\n' https://<site>/
 curl -si -X POST https://<site>/admin/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"admin@gmcan.dev","password":"<SEED_PASSWORD>"}'
+  -d '{"email":"admin@unmsm.edu.pe","password":"<SEED_PASSWORD>"}'
 ```
 
 When a check fails, [Observability](observability.md) shows how to find the
@@ -165,9 +165,9 @@ gh workflow run reset.yml
 
 [`.github/workflows/reset.yml`](../.github/workflows/reset.yml) runs
 `bun run reset:remote` with the `production` secrets and the password in
-[`.env.example`](../.env.example), then fails unless `admin@gmcan.dev` signs in.
-It replaces every row and file of the deployment except the analytics settings
-([database](database.md#sample-data)). With a token in `.env`,
+[`.env.example`](../.env.example), then fails unless `admin@unmsm.edu.pe` signs
+in. It replaces every row and file of the deployment except the settings saved
+in the dashboard ([database](database.md#sample-data)). With a token in `.env`,
 `bun run reset:remote` does the same from a checkout.
 
 The deploy of a push that rewrites a migration runs the same reset in place of

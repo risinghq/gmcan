@@ -27,6 +27,13 @@ describe("sendResend", () => {
     expect(JSON.parse(String(call?.init.body))).toEqual({ from: "onboarding@resend.dev", ...mail });
   });
 
+  test("a message's own sender replaces the configured one", async () => {
+    const { calls, send } = recordingFetch(Response.json({ id: "1" }));
+    await sendResend(config, { ...mail, from: "resets@example.test" }, send);
+
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ ...mail, from: "resets@example.test" });
+  });
+
   test("a rejected message becomes an upstream failure that does not echo the key", async () => {
     const { send } = recordingFetch(new Response('{"message":"not allowed"}', { status: 403 }));
     const failure = await sendResend(config, mail, send).catch((error: unknown) => error as Error & { code: string });
