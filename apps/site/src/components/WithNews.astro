@@ -15,7 +15,7 @@ const SHOWN = 5;
 
 const { exclude } = Astro.props;
 const { language, t, href } = siteFor(Astro.currentLocale);
-const { items, total } = await read(PublicNewsApi.endpoints.list, language, {
+const { items, total } = await read(Astro, PublicNewsApi.endpoints.list, {
   query: { sortBy: "publishedAt", sortOrder: "desc", page: 1, pageSize: SHOWN + 1 },
 });
 const latest = items.filter(({ slug }) => slug !== exclude).slice(0, SHOWN);

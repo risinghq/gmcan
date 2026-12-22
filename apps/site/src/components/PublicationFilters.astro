@@ -21,40 +21,47 @@ const options = [
 ];
 ---
 
-<form class="fields" role="search" data-filters>
-  <SearchField
-    label={t("Buscar por título, autor o lugar de publicación", "Search by title, author or venue")}
-    placeholder={t("Ej.: nanoaleaciones, Cuba Supanta", "E.g.: nanoalloys, Cuba Supanta")}
-    q={query.q}
-  />
-  <label>
-    <span>{t("Línea", "Line")}</span>
-    <select name="line" autocomplete="off">
-      <option value="">{t("Todas las líneas", "All lines")}</option>
-      {lines.map(({ id, name }) => (
-        <option value={id} selected={id === query.line}>
-          {name}
-        </option>
-      ))}
-    </select>
-  </label>
-  {Object.entries(kept).map(([name, value]) => value && <input type="hidden" name={name} value={value} />)}
-  <noscript>
-    <button type="submit" class="button">
-      {t("Buscar", "Search")}
-    </button>
-  </noscript>
-</form>
-<div class="years" role="group" aria-label={t("Año", "Year")} data-live="years">
-  <span>{t("Año", "Year")}</span>
-  {options.map(({ year, label }) => (
-    <a href={withParams(Astro.url, { year, page: null })} aria-current={year === query.year ? "true" : undefined}>
-      {label}
-    </a>
-  ))}
+<div class="filters">
+  <form class="fields" role="search" data-filters>
+    <SearchField
+      label={t("Buscar por título, autor o lugar de publicación", "Search by title, author or venue")}
+      placeholder={t("Ej.: nanoaleaciones, Cuba Supanta", "E.g.: nanoalloys, Cuba Supanta")}
+      q={query.q}
+    />
+    <label>
+      <span>{t("Línea", "Line")}</span>
+      <select name="line" autocomplete="off">
+        <option value="">{t("Todas las líneas", "All lines")}</option>
+        {lines.map(({ id, name }) => (
+          <option value={id} selected={id === query.line}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
+    {Object.entries(kept).map(([name, value]) => value && <input type="hidden" name={name} value={value} />)}
+    <noscript>
+      <button type="submit" class="button">
+        {t("Buscar", "Search")}
+      </button>
+    </noscript>
+  </form>
+  <div class="years" role="group" aria-label={t("Año", "Year")} data-live="years">
+    <span>{t("Año", "Year")}</span>
+    {options.map(({ year, label }) => (
+      <a href={withParams(Astro.url, { year, page: null })} aria-current={year === query.year ? "true" : undefined}>
+        {label}
+      </a>
+    ))}
+  </div>
 </div>
 
 <style lang="scss">
+  .filters {
+    display: grid;
+    gap: 20px;
+  }
+
   .fields {
     display: grid;
     gap: 16px;
@@ -96,7 +103,6 @@ const options = [
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-top: 20px;
 
     > span {
       margin-right: 4px;

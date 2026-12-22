@@ -16,11 +16,11 @@ import { publicationEntry } from "../lib/publications";
 import { withParams } from "../lib/url";
 
 const site = siteFor(Astro.currentLocale);
-const { language, t } = site;
+const { t } = site;
 const [publications, group, lookup] = await Promise.all([
-  read(PublicPublicationsApi.endpoints.list, language),
-  read(PublicGroupApi.endpoints.get, language),
-  read(PublicLookupApi.endpoints.get, language),
+  read(Astro, PublicPublicationsApi.endpoints.list),
+  read(Astro, PublicGroupApi.endpoints.get),
+  read(Astro, PublicLookupApi.endpoints.get),
 ]);
 
 const query = readQuery(Object.fromEntries(Astro.url.searchParams));
