@@ -36,11 +36,11 @@ browser ──► gmcan-web (pages, static files, /api and /admin proxy)
                                      └──► R2 bucket    gmcan-assets
 ```
 
-| Worker       | Config                                                    | Serves                                                                                            |
-| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `gmcan-web`  | [`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc)   | Pages, static files, and `/api` and `/admin` by proxy                                             |
-| `gmcan-site` | [`apps/site/wrangler.jsonc`](../apps/site/wrangler.jsonc) | The public pages listed in [`site-pages.ts`](../apps/web/src/site-pages.ts). It has no public URL |
-| `gmcan-api`  | [`apps/api/wrangler.jsonc`](../apps/api/wrangler.jsonc)   | The API. It has no public URL                                                                     |
+| Worker       | Config                                                    | Serves                                                                                                       |
+| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `gmcan-web`  | [`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc)   | Pages, static files, and `/api` and `/admin` by proxy                                                        |
+| `gmcan-site` | [`apps/site/wrangler.jsonc`](../apps/site/wrangler.jsonc) | The public pages listed in [`site-pages.ts`](../apps/web/src/app/public/site-pages.ts). It has no public URL |
+| `gmcan-api`  | [`apps/api/wrangler.jsonc`](../apps/api/wrangler.jsonc)   | The API. It has no public URL                                                                                |
 
 The browser talks to one origin, so the `SameSite=Strict` session cookie is sent
 on every API call. `gmcan-api` runs in `aws:us-east-1` (`placement` in its

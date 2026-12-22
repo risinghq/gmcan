@@ -13,10 +13,11 @@ import { MembersDataService } from "./members/data";
 import { NewsArticleService } from "./news-article/data";
 import { NewsListingService } from "./news/data";
 import { readNewsQuery } from "./news/query";
+import { openSitePageGuard } from "./open-site-page.guard";
 import { ProjectsDataService } from "./projects/data";
-import { PublicationsDataService } from "./publications/data";
 import { researchResolver } from "./research/resolver";
 import { SearchPageService } from "./search/data";
+import { SITE_PATHS } from "./site-pages";
 
 const newsTitle: Derive<string> = (data) => (data["news"] as PublicNewsDetail).title;
 const memberTitle: Derive<string> = (data) => personName((data["profile"] as MemberProfile).member);
@@ -32,12 +33,7 @@ export default [
         loadComponent: () => import("./home/home.page"),
         resolve: { home: homeResolver },
       },
-      {
-        path: "publications",
-        loadComponent: () => import("./publications/publications.page"),
-        resolve: { publications: () => inject(PublicationsDataService).load() },
-        title: $localize`Publicaciones`,
-      },
+      ...SITE_PATHS.map((path) => ({ path, canActivate: [openSitePageGuard], children: [] })),
       {
         path: "news",
         loadComponent: () => import("./news/news.page"),

@@ -1,13 +1,13 @@
 import { AngularAppEngine, createRequestHandler } from "@angular/ssr";
 
 import { apiArea } from "./app/api-area";
+import { isSiteAsset, isSitePage } from "./app/public/site-pages";
 import type { RenderContext } from "./app/render-context";
 import { runtimeConfigFor } from "./app/runtime-config";
 import { CONTENT_VERSION_PATH, contentVersionReader } from "./content-version";
 import { cachedApiFetch, cachedPageFetch, type ServiceBinding, type WorkerContext } from "./edge-cache";
 import { movedLocation } from "./moved-url";
 import { robotsTxt, sitemapResponse } from "./seo-files";
-import { isSiteAsset, isSitePage } from "./site-pages";
 
 interface WebEnv {
   /** The API worker served under /api and /admin so the browser stays on one origin. */

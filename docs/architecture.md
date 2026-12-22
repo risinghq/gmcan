@@ -1,11 +1,13 @@
 # Architecture
 
-GMCAN is a Bun workspace. The web app and the API are two Cloudflare Workers
-that talk over HTTP and share types through `packages/contracts`.
+GMCAN is a Bun workspace of three Cloudflare Workers: the Angular web app, the
+Astro public pages and the API. They talk over HTTP and share types through
+`packages/contracts`.
 
 ```text
 browser ──► apps/web (Angular app on a Worker)
-                │  service binding
+                │  service bindings
+                ├──► apps/site (Astro public pages) ──► apps/api
                 └──► apps/api (Hono Worker) ──► D1 database
                                            └──► R2 bucket (uploaded files)
                                            └──► Resend (when configured)
@@ -20,7 +22,9 @@ A visitor opens `/en/projects`:
    301 ([`moved-url.ts`](../apps/web/src/moved-url.ts)).
 2. It looks the page up in the edge cache
    ([`edge-cache.ts`](../apps/web/src/edge-cache.ts), [caching](caching.md)).
-3. On a miss, Angular renders the page on the server
+3. On a miss, a page listed in
+   [`site-pages.ts`](../apps/web/src/app/public/site-pages.ts) comes from
+   [`apps/site`](#appssite). Angular renders any other page on the server
    ([`app.routes.server.ts`](../apps/web/src/app/app.routes.server.ts)). The
    route's resolver calls `ProjectsDataService`
    ([`projects/data.ts`](../apps/web/src/app/public/projects/data.ts)), which
@@ -157,6 +161,28 @@ variables with zod when the Worker loads and throws on invalid input.
 current request, the base of every file URL the API returns. Variables are
 listed in [configuration](configuration.md).
 
+## `apps/site`
+
+[`apps/site`](../apps/site) renders public pages with Astro and sends no
+framework to the browser. Each page works without script: filters, tabs and
+search are links and GET forms. The files in
+[`scripts/`](../apps/site/src/scripts) add live filters, the campus map and the
+analytics notice.
+
+| Directory                                    | Holds                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| [`pages/`](../apps/site/src/pages)           | One file per route and language, which only renders a view          |
+| [`views/`](../apps/site/src/views)           | The page for both languages: it reads the API and builds the markup |
+| [`layouts/`](../apps/site/src/layouts)       | The document, header and footer                                     |
+| [`components/`](../apps/site/src/components) | Markup more than one view can render                                |
+| [`lib/`](../apps/site/src/lib)               | API reads, languages, dates and URLs                                |
+
+`SITE_PATHS` in [`site-pages.ts`](../apps/web/src/app/public/site-pages.ts) says
+which paths Astro serves. The web Worker sends those paths to `apps/site`, and
+the Angular router leaves the app with a full page load when a link points to
+one. To move a page, build its view, add its two route files and add its path to
+`SITE_PATHS`.
+
 ## `apps/web`
 
 An Angular application with standalone components, zoneless change detection and
@@ -261,8 +287,9 @@ as [configuration](configuration.md#web-app) describes.
 
 [`server.ts`](../apps/web/src/server.ts) is the web Worker's entry point. It
 serves `/config.json`, sends `/api/*` and `/admin/*` through the edge cache
-([caching](caching.md)), and hands everything else to the Angular server
-renderer or the static assets. Each render gets a `RenderContext`
+([caching](caching.md)), hands the paths in `SITE_PATHS` to `apps/site`, and
+everything else to the Angular server renderer or the static assets. Each render
+gets a `RenderContext`
 ([`render-context.ts`](../apps/web/src/app/render-context.ts)) through Angular's
 `REQUEST_CONTEXT`: the `API` binding and the site's origin. The render's URLs
 and its `HttpBackend` come from that context, so concurrent renders share no

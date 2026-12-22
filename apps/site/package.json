@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "CLOUDFLARE_DEV_REGISTRY_PATH=../../.wrangler/registry astro dev --port 4321",
     "build": "astro build",
     "deploy": "astro build && wrangler deploy -c dist/server/wrangler.json",
     "typegen": "wrangler types --strict-vars=false",
