@@ -5,9 +5,15 @@ import PublicationAuthors from "./PublicationAuthors.astro";
 
 interface Props {
   publication: PublicationEntry;
+  level?: 2 | 3;
+  /** Names the kind, for a list that mixes them. */
+  withKind?: boolean;
+  /** The member whose page lists it. */
+  highlight?: number;
 }
 
-const { publication: pub } = Astro.props;
+const { publication: pub, level = 2, withKind = false, highlight } = Astro.props;
+const Heading = `h${level}` as const;
 const { t } = siteFor(Astro.currentLocale);
 const pdf = pub.kindCode === "conference_paper" ? null : (pub.asset?.inline ?? null);
 const doi = pub.doi ? `https://doi.org/${pub.doi}` : null;
@@ -17,10 +23,11 @@ const target = doi ?? pub.url ?? pdf;
 <article>
   <p class="meta">
     <span class="date">{pub.date}</span>
+    {withKind && <span>{pub.kindLabel}</span>}
     {pub.venue && <i>{pub.venue}</i>}
     {pub.place && <span>{pub.place}</span>}
   </p>
-  <h2>
+  <Heading class="title">
     {target ? (
       <a href={target} target="_blank" rel="noopener">
         {pub.title}
@@ -28,8 +35,8 @@ const target = doi ?? pub.url ?? pdf;
     ) : (
       pub.title
     )}
-  </h2>
-  {pub.authors?.length ? <PublicationAuthors authors={pub.authors} /> : null}
+  </Heading>
+  {pub.authors?.length ? <PublicationAuthors authors={pub.authors} highlight={highlight} /> : null}
   {(pub.lines.length > 0 || target) && (
     <div class="facts">
       {pub.lines.map((line) => (
@@ -84,7 +91,7 @@ const target = doi ?? pub.url ?? pdf;
     color: var(--ink);
   }
 
-  h2 {
+  .title {
     margin: 0;
     font-size: 18px;
     font-weight: 600;
@@ -93,7 +100,7 @@ const target = doi ?? pub.url ?? pdf;
     text-wrap: pretty;
   }
 
-  h2 a {
+  .title a {
     color: inherit;
     text-decoration: none;
 

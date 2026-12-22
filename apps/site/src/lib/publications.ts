@@ -21,12 +21,22 @@ function venueOf({ subtype }: Pick<PublicPublicationWithAuthors, "subtype">, loo
   return { venue: event?.name ?? null, place: event ? `${event.city}, ${event.country}` : null };
 }
 
+/** The kind's name, or the degree when it is a thesis. */
+function kindLabelOf({ kindCode, subtype }: PublicPublicationWithAuthors, lookup: LookupData): string {
+  const degree = subtype.kindCode === "thesis" ? subtype.thesis.thesisKindCode : null;
+  const kind =
+    lookup.thesisKinds.find(({ code }) => code === degree) ??
+    lookup.publicationKinds.find(({ code }) => code === kindCode);
+  return kind?.name ?? "";
+}
+
 /** A publication with the labels its entry shows in place of lookup ids. */
 export function publicationEntry(pub: PublicPublicationWithAuthors, lookup: LookupData, { language }: Site) {
   const lines = named(lookup.researchLines);
   return {
     ...pub,
     ...venueOf(pub, lookup),
+    kindLabel: kindLabelOf(pub, lookup),
     date: capitalized(dateText(pub.publishedAt, "month", language)),
     lines: pub.researchLineIds.flatMap((id) => lines.get(id) ?? []),
   };

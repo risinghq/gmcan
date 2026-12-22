@@ -10,6 +10,10 @@ interface Props {
   description: string;
   /** The page's Spanish path, without its query. */
   path: string;
+  /** The page's own image, in place of the share card. */
+  image?: string | null | undefined;
+  /** What the page is about, beside the group's own record. */
+  structuredData?: Record<string, unknown> | undefined;
 }
 
 /** Sized 1.91:1, the ratio large link previews crop to. The alt text repeats the words drawn on it. */
@@ -20,7 +24,7 @@ const SHARE_CARD = {
   alt: "GMCAN, Grupo de Investigación de Métodos Computacionales Aplicado a Nanomateriales, UNMSM",
 };
 
-const { group, path } = Astro.props;
+const { group, path, image, structuredData } = Astro.props;
 const { language } = siteFor(Astro.currentLocale);
 const absolute = (each: string) => new URL(each, Astro.url.origin).toString();
 const languageUrl = (each: SiteLanguage) => absolute(languagePath(path, each));
@@ -40,7 +44,8 @@ const organization = {
   parentOrganization: { "@type": "CollegeOrUniversity", name: "Universidad Nacional Mayor de San Marcos" },
 };
 // Escaping `<` keeps content such as `</script>` from closing the element.
-const organizationJson = JSON.stringify(organization).replace(/</g, "\\u003c");
+const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
+const shareImage = image || absolute(SHARE_CARD.path);
 ---
 
 <meta charset="utf-8" />
@@ -58,12 +63,17 @@ const organizationJson = JSON.stringify(organization).replace(/</g, "\\u003c");
 <meta property="og:url" content={languageUrl(language)} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={absolute(SHARE_CARD.path)} />
-<meta property="og:image:width" content={SHARE_CARD.width} />
-<meta property="og:image:height" content={SHARE_CARD.height} />
-<meta property="og:image:alt" content={SHARE_CARD.alt} />
+<meta property="og:image" content={shareImage} />
+{!image && (
+  <>
+    <meta property="og:image:width" content={SHARE_CARD.width} />
+    <meta property="og:image:height" content={SHARE_CARD.height} />
+    <meta property="og:image:alt" content={SHARE_CARD.alt} />
+  </>
+)}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
-<meta name="twitter:image" content={absolute(SHARE_CARD.path)} />
-<script is:inline type="application/ld+json" set:html={organizationJson} />
+<meta name="twitter:image" content={shareImage} />
+<script is:inline type="application/ld+json" set:html={jsonLd(organization)} />
+{structuredData && <script is:inline type="application/ld+json" set:html={jsonLd(structuredData)} />}

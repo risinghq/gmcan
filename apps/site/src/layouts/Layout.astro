@@ -17,9 +17,11 @@ interface Props {
   group: PublicGroup;
   title: string;
   description: string;
+  image?: string | null;
+  structuredData?: Record<string, unknown>;
 }
 
-const { group, title, description } = Astro.props;
+const { group, title, description, image, structuredData } = Astro.props;
 const site = siteFor(Astro.currentLocale);
 const path = pagePath(Astro.url);
 const nav = siteNav(site, path);
@@ -29,7 +31,14 @@ const analytics = await read(Astro, PublicAnalyticsApi.endpoints.get);
 <!doctype html>
 <html lang={site.language}>
   <head>
-    <PageHead group={group} title={title} description={description} path={path} />
+    <PageHead
+      group={group}
+      title={title}
+      description={description}
+      path={path}
+      image={image}
+      structuredData={structuredData}
+    />
   </head>
   <body>
     <a class="skip-link" href="#content">

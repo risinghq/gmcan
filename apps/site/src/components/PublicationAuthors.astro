@@ -5,11 +5,13 @@ import Avatar from "./Avatar.astro";
 
 interface Props {
   authors: NonNullable<PublicationEntry["authors"]>;
+  /** The member whose page this is: their name is set in bold instead of linked, and the faces are left out. */
+  highlight?: number | undefined;
 }
 
-const { authors } = Astro.props;
+const { authors, highlight } = Astro.props;
 const { href } = siteFor(Astro.currentLocale);
-const faces = authors.filter((author) => author.kind === "registered");
+const faces = highlight === undefined ? authors.filter((author) => author.kind === "registered") : [];
 ---
 
 <div class="authors">
@@ -25,7 +27,9 @@ const faces = authors.filter((author) => author.kind === "registered");
   <ul>
     {authors.map((author) => (
       <li>
-        {author.kind === "registered" ? (
+        {author.kind === "registered" && author.memberId === highlight ? (
+          <b>{author.name}</b>
+        ) : author.kind === "registered" ? (
           <a href={href(`/members/${author.memberSlug}`)}>{author.name}</a>
         ) : (
           <span>{author.name}</span>
@@ -72,6 +76,11 @@ const faces = authors.filter((author) => author.kind === "registered");
 
   li:not(:last-child)::after {
     content: ", ";
+  }
+
+  b {
+    font-weight: 600;
+    color: var(--ink);
   }
 
   a {
