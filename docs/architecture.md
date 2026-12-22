@@ -173,7 +173,7 @@ analytics notice.
 | -------------------------------------------- | ------------------------------------------------------------------- |
 | [`pages/`](../apps/site/src/pages)           | One file per route and language, which only renders a view          |
 | [`views/`](../apps/site/src/views)           | The page for both languages: it reads the API and builds the markup |
-| [`layouts/`](../apps/site/src/layouts)       | The document, header and footer                                     |
+| [`layouts/`](../apps/site/src/layouts)       | The document with its header and footer, and the section page       |
 | [`components/`](../apps/site/src/components) | Markup more than one view can render                                |
 | [`lib/`](../apps/site/src/lib)               | API reads, languages, dates and URLs                                |
 

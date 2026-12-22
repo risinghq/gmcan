@@ -14,7 +14,6 @@ import { NewsArticleService } from "./news-article/data";
 import { NewsListingService } from "./news/data";
 import { readNewsQuery } from "./news/query";
 import { openSitePageGuard } from "./open-site-page.guard";
-import { ProjectsDataService } from "./projects/data";
 import { researchResolver } from "./research/resolver";
 import { SearchPageService } from "./search/data";
 import { SITE_PATHS } from "./site-pages";
@@ -82,12 +81,6 @@ export default [
             loadComponent: () => import("./research/thesis-topics/thesis-topics.page"),
             resolve: { research: researchResolver },
             title: $localize`Temas de tesis abiertos`,
-          },
-          {
-            path: "projects",
-            loadComponent: () => import("./projects/projects.page"),
-            resolve: { projects: () => inject(ProjectsDataService).load() },
-            title: $localize`Proyectos`,
           },
         ],
       },

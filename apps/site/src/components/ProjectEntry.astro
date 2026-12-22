@@ -1,0 +1,133 @@
+---
+import { moneyLabel } from "@app/shared/utils/money";
+import type { PublicProject } from "@gmcan/contracts/public";
+
+import { dateText } from "../lib/date";
+import { siteFor } from "../lib/language";
+
+interface Props {
+  project: PublicProject;
+}
+
+const { project } = Astro.props;
+const { language, t, href } = siteFor(Astro.currentLocale);
+const start = dateText(project.startDate, "month", language);
+const period = project.endDate
+  ? `${start} – ${dateText(project.endDate, "month", language)}`
+  : t(`desde ${start}`, `since ${start}`);
+const amount = moneyLabel(project.fundedAmountMinor, project.currencyCode, language);
+const funding = project.fundingSourceCode === "none" ? amount : `${project.fundingSource} · ${amount}`;
+---
+
+<article>
+  <p class="meta">
+    <span class="code">{project.code}</span> · {period}
+  </p>
+  <h2>{project.title}</h2>
+  <dl>
+    {project.researchLine && (
+      <>
+        <dt>{t("Línea", "Line")}</dt>
+        <dd>
+          <a href={href("/about/research-lines") + `#line-${project.researchLineId}`}>{project.researchLine}</a>
+        </dd>
+      </>
+    )}
+    <dt>{t("Financiamiento", "Funding")}</dt>
+    <dd>{funding}</dd>
+    {project.members.length > 0 && (
+      <>
+        <dt>{project.members.length > 1 ? t("Responsables", "Leads") : t("Responsable", "Lead")}</dt>
+        <dd>
+          {project.members.map((member, index) => (
+            <>
+              {index > 0 && ", "}
+              <a href={href(`/members/${member.memberSlug}`)}>{member.name}</a>
+            </>
+          ))}
+        </dd>
+      </>
+    )}
+  </dl>
+  {project.description && (
+    <details>
+      <summary>{t("Resumen del proyecto", "Project summary")}</summary>
+      <p>{project.description}</p>
+    </details>
+  )}
+</article>
+
+<style lang="scss">
+  article {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .meta {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-3);
+  }
+
+  .code {
+    font-family: ui-monospace, Menlo, monospace;
+    color: var(--ink);
+  }
+
+  h2 {
+    margin: 8px 0 0;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 20px;
+    margin: 16px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  dt {
+    font-weight: 400;
+    color: var(--text-3);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  a {
+    color: var(--green-dark);
+    text-underline-offset: 3px;
+  }
+
+  details {
+    margin-top: 16px;
+  }
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--green);
+    cursor: pointer;
+  }
+
+  details p {
+    max-width: 68ch;
+    margin: 4px 0 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-2);
+    white-space: pre-line;
+    text-wrap: pretty;
+  }
+</style>

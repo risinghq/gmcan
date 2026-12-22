@@ -1,3 +1,10 @@
+import { englishAppPath } from "@app/shared/site-language";
+
+/** The page's Spanish path, which names it in both languages. */
+export function pagePath(url: URL): string {
+  return englishAppPath(url.pathname) ?? url.pathname;
+}
+
 /** The current URL with some query params replaced; null drops one. */
 export function withParams(url: URL, changes: Record<string, string | number | null>): string {
   const params = new URLSearchParams(url.search);

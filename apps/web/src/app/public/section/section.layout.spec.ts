@@ -13,7 +13,7 @@ class StubPage {}
 
 const NEWS = { slug: "grafeno", title: "Grafeno en la UNMSM", publishedAt: "2025-05-01", asset: null };
 
-const PAGES = ["about", "about/research-lines", "about/methods", "about/facilities", "about/future-work", "projects"];
+const PAGES = ["about", "about/research-lines", "about/methods", "about/facilities", "about/future-work"];
 
 async function open(url: string): Promise<HTMLElement> {
   TestBed.configureTestingModule({
@@ -46,10 +46,10 @@ describe("SectionLayout", () => {
   beforeEach(() => TestBed.resetTestingModule());
 
   it("lists the research pages, projects included, and marks the open one", async () => {
-    const page = await open("/projects");
+    const page = await open("/about/methods");
 
     expect(sideLinks(page)).toEqual(["/about/research-lines", "/about/methods", "/projects", "/about/future-work"]);
-    expect(current(page)).toEqual(["Proyectos", "Proyectos"]);
+    expect(current(page)).toEqual(["Métodos", "Métodos"]);
   });
 
   it("lists the about pages with services as a link into the about page", async () => {
@@ -60,7 +60,7 @@ describe("SectionLayout", () => {
   });
 
   it("ends each page with the latest news", async () => {
-    const page = await open("/projects");
+    const page = await open("/about/methods");
 
     expect(page.querySelector("app-latest-news a[href='/news/grafeno']")?.textContent).toContain("Grafeno en la UNMSM");
   });

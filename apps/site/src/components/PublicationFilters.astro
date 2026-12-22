@@ -1,10 +1,10 @@
 ---
-/** A plain GET form plus links, so the filters work before and without the page's script. */
 import { OLDER, type PublicationsQuery } from "@app/public/publications/query";
 
 import { siteFor } from "../lib/language";
 import { withParams } from "../lib/url";
 import SearchField from "./SearchField.astro";
+import SearchForm from "./SearchForm.astro";
 
 interface Props {
   query: PublicationsQuery;
@@ -22,7 +22,7 @@ const options = [
 ---
 
 <div class="filters">
-  <form class="fields" role="search" data-filters>
+  <SearchForm kept={kept}>
     <SearchField
       label={t("Buscar por título, autor o lugar de publicación", "Search by title, author or venue")}
       placeholder={t("Ej.: nanoaleaciones, Cuba Supanta", "E.g.: nanoalloys, Cuba Supanta")}
@@ -39,15 +39,7 @@ const options = [
         ))}
       </select>
     </label>
-    <div hidden data-live="kept">
-      {Object.entries(kept).map(([name, value]) => value && <input type="hidden" name={name} value={value} />)}
-    </div>
-    <noscript>
-      <button type="submit" class="button">
-        {t("Buscar", "Search")}
-      </button>
-    </noscript>
-  </form>
+  </SearchForm>
   <div class="years" role="group" aria-label={t("Año", "Year")} data-live="years">
     <span>{t("Año", "Year")}</span>
     {options.map(({ year, label }) => (
@@ -58,23 +50,13 @@ const options = [
   </div>
 </div>
 
-<script>
-  import { startLiveFilters } from "../scripts/live-filters";
-
-  const form = document.querySelector<HTMLFormElement>("[data-filters]");
-  if (form) startLiveFilters(form);
-</script>
-
 <style lang="scss">
   .filters {
     display: grid;
     gap: 20px;
   }
 
-  .fields {
-    display: grid;
-    gap: 16px;
-
+  .filters > :global(form) {
     @media (min-width: 721px) {
       grid-template-columns: minmax(0, 1fr) 260px;
     }

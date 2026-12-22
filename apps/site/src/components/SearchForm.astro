@@ -1,0 +1,39 @@
+---
+/** A plain GET form that filters the page as the visitor types, and still submits without the page's script. */
+import { siteFor } from "../lib/language";
+
+interface Props {
+  /** Query params the page keeps when the visitor searches. */
+  kept: Record<string, string | null>;
+}
+
+const { t } = siteFor(Astro.currentLocale);
+---
+
+<form role="search" data-filters>
+  <slot />
+  <div hidden data-live="kept">
+    {Object.entries(Astro.props.kept).map(
+      ([name, value]) => value && <input type="hidden" name={name} value={value} />,
+    )}
+  </div>
+  <noscript>
+    <button type="submit" class="button">
+      {t("Buscar", "Search")}
+    </button>
+  </noscript>
+</form>
+
+<script>
+  import { startLiveFilters } from "../scripts/live-filters";
+
+  const form = document.querySelector<HTMLFormElement>("[data-filters]");
+  if (form) startLiveFilters(form);
+</script>
+
+<style lang="scss">
+  form {
+    display: grid;
+    gap: 16px;
+  }
+</style>

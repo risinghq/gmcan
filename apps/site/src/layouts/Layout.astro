@@ -1,6 +1,5 @@
 ---
 import "../styles/global.scss";
-import { englishAppPath } from "@app/shared/site-language";
 import type { PublicGroup } from "@gmcan/contracts/public";
 import { PublicAnalyticsApi } from "@gmcan/contracts/routes";
 
@@ -12,6 +11,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import { read } from "../lib/api";
 import { siteFor } from "../lib/language";
 import { siteNav } from "../lib/nav";
+import { pagePath } from "../lib/url";
 
 interface Props {
   group: PublicGroup;
@@ -21,8 +21,7 @@ interface Props {
 
 const { group, title, description } = Astro.props;
 const site = siteFor(Astro.currentLocale);
-const { pathname, search } = Astro.url;
-const path = englishAppPath(pathname) ?? pathname;
+const path = pagePath(Astro.url);
 const nav = siteNav(site, path);
 const analytics = await read(Astro, PublicAnalyticsApi.endpoints.get);
 ---
@@ -36,13 +35,13 @@ const analytics = await read(Astro, PublicAnalyticsApi.endpoints.get);
     <a class="skip-link" href="#content">
       {site.t("Ir al contenido", "Skip to content")}
     </a>
-    <SiteHeader groupName={group.fullName} nav={nav} path={path + search} />
+    <SiteHeader groupName={group.fullName} nav={nav} path={path + Astro.url.search} />
     <main id="content" tabindex="-1">
       <slot />
     </main>
     <SiteFooter group={group} />
     <AnalyticsNotice settings={analytics} />
-    <MobileMenu nav={nav} path={path + search} />
+    <MobileMenu nav={nav} path={path + Astro.url.search} />
   </body>
 </html>
 

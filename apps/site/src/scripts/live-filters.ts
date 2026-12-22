@@ -96,6 +96,6 @@ function swapLiveParts(next: Document): void {
 
 /** Paging from the bottom of the list goes back to its start. */
 function showStart(): void {
-  const results = document.querySelector("[data-live='count']");
-  if (results && results.getBoundingClientRect().top < 0) results.scrollIntoView();
+  const start = document.querySelector("[data-live='count'], [data-live='results']");
+  if (start && start.getBoundingClientRect().top < 0) start.scrollIntoView();
 }

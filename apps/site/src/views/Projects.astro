@@ -1,0 +1,97 @@
+---
+import { PROJECT_STATUSES, readQuery, selectProjects } from "@app/public/projects/query";
+import { PublicGroupApi, PublicProjectsApi } from "@gmcan/contracts/routes";
+
+import PageHeader from "../components/PageHeader.astro";
+import Pagination from "../components/Pagination.astro";
+import ProjectEntry from "../components/ProjectEntry.astro";
+import SearchField from "../components/SearchField.astro";
+import SearchForm from "../components/SearchForm.astro";
+import TabLinks from "../components/TabLinks.astro";
+import SectionLayout from "../layouts/SectionLayout.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+import { withParams } from "../lib/url";
+
+const { t } = siteFor(Astro.currentLocale);
+const [projects, group] = await Promise.all([
+  read(Astro, PublicProjectsApi.endpoints.list),
+  read(Astro, PublicGroupApi.endpoints.get),
+]);
+
+const query = readQuery(Object.fromEntries(Astro.url.searchParams));
+const found = selectProjects(projects, query);
+
+const statusLabels = { active: t("En ejecución", "Ongoing"), finished: t("Concluidos", "Finished") };
+const tabs = PROJECT_STATUSES.map((status) => ({
+  label: `${statusLabels[status]} (${found.counts[status]})`,
+  href: withParams(Astro.url, { status: status === "active" ? null : status, page: null }),
+  current: status === query.status,
+}));
+const none = {
+  active: t("No hay proyectos en ejecución.", "No ongoing projects."),
+  finished: t("Aún no hay proyectos concluidos.", "No finished projects yet."),
+};
+const title = t("Proyectos", "Projects");
+---
+
+<SectionLayout group={group} title={title} description={group.projectsSection}>
+  <PageHeader heading={title} lead={group.projectsSection} ruled={false} />
+  <div class="tabs" data-live="tabs">
+    <TabLinks label={t("Estado del proyecto", "Project status")} tabs={tabs} />
+  </div>
+  <div class="search">
+    <SearchForm kept={{ status: Astro.url.searchParams.get("status") }}>
+      <SearchField
+        label={t("Buscar por título, línea o responsable", "Search by title, line or lead")}
+        placeholder={t("Ej.: grafeno, Rojas", "E.g. graphene, Rojas")}
+        q={query.q}
+      />
+    </SearchForm>
+  </div>
+  <div data-live="results">
+    {found.items.length > 0 ? (
+      <ul>
+        {found.items.map((project) => (
+          <li>
+            <ProjectEntry project={project} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty" aria-live="polite">
+        {query.q
+          ? t("Ningún proyecto de esta lista coincide con la búsqueda.", "No project in this list matches the search.")
+          : none[query.status]}
+      </p>
+    )}
+    {found.pages > 1 && (
+      <div class="pages">
+        <Pagination page={found.page} pages={found.pages} />
+      </div>
+    )}
+  </div>
+</SectionLayout>
+
+<style lang="scss">
+  .tabs,
+  .pages {
+    margin-top: 32px;
+  }
+
+  .search {
+    margin-top: 24px;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .empty {
+    margin: 28px 0 0;
+    font-size: 16px;
+    color: var(--text-3);
+  }
+</style>

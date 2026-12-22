@@ -1,0 +1,73 @@
+---
+/** A page of a menu section: its breadcrumb, the section's other pages beside it and the latest news below. */
+import type { PublicGroup } from "@gmcan/contracts/public";
+
+import Breadcrumb from "../components/Breadcrumb.astro";
+import LatestNews from "../components/LatestNews.astro";
+import SectionNav from "../components/SectionNav.astro";
+import { siteFor } from "../lib/language";
+import { isSection, siteNav } from "../lib/nav";
+import { pagePath } from "../lib/url";
+import Layout from "./Layout.astro";
+
+interface Props {
+  group: PublicGroup;
+  title: string;
+  description: string;
+}
+
+const { main } = siteNav(siteFor(Astro.currentLocale), pagePath(Astro.url));
+const section = main.filter(isSection).find((each) => each.current);
+const page = section?.links.find((link) => link.current);
+if (!section || !page) throw new Error(`${Astro.url.pathname} is in no menu section`);
+const trail = [{ label: section.label }, { label: page.label }];
+---
+
+<Layout {...Astro.props}>
+  <div class="page">
+    <Breadcrumb trail={trail} />
+    <div class="layout">
+      <SectionNav section={section} />
+      <div class="content">
+        <slot />
+        <div class="news">
+          <LatestNews />
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style lang="scss">
+  .page {
+    padding: 24px var(--page-gutter) 64px;
+    background: #ffffff;
+
+    @media (min-width: 961px) {
+      padding-bottom: 96px;
+    }
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    margin-top: 24px;
+
+    @media (min-width: 961px) {
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 64px;
+      align-items: start;
+      margin-top: 40px;
+    }
+  }
+
+  .content {
+    min-width: 0;
+    max-width: 820px;
+  }
+
+  .news {
+    margin-top: 72px;
+  }
+</style>
