@@ -39,8 +39,8 @@
     "typecheck:web": "cd apps/web && bunx tsc -p tsconfig.app.json --noEmit"
   },
   "devDependencies": {
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0"
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0"
   },
   "engines": {
     "bun": ">=1.0.0",
