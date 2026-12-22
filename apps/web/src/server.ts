@@ -15,6 +15,7 @@ import {
 } from "./edge-cache";
 import { movedLocation } from "./moved-url";
 import { robotsTxt, sitemapResponse } from "./seo-files";
+import { withoutTracking } from "./tracking-params";
 
 interface WebEnv {
   /** The API worker served under /api and /admin so the browser stays on one origin. */
@@ -30,7 +31,7 @@ interface WebEnv {
 // Cloudflare reports the scheme after terminating TLS.
 // The host always comes from the request itself.
 const engine = new AngularAppEngine({ trustProxyHeaders: ["x-forwarded-proto"] });
-/** One reader per isolate, so the version is asked at most once per window however many requests arrive. */
+/** One reader per isolate, so its requests share the version. */
 const readContentVersion = contentVersionReader();
 
 function timedBinding(name: string, binding: ServiceBinding, timing: Timing): ServiceBinding {
@@ -76,9 +77,10 @@ async function handle(
   if (url.pathname === "/robots.txt") return robotsTxt(origin);
 
   const contentVersion = async () => {
-    if (!env.API) return "";
-    const source = timedBinding("version", env.API, timing);
-    return readContentVersion(() => source.fetch(new Request(`${url.origin}${CONTENT_VERSION_PATH}`)));
+    const source = env.API;
+    if (!source) return "";
+    const load = () => source.fetch(new Request(`${url.origin}${CONTENT_VERSION_PATH}`));
+    return timing.measure("version", () => readContentVersion(load, ctx));
   };
   if (api && url.pathname === "/sitemap.xml") {
     return sitemapResponse(origin, () => api.fetch(new Request(`${url.origin}/api/sitemap`)));
@@ -93,10 +95,11 @@ async function handle(
   const moved = movedLocation(url);
   if (moved) return Response.redirect(new URL(moved, url.origin), 301);
 
-  const render = () => renderPage(request, env, context, timing);
+  const page = withoutTracking(request);
+  const render = () => renderPage(page, env, context, timing);
   if (!api) return render();
   const version = { deploy: env.CF_VERSION_METADATA?.id ?? "local", content: await contentVersion() };
-  return cachedPageFetch(request, version, render, timedEdgeCache(timing), ctx);
+  return cachedPageFetch(page, version, render, timedEdgeCache(timing), ctx);
 }
 
 /** Answers with the steps the request waited on, replacing the header of a cached or inner response. */

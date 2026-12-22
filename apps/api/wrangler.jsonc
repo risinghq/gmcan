@@ -20,8 +20,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "gmcan",
-      "database_id": "ca04087b-ab58-4381-9961-6f74d19cc261",
+      "database_name": "gmcan-db",
+      "database_id": "8d812e08-bc10-4ab4-9379-b14f7a01caf3",
       "migrations_dir": "migrations",
     },
   ],

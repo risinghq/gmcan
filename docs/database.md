@@ -75,7 +75,8 @@ member email is on `gmcan.dev`.
 deployed database, applies the migrations, and loads the copy's rows with
 `wrangler d1 execute --remote`. It uploads the files with
 `wrangler r2 object put --remote` and deletes the old objects the new rows no
-longer name. Both print the accounts to sign in with.
+longer name. The `analytics` row holds settings, not sample data, so a remote
+reset puts it back. Both print the accounts to sign in with.
 
 ## Tables
 

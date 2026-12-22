@@ -79,17 +79,25 @@ new random value
 A reset also gives it a new value, because the migration that creates the row
 picks one. `GET /api/content-version` answers it with `no-store`.
 
-The web Worker reads it at most once every 10 seconds per isolate
-([`content-version.ts`](../apps/web/src/content-version.ts)) and puts it in
-every file and page key. When the API cannot answer, the isolate keeps the last
-version it read.
+The web Worker puts it in every file and page key. Each isolate keeps the last
+version it read ([`content-version.ts`](../apps/web/src/content-version.ts)):
+
+| Age of the version          | What a request does                              |
+| --------------------------- | ------------------------------------------------ |
+| Under 10 seconds            | Uses it                                          |
+| 10 to 60 seconds            | Uses it, and the isolate asks the API afterwards |
+| Over 60 seconds, or no copy | Waits for the API                                |
+
+When the API cannot answer, the isolate keeps the last version it read.
 
 ## What a visitor sees after an edit
 
 After an admin write, an isolate that read the content version before the write
-keeps serving the old keys for up to 10 seconds. Then its requests miss and
-fetch new copies. A visitor's browser can still hold its own copy of an API
-response for up to 60 seconds (`max-age=60`).
+keeps serving the old keys until it reads the version again. On a busy site that
+is about 10 seconds. On a quiet one, the first request after the edit can still
+get the old copy, and 60 seconds is the limit. Then its requests miss and fetch
+new copies. A visitor's browser can still hold its own copy of an API response
+for up to 60 seconds (`max-age=60`).
 
 Server-side rendering reaches the API through the service binding directly, so a
 new render always reads the current content.
@@ -99,9 +107,14 @@ new render always reads the current content.
 | Aspect         | Rule                                                                                                                                                                                                                                            |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | What is cached | `GET` pages that answer `200` with `text/html` and set no cookie. For the dashboard, `/login` and `/reset-password`, which render in the browser ([`app.routes.server.ts`](../apps/web/src/app/app.routes.server.ts)), that is the empty shell. |
-| Key            | The page URL, the deployed version (`CF_VERSION_METADATA`) and the [content version](#content-version), so a deploy or an admin write starts an empty page cache.                                                                               |
+| Key            | The page URL without tracking parameters, the deployed version (`CF_VERSION_METADATA`) and the [content version](#content-version), so a deploy or an admin write starts an empty page cache.                                                   |
 | Expiry         | Fresh for 60 seconds, then stale for an hour, answered as `HIT`, `STALE` and `MISS` in `X-Cache`.                                                                                                                                               |
 | Browser        | Pages answer `Cache-Control: no-cache`, so a browser revalidates every visit and the edge copy keeps it fast.                                                                                                                                   |
+
+Links from ads, mail and social networks carry parameters such as `utm_source`
+and `fbclid`. [`tracking-params.ts`](../apps/web/src/tracking-params.ts) removes
+them before the page is looked up and rendered, so those visits share the cached
+copy. The browser keeps the full URL, where the analytics scripts read it.
 
 The language of a page is part of its URL (`/en/...`), so the key needs no
 `Accept-Language`.
