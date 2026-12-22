@@ -1,0 +1,22 @@
+<app-content-form
+  [backTo]="list"
+  [saveLabel]="item() ? 'Actualizar categoría' : 'Guardar categoría'"
+  [deleteLabel]="item() ? 'Eliminar categoría' : null"
+  [deleteBlocked]="item()?.inUse ? 'Hay noticias en esta categoría.' : null"
+  [canSave]="form().valid() && isDirty() && !saving()"
+  [busy]="saving()"
+  (save)="save()"
+  (remove)="remove()"
+>
+  <form [formRoot]="form" class="fields">
+    @for (locale of locales; track locale) {
+    <fieldset class="field-group locale-section">
+      <legend class="locale-title">{{ label(locale) }}</legend>
+      <div class="field">
+        <label class="field-label required" [for]="locale + '-name'">Nombre de la categoría</label>
+        <input class="field-control" [id]="locale + '-name'" [formField]="form[locale].name" />
+      </div>
+    </fieldset>
+    }
+  </form>
+</app-content-form>

@@ -12,7 +12,7 @@ function toNewsRow(data: NewsWrite) {
     statusCode: data.statusCode,
     publishedAt: data.publishedAt,
     authorId: data.authorId,
-    newsKindCode: data.newsKindCode,
+    newsKindId: data.newsKindId,
     translations: storedNewsTranslations(data.translations),
   };
 }

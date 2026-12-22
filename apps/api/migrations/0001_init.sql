@@ -205,6 +205,11 @@ CREATE TABLE "publication_research_line" (
   primary key ("publicationId", "researchLineId")
 );
 
+CREATE TABLE "funding_source" (
+  "id" integer not null primary key autoincrement,
+  "name" text not null unique check (trim("name") <> '')
+);
+
 CREATE TABLE "project" (
   "id" integer not null primary key autoincrement,
   "code" text not null unique check (trim("code") <> ''),
@@ -212,7 +217,8 @@ CREATE TABLE "project" (
   "startDate" text not null check ("startDate" is date("startDate")),
   "endDate" text check ("endDate" is date("endDate")),
   "researchLineId" integer not null references "research_line" ("id") on delete restrict,
-  "fundingSourceCode" text not null check ("fundingSourceCode" in ('vrip', 'none')),
+  -- Null means the project has no funding.
+  "fundingSourceId" integer references "funding_source" ("id") on delete restrict,
   "fundedAmountMinor" integer not null default 0 check ("fundedAmountMinor" >= 0),
   "currencyCode" text not null check ("currencyCode" in ('pen', 'usd')),
   "translations" text not null check (json_valid("translations")),
@@ -226,13 +232,18 @@ CREATE TABLE "project_member" (
   primary key ("projectId", "memberId")
 );
 
+CREATE TABLE "news_kind" (
+  "id" integer not null primary key autoincrement,
+  "translations" text not null check (json_valid("translations"))
+);
+
 CREATE TABLE "news" (
   "id" integer not null primary key autoincrement,
   "slug" text not null unique check (trim("slug") <> ''),
   "statusCode" text not null check ("statusCode" in ('draft', 'published', 'archived')),
   "publishedAt" text not null check ("publishedAt" is date("publishedAt")),
   "authorId" integer not null references "member" ("id") on delete restrict,
-  "newsKindCode" text not null check ("newsKindCode" in ('general', 'research', 'event')),
+  "newsKindId" integer not null references "news_kind" ("id") on delete restrict,
   "photoAssetId" integer references "asset" ("id") on delete restrict,
   "translations" text not null check (json_valid("translations")),
   "createdAt" text not null,
@@ -262,7 +273,9 @@ CREATE INDEX "publication_author_member_idx" ON "publication_author" ("memberId"
 CREATE INDEX "publication_research_line_line_idx" ON "publication_research_line" ("researchLineId");
 CREATE INDEX "project_status_start_idx" ON "project" ("statusCode", "startDate");
 CREATE INDEX "news_status_published_idx" ON "news" ("statusCode", "publishedAt");
-CREATE INDEX "news_kind_published_idx" ON "news" ("newsKindCode", "publishedAt");
+CREATE INDEX "news_kind_published_idx" ON "news" ("newsKindId", "publishedAt");
+-- Two categories with the same Spanish name could not be told apart in the news form.
+CREATE UNIQUE INDEX "news_kind_name_idx" ON "news_kind" ("translations" ->> '$.es.name');
 
 -- One row per news item and locale. The triggers below are its only writers.
 CREATE VIRTUAL TABLE news_fts USING fts5(
@@ -270,39 +283,41 @@ CREATE VIRTUAL TABLE news_fts USING fts5(
   summary,
   bodyText,
   authorName,
-  kindCode,
+  kindName,
   newsId UNINDEXED,
   locale UNINDEXED,
   tokenize = 'unicode61 remove_diacritics 2'
 );
 
 CREATE TRIGGER news_fts_insert AFTER INSERT ON news BEGIN
-  INSERT INTO news_fts (title, summary, bodyText, authorName, kindCode, newsId, locale)
+  INSERT INTO news_fts (title, summary, bodyText, authorName, kindName, newsId, locale)
   SELECT
     t.value ->> 'title',
     t.value ->> 'summary',
     t.value ->> 'bodyText',
     concat_ws(' ', m.firstName, m.lastName, m.maternalName),
-    NEW.newsKindCode,
+    k.translations ->> ('$.' || t.key || '.name'),
     NEW.id,
     t.key
   FROM json_each(NEW.translations) t
-  JOIN member m ON m.id = NEW.authorId;
+  JOIN member m ON m.id = NEW.authorId
+  JOIN news_kind k ON k.id = NEW.newsKindId;
 END;
 
-CREATE TRIGGER news_fts_update AFTER UPDATE OF authorId, newsKindCode, translations ON news BEGIN
+CREATE TRIGGER news_fts_update AFTER UPDATE OF authorId, newsKindId, translations ON news BEGIN
   DELETE FROM news_fts WHERE newsId = NEW.id;
-  INSERT INTO news_fts (title, summary, bodyText, authorName, kindCode, newsId, locale)
+  INSERT INTO news_fts (title, summary, bodyText, authorName, kindName, newsId, locale)
   SELECT
     t.value ->> 'title',
     t.value ->> 'summary',
     t.value ->> 'bodyText',
     concat_ws(' ', m.firstName, m.lastName, m.maternalName),
-    NEW.newsKindCode,
+    k.translations ->> ('$.' || t.key || '.name'),
     NEW.id,
     t.key
   FROM json_each(NEW.translations) t
-  JOIN member m ON m.id = NEW.authorId;
+  JOIN member m ON m.id = NEW.authorId
+  JOIN news_kind k ON k.id = NEW.newsKindId;
 END;
 
 CREATE TRIGGER news_fts_delete AFTER DELETE ON news BEGIN
@@ -313,4 +328,9 @@ END;
 CREATE TRIGGER news_fts_member_rename AFTER UPDATE OF firstName, lastName, maternalName ON member
 WHEN (OLD.firstName, OLD.lastName, OLD.maternalName) IS NOT (NEW.firstName, NEW.lastName, NEW.maternalName) BEGIN
   UPDATE news SET authorId = authorId WHERE authorId = NEW.id;
+END;
+
+CREATE TRIGGER news_fts_kind_rename AFTER UPDATE OF translations ON news_kind
+WHEN OLD.translations IS NOT NEW.translations BEGIN
+  UPDATE news SET newsKindId = newsKindId WHERE newsKindId = NEW.id;
 END;

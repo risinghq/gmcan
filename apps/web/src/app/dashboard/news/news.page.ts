@@ -77,7 +77,7 @@ export default class NewsPage implements HasUnsavedChanges {
     if (file && !this.imageUrl) this.imageUrl = URL.createObjectURL(file);
     const content = toArticleContent(value, locale, {
       author: this.authors().find((member) => String(member.id) === value.authorId),
-      kindName: this.kinds().find((kind) => kind.code === value.newsKindCode)?.name ?? "",
+      kindName: this.kinds().find((kind) => String(kind.id) === value.newsKindId)?.name ?? "",
       asset: file ? this.imageUrl : (this.item()?.asset ?? null),
     });
     openPreview(this.dialog, locale, { kind: "news", content });

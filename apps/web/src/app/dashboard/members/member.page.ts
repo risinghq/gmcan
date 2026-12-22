@@ -65,8 +65,11 @@ export default class MemberPage implements HasUnsavedChanges {
   readonly emailTaken = signal(false);
   readonly saving = signal(false);
 
+  /** Changes that the save button sends. The password has its own button. */
+  readonly changed = computed(() => this.edit.changed() || this.image() !== null);
+
   isDirty(): boolean {
-    return this.edit.changed() || this.image() !== null || (this.password()?.isDirty() ?? false);
+    return this.changed() || (this.password()?.isDirty() ?? false);
   }
 
   async save(): Promise<void> {

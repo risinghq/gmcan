@@ -41,7 +41,7 @@ request. Send multipart with the JSON body in `data` and the file in `file`:
 
 ```sh
 curl -b cookies.txt -X POST http://localhost:3000/admin/news \
-  -F 'data={"statusCode":"draft","authorId":7,"newsKindCode":"general","translations":{...}}' \
+  -F 'data={"statusCode":"draft","authorId":7,"newsKindId":1,"translations":{...}}' \
   -F file=@photo.jpg
 ```
 

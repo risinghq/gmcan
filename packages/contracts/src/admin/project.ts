@@ -1,13 +1,7 @@
 import * as z from "zod";
 
 import { translationsOf } from "../common/locale.js";
-import {
-  CurrencyCodeSchema,
-  DateSchema,
-  FundingSourceCodeSchema,
-  ProjectStatusCodeSchema,
-  TextSchema,
-} from "../public/common.js";
+import { CurrencyCodeSchema, DateSchema, ProjectStatusCodeSchema, TextSchema } from "../public/common.js";
 
 export const ProjectTranslationSchema = z.object({
   title: TextSchema,
@@ -23,7 +17,8 @@ export const ProjectWriteFieldsSchema = z.object({
   endDate: DateSchema.nullable(),
   researchLineId: z.number().int(),
   currencyCode: CurrencyCodeSchema,
-  fundingSourceCode: FundingSourceCodeSchema,
+  /** Null when the project has no funding. */
+  fundingSourceId: z.number().int().nullable(),
   /** The whole membership. A write adds the new members and removes the absent ones. */
   memberIds: z.array(z.number().int()),
 });

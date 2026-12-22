@@ -4,13 +4,13 @@ import { filled } from "@app/shared/form-rules";
 import { dayValue, today } from "@app/shared/utils/date";
 import type { AdminNews, NewsWrite } from "@gmcan/contracts/admin";
 import { DEFAULT_LOCALE, type Locale, translationsBy } from "@gmcan/contracts/locale";
-import type { NewsArticle, NewsKindCode, NewsStatusCode } from "@gmcan/contracts/public";
+import type { NewsArticle, NewsStatusCode } from "@gmcan/contracts/public";
 
 /** Native selects hold text, so the author and the kind are strings until the news is sent. */
 export interface NewsFields {
   publishedAt: string;
   authorId: string;
-  newsKindCode: string;
+  newsKindId: string;
   translations: AdminNews["translations"];
 }
 
@@ -18,7 +18,7 @@ export function newsFields(item: AdminNews | null, defaultAuthorId = ""): NewsFi
   return {
     publishedAt: item ? dayValue(item.publishedAt) : today(),
     authorId: item ? String(item.authorId) : defaultAuthorId,
-    newsKindCode: item?.newsKindCode ?? "",
+    newsKindId: item ? String(item.newsKindId) : "",
     translations: item?.translations ?? translationsBy(() => ({ title: "", summary: "", body: "" })),
   };
 }
@@ -26,7 +26,7 @@ export function newsFields(item: AdminNews | null, defaultAuthorId = ""): NewsFi
 export function newsRules(news: SchemaPathTree<NewsFields>): void {
   filled(news.publishedAt);
   filled(news.authorId);
-  filled(news.newsKindCode);
+  filled(news.newsKindId);
   applyEach(news.translations, (fields) => {
     filled(fields.title);
     maxLength(fields.title, 100);
@@ -38,8 +38,8 @@ export function newsRules(news: SchemaPathTree<NewsFields>): void {
 
 /** Whether the news can be kept as a draft: only blank text may be wrong with it, and it has a title to be found by. */
 export function draftReady(news: FieldTree<NewsFields>): boolean {
-  const { publishedAt, authorId, newsKindCode, translations } = news().value();
-  const identified = [publishedAt, authorId, newsKindCode, translations[DEFAULT_LOCALE].title].every((text) =>
+  const { publishedAt, authorId, newsKindId, translations } = news().value();
+  const identified = [publishedAt, authorId, newsKindId, translations[DEFAULT_LOCALE].title].every((text) =>
     text.trim(),
   );
   return (
@@ -52,12 +52,12 @@ export function draftReady(news: FieldTree<NewsFields>): boolean {
 
 /** `draftReady` guarantees the author and the kind are chosen. */
 export function toNewsWrite(value: NewsFields, statusCode: NewsStatusCode): NewsWrite {
-  const { publishedAt, authorId, newsKindCode, translations } = value;
+  const { publishedAt, authorId, newsKindId, translations } = value;
   return {
     statusCode,
     publishedAt,
     authorId: Number(authorId),
-    newsKindCode: newsKindCode as NewsKindCode,
+    newsKindId: Number(newsKindId),
     translations,
   };
 }

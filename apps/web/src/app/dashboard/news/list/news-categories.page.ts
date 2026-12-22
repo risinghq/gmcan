@@ -1,29 +1,32 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
-import { EmptyListComponent } from "@app/dashboard/components/empty-list.component";
-import { ListToolbarComponent } from "@app/dashboard/components/list-toolbar.component";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { TabLinksComponent } from "@app/shared/components/tab-links.component";
-import { LookupService } from "@app/shared/services/lookup.service";
+import { ApiClient } from "@app/shared/services/api-client";
+import { AdminNewsKindsApi } from "@gmcan/contracts/routes";
 
+import { NameListComponent } from "../../lists/name-list.component";
 import { SECTIONS, sectionTabs } from "../../lists/section-tabs";
 import { LIST } from "../../paths";
 
 @Component({
   selector: "app-news-categories",
-  templateUrl: "./news-categories.page.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ListToolbarComponent, EmptyListComponent, TabLinksComponent],
+  imports: [TabLinksComponent, NameListComponent],
+  template: `
+    <div class="list-page">
+      <app-tab-links label="Noticias" [tabs]="tabs" />
+      <app-name-list
+        [list]="list"
+        [rows]="categories()"
+        searchLabel="Buscar categoría por nombre"
+        addLabel="Agregar categoría"
+        emptyLabel="Todavía no hay categorías."
+      />
+    </div>
+  `,
 })
 export default class NewsCategoriesPage {
-  private readonly lookup = inject(LookupService);
-
+  protected readonly list = LIST.newsCategories;
   protected readonly tabs = sectionTabs(SECTIONS.news, LIST.newsCategories);
-  protected readonly search = signal("");
-  protected readonly categories = computed(() => {
-    const search = this.search();
-    return this.lookup.newsKinds().filter((kind) => kind.name.toLowerCase().includes(search));
-  });
-
-  protected filter(text: string): void {
-    this.search.set(text.trim().toLowerCase());
-  }
+  protected readonly categories = toSignal(inject(ApiClient).call(AdminNewsKindsApi.endpoints.list));
 }

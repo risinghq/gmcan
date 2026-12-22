@@ -78,6 +78,17 @@ export const AdminEventsApi: Routes<typeof Tables.AdminEventsApi> = {
   },
 };
 
+export const AdminFundingSourcesApi: Routes<typeof Tables.AdminFundingSourcesApi> = {
+  base: "/admin/ref/funding-source",
+  endpoints: {
+    list: { method: "GET", path: "/", base: "/admin/ref/funding-source" },
+    get: { method: "GET", path: "/:id", base: "/admin/ref/funding-source" },
+    create: { method: "POST", path: "/", base: "/admin/ref/funding-source", status: 201 },
+    update: { method: "PUT", path: "/:id", base: "/admin/ref/funding-source" },
+    remove: { method: "DELETE", path: "/:id", base: "/admin/ref/funding-source" },
+  },
+};
+
 export const AdminGroupApi: Routes<typeof Tables.AdminGroupApi> = {
   base: "/admin/group",
   endpoints: {
@@ -135,6 +146,17 @@ export const AdminNewsApi: Routes<typeof Tables.AdminNewsApi> = {
     create: { method: "POST", path: "/", base: "/admin/news", file: "optional", status: 201 },
     update: { method: "PUT", path: "/:id", base: "/admin/news", file: "optional" },
     remove: { method: "DELETE", path: "/:id", base: "/admin/news" },
+  },
+};
+
+export const AdminNewsKindsApi: Routes<typeof Tables.AdminNewsKindsApi> = {
+  base: "/admin/ref/news-kind",
+  endpoints: {
+    list: { method: "GET", path: "/", base: "/admin/ref/news-kind" },
+    get: { method: "GET", path: "/:id", base: "/admin/ref/news-kind" },
+    create: { method: "POST", path: "/", base: "/admin/ref/news-kind", status: 201 },
+    update: { method: "PUT", path: "/:id", base: "/admin/ref/news-kind" },
+    remove: { method: "DELETE", path: "/:id", base: "/admin/ref/news-kind" },
   },
 };
 

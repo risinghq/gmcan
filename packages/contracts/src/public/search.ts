@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { NewsKindCodeSchema, NewsStatusCodeSchema } from "./common.js";
+import { NewsStatusCodeSchema } from "./common.js";
 import { PublicMemberSchema } from "./member.js";
 import { PublicProjectSchema } from "./project.js";
 import { PublicPublicationWithAuthorsSchema } from "./publication.js";
@@ -15,7 +15,7 @@ export const GlobalSearchResultsSchema = z.object({
       title: z.string(),
       publishedAt: z.string(),
       asset: z.string().nullable(),
-      newsKindCode: NewsKindCodeSchema,
+      newsKindId: z.number().int(),
       statusCode: NewsStatusCodeSchema,
       authorName: z.string(),
     }),

@@ -16,7 +16,7 @@ import { firstValueFrom } from "rxjs";
 
 import { ContentFormFlow } from "../forms/content-form-flow";
 import { ContentFormComponent } from "../forms/content-form.component";
-import { projectFields, projectRules, toProjectWrite } from "./project-form";
+import { NO_FUNDING, projectFields, projectRules, toProjectWrite } from "./project-form";
 import { isOngoing, projectListUrl, projectStatusOf } from "./project-status";
 
 @Component({
@@ -30,6 +30,7 @@ export default class ProjectPage implements HasUnsavedChanges {
   readonly item = input<AdminProject | null>(null);
   readonly members = input.required<NamedOption[]>();
   readonly researchLines = input.required<NamedOption[]>();
+  readonly fundingSources = input.required<NamedOption[]>();
 
   private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);
@@ -38,7 +39,7 @@ export default class ProjectPage implements HasUnsavedChanges {
 
   readonly locales = LOCALES;
   readonly label = localeLabel;
-  readonly fundingSources = computed(() => this.lookup.fundingSources());
+  readonly noFunding = NO_FUNDING;
   readonly currencies = computed(() => this.lookup.currencies());
   readonly status = computed<ProjectStatusCode>(() => this.item()?.statusCode ?? "active");
   readonly concluded = computed(() => !isOngoing(this.status()));

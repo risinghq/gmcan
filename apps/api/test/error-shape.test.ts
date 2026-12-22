@@ -41,7 +41,7 @@ function insertNews() {
   return createNews({
     statusCode: "published",
     authorId: memberId,
-    newsKindCode: "general",
+    newsKindId: 1,
     translations: { es: { title: "t", summary: "s", body: "b" }, en: { title: "t", summary: "s", body: "b" } },
   });
 }

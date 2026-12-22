@@ -5,11 +5,9 @@ import type { Locale } from "@gmcan/contracts/locale";
 import type {
   AboutContent,
   CurrencyCode,
-  FundingSourceCode,
   LineGlyph,
   MemberTypeCode,
   MethodGlyph,
-  NewsKindCode,
   NewsStatusCode,
   PrefixCode,
   ProjectStatusCode,
@@ -88,17 +86,27 @@ export interface SeedMember {
   photo: string | null;
 }
 
+export interface SeedNewsKind {
+  id: number;
+  name: Localized<string>;
+}
+
 export interface SeedNews {
   id: number;
   statusCode: NewsStatusCode;
   publishedAt: string;
   authorEmail: string;
-  newsKindCode: NewsKindCode;
+  newsKindId: number;
   translations: Localized<{ title: string; summary: string; body: string }>;
   photo: string | null;
 }
 
 export interface SeedJournal {
+  id: number;
+  name: string;
+}
+
+export interface SeedFundingSource {
   id: number;
   name: string;
 }
@@ -122,7 +130,7 @@ export interface SeedProject {
   endDate: string | null;
   researchLineId: number;
   currencyCode: CurrencyCode;
-  fundingSourceCode: FundingSourceCode;
+  fundingSourceId: number | null;
   memberEmails: string[];
   translations: Localized<{ title: string; description: string }>;
 }
@@ -159,8 +167,10 @@ export const seedData = {
   equipment: read<SeedEquipment[]>("equipment"),
   about: read<SeedAbout>("about"),
   members: read<SeedMember[]>("members"),
+  newsKinds: read<SeedNewsKind[]>("news-kinds"),
   news: read<SeedNews[]>("news"),
   journals: read<SeedJournal[]>("journals"),
+  fundingSources: read<SeedFundingSource[]>("funding-sources"),
   universities: read<SeedUniversity[]>("universities"),
   events: read<SeedEvent[]>("events"),
   projects: read<SeedProject[]>("projects"),

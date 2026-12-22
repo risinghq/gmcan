@@ -58,16 +58,16 @@ export async function sendPasswordReset(email: string, send: (mail: Mail) => Pro
     await send({
       from: env.PASSWORD_RESET_FROM,
       to: [email],
-      subject: "Password Reset - GMCAN",
+      subject: "Restablece tu contraseña de GMCAN",
       html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Password Reset</h2>
-        <p>Hello <strong>${escapeHtml(member.firstName)}</strong>,</p>
-        <p>Click the link below to reset your password. This link expires in 24 hours.</p>
+      <div lang="es" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2>Restablece tu contraseña</h2>
+        <p>Hola, <strong>${escapeHtml(member.firstName)}</strong>:</p>
+        <p>Usa este enlace para elegir una contraseña nueva. El enlace vence en 24 horas.</p>
         <a href="${resetUrl}" style="background-color: #007bff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block;">
-          Reset Password
+          Elegir contraseña nueva
         </a>
-        <p>If you did not request this, ignore this email.</p>
+        <p>Si no pediste este cambio, ignora este correo. Tu contraseña sigue siendo la misma.</p>
       </div>
     `,
     });

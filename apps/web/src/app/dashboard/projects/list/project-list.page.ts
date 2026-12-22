@@ -13,7 +13,7 @@ import { ApiClient } from "@app/shared/services/api-client";
 import { LookupService } from "@app/shared/services/lookup.service";
 import { dateLabel } from "@app/shared/utils/date";
 import type { AdminProjectListItem } from "@gmcan/contracts/admin";
-import { AdminProjectsApi } from "@gmcan/contracts/routes";
+import { AdminFundingSourcesApi, AdminProjectsApi } from "@gmcan/contracts/routes";
 
 import { LIST, item, newItem } from "../../paths";
 import { type ProjectStatus, projectStatus, projectStatusOf } from "../project-status";
@@ -45,11 +45,12 @@ export default class ProjectListPage {
 
   protected readonly current = computed(() => projectStatus(this.status()));
   private readonly projects = toSignal(inject(ApiClient).call(AdminProjectsApi.endpoints.list));
+  private readonly fundingSources = toSignal(inject(ApiClient).call(AdminFundingSourcesApi.endpoints.list));
 
   private readonly lookup = inject(LookupService);
 
   protected readonly tabs = computed(() =>
-    projectTabs(this.current(), this.projects() ?? [], this.lookup.fundingSources().length),
+    projectTabs(this.current(), this.projects() ?? [], this.fundingSources()?.length ?? 0),
   );
   protected readonly emptyLabel = computed(() => EMPTY_LABELS[this.current()]);
 

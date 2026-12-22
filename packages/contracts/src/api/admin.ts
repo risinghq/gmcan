@@ -62,8 +62,16 @@ import {
   AdminEventSchema,
   AdminUniversitySchema,
   EventWriteSchema,
+  AdminFundingSourceSchema,
+  AdminJournalSchema,
+  AdminNewsKindSchema,
+  NewsKindSchema,
+  NewsKindWriteSchema,
+  FundingSourceSchema,
+  FundingSourceWriteSchema,
   JournalSchema,
   JournalWriteSchema,
+  UniversitySchema,
   UniversityWriteSchema,
 } from "../admin/ref.js";
 import { type Endpoint, resource } from "../endpoint.js";
@@ -322,13 +330,35 @@ export const AdminEventsApi = resource(
 
 export const AdminJournalsApi = resource(
   "/admin/ref/journal",
-  crud("refs.read", "refs.write", { list: z.array(JournalSchema), item: JournalSchema, write: JournalWriteSchema }),
+  crud("refs.read", "refs.write", {
+    list: z.array(JournalSchema),
+    item: AdminJournalSchema,
+    write: JournalWriteSchema,
+  }),
+);
+
+export const AdminFundingSourcesApi = resource(
+  "/admin/ref/funding-source",
+  crud("refs.read", "refs.write", {
+    list: z.array(FundingSourceSchema),
+    item: AdminFundingSourceSchema,
+    write: FundingSourceWriteSchema,
+  }),
+);
+
+export const AdminNewsKindsApi = resource(
+  "/admin/ref/news-kind",
+  crud("refs.read", "refs.write", {
+    list: z.array(NewsKindSchema),
+    item: AdminNewsKindSchema,
+    write: NewsKindWriteSchema,
+  }),
 );
 
 export const AdminUniversitiesApi = resource(
   "/admin/ref/university",
   crud("refs.read", "refs.write", {
-    list: z.array(AdminUniversitySchema),
+    list: z.array(UniversitySchema),
     item: AdminUniversitySchema,
     write: UniversityWriteSchema,
   }),

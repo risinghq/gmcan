@@ -1,10 +1,8 @@
 import type { Locale, Translations } from "@gmcan/contracts/locale";
 import type {
   CurrencyCode,
-  FundingSourceCode,
   GenderCode,
   MemberTypeCode,
-  NewsKindCode,
   PrefixCode,
   PublicationKindCode,
   RoleCode,
@@ -47,14 +45,6 @@ export const THESIS_KIND_LABELS: Record<ThesisKindCode, Translations<string>> = 
   masters: { es: "Maestría", en: "Master's" },
   undergraduate: { es: "Pregrado", en: "Undergraduate" },
 };
-
-export const NEWS_KIND_LABELS: Record<NewsKindCode, Translations<string>> = {
-  general: { es: "General", en: "General" },
-  research: { es: "Investigación", en: "Research" },
-  event: { es: "Evento", en: "Event" },
-};
-
-export const FUNDING_SOURCE_LABELS: Record<FundingSourceCode, string> = { vrip: "VRIP", none: "Sin fuente" };
 
 export const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = { pen: "S/", usd: "$" };
 

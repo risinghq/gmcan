@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, translationsBy } from "@gmcan/contracts/locale";
+import { DEFAULT_LOCALE, type Translations, translationsBy } from "@gmcan/contracts/locale";
 
 import { distinctSlugs } from "../../lib/slug.js";
 import { storedNewsTranslations } from "../../lib/translations.js";
@@ -8,10 +8,23 @@ import { seedData } from "./data.js";
 import { memberIdsByEmail } from "./members.js";
 import { today } from "./rows.js";
 
+const nameTranslations = (name: Translations<string>) => translationsBy((locale) => ({ name: name[locale] }));
+
 function memberId(ids: Map<string, number>, email: string): number {
   const id = ids.get(email);
   if (id === undefined) throw new Error(`Seed member not found: ${email}`);
   return id;
+}
+
+export async function seedNewsKinds() {
+  await insertInChunks(
+    seedData.newsKinds.map((kind) => ({ id: kind.id, translations: JSON.stringify(nameTranslations(kind.name)) })),
+    (chunk) =>
+      db
+        .insertInto("news_kind")
+        .values(chunk)
+        .onConflict((oc) => oc.doNothing()),
+  );
 }
 
 export async function seedNews() {
@@ -26,7 +39,7 @@ export async function seedNews() {
       statusCode: item.statusCode,
       publishedAt: item.publishedAt,
       authorId: memberId(members, item.authorEmail),
-      newsKindCode: item.newsKindCode,
+      newsKindId: item.newsKindId,
       translations: storedNewsTranslations(item.translations),
       createdAt: item.publishedAt,
       updatedAt: item.publishedAt,
@@ -48,11 +61,20 @@ export async function seedJournals() {
   );
 }
 
+export async function seedFundingSources() {
+  await insertInChunks(seedData.fundingSources, (chunk) =>
+    db
+      .insertInto("funding_source")
+      .values(chunk)
+      .onConflict((oc) => oc.doNothing()),
+  );
+}
+
 export async function seedUniversities() {
   await insertInChunks(
     seedData.universities.map((university) => ({
       id: university.id,
-      translations: JSON.stringify(translationsBy((locale) => ({ name: university.name[locale] }))),
+      translations: JSON.stringify(nameTranslations(university.name)),
     })),
     (chunk) =>
       db
@@ -87,7 +109,7 @@ export async function seedProjects() {
       endDate: project.endDate,
       researchLineId: project.researchLineId,
       currencyCode: project.currencyCode,
-      fundingSourceCode: project.fundingSourceCode,
+      fundingSourceId: project.fundingSourceId,
       translations: JSON.stringify(project.translations),
       createdAt: today,
       updatedAt: today,

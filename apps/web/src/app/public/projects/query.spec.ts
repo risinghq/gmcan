@@ -14,7 +14,6 @@ function project(id: number, startDate: string, extra: Partial<PublicProject> = 
     researchLineId: 4,
     researchLine: "Nanosistemas hexagonales",
     fundingSource: "VRIP",
-    fundingSourceCode: "vrip",
     fundedAmountMinor: 6_200_000,
     currencyCode: "pen",
     statusCode: "active",

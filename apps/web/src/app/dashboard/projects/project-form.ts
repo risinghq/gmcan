@@ -4,17 +4,20 @@ import { dayValue, today } from "@app/shared/utils/date";
 import { fromMinorUnits, toMinorUnits } from "@app/shared/utils/money";
 import type { AdminProject, ProjectWrite } from "@gmcan/contracts/admin";
 import { translationsBy } from "@gmcan/contracts/locale";
-import type { CurrencyCode, FundingSourceCode, ProjectStatusCode } from "@gmcan/contracts/public";
+import type { CurrencyCode, ProjectStatusCode } from "@gmcan/contracts/public";
 
 import { filledList } from "../forms/rules";
 import { isOngoing } from "./project-status";
+
+/** The funding choice of a project with no source. An empty choice is one not made yet. */
+export const NO_FUNDING = "none";
 
 /** Native selects hold text, so the line, the source and the currency are strings until the project is sent. */
 export interface ProjectFields {
   code: string;
   researchLineId: string;
   memberIds: number[];
-  fundingSourceCode: string;
+  fundingSourceId: string;
   currencyCode: string;
   fundedAmount: number | null;
   startDate: string;
@@ -27,7 +30,7 @@ export function projectFields(item: AdminProject | null): ProjectFields {
     code: item?.code ?? "",
     researchLineId: item ? String(item.researchLineId) : "",
     memberIds: item?.memberIds ?? [],
-    fundingSourceCode: item?.fundingSourceCode ?? "",
+    fundingSourceId: item ? String(item.fundingSourceId ?? NO_FUNDING) : "",
     currencyCode: item?.currencyCode ?? "",
     fundedAmount: item ? fromMinorUnits(item.fundedAmountMinor) : null,
     startDate: item ? dayValue(item.startDate) : "",
@@ -42,7 +45,7 @@ export function projectRules(concluded: () => boolean) {
     filled(project.code);
     filled(project.researchLineId);
     filledList(project.memberIds);
-    filled(project.fundingSourceCode);
+    filled(project.fundingSourceId);
     filled(project.currencyCode);
     required(project.fundedAmount);
     min(project.fundedAmount, 0);
@@ -65,7 +68,7 @@ export function toProjectWrite(value: ProjectFields, statusCode: ProjectStatusCo
     code: value.code,
     researchLineId: Number(value.researchLineId),
     memberIds: value.memberIds,
-    fundingSourceCode: value.fundingSourceCode as FundingSourceCode,
+    fundingSourceId: value.fundingSourceId === NO_FUNDING ? null : Number(value.fundingSourceId),
     currencyCode: value.currencyCode as CurrencyCode,
     fundedAmountMinor: toMinorUnits(value.fundedAmount ?? 0),
     statusCode,

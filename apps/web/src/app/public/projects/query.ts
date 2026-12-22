@@ -15,6 +15,8 @@ export interface ProjectsQuery {
 
 export interface ProjectsView extends Paged<PublicProject> {
   counts: Record<ProjectStatus, number>;
+  /** The statuses some project has, searched or not, and the chosen one. */
+  statuses: ProjectStatus[];
 }
 
 export function readQuery(raw: { status?: string; q?: string; page?: string }): ProjectsQuery {
@@ -34,16 +36,21 @@ const searched = (project: PublicProject) => [
   ...project.members.map((member) => member.name),
 ];
 
+const statusOf = (project: PublicProject): ProjectStatus => (project.endDate ? "finished" : "active");
+
 /** Ongoing projects run from the latest start, finished ones from the latest end. */
 export function selectProjects(projects: readonly PublicProject[], query: ProjectsQuery): ProjectsView {
   const found = projects.filter((project) => matchesQuery(query.q, searched(project)));
   const latest = (key: "startDate" | "endDate") => found.toSorted((a, b) => (b[key] ?? "").localeCompare(a[key] ?? ""));
   const lists = {
-    active: latest("startDate").filter((project) => !project.endDate),
-    finished: latest("endDate").filter((project) => project.endDate),
+    active: latest("startDate").filter((project) => statusOf(project) === "active"),
+    finished: latest("endDate").filter((project) => statusOf(project) === "finished"),
   };
   return {
     ...paginate(lists[query.status], query.page, PAGE_SIZE),
     counts: { active: lists.active.length, finished: lists.finished.length },
+    statuses: PROJECT_STATUSES.filter(
+      (status) => status === query.status || projects.some((project) => statusOf(project) === status),
+    ),
   };
 }

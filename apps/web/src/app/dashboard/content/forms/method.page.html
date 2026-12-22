@@ -2,7 +2,7 @@
   [backTo]="list"
   [saveLabel]="item() ? 'Guardar cambios' : 'Guardar método'"
   [deleteLabel]="item() ? 'Eliminar método' : null"
-  [canSave]="form().valid() && !saving()"
+  [canSave]="form().valid() && isDirty() && !saving()"
   [busy]="saving()"
   (save)="save()"
   (remove)="remove()"

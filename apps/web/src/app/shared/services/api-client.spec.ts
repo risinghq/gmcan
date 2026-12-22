@@ -34,15 +34,15 @@ describe("ApiClient query", () => {
   it("sends the chosen filters and leaves unset ones out", () => {
     const { api, http } = connect("https://api.example.test");
 
-    api.call(PublicNewsApi.endpoints.list, { query: { newsKindCode: undefined, page: 1 } }).subscribe();
+    api.call(PublicNewsApi.endpoints.list, { query: { newsKindId: undefined, page: 1 } }).subscribe();
     const unset = http.expectOne((req) => req.url === "https://api.example.test/api/news");
-    expect(unset.request.params.has("newsKindCode")).toBe(false);
+    expect(unset.request.params.has("newsKindId")).toBe(false);
     expect(unset.request.params.get("page")).toBe("1");
     unset.flush({ items: [], total: 0, page: 1, pageSize: 10 });
 
-    api.call(PublicNewsApi.endpoints.list, { query: { newsKindCode: "event" } }).subscribe();
+    api.call(PublicNewsApi.endpoints.list, { query: { newsKindId: 3 } }).subscribe();
     const chosen = http.expectOne((req) => req.url === "https://api.example.test/api/news");
-    expect(chosen.request.params.get("newsKindCode")).toBe("event");
+    expect(chosen.request.params.get("newsKindId")).toBe("3");
     chosen.flush({ items: [], total: 0, page: 1, pageSize: 10 });
     http.verify();
   });

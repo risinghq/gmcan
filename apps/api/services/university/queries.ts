@@ -8,6 +8,20 @@ export async function listUniversityTranslations() {
 
 /** The university with its translations keyed by locale, or undefined when no university has this id. */
 export async function getUniversityTranslations(id: number) {
-  const row = await db.selectFrom("university").selectAll().where("id", "=", id).executeTakeFirst();
-  return row && { id, translations: parseTranslations("university", row) };
+  const row = await db
+    .selectFrom("university")
+    .selectAll()
+    .select((eb) =>
+      eb
+        .exists(
+          eb
+            .selectFrom("publication")
+            .select("publication.id")
+            .whereRef("publication.universityId", "=", "university.id"),
+        )
+        .as("inUse"),
+    )
+    .where("id", "=", id)
+    .executeTakeFirst();
+  return row && { id, inUse: Boolean(row.inUse), translations: parseTranslations("university", row) };
 }

@@ -45,10 +45,11 @@ shared link stays valid. The slug of a news draft follows its title until it is
 published, since nobody has the link yet. A malformed slug is a `400`, an
 unknown one a `404`.
 
-`GET /news` takes `q`, `newsKindCode`, `sortBy` (`publishedAt` or `title`),
-`sortOrder` (`asc` or `desc`), `page` (default 1) and `pageSize` (default 10).
-It lists `published` items only and answers `{ items, total, page, pageSize }`.
-The query schema is in
+`GET /news` takes `q`, `newsKindId`, `year`, `sortBy` (`publishedAt` or
+`title`), `sortOrder` (`asc` or `desc`), `page` (default 1) and `pageSize`
+(default 10). It lists `published` items only and answers
+`{ items, kinds, years, total, page, pageSize }`. `kinds` is every category with
+its count under the same search and year. The query schema is in
 [`packages/contracts/src/public/news.ts`](../packages/contracts/src/public/news.ts).
 
 Public endpoints never return a member's dni, email, birth date or gender.
@@ -114,10 +115,11 @@ to its HTTP status. Input that fails validation answers 400 `invalid_request`
 with the zod issues in `details`.
 
 `code` is one of `invalid_request`, `unauthorized`, `forbidden`, `not_found`,
-`conflict`, `invariant_violation`, `rate_limited` (429,
-[too many calls](authorization.md)), `internal_error`, `upstream_failure` (502)
-and `unavailable` (503, email is not configured). `traceId` is a fresh UUID per
-error response, and the log entry of an unexpected error carries it
+`conflict`, `in_use` (a delete of a record others refer to),
+`invariant_violation`, `rate_limited` (429, [too many calls](authorization.md)),
+`internal_error`, `upstream_failure` (502) and `unavailable` (503, email is not
+configured). `traceId` is a fresh UUID per error response, and the log entry of
+an unexpected error carries it
 ([Observability](observability.md#find-the-cause-of-a-failure)). The web app
 turns the envelope into its error page
 ([`shared/errors/app-error.ts`](../apps/web/src/app/shared/errors/app-error.ts)).

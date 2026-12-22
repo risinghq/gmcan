@@ -1,5 +1,5 @@
 ---
-import { PROJECT_STATUSES, readQuery, selectProjects } from "@app/public/projects/query";
+import { readQuery, selectProjects } from "@app/public/projects/query";
 import { PublicGroupApi, PublicProjectsApi } from "@gmcan/contracts/routes";
 
 import PageHeader from "../components/PageHeader.astro";
@@ -23,7 +23,7 @@ const query = readQuery(Object.fromEntries(Astro.url.searchParams));
 const found = selectProjects(projects, query);
 
 const statusLabels = { active: t("En ejecución", "Ongoing"), finished: t("Concluidos", "Finished") };
-const tabs = PROJECT_STATUSES.map((status) => ({
+const tabs = found.statuses.map((status) => ({
   label: `${statusLabels[status]} (${found.counts[status]})`,
   href: withParams(Astro.url, { status: status === "active" ? null : status, page: null }),
   current: status === query.status,
@@ -38,7 +38,7 @@ const title = t("Proyectos", "Projects");
 <SectionLayout group={group} title={title} description={group.projectsSection}>
   <PageHeader heading={title} lead={group.projectsSection} ruled={false} />
   <div class="tabs" data-live="tabs">
-    <TabLinks label={t("Estado del proyecto", "Project status")} tabs={tabs} />
+    {tabs.length > 1 && <TabLinks label={t("Estado del proyecto", "Project status")} tabs={tabs} />}
   </div>
   <div class="search">
     <SearchForm kept={{ status: Astro.url.searchParams.get("status") }}>
@@ -77,6 +77,10 @@ const title = t("Proyectos", "Projects");
   .tabs,
   .pages {
     margin-top: 32px;
+  }
+
+  .tabs:not(:has(a)) {
+    display: none;
   }
 
   .search {

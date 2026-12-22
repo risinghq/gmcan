@@ -72,7 +72,7 @@ validation with a 400.
 {
   "statusCode": "draft",
   "authorId": 1,
-  "newsKindCode": "general",
+  "newsKindId": 1,
   "translations": {
     "es": { "title": "…", "summary": "…", "body": "…" },
     "en": { "title": "…", "summary": "…", "body": "…" }

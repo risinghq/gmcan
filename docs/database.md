@@ -89,7 +89,7 @@ default is `Generated`. Groups:
 
 | Group       | Tables                                                                                                                       |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Content     | `news`, `publication`, `project`, `event`, `journal`, `university`                                                           |
+| Content     | `news`, `publication`, `project`, `event`, `journal`, `university`, `funding_source`, `news_kind`                            |
 | Group pages | `research_group`, `research_line`, `method`, `equipment`, `software`, `about`                                                |
 | People      | `member`, `session`, `password_reset`, and the links `project_member`, `publication_author`                                  |
 | Files       | `asset` and `asset_audit`. An owner points at a file through a `<slot>AssetId` column ([assets](assets.md#owners-and-slots)) |
@@ -101,10 +101,10 @@ default is `Generated`. Groups:
 A table with localized text keeps all of it in one `translations` column, a JSON
 object keyed by locale ([localization](localization.md#stored-text)).
 
-The fixed lists (roles, member types, publication, thesis and news kinds,
-currencies, funding sources, genders and prefixes) have no tables. The database
-stores the code and checks it ([codes](contracts.md#codes)), and
-[`lib/labels.ts`](../apps/api/lib/labels.ts) holds the names.
+The fixed lists (roles, member types, publication and thesis kinds, currencies,
+genders and prefixes) have no tables. The database stores the code and checks it
+([codes](contracts.md#codes)), and [`lib/labels.ts`](../apps/api/lib/labels.ts)
+holds the names.
 
 `publication` holds articles, conference papers and theses. Its
 `publication_kind_columns` check makes each kind fill its own columns (an
@@ -117,15 +117,15 @@ checks on each column are in [Data contracts](contracts.md).
 
 ## News search
 
-`news_fts` indexes the title, summary, body text, author name and kind code of
+`news_fts` indexes the title, summary, body text, author name and category of
 each news item, one row per locale. The body is HTML, so each write also stores
 its plain text as `bodyText` in `news.translations`, and the index reads that.
-Triggers on `news` and `member` keep it in step with edits.
+Triggers on `news`, `member` and `news_kind` keep it in step with edits.
 
 [`lib/fts.ts`](../apps/api/lib/fts.ts) turns user input into a word-prefix
-match. In the news lists a word also matches the author, and the kinds whose
-name in the reader's locale starts with it. It quotes each word, so FTS5
-operators in the input are plain text. Matching ignores diacritics. Global
-search over publications, members and projects loads the public list and matches
-it in TypeScript with `matchesQuery`, because `LIKE` treats "García" and
-"Garcia" as different words; only news uses FTS5.
+match. In the news lists a word also matches the author and the category in the
+reader's locale. It quotes each word, so FTS5 operators in the input are plain
+text. Matching ignores diacritics. Global search over publications, members and
+projects loads the public list and matches it in TypeScript with `matchesQuery`,
+because `LIKE` treats "García" and "Garcia" as different words; only news uses
+FTS5.

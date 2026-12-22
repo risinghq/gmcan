@@ -18,10 +18,12 @@ import AdminAuthRoutes from "./routes/admin/auth.js";
 import AdminDashboardRoutes from "./routes/admin/dashboard.js";
 import AdminEmailRoutes from "./routes/admin/email.js";
 import AdminEventsRoutes from "./routes/admin/events.js";
+import AdminFundingSourcesRoutes from "./routes/admin/funding-sources.js";
 import { AdminEquipmentRoutes, AdminGroupRoutes, AdminSoftwareRoutes } from "./routes/admin/group.js";
 import AdminJournalsRoutes from "./routes/admin/journals.js";
 import AdminMembersRoutes from "./routes/admin/members.js";
 import AdminMethodsRoutes from "./routes/admin/methods.js";
+import AdminNewsKindsRoutes from "./routes/admin/news-kinds.js";
 import AdminNewsRoutes from "./routes/admin/news.js";
 import AdminOwnPublicationsRoutes from "./routes/admin/own-publications.js";
 import AdminProjectsRoutes from "./routes/admin/projects.js";
@@ -105,6 +107,8 @@ mount(adminApi, "/admin", [
   AdminProjectsRoutes,
   AdminEventsRoutes,
   AdminJournalsRoutes,
+  AdminFundingSourcesRoutes,
+  AdminNewsKindsRoutes,
   AdminUniversitiesRoutes,
   AdminResearchLinesRoutes,
   AdminMethodsRoutes,

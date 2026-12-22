@@ -17,7 +17,7 @@ const period = project.endDate
   ? `${start} – ${dateText(project.endDate, "month", language)}`
   : t(`desde ${start}`, `since ${start}`);
 const amount = moneyLabel(project.fundedAmountMinor, project.currencyCode, language);
-const funding = project.fundingSourceCode === "none" ? amount : `${project.fundingSource} · ${amount}`;
+const funding = project.fundingSource ? `${project.fundingSource} · ${amount}` : amount;
 ---
 
 <article>

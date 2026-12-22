@@ -19,7 +19,7 @@ function news(id: number): AdminNewsListItem {
     publishedAt: "2026-03-01",
     statusCode: "published",
     authorId: 1,
-    newsKindCode: "event",
+    newsKindId: 3,
     categoryName: "Eventos",
     authorName: "Justo Rojas",
     authorPhotoUrl: null,
@@ -28,8 +28,8 @@ function news(id: number): AdminNewsListItem {
 
 const lookup = {
   newsKinds: [
-    { code: "general", name: "General" },
-    { code: "event", name: "Eventos" },
+    { id: 1, name: "General" },
+    { id: 3, name: "Eventos" },
   ],
 } as LookupData;
 

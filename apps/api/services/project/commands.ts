@@ -12,7 +12,7 @@ function toProjectRow(data: ProjectWrite) {
     endDate: data.endDate,
     researchLineId: data.researchLineId,
     currencyCode: data.currencyCode,
-    fundingSourceCode: data.fundingSourceCode,
+    fundingSourceId: data.fundingSourceId,
     translations: JSON.stringify(data.translations),
   };
 }

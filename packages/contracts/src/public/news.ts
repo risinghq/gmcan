@@ -1,14 +1,14 @@
 import * as z from "zod";
 
 import { YEAR_PATTERN } from "../common/codes.js";
-import { NewsKindCodeSchema, NewsStatusCodeSchema } from "./common.js";
+import { NewsStatusCodeSchema } from "./common.js";
 
 /** The year a news item was published, as four digits. */
 export const NewsYearSchema = z.string().regex(YEAR_PATTERN);
 
 export const PublicNewsListQuerySchema = z.object({
   q: z.string().trim().optional(),
-  newsKindCode: NewsKindCodeSchema.optional(),
+  newsKindId: z.coerce.number().int().positive().optional(),
   year: NewsYearSchema.optional(),
   sortBy: z.enum(["publishedAt", "title"]).default("publishedAt"),
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
@@ -25,7 +25,7 @@ export const PublicNewsListItemSchema = z.object({
   asset: z.string().nullable(),
   authorId: z.number(),
   authorSlug: z.string(),
-  newsKindCode: NewsKindCodeSchema,
+  newsKindId: z.number().int(),
   authorName: z.string(),
   authorPhotoUrl: z.string().nullable(),
   newsKindName: z.string(),
@@ -34,7 +34,8 @@ export const PublicNewsListItemSchema = z.object({
 export const PublicNewsListResponseSchema = z.object({
   items: z.array(PublicNewsListItemSchema),
   total: z.number(),
-  counts: z.record(NewsKindCodeSchema, z.number()),
+  /** Every category, with how many news match `q` and the year in it. */
+  kinds: z.array(z.object({ id: z.number(), name: z.string(), count: z.number() })),
   /** Every year with news that match `q`, newest first. */
   years: z.array(NewsYearSchema),
   page: z.number(),

@@ -3,7 +3,7 @@ import { form, FormField } from "@angular/forms/signals";
 import { draft, type HasUnsavedChanges } from "@app/dashboard/forms/unsaved-changes";
 import { filled } from "@app/shared/form-rules";
 import { ApiClient } from "@app/shared/services/api-client";
-import type { Journal } from "@gmcan/contracts/admin";
+import type { AdminJournal } from "@gmcan/contracts/admin";
 import { AdminJournalsApi } from "@gmcan/contracts/routes";
 import { firstValueFrom } from "rxjs";
 
@@ -23,7 +23,8 @@ const JOURNAL_LIST = LIST.journals;
       [backTo]="list"
       [saveLabel]="item() ? 'Actualizar revista' : 'Guardar revista'"
       [deleteLabel]="item() ? 'Eliminar revista' : null"
-      [canSave]="name().valid() && !saving()"
+      [deleteBlocked]="item()?.inUse ? 'Hay artículos publicados en esta revista.' : null"
+      [canSave]="name().valid() && isDirty() && !saving()"
       [busy]="saving()"
       (save)="save()"
       (remove)="remove()"
@@ -39,7 +40,7 @@ const JOURNAL_LIST = LIST.journals;
 })
 export default class JournalPage implements HasUnsavedChanges {
   protected readonly list = JOURNAL_LIST;
-  readonly item = input<Journal | null>(null);
+  readonly item = input<AdminJournal | null>(null);
 
   private readonly api = inject(ApiClient);
   private readonly flow = inject(ContentFormFlow);

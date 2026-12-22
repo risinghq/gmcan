@@ -1,14 +1,13 @@
 import { TestBed } from "@angular/core/testing";
 import { provideRouter, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
-import { LookupService } from "@app/shared/services/lookup.service";
 import { answer, provideFakeApi } from "@app/shared/testing/fake-api";
 import type { AdminProjectListItem } from "@gmcan/contracts/admin";
 import type { ProjectStatusCode } from "@gmcan/contracts/public";
-import { AdminProjectsApi } from "@gmcan/contracts/routes";
+import { AdminFundingSourcesApi, AdminProjectsApi } from "@gmcan/contracts/routes";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import FundingSourcesPage from "./funding/funding-sources.page";
+import FundingSourceListPage from "./funding/funding-source-list.page";
 import ProjectListPage from "./list/project-list.page";
 
 function project(id: number, statusCode: ProjectStatusCode): AdminProjectListItem {
@@ -23,15 +22,15 @@ function project(id: number, statusCode: ProjectStatusCode): AdminProjectListIte
     endDate: null,
     researchLineId: 1,
     currencyCode: "pen",
-    fundingSourceCode: "vrip",
+    fundingSourceId: null,
     members: [],
   };
 }
 
 const projects = [project(1, "active"), project(2, "planned"), project(3, "completed")];
 const fundingSources = [
-  { code: "vrip", name: "VRIP" },
-  { code: "none", name: "Sin financiamiento" },
+  { id: 1, name: "Concytec" },
+  { id: 2, name: "VRIP" },
 ];
 
 describe("project tabs", () => {
@@ -43,12 +42,14 @@ describe("project tabs", () => {
         provideRouter(
           [
             { path: "dashboard/projects", component: ProjectListPage },
-            { path: "dashboard/projects/funding", component: FundingSourcesPage },
+            { path: "dashboard/projects/funding", component: FundingSourceListPage },
           ],
           withComponentInputBinding(),
         ),
-        provideFakeApi(answer(AdminProjectsApi.endpoints.list, () => projects)),
-        { provide: LookupService, useValue: { fundingSources: () => fundingSources } },
+        provideFakeApi(
+          answer(AdminProjectsApi.endpoints.list, () => projects),
+          answer(AdminFundingSourcesApi.endpoints.list, () => fundingSources),
+        ),
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -71,6 +72,6 @@ describe("project tabs", () => {
 
     expect(texts("app-tab-links a")).toEqual(["En ejecución (2)", "Concluidos (1)", "Fuentes de financiamiento (2)"]);
     expect(texts("app-tab-links a[aria-current]")).toEqual(["Fuentes de financiamiento (2)"]);
-    expect(texts("td")).toEqual(["VRIP", "Sin financiamiento"]);
+    expect(texts("td")).toEqual(["Concytec", "VRIP"]);
   });
 });

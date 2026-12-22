@@ -3,6 +3,7 @@ import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { ApiClient } from "@app/shared/services/api-client";
 import type { AdminResearchLine } from "@gmcan/contracts/admin";
+import { PublicLookupApi } from "@gmcan/contracts/routes";
 import { of } from "rxjs";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -19,6 +20,7 @@ const LINE: AdminResearchLine = {
   asset: null,
   glyph: "magnetism",
   methodIds: [1],
+  inUse: false,
   translations: {
     es: { name: "Magnetismo", description: "<p>Espines.</p>", systems: "Imanes", thesisTopics: ["Skyrmiones"] },
     en: { name: "Magnetism", description: "<p>Spins.</p>", systems: "Magnets", thesisTopics: ["Skyrmions"] },
@@ -37,7 +39,12 @@ function render(item: AdminResearchLine | null) {
       provideRouter([{ path: "**", component: ListStubComponent }]),
       {
         provide: ApiClient,
-        useValue: { call: (_route: unknown, request: SentRequest) => (sent.push(request), of({})) },
+        useValue: {
+          call: (route: unknown, request: SentRequest) => {
+            if (route !== PublicLookupApi.endpoints.get) sent.push(request);
+            return of({});
+          },
+        },
       },
     ],
   });

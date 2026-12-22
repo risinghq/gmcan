@@ -80,6 +80,7 @@ export const AdminResearchLineSchema = adminContentView(
   asset: z.string().nullable(),
   glyph: LineGlyphSchema.nullable(),
   methodIds: z.array(z.number()),
+  inUse: z.boolean(),
 });
 export const AdminMethodSchema = adminContentView(NamedTextSchema.extend({ summary: z.string() })).extend({
   asset: z.string().nullable(),
