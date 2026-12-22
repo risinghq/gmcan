@@ -1,9 +1,10 @@
 import type { NewsWrite } from "@gmcan/contracts/admin";
+import { translationsBy } from "@gmcan/contracts/locale";
 import type { Insertable } from "kysely";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import type { AssetTable, MemberTable } from "../db/schema.js";
+import type { AssetTable, MemberTable, ProjectTable } from "../db/schema.js";
 import { hashPassword } from "../lib/password.js";
 import { createNews } from "../services/news/commands.js";
 
@@ -24,6 +25,11 @@ function storedPasswordHash(password: string): Promise<string> {
 }
 
 let serial = 0;
+
+/** The stored form of a `translations` column that holds the same text in every locale. */
+function inEveryLocale(text: object): string {
+  return JSON.stringify(translationsBy(() => text));
+}
 
 type MemberValues = Partial<Insertable<MemberTable>> & { password?: string };
 
@@ -46,6 +52,7 @@ export async function seedMember({ password, ...values }: MemberValues = {}): Pr
       memberTypeCode: "researcher",
       prefixCode: null,
       genderCode: null,
+      translations: inEveryLocale({ bio: "Bio" }),
       createdAt: STAMP,
       updatedAt: STAMP,
       ...values,
@@ -74,6 +81,80 @@ export function seedNews(values: Partial<NewsWrite> & Pick<NewsWrite, "authorId"
     translations: { es: text, en: text },
     ...values,
   });
+}
+
+/** Inserts a research group and returns its id. */
+export async function seedGroup(slug: string): Promise<number> {
+  const { id } = await db
+    .insertInto("research_group")
+    .values({
+      slug,
+      shortName: slug,
+      fullName: slug,
+      address: "Av. Universitaria 1801",
+      email: "gmcan@example.test",
+      phone: "+51 1 626 2000",
+      translations: inEveryLocale({ summary: "s", facilities: "f", publicationsSection: "p", projectsSection: "p" }),
+      createdAt: STAMP,
+      updatedAt: STAMP,
+    })
+    .returning("id")
+    .executeTakeFirstOrThrow();
+  return id;
+}
+
+/** Inserts an active project, with a group and research line of its own, and returns its id. */
+export async function seedProject(values: Partial<Insertable<ProjectTable>> & { code: string }): Promise<number> {
+  const line = await db
+    .insertInto("research_line")
+    .values({
+      groupId: await seedGroup(values.code),
+      translations: inEveryLocale({ name: "Line", description: "d", systems: "s", thesisTopics: [] }),
+      createdAt: STAMP,
+      updatedAt: STAMP,
+    })
+    .returning("id")
+    .executeTakeFirstOrThrow();
+  const { id } = await db
+    .insertInto("project")
+    .values({
+      fundedAmountMinor: 0,
+      statusCode: "active",
+      startDate: STAMP,
+      researchLineId: line.id,
+      currencyCode: "pen",
+      fundingSourceCode: "vrip",
+      translations: inEveryLocale({ title: values.code, description: "d" }),
+      createdAt: STAMP,
+      updatedAt: STAMP,
+      ...values,
+    })
+    .returning("id")
+    .executeTakeFirstOrThrow();
+  return id;
+}
+
+/** Inserts a journal article titled "Artículo", with a journal of its own and no authors, and returns its id. */
+export async function seedArticle(): Promise<number> {
+  const journal = await db
+    .insertInto("journal")
+    .values({ name: `Revista ${++serial}` })
+    .returning("id")
+    .executeTakeFirstOrThrow();
+  const { id } = await db
+    .insertInto("publication")
+    .values({
+      kindCode: "journal_article",
+      journalId: journal.id,
+      issue: 3,
+      publishedAt: "2026-02-01",
+      translations: inEveryLocale({ title: "Artículo", abstract: "resumen" }),
+      createdAt: STAMP,
+      updatedAt: STAMP,
+    })
+    .returning("id")
+    .executeTakeFirstOrThrow();
+  return id;
 }
 
 /** Inserts an asset row and returns its id. The bucket holds no object for it until a test puts one. */

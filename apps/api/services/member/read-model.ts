@@ -1,8 +1,9 @@
 import type { MemberPublishability } from "@gmcan/contracts/admin";
 import type { Locale } from "@gmcan/contracts/locale";
+import type { RoleCode } from "@gmcan/contracts/public";
 
 import { db } from "../../db/client.js";
-import type { RoleCode } from "../../db/schema.js";
+import { translated } from "../../lib/translations.js";
 import { withMemberPhoto } from "./photo.js";
 
 interface PublishFields {
@@ -31,16 +32,13 @@ export function publicMember<Row extends { isActive: number; photoAssetId: numbe
 export function publicLocalizedMemberSelectQuery(locale: Locale) {
   return db
     .selectFrom("member")
-    .innerJoin("member_translation", (join) =>
-      join.onRef("member_translation.memberId", "=", "member.id").on("member_translation.locale", "=", locale),
-    )
     .select([
       "member.id as id",
       "member.slug as slug",
       "member.firstName as firstName",
       "member.lastName as lastName",
       "member.maternalName as maternalName",
-      "member_translation.bio as bio",
+      translated("member", locale)("bio").as("bio"),
       "member.roleCode as roleCode",
       "member.memberTypeCode as memberTypeCode",
       "member.prefixCode as prefixCode",

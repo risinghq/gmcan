@@ -1,5 +1,5 @@
 import type { MemberCreate, MemberProfileWrite, MemberWrite } from "@gmcan/contracts/admin";
-import type { Compilable, Expression, RawBuilder, SqlBool } from "kysely";
+import type { Compilable, Expression, SqlBool } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
 import { conflict } from "../../lib/errors/app-error.js";
@@ -7,12 +7,6 @@ import { hashPassword } from "../../lib/password.js";
 import { slotWrite } from "../assets/service.js";
 import type { SlotFile } from "../assets/types.js";
 import { newSlug } from "../slug.js";
-
-function memberTranslationRows(memberId: number | RawBuilder<number>, translations: MemberWrite["translations"]) {
-  return db
-    .insertInto("member_translation")
-    .values(Object.entries(translations).map(([locale, tr]) => ({ memberId, locale, bio: tr.bio })));
-}
 
 function profileRow(data: MemberProfileWrite) {
   return {
@@ -23,6 +17,7 @@ function profileRow(data: MemberProfileWrite) {
     birthDate: data.birthDate || null,
     prefixCode: data.prefixCode,
     genderCode: data.genderCode,
+    translations: JSON.stringify(data.translations),
   };
 }
 
@@ -42,7 +37,6 @@ export async function createMember(data: MemberCreate, photo: SlotFile | null = 
       createdAt: now,
       updatedAt: now,
     }),
-    memberTranslationRows(memberId, data.translations),
     ...(await slotWrite("member", "photo", memberId, photo)),
   ]);
   return insertedId(results, 0);
@@ -54,22 +48,17 @@ export async function updateMember(id: number, data: MemberWrite, photo: SlotFil
       .updateTable("member")
       .set({ ...adminRow(data), updatedAt: new Date().toISOString() })
       .where("id", "=", id),
-    db.deleteFrom("member_translation").where("memberId", "=", id),
-    memberTranslationRows(id, data.translations),
     ...(await slotWrite("member", "photo", id, photo)),
   ]);
 }
 
 /** A member's own write: it cannot reach the role, the active flag, the type or the DNI. */
 export async function updateMemberProfile(id: number, data: MemberProfileWrite) {
-  await atomic([
-    db
-      .updateTable("member")
-      .set({ ...profileRow(data), updatedAt: new Date().toISOString() })
-      .where("id", "=", id),
-    db.deleteFrom("member_translation").where("memberId", "=", id),
-    memberTranslationRows(id, data.translations),
-  ]);
+  await db
+    .updateTable("member")
+    .set({ ...profileRow(data), updatedAt: new Date().toISOString() })
+    .where("id", "=", id)
+    .execute();
 }
 
 /** `project_member` cascades, so the check here is what keeps a project from losing its people. */

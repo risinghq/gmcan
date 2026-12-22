@@ -3,29 +3,16 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { app } from "../app.js";
 import { atomic, db } from "../db/client.js";
 import { hashPassword, verifyPassword } from "../lib/password.js";
-import { createNews } from "../services/news/commands.js";
 import { putObject } from "../storage/bucket.js";
 import { seedMember } from "./factories.js";
 
-async function newsCount() {
-  const row = await db
-    .selectFrom("news")
-    .select((eb) => eb.fn.countAll<number>().as("n"))
-    .executeTakeFirstOrThrow();
-  return Number(row.n);
-}
-
-const AUTHOR = "author@example.test";
-let authorId = 0;
-
 beforeEach(async () => {
-  await db.deleteFrom("news").execute();
   await db.deleteFrom("asset").execute();
   await db.deleteFrom("member").execute();
-  authorId = await seedMember({ email: AUTHOR });
+  await seedMember({ email: "author@example.test" });
 });
 
-const insert = () => db.insertInto("locale").values({ code: "zz" });
+const insert = () => db.insertInto("journal").values({ id: 1, name: "Revista" });
 
 const request = (email: string) =>
   app.request("/api/email/password-reset/request", {
@@ -42,30 +29,7 @@ const withoutTrace = async (res: Response) => {
 describe("atomic writes", () => {
   test("a failing statement rolls back the statements before it", async () => {
     await expect(atomic([insert(), insert()])).rejects.toThrow();
-    expect(await db.selectFrom("locale").select("code").where("code", "=", "zz").execute()).toEqual([]);
-  });
-
-  test("a news item and its translations are created together or not at all", async () => {
-    await expect(
-      createNews({
-        statusCode: "draft",
-        authorId,
-        newsKindCode: "general",
-        translations: { xx: { title: "t", summary: "s", body: "b" } },
-      } as never),
-    ).rejects.toThrow();
-    expect(await newsCount()).toBe(0);
-  });
-
-  test("child rows point at the parent the same batch inserted", async () => {
-    const id = await createNews({
-      statusCode: "draft",
-      authorId,
-      newsKindCode: "general",
-      translations: { es: { title: "t", summary: "s", body: "b" }, en: { title: "t", summary: "s", body: "b" } },
-    });
-    const translations = await db.selectFrom("news_translation").select("newsId").where("newsId", "=", id).execute();
-    expect(translations).toHaveLength(2);
+    expect(await db.selectFrom("journal").select("id").execute()).toEqual([]);
   });
 });
 

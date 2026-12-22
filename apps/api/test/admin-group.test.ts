@@ -11,7 +11,7 @@ import * as z from "zod";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { seedMember, signIn } from "./factories.js";
+import { seedGroup, seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "group.admin@example.test";
@@ -72,23 +72,10 @@ function aboutText(description: string): AboutTranslation {
 
 beforeAll(async () => {
   await seedMember({ email: ADMIN, password: PASSWORD, roleCode: "administrator" });
-  const group = await db
-    .insertInto("research_group")
-    .values({
-      slug: "group-test",
-      shortName: "GT",
-      fullName: "Group Test",
-      address: "Av. Universitaria 1801",
-      email: "gmcan@example.test",
-      phone: "+51 1 626 2000",
-      createdAt: SEEDED_AT,
-      updatedAt: SEEDED_AT,
-    })
-    .executeTakeFirstOrThrow();
-  groupId = Number(group.insertId);
+  groupId = await seedGroup("group-test");
   const about = await db
     .insertInto("about")
-    .values({ groupId, createdAt: SEEDED_AT, updatedAt: SEEDED_AT })
+    .values({ groupId, translations: "{}", createdAt: SEEDED_AT, updatedAt: SEEDED_AT })
     .executeTakeFirstOrThrow();
   aboutId = Number(about.insertId);
 
@@ -165,16 +152,18 @@ describe("admin group", () => {
 
 describe("public group", () => {
   test("the group, software and equipment match their contracts", async () => {
-    const software = await db
-      .insertInto("software")
-      .values({ groupId, moreInfo: null, createdAt: SEEDED_AT, updatedAt: SEEDED_AT })
-      .executeTakeFirstOrThrow();
     await db
-      .insertInto("software_translation")
-      .values([
-        { softwareId: Number(software.insertId), locale: "es", name: "Modelo", description: "Un modelo" },
-        { softwareId: Number(software.insertId), locale: "en", name: "Model", description: "A model" },
-      ])
+      .insertInto("software")
+      .values({
+        groupId,
+        moreInfo: null,
+        translations: JSON.stringify({
+          es: { name: "Modelo", description: "Un modelo" },
+          en: { name: "Model", description: "A model" },
+        }),
+        createdAt: SEEDED_AT,
+        updatedAt: SEEDED_AT,
+      })
       .execute();
     await db
       .insertInto("equipment")

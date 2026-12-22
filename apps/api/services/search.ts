@@ -2,26 +2,24 @@ import type { Locale } from "@gmcan/contracts/locale";
 import { matchesQuery } from "@gmcan/contracts/text";
 
 import { db } from "../db/client.js";
+import { translated } from "../lib/translations.js";
 import { assetUrl } from "./assets/urls.js";
 import { publicLocalizedMemberSelectQuery, publicMember } from "./member/read-model.js";
-import { newsSearchFilter } from "./news/queries.js";
+import { newsTextSearch } from "./news/queries.js";
 import { listProjectsLocalized } from "./project/queries.js";
 import { listPublications } from "./publication/queries.js";
 import { venuesByPublicationIds } from "./publication/relations.js";
 
 async function searchNewsRows(locale: Locale, q: string) {
-  const filter = newsSearchFilter(locale, q, ["title", "summary", "bodyText"]);
+  const filter = newsTextSearch(locale, q);
   if (!filter) return [];
   return db
     .selectFrom("news")
-    .innerJoin("news_translation", (join) =>
-      join.onRef("news_translation.newsId", "=", "news.id").on("news_translation.locale", "=", locale),
-    )
     .leftJoin("member", "member.id", "news.authorId")
     .select([
       "news.id",
       "news.slug",
-      "news_translation.title as title",
+      translated("news", locale)("title").as("title"),
       "news.publishedAt",
       "news.authorId",
       "news.newsKindCode",

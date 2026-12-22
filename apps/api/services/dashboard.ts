@@ -1,6 +1,7 @@
 import { DEFAULT_LOCALE, type Locale } from "@gmcan/contracts/locale";
 
 import { db } from "../db/client.js";
+import { MEMBER_TYPE_LABELS, PUBLICATION_KIND_LABELS } from "../lib/labels.js";
 
 export interface DashboardCountItem<TCode extends string = string> {
   code: TCode;
@@ -8,55 +9,32 @@ export interface DashboardCountItem<TCode extends string = string> {
   count: number;
 }
 
-function numericCount(value: string | number | bigint | null | undefined): number {
-  return Number(value ?? 0);
+function labelled<TCode extends string>(
+  rows: { code: TCode; count: string | number | bigint }[],
+  label: (code: TCode) => string,
+): DashboardCountItem<TCode>[] {
+  return rows
+    .map(({ code, count }) => ({ code, label: label(code), count: Number(count) }))
+    .toSorted((a, b) => a.label.localeCompare(b.label));
 }
 
 export async function getDashboardSummary(locale: Locale = DEFAULT_LOCALE) {
-  const [membersByTypeRows, publicationsByKindRows] = await Promise.all([
+  const [members, publications] = await Promise.all([
     db
       .selectFrom("member")
-      .innerJoin("member_type_translation", (join) =>
-        join
-          .onRef("member_type_translation.memberTypeCode", "=", "member.memberTypeCode")
-          .on("member_type_translation.locale", "=", locale),
-      )
-      .where("member.isActive", "=", 1)
-      .select((eb) => [
-        "member.memberTypeCode as code",
-        "member_type_translation.name as label",
-        eb.fn.count<number>("member.id").as("count"),
-      ])
-      .groupBy(["member.memberTypeCode", "member_type_translation.name"])
-      .orderBy("member_type_translation.name", "asc")
+      .where("isActive", "=", 1)
+      .select((eb) => ["memberTypeCode as code", eb.fn.count<number>("id").as("count")])
+      .groupBy("memberTypeCode")
       .execute(),
     db
       .selectFrom("publication")
-      .innerJoin("publication_kind_translation", (join) =>
-        join
-          .onRef("publication_kind_translation.publicationKindCode", "=", "publication.kindCode")
-          .on("publication_kind_translation.locale", "=", locale),
-      )
-      .select((eb) => [
-        "publication.kindCode as code",
-        "publication_kind_translation.name as label",
-        eb.fn.count<number>("publication.id").as("count"),
-      ])
-      .groupBy(["publication.kindCode", "publication_kind_translation.name"])
-      .orderBy("publication_kind_translation.name", "asc")
+      .select((eb) => ["kindCode as code", eb.fn.count<number>("id").as("count")])
+      .groupBy("kindCode")
       .execute(),
   ]);
 
   return {
-    membersByType: membersByTypeRows.map((row) => ({
-      code: row.code,
-      label: row.label,
-      count: numericCount(row.count),
-    })),
-    publicationsByKind: publicationsByKindRows.map((row) => ({
-      code: row.code,
-      label: row.label,
-      count: numericCount(row.count),
-    })),
+    membersByType: labelled(members, (code) => MEMBER_TYPE_LABELS[code][locale].name),
+    publicationsByKind: labelled(publications, (code) => PUBLICATION_KIND_LABELS[code][locale]),
   };
 }

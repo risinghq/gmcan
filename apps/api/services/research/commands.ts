@@ -7,34 +7,9 @@ import type { SlotFile } from "../assets/types.js";
 
 type RowRef = number | RawBuilder<number>;
 
-function lineTranslationsInsert(researchLineId: RowRef, translations: ResearchLineWrite["translations"]) {
-  return db.insertInto("research_line_translation").values(
-    Object.entries(translations).map(([locale, tr]) => ({
-      researchLineId,
-      locale,
-      name: tr.name,
-      description: tr.description,
-      systems: tr.systems,
-      thesisTopics: JSON.stringify(tr.thesisTopics),
-    })),
-  );
-}
-
 function lineMethodsInsert(researchLineId: RowRef, methodIds: number[]) {
   if (methodIds.length === 0) return [];
   return [db.insertInto("research_line_method").values(methodIds.map((methodId) => ({ researchLineId, methodId })))];
-}
-
-function methodTranslationsInsert(methodId: RowRef, translations: MethodWrite["translations"]) {
-  return db.insertInto("method_translation").values(
-    Object.entries(translations).map(([locale, tr]) => ({
-      methodId,
-      locale,
-      name: tr.name,
-      summary: tr.summary,
-      description: tr.description,
-    })),
-  );
 }
 
 function methodSoftwareInsert(methodId: RowRef, softwareIds: number[]) {
@@ -46,8 +21,13 @@ export async function createResearchLine(data: InGroup<ResearchLineWrite>, photo
   const now = new Date().toISOString();
   const researchLineId = lastInsertId("research_line");
   const results = await atomic([
-    db.insertInto("research_line").values({ groupId: data.groupId, glyph: data.glyph, createdAt: now, updatedAt: now }),
-    lineTranslationsInsert(researchLineId, data.translations),
+    db.insertInto("research_line").values({
+      groupId: data.groupId,
+      glyph: data.glyph,
+      translations: JSON.stringify(data.translations),
+      createdAt: now,
+      updatedAt: now,
+    }),
     ...lineMethodsInsert(researchLineId, data.methodIds),
     ...(await slotWrite("research_line", "photo", researchLineId, photo)),
   ]);
@@ -58,10 +38,12 @@ export async function updateResearchLine(id: number, data: ResearchLineWrite, ph
   await atomic([
     db
       .updateTable("research_line")
-      .set({ glyph: data.glyph, updatedAt: new Date().toISOString() })
+      .set({
+        glyph: data.glyph,
+        translations: JSON.stringify(data.translations),
+        updatedAt: new Date().toISOString(),
+      })
       .where("id", "=", id),
-    db.deleteFrom("research_line_translation").where("researchLineId", "=", id),
-    lineTranslationsInsert(id, data.translations),
     db.deleteFrom("research_line_method").where("researchLineId", "=", id),
     ...lineMethodsInsert(id, data.methodIds),
     ...(await slotWrite("research_line", "photo", id, photo)),
@@ -76,8 +58,13 @@ export async function createMethod(data: InGroup<MethodWrite>, photo: SlotFile |
   const now = new Date().toISOString();
   const methodId = lastInsertId("method");
   const results = await atomic([
-    db.insertInto("method").values({ groupId: data.groupId, glyph: data.glyph, createdAt: now, updatedAt: now }),
-    methodTranslationsInsert(methodId, data.translations),
+    db.insertInto("method").values({
+      groupId: data.groupId,
+      glyph: data.glyph,
+      translations: JSON.stringify(data.translations),
+      createdAt: now,
+      updatedAt: now,
+    }),
     ...methodSoftwareInsert(methodId, data.softwareIds),
     ...(await slotWrite("method", "photo", methodId, photo)),
   ]);
@@ -86,9 +73,14 @@ export async function createMethod(data: InGroup<MethodWrite>, photo: SlotFile |
 
 export async function updateMethod(id: number, data: MethodWrite, photo: SlotFile | null = null) {
   await atomic([
-    db.updateTable("method").set({ glyph: data.glyph, updatedAt: new Date().toISOString() }).where("id", "=", id),
-    db.deleteFrom("method_translation").where("methodId", "=", id),
-    methodTranslationsInsert(id, data.translations),
+    db
+      .updateTable("method")
+      .set({
+        glyph: data.glyph,
+        translations: JSON.stringify(data.translations),
+        updatedAt: new Date().toISOString(),
+      })
+      .where("id", "=", id),
     db.deleteFrom("method_software").where("methodId", "=", id),
     ...methodSoftwareInsert(id, data.softwareIds),
     ...(await slotWrite("method", "photo", id, photo)),

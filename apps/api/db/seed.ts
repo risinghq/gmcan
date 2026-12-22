@@ -8,13 +8,10 @@ import {
   seedPublications,
 } from "./seed/content.js";
 import { seedEquipment, seedSoftware, seedAbout } from "./seed/infrastructure.js";
-import { seedLocales, seedLookups } from "./seed/lookups.js";
 import { seedMembers } from "./seed/members.js";
 import { seedResearchGroup, seedResearchLines, seedMethods, seedResearchLinks } from "./seed/research.js";
 
 export async function seed(password: string) {
-  await seedLocales();
-  await seedLookups();
   await seedResearchGroup();
   await seedResearchLines();
   await seedMethods();

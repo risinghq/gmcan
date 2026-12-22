@@ -5,7 +5,7 @@ import { GlobalSearchResultsSchema, HOME_PUBLICATIONS, PublicHomeSchema, Sitemap
 import { app } from "../app.js";
 import { db } from "../db/client.js";
 import { createNews } from "../services/news/commands.js";
-import { seedMember } from "./factories.js";
+import { seedArticle, seedMember, seedProject } from "./factories.js";
 
 const DNI = "20000001";
 const EMAIL = "ana.torres@example.test";
@@ -15,8 +15,8 @@ const PASSWORD = "correct horse battery";
 let memberId = 0;
 const newsIds = { published: 0, draft: 0, archived: 0 };
 
-async function insertMember(values: { dni: string; email: string; isActive: number }) {
-  const id = await seedMember({
+function insertMember(values: { dni: string; email: string; isActive: number }) {
+  return seedMember({
     ...values,
     slug: `ana-torres-${values.dni.slice(-1)}`,
     password: PASSWORD,
@@ -25,42 +25,11 @@ async function insertMember(values: { dni: string; email: string; isActive: numb
     birthDate: BIRTH_DATE,
     genderCode: "female",
   });
-  await db
-    .insertInto("member_translation")
-    .values([
-      { memberId: id, locale: "es", bio: "Investigadora" },
-      { memberId: id, locale: "en", bio: "Researcher" },
-    ])
-    .execute();
-  return id;
 }
 
-/** A journal article titled "Artículo" in Spanish, authored by the seeded member. */
+/** A journal article authored by the seeded member. */
 async function insertArticle() {
-  const { insertId } = await db
-    .insertInto("publication")
-    .values({
-      kindCode: "journal_article",
-      doi: null,
-      publishedAt: "2026-02-01",
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .executeTakeFirstOrThrow();
-  const publicationId = Number(insertId);
-  await db
-    .insertInto("publication_translation")
-    .values([
-      { publicationId, locale: "es", title: "Artículo", abstract: "resumen" },
-      { publicationId, locale: "en", title: "Paper", abstract: "abstract" },
-    ])
-    .execute();
-  const journal = await db
-    .insertInto("journal")
-    .values({ name: `Revista ${publicationId}` })
-    .returning("id")
-    .executeTakeFirstOrThrow();
-  await db.insertInto("journal_article").values({ publicationId, journalId: journal.id, issue: 3 }).execute();
+  const publicationId = await seedArticle();
   await db
     .insertInto("publication_author")
     .values({ publicationId, authorOrder: 1, memberId, externalName: null })
@@ -151,48 +120,8 @@ describe("sitemap", () => {
   });
 });
 
-async function insertProject(code: string, endDate: string | null) {
-  const group = await db
-    .insertInto("research_group")
-    .values({
-      slug: code,
-      shortName: code,
-      fullName: code,
-      address: "Av. Universitaria 1801",
-      email: "gmcan@example.test",
-      phone: "+51 1 626 2000",
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .executeTakeFirstOrThrow();
-  const line = await db
-    .insertInto("research_line")
-    .values({ groupId: Number(group.insertId), createdAt: "2026-01-01", updatedAt: "2026-01-01" })
-    .executeTakeFirstOrThrow();
-  const project = await db
-    .insertInto("project")
-    .values({
-      code,
-      fundedAmountMinor: 0,
-      statusCode: "active",
-      startDate: "2099-01-01",
-      endDate,
-      researchLineId: Number(line.insertId),
-      currencyCode: "pen",
-      fundingSourceCode: "vrip",
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .executeTakeFirstOrThrow();
-  const projectId = Number(project.insertId);
-  await db
-    .insertInto("project_translation")
-    .values([
-      { projectId, locale: "es", title: code, description: "descripcion" },
-      { projectId, locale: "en", title: code, description: "description" },
-    ])
-    .execute();
-  return projectId;
+function insertProject(code: string, endDate: string | null) {
+  return seedProject({ code, startDate: "2099-01-01", endDate });
 }
 
 describe("public home", () => {
@@ -235,10 +164,7 @@ describe("global search", () => {
   test("finds finished projects by member and publications by author, without accents", async () => {
     await insertArticle();
     const ended = await insertProject("SEARCH-ENDED", "2099-06-01");
-    await db
-      .insertInto("project_member")
-      .values({ projectId: ended, memberId, createdAt: "2026-01-01", updatedAt: "2026-01-01" })
-      .execute();
+    await db.insertInto("project_member").values({ projectId: ended, memberId }).execute();
 
     const { body } = await getJson(`/api/search?q=${encodeURIComponent("tórres ana")}`);
     const results = GlobalSearchResultsSchema.parse(body);

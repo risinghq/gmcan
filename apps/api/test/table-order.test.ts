@@ -16,7 +16,7 @@ describe("table order", () => {
         and name not like 'sqlite\\_%' escape '\\' and name not like 'news\\_fts\\_%' escape '\\'`.execute(db);
 
     const order = childrenFirst(rows);
-    expect(order.indexOf("member")).toBeLessThan(order.indexOf("role"));
+    expect(order.indexOf("news")).toBeLessThan(order.indexOf("member"));
     expect(order).toHaveLength(rows.length);
   });
 
@@ -47,14 +47,14 @@ describe("table order", () => {
     expect(sqlite.query("select name from sqlite_master").all()).toEqual([]);
   });
 
-  test("the drop removes the migrated schema while translations still reference their locales", () => {
+  test("the drop removes the migrated schema while publications still reference their journals", () => {
     const sqlite = new Database(":memory:");
     sqlite.exec("PRAGMA foreign_keys = on");
     applyMigrations(sqlite, join(import.meta.dir, "../migrations"));
     sqlite.exec(`
-      insert into locale values ('es');
-      insert into member_type values ('researcher');
-      insert into member_type_translation values ('researcher', 'es', 'Investigadores', 'Investigador');`);
+      insert into journal (id, name) values (1, 'Revista');
+      insert into publication (kindCode, journalId, issue, publishedAt, translations, createdAt, updatedAt)
+      values ('journal_article', 1, 1, '2026-01-01', '{}', '2026-01-01', '2026-01-01');`);
     const tables = sqlite
       .query<TableDef, []>("select name, sql from sqlite_master where type = 'table' and name <> 'sqlite_sequence'")
       .all();

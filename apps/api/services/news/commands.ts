@@ -1,9 +1,8 @@
 import type { NewsWrite } from "@gmcan/contracts/admin";
 import { DEFAULT_LOCALE } from "@gmcan/contracts/locale";
-import type { RawBuilder } from "kysely";
 
 import { atomic, db, insertedId, lastInsertId } from "../../db/client.js";
-import { plainText } from "../../lib/plain-text.js";
+import { storedNewsTranslations } from "../../lib/translations.js";
 import { slotWrite } from "../assets/service.js";
 import type { SlotFile } from "../assets/types.js";
 import { newSlug } from "../slug.js";
@@ -14,20 +13,8 @@ function toNewsRow(data: NewsWrite) {
     publishedAt: data.publishedAt,
     authorId: data.authorId,
     newsKindCode: data.newsKindCode,
+    translations: storedNewsTranslations(data.translations),
   };
-}
-
-function insertNewsTranslations(newsId: number | RawBuilder<number>, translations: NewsWrite["translations"]) {
-  return db.insertInto("news_translation").values(
-    Object.entries(translations).map(([locale, tr]) => ({
-      newsId,
-      locale,
-      title: tr.title,
-      summary: tr.summary,
-      body: tr.body,
-      bodyText: plainText(tr.body),
-    })),
-  );
 }
 
 export async function createNews(data: NewsWrite, photo: SlotFile | null = null) {
@@ -41,7 +28,6 @@ export async function createNews(data: NewsWrite, photo: SlotFile | null = null)
       createdAt: now,
       updatedAt: now,
     }),
-    insertNewsTranslations(lastInsertId("news"), data.translations),
     ...(await slotWrite("news", "photo", lastInsertId("news"), photo)),
   ]);
   return insertedId(results, 0);
@@ -62,8 +48,6 @@ export async function updateNews(id: number, data: NewsWrite, photo: SlotFile | 
       .updateTable("news")
       .set({ ...toNewsRow(data), ...slug, updatedAt: now })
       .where("id", "=", id),
-    db.deleteFrom("news_translation").where("newsId", "=", id),
-    insertNewsTranslations(id, data.translations),
     ...(await slotWrite("news", "photo", id, photo)),
   ]);
 }

@@ -2,62 +2,42 @@ import type { Locale } from "@gmcan/contracts/locale";
 import type { PublicResearch, ResearchPublication, ResearchRef } from "@gmcan/contracts/public";
 
 import { db, readBatch } from "../../db/client.js";
+import { translated } from "../../lib/translations.js";
 import { assetUrl } from "../assets/urls.js";
 import { listPublications } from "../publication/queries.js";
 import { parseThesisTopics } from "./thesis-topics.js";
 
 function readResearchRows(locale: Locale) {
+  const line = translated("research_line", locale);
+  const method = translated("method", locale);
   return readBatch([
     db
       .selectFrom("research_line")
-      .innerJoin("research_line_translation", "research_line_translation.researchLineId", "research_line.id")
+      .select(["id", "photoAssetId", "glyph"])
       .select([
-        "research_line.id as id",
-        "research_line.photoAssetId as photoAssetId",
-        "research_line.glyph as glyph",
-        "research_line_translation.name as name",
-        "research_line_translation.description as description",
-        "research_line_translation.systems as systems",
-        "research_line_translation.thesisTopics as thesisTopics",
+        line("name").as("name"),
+        line("description").as("description"),
+        line("systems").as("systems"),
+        line("thesisTopics").as("thesisTopics"),
       ])
-      .where("research_line_translation.locale", "=", locale)
-      .orderBy("research_line.id"),
+      .orderBy("id"),
     db
       .selectFrom("method")
-      .innerJoin("method_translation", "method_translation.methodId", "method.id")
-      .select([
-        "method.id as id",
-        "method.photoAssetId as photoAssetId",
-        "method.glyph as glyph",
-        "method_translation.name as name",
-        "method_translation.summary as summary",
-        "method_translation.description as description",
-      ])
-      .where("method_translation.locale", "=", locale)
-      .orderBy("method.id"),
+      .select(["id", "photoAssetId", "glyph"])
+      .select([method("name").as("name"), method("summary").as("summary"), method("description").as("description")])
+      .orderBy("id"),
     db.selectFrom("research_line_method").select(["researchLineId", "methodId"]),
     db
       .selectFrom("method_software")
-      .innerJoin("software_translation", "software_translation.softwareId", "method_software.softwareId")
-      .select([
-        "method_software.methodId as methodId",
-        "method_software.softwareId as id",
-        "software_translation.name as name",
-      ])
-      .where("software_translation.locale", "=", locale)
-      .orderBy("method_software.softwareId"),
+      .innerJoin("software", "software.id", "method_software.softwareId")
+      .select(["method_software.methodId", "software.id", translated("software", locale)("name").as("name")])
+      .orderBy("software.id"),
     db.selectFrom("publication_research_line").select(["publicationId", "researchLineId"]),
     db
       .selectFrom("project")
-      .innerJoin("project_translation", "project_translation.projectId", "project.id")
-      .select([
-        "project.researchLineId as researchLineId",
-        "project.code as code",
-        "project_translation.title as title",
-      ])
-      .where("project_translation.locale", "=", locale)
-      .where("project.endDate", "is", null)
-      .orderBy("project.startDate", "desc"),
+      .select(["researchLineId", "code", translated("project", locale)("title").as("title")])
+      .where("endDate", "is", null)
+      .orderBy("startDate", "desc"),
   ]);
 }
 

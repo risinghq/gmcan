@@ -1,9 +1,11 @@
+import { translationsBy } from "@gmcan/contracts/locale";
+
 import { hashPassword } from "../../lib/password.js";
 import { distinctSlugs } from "../../lib/slug.js";
 import { db } from "../client.js";
 import { insertInChunks } from "./chunks.js";
 import { seedData } from "./data.js";
-import { localeRows, today } from "./rows.js";
+import { today } from "./rows.js";
 
 export async function memberIdsByEmail(): Promise<Map<string, number>> {
   const emails = seedData.members.map((member) => member.email);
@@ -12,13 +14,6 @@ export async function memberIdsByEmail(): Promise<Map<string, number>> {
 }
 
 export async function seedMembers(password: string) {
-  await insertMembers(password);
-  const ids = await memberIdsByEmail();
-  await insertMemberTranslations(ids);
-  await insertMemberGroups(ids);
-}
-
-async function insertMembers(password: string) {
   const passwordHash = await hashPassword(password);
   const slugs = distinctSlugs(seedData.members.map((member) => `${member.firstName} ${member.lastName}`));
 
@@ -37,43 +32,13 @@ async function insertMembers(password: string) {
       memberTypeCode: member.memberTypeCode,
       prefixCode: member.prefixCode,
       genderCode: null,
+      translations: JSON.stringify(translationsBy((locale) => ({ bio: member.bio[locale] }))),
       createdAt: today,
       updatedAt: today,
     })),
     (chunk) =>
       db
         .insertInto("member")
-        .values(chunk)
-        .onConflict((oc) => oc.doNothing()),
-  );
-}
-
-async function insertMemberTranslations(ids: Map<string, number>) {
-  await insertInChunks(
-    seedData.members.flatMap((member) => {
-      const memberId = ids.get(member.email);
-      if (memberId === undefined) return [];
-      return localeRows(member.bio, (locale, bio) => ({ memberId, locale, bio }));
-    }),
-    (chunk) =>
-      db
-        .insertInto("member_translation")
-        .values(chunk)
-        .onConflict((oc) => oc.doNothing()),
-  );
-}
-
-async function insertMemberGroups(ids: Map<string, number>) {
-  await insertInChunks(
-    [...ids.values()].map((memberId) => ({
-      memberId,
-      groupId: seedData.group.id,
-      createdAt: today,
-      updatedAt: today,
-    })),
-    (chunk) =>
-      db
-        .insertInto("member_group")
         .values(chunk)
         .onConflict((oc) => oc.doNothing()),
   );

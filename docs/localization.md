@@ -23,12 +23,18 @@ content-language: en
 vary: Accept-Language, Origin
 ```
 
-Services pick the matching `<table>_translation` rows for that locale, for
-example `news_translation` and `member_translation`.
-
 The web app sends `Accept-Language` on every public API request with the
 language of the build that serves the page, and `es` on admin requests
 ([`token.interceptor.ts`](../apps/web/src/app/token.interceptor.ts)).
+
+## Stored text
+
+A table with localized text has one `translations` column, a JSON object with
+one key per locale. [`lib/translations.ts`](../apps/api/lib/translations.ts)
+lists the schema of each one. A public read takes one field of the response's
+locale in SQL with `translated(table, locale)(field)`. An admin read takes every
+locale with `parseTranslations`, which reports a value that does not match its
+schema.
 
 ## Interface text
 
@@ -78,25 +84,13 @@ validation with a 400.
 
 1. Add its code to `LOCALES`. Type checks then point at every place that lists
    text per locale, such as the seed.
-2. Put the code in the `locale` table. Every translation table references it, so
-   a translation row for an unlisted locale is refused. Only `seedLocales` in
-   [`db/seed/lookups.ts`](../apps/api/db/seed/lookups.ts) fills the table from
-   `LOCALES`, and it runs only when seeding, so a new database needs nothing
-   more. A database that is already seeded needs one row, from `apps/api`
-   (`--remote` instead of `--local` for the deployed database):
-
-   ```sh
-   bunx wrangler d1 execute gmcan --local --command "INSERT INTO locale (code) VALUES ('pt')"
-   ```
-
-3. Write translation rows for it. Admin writes now require them, and existing
-   rows have none.
-4. Add the locale to `i18n.locales` in
+2. Write the text of existing rows in the new locale. Admin writes now require
+   it, and an admin read of a row without it fails.
+3. Add the locale to `i18n.locales` in
    [`angular.json`](../apps/web/angular.json) with its `subPath` and a
    translation file written as in [Interface text](#interface-text). The path
    prefix of each build is mapped in
    [`shared/site-language.ts`](../apps/web/src/app/shared/site-language.ts).
 
-Lookup values such as news kinds and member types have their own translation
-tables, filled by the seed
-([`db/seed/lookups.ts`](../apps/api/db/seed/lookups.ts)).
+The names of news kinds, member types and the other fixed lists are in
+[`lib/labels.ts`](../apps/api/lib/labels.ts), one per locale.

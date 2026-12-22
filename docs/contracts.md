@@ -59,12 +59,10 @@ short password to each endpoint that sets one and expects a 400.
 
 ## Codes
 
-A code column references its lookup table. Each lookup table except `locale`
-checks its codes against the matching enum in `public/common.ts`. A state column
-with no lookup table (`news.statusCode`, `project.statusCode`,
-`asset_audit.action`) checks its values inline. `bun run schema` turns each
-check into a union in [`db/schema.ts`](../apps/api/db/schema.ts), so a query
-that writes an unknown code does not compile.
+A code column checks its values against the list of the matching enum in
+`public/common.ts`. `bun run schema` turns each check into a union in
+[`db/schema.ts`](../apps/api/db/schema.ts), so a query that writes an unknown
+code does not compile.
 
 ## Forms
 

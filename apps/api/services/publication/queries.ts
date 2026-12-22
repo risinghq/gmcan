@@ -5,19 +5,15 @@ import type {
   PublicationAuthorWrite,
 } from "@gmcan/contracts/admin";
 import { DEFAULT_LOCALE, type Locale } from "@gmcan/contracts/locale";
-import type { PublicationCounts, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
+import type { PublicationCounts, PublicationKindCode, PublicPublicationWithAuthors } from "@gmcan/contracts/public";
 
 import { db, queryInChunks } from "../../db/client.js";
-import type { PublicationKindCode } from "../../db/schema.js";
-import { byLocale } from "../../lib/translations.js";
+import { THESIS_KIND_LABELS } from "../../lib/labels.js";
+import { parseTranslations, translated } from "../../lib/translations.js";
 import { assetLinks, assetUrl } from "../assets/urls.js";
 import { memberFullName } from "../member/name.js";
-import {
-  adminSubtypeByPublicationIds,
-  authorsByPublicationIds,
-  researchLineIdsByPublicationIds,
-  subtypeByPublicationIds,
-} from "./relations.js";
+import { authorsByPublicationIds, researchLineIdsByPublicationIds } from "./relations.js";
+import { toAdminSubtype, toSubtype } from "./subtype.js";
 
 export interface PublicPublicationFilter {
   id?: number;
@@ -36,21 +32,19 @@ export async function listPublications(
   locale: Locale,
   filter: PublicPublicationFilter = {},
 ): Promise<PublicPublicationWithAuthors[]> {
+  const text = translated("publication", locale);
   let query = db
     .selectFrom("publication")
-    .innerJoin("publication_translation", (join) =>
-      join
-        .onRef("publication_translation.publicationId", "=", "publication.id")
-        .on("publication_translation.locale", "=", locale),
-    )
-    .leftJoin("conference_paper", "conference_paper.publicationId", "publication.id")
-    .leftJoin("journal_article", "journal_article.publicationId", "publication.id")
-    .leftJoin("thesis", "thesis.publicationId", "publication.id")
     .select([
       "publication.id as id",
       "publication.kindCode as kindCode",
-      "publication_translation.title as title",
-      "publication_translation.abstract as abstract",
+      "publication.journalId as journalId",
+      "publication.issue as issue",
+      "publication.eventId as eventId",
+      "publication.universityId as universityId",
+      "publication.thesisKindCode as thesisKindCode",
+      text("title").as("title"),
+      text("abstract").as("abstract"),
       "publication.doi as doi",
       "publication.url as url",
       "publication.publishedAt as publishedAt",
@@ -64,9 +58,9 @@ export async function listPublications(
     query = query.where("publication.id", "in", db.selectFrom("publication_research_line").select("publicationId"));
   }
   if (filter.kindCode) query = query.where("publication.kindCode", "=", filter.kindCode);
-  if (filter.eventId) query = query.where("conference_paper.eventId", "=", filter.eventId);
-  if (filter.journalId) query = query.where("journal_article.journalId", "=", filter.journalId);
-  if (filter.universityId) query = query.where("thesis.universityId", "=", filter.universityId);
+  if (filter.eventId) query = query.where("publication.eventId", "=", filter.eventId);
+  if (filter.journalId) query = query.where("publication.journalId", "=", filter.journalId);
+  if (filter.universityId) query = query.where("publication.universityId", "=", filter.universityId);
   if (filter.memberId) {
     query = query
       .innerJoin("publication_author", "publication_author.publicationId", "publication.id")
@@ -79,32 +73,26 @@ export async function listPublications(
 
   if (publications.length === 0) return [];
   const ids = publications.map((p) => p.id);
-  const [subtypes, authorsById, linesById] = await Promise.all([
-    subtypeByPublicationIds(ids),
+  const [authorsById, linesById] = await Promise.all([
     authorsByPublicationIds(ids),
     researchLineIdsByPublicationIds(ids),
   ]);
 
-  return publications.map((row) => {
-    const subtype = subtypes.get(row.id);
-    if (!subtype) throw new Error(`Publication ${row.id} is missing subtype data`);
-
-    return {
-      id: row.id,
-      kindCode: row.kindCode,
-      title: row.title,
-      asset: assetLinks(row.fileAssetId),
-      abstract: row.abstract,
-      doi: row.doi,
-      url: row.url,
-      publishedAt: row.publishedAt,
-      updatedAt: row.updatedAt,
-      createdAt: row.createdAt,
-      subtype,
-      researchLineIds: linesById.get(row.id) ?? [],
-      authors: authorsById.get(row.id) ?? [],
-    } satisfies PublicPublicationWithAuthors;
-  });
+  return publications.map((row) => ({
+    id: row.id,
+    kindCode: row.kindCode,
+    title: row.title,
+    asset: assetLinks(row.fileAssetId),
+    abstract: row.abstract,
+    doi: row.doi,
+    url: row.url,
+    publishedAt: row.publishedAt,
+    updatedAt: row.updatedAt,
+    createdAt: row.createdAt,
+    subtype: toSubtype(row),
+    researchLineIds: linesById.get(row.id) ?? [],
+    authors: authorsById.get(row.id) ?? [],
+  }));
 }
 
 export async function countPublicationsByKind(): Promise<PublicationCounts> {
@@ -122,67 +110,63 @@ export async function listAdminPublications(
   filter: AdminPublicationListQuery = {},
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<AdminPublicationListItem[]> {
+  const text = translated("publication", locale);
   let query = db
     .selectFrom("publication")
-    .innerJoin("publication_translation", (join) =>
-      join
-        .onRef("publication_translation.publicationId", "=", "publication.id")
-        .on("publication_translation.locale", "=", locale),
-    )
-    .leftJoin("conference_paper", "conference_paper.publicationId", "publication.id")
-    .leftJoin("journal_article", "journal_article.publicationId", "publication.id")
-    .leftJoin("thesis", "thesis.publicationId", "publication.id")
+    .leftJoin("journal", "journal.id", "publication.journalId")
+    .leftJoin("event", "event.id", "publication.eventId")
+    .leftJoin("university", "university.id", "publication.universityId")
     .select([
       "publication.id as id",
       "publication.kindCode as kindCode",
-      "publication_translation.title as title",
+      "publication.journalId as journalId",
+      "publication.issue as issue",
+      "publication.eventId as eventId",
+      "publication.universityId as universityId",
+      "publication.thesisKindCode as thesisKindCode",
+      "journal.name as journalName",
+      translated("event", locale)("name").$castTo<string | null>().as("eventName"),
+      translated("university", locale)("name").$castTo<string | null>().as("universityName"),
+      text("title").as("title"),
       "publication.publishedAt as publishedAt",
       "publication.doi as doi",
     ]);
 
   if (filter.kindCode) query = query.where("publication.kindCode", "=", filter.kindCode);
-  if (filter.eventId) query = query.where("conference_paper.eventId", "=", filter.eventId);
-  if (filter.journalId) query = query.where("journal_article.journalId", "=", filter.journalId);
-  if (filter.universityId) query = query.where("thesis.universityId", "=", filter.universityId);
+  if (filter.eventId) query = query.where("publication.eventId", "=", filter.eventId);
+  if (filter.journalId) query = query.where("publication.journalId", "=", filter.journalId);
+  if (filter.universityId) query = query.where("publication.universityId", "=", filter.universityId);
   if (filter.q) {
     const like = `%${filter.q}%`;
-    query = query.where((eb) => eb("publication_translation.title", "like", like));
+    query = query.where((eb) => eb(text("title"), "like", like));
   }
   const publications = await query.orderBy("publication.publishedAt", "desc").execute();
   if (publications.length === 0) return [];
 
   const ids = publications.map((publication) => publication.id);
-  const [subtypes, authorRows] = await Promise.all([
-    adminSubtypeByPublicationIds(ids, locale),
-    queryInChunks(ids, (chunk) =>
-      db
-        .selectFrom("publication_author")
-        .leftJoin("member", "member.id", "publication_author.memberId")
-        .select([
-          "publication_author.publicationId as publicationId",
-          "publication_author.externalName as externalName",
-          "publication_author.memberId as memberId",
-          "member.firstName as firstName",
-          "member.lastName as lastName",
-          "member.maternalName as maternalName",
-          "member.photoAssetId as photoAssetId",
-        ])
-        .where("publication_author.publicationId", "in", chunk)
-        .orderBy("publication_author.publicationId", "asc")
-        .orderBy("publication_author.authorOrder", "asc")
-        .execute(),
-    ),
-  ]);
+  const authorRows = await queryInChunks(ids, (chunk) =>
+    db
+      .selectFrom("publication_author")
+      .leftJoin("member", "member.id", "publication_author.memberId")
+      .select([
+        "publication_author.publicationId as publicationId",
+        "publication_author.externalName as externalName",
+        "publication_author.memberId as memberId",
+        "member.firstName as firstName",
+        "member.lastName as lastName",
+        "member.maternalName as maternalName",
+        "member.photoAssetId as photoAssetId",
+      ])
+      .where("publication_author.publicationId", "in", chunk)
+      .orderBy("publication_author.publicationId", "asc")
+      .orderBy("publication_author.authorOrder", "asc")
+      .execute(),
+  );
 
   const authorsByPublication = Map.groupBy(authorRows, (row) => row.publicationId);
 
   return publications.map((publication) => {
-    const subtype = subtypes.get(publication.id);
-    if (!subtype) throw new Error(`Publication ${publication.id} is missing admin subtype data`);
-    const eventName = subtype.kindCode === "conference_paper" ? subtype.conferencePaper.eventName : "";
-    const journalName = subtype.kindCode === "journal_article" ? subtype.journalArticle.journalName : "";
-    const universityName = subtype.kindCode === "thesis" ? subtype.thesis.universityName : "";
-    const thesisKindName = subtype.kindCode === "thesis" ? subtype.thesis.thesisKindName : "";
+    const { thesisKindCode } = publication;
     const authors = authorsByPublication.get(publication.id) ?? [];
     const authorNames = authors.map((row) => (row.memberId ? memberFullName(row) : (row.externalName ?? "")));
 
@@ -190,11 +174,11 @@ export async function listAdminPublications(
       id: publication.id,
       title: publication.title,
       kindCode: publication.kindCode,
-      subtype,
-      eventName,
-      journalName,
-      universityName,
-      thesisKindName,
+      subtype: toAdminSubtype(publication, locale),
+      eventName: publication.eventName ?? "",
+      journalName: publication.journalName ?? "",
+      universityName: publication.universityName ?? "",
+      thesisKindName: thesisKindCode ? THESIS_KIND_LABELS[thesisKindCode][locale] : "",
       doi: publication.doi,
       publishedAt: publication.publishedAt,
       firstAuthorName: authorNames[0] ?? "",
@@ -222,13 +206,7 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
   const publication = await db.selectFrom("publication").selectAll().where("id", "=", id).executeTakeFirst();
   if (!publication) return null;
 
-  const [translations, subtypes, authors, researchLines] = await Promise.all([
-    db
-      .selectFrom("publication_translation")
-      .select(["locale", "title", "abstract"])
-      .where("publicationId", "=", id)
-      .execute(),
-    subtypeByPublicationIds([id]),
+  const [authors, researchLines] = await Promise.all([
     db
       .selectFrom("publication_author")
       .select(["authorOrder", "memberId", "externalName"])
@@ -242,8 +220,6 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
       .orderBy("researchLineId")
       .execute(),
   ]);
-  const subtype = subtypes.get(id);
-  if (!subtype) throw new Error(`Publication ${id} has no subtype row`);
 
   return {
     id: publication.id,
@@ -252,10 +228,10 @@ export async function getAdminPublication(id: number): Promise<AdminPublication 
     publishedAt: publication.publishedAt,
     createdAt: publication.createdAt,
     updatedAt: publication.updatedAt,
-    subtype,
+    subtype: toSubtype(publication),
     authors: authors.map(toAuthorWrite),
     researchLineIds: researchLines.map((row) => row.researchLineId),
-    translations: byLocale(translations, (tr) => ({ title: tr.title, abstract: tr.abstract })),
+    translations: parseTranslations("publication", publication),
     asset: assetUrl(publication.fileAssetId),
   };
 }

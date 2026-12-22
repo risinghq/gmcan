@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { seedMember, signIn } from "./factories.js";
+import { seedArticle, seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "refs.admin@example.test";
@@ -28,24 +28,12 @@ beforeAll(async () => {
 
 /** An article that cites the journal, which holds a restrict reference to it. */
 async function citeJournal(journalId: number) {
-  const { id } = await db
-    .insertInto("publication")
-    .values({
-      kindCode: "journal_article",
-      publishedAt: "2026-01-01",
-      createdAt: "2026-01-01",
-      updatedAt: "2026-01-01",
-    })
-    .returning("id")
-    .executeTakeFirstOrThrow();
-  await db.insertInto("journal_article").values({ publicationId: id, journalId, issue: 1 }).execute();
-  cited.push(id);
+  const id = await seedArticle();
+  await db.updateTable("publication").set({ journalId }).where("id", "=", id).execute();
 }
 
-const cited: number[] = [];
-
 async function clearReferenceData() {
-  if (cited.length) await db.deleteFrom("publication").where("id", "in", cited.splice(0)).execute();
+  await db.deleteFrom("publication").execute();
   await db.deleteFrom("event").execute();
   await db.deleteFrom("university").execute();
   await db.deleteFrom("journal").execute();

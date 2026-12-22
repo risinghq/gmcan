@@ -35,12 +35,6 @@ function nanoInput(): NewsInput {
 async function seedNews() {
   await db.deleteFrom("news").execute();
   await db.deleteFrom("member").execute();
-  await db
-    .updateTable("news_kind_translation")
-    .set({ name: "Investigación" })
-    .where("newsKindCode", "=", "research")
-    .where("locale", "=", "es")
-    .execute();
 
   members.roberto = await seedMember({ firstName: "Roberto", lastName: "Sánchez", maternalName: "Quispe" });
   members.ana = await seedMember({ firstName: "Ana", lastName: "Torres" });
@@ -275,18 +269,6 @@ describe("index stays in sync with writes", () => {
     expect(await publicIds("general")).toEqual([ids.nano, ids.time]);
   });
 
-  test("updating one translation leaves the other locale's row intact", async () => {
-    await db
-      .updateTable("news_translation")
-      .set({ summary: "Resumen nuevo" })
-      .where("newsId", "=", ids.nano)
-      .where("locale", "=", "es")
-      .execute();
-    expect(await publicIds("resumen", "es")).toEqual([ids.nano]);
-    expect(await publicIds("optico", "es")).toEqual([]);
-    expect(await publicIds("optical", "en")).toEqual([ids.nano]);
-  });
-
   test("deleting a news item removes its index rows", async () => {
     await deleteNews(ids.time);
     expect(await publicIds("gestion")).toEqual([]);
@@ -305,18 +287,6 @@ describe("index stays in sync with writes", () => {
     expect(await publicIds("rodrigo")).toEqual([ids.nano]);
     expect(await publicIds("huaman")).toEqual([ids.nano]);
     expect(await publicIds("rodrigo", "en")).toEqual([ids.nano]);
-  });
-
-  test("renaming a news kind reindexes that locale only", async () => {
-    await db
-      .updateTable("news_kind_translation")
-      .set({ name: "Ciencia" })
-      .where("newsKindCode", "=", "research")
-      .where("locale", "=", "es")
-      .execute();
-    expect(await publicIds("investigacion", "es")).toEqual([]);
-    expect(await publicIds("ciencia", "es")).toEqual([ids.nano]);
-    expect(await publicIds("research", "en")).toEqual([ids.nano]);
   });
 });
 

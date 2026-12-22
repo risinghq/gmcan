@@ -5,12 +5,11 @@ import type { PublicResearch, PublicSoftware } from "@gmcan/contracts/public";
 
 import { app } from "../app.js";
 import { db } from "../db/client.js";
-import { seedMember, signIn } from "./factories.js";
+import { seedGroup, seedMember, signIn } from "./factories.js";
 
 const PASSWORD = "correct horse battery";
 const ADMIN = "research.admin@example.test";
 const RESEARCHER = "research.member@example.test";
-const SEEDED_AT = "2026-01-01T00:00:00.000Z";
 
 let admin = "";
 let researcher = "";
@@ -106,21 +105,8 @@ function createProject(code: string, researchLineId: number, endDate: string | n
 beforeAll(async () => {
   adminId = await seedMember({ email: ADMIN, password: PASSWORD, roleCode: "administrator" });
   await seedMember({ email: RESEARCHER, password: PASSWORD });
-  const group = await db
-    .insertInto("research_group")
-    .values({
-      slug: "research-test",
-      shortName: "RT",
-      fullName: "Research Test",
-      address: "Av. Universitaria 1801",
-      email: "gmcan@example.test",
-      phone: "+51 1 626 2000",
-      createdAt: SEEDED_AT,
-      updatedAt: SEEDED_AT,
-    })
-    .executeTakeFirstOrThrow();
-  groupId = Number(group.insertId);
-  const event = await db.insertInto("event").defaultValues().executeTakeFirstOrThrow();
+  groupId = await seedGroup("research-test");
+  const event = await db.insertInto("event").values({ translations: "{}" }).executeTakeFirstOrThrow();
   eventId = Number(event.insertId);
 
   admin = await signIn(ADMIN, PASSWORD);

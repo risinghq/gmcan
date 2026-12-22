@@ -56,8 +56,10 @@ async function read(id: number): Promise<AdminPublication> {
 
 beforeAll(async () => {
   adminId = await seedMember({ email: ADMIN, password: PASSWORD, roleCode: "administrator" });
-  eventId = Number((await db.insertInto("event").defaultValues().executeTakeFirstOrThrow()).insertId);
-  universityId = Number((await db.insertInto("university").defaultValues().executeTakeFirstOrThrow()).insertId);
+  eventId = Number((await db.insertInto("event").values({ translations: "{}" }).executeTakeFirstOrThrow()).insertId);
+  universityId = Number(
+    (await db.insertInto("university").values({ translations: "{}" }).executeTakeFirstOrThrow()).insertId,
+  );
   journalId = Number(
     (await db.insertInto("journal").values({ name: "Revista Andina" }).executeTakeFirstOrThrow()).insertId,
   );

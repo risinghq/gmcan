@@ -9,16 +9,7 @@ export async function createPublication(data: PublicationWrite, file: SlotFile |
   const publicationId = lastInsertId("publication");
   const now = new Date().toISOString();
   const results = await atomic([
-    db.insertInto("publication").values({
-      kindCode: data.subtype.kindCode,
-      doi: data.doi,
-      url: data.url,
-      publishedAt: data.publishedAt,
-      createdAt: now,
-      updatedAt: now,
-    }),
-    translationsInsert(publicationId, data.translations),
-    subtypeInsert(publicationId, data.subtype),
+    db.insertInto("publication").values({ ...toPublicationRow(data), createdAt: now, updatedAt: now }),
     authorsInsert(publicationId, data.authors),
     ...researchLinesInsert(publicationId, data.researchLineIds),
     ...(await slotWrite("publication", "file", publicationId, file)),
@@ -26,36 +17,32 @@ export async function createPublication(data: PublicationWrite, file: SlotFile |
   return insertedId(results, 0);
 }
 
+function toPublicationRow(data: PublicationWrite) {
+  return {
+    ...subtypeColumns(data.subtype),
+    doi: data.doi,
+    url: data.url,
+    publishedAt: data.publishedAt,
+    translations: JSON.stringify(data.translations),
+  };
+}
+
+/** Sets the columns of every kind, so a change of kind clears the old ones. */
+function subtypeColumns(subtype: PublicationSubtypeWrite) {
+  const article = subtype.kindCode === "journal_article" ? subtype.journalArticle : null;
+  const paper = subtype.kindCode === "conference_paper" ? subtype.conferencePaper : null;
+  const thesis = subtype.kindCode === "thesis" ? subtype.thesis : null;
+  return {
+    kindCode: subtype.kindCode,
+    journalId: article?.journalId ?? null,
+    issue: article?.issue ?? null,
+    eventId: paper?.eventId ?? null,
+    universityId: thesis?.universityId ?? null,
+    thesisKindCode: thesis?.thesisKindCode ?? null,
+  };
+}
+
 type PublicationRef = number | RawBuilder<number>;
-
-function translationsInsert(publicationId: PublicationRef, translations: PublicationWrite["translations"]) {
-  return db.insertInto("publication_translation").values(
-    Object.entries(translations).map(([locale, tr]) => ({
-      publicationId,
-      locale,
-      title: tr.title,
-      abstract: tr.abstract,
-    })),
-  );
-}
-
-function subtypeInsert(publicationId: PublicationRef, subtype: PublicationSubtypeWrite) {
-  if (subtype.kindCode === "journal_article") {
-    return db.insertInto("journal_article").values({
-      publicationId,
-      journalId: subtype.journalArticle.journalId,
-      issue: subtype.journalArticle.issue,
-    });
-  }
-  if (subtype.kindCode === "conference_paper") {
-    return db.insertInto("conference_paper").values({ publicationId, eventId: subtype.conferencePaper.eventId });
-  }
-  return db.insertInto("thesis").values({
-    publicationId,
-    universityId: subtype.thesis.universityId,
-    thesisKindCode: subtype.thesis.thesisKindCode,
-  });
-}
 
 /** The write schema requires at least one author, so the insert is never empty. */
 function authorsInsert(publicationId: PublicationRef, authors: PublicationAuthorWrite[]) {
@@ -82,20 +69,8 @@ export async function updatePublication(id: number, data: PublicationWrite, file
   await atomic([
     db
       .updateTable("publication")
-      .set({
-        kindCode: data.subtype.kindCode,
-        doi: data.doi,
-        url: data.url,
-        publishedAt: data.publishedAt,
-        updatedAt: new Date().toISOString(),
-      })
+      .set({ ...toPublicationRow(data), updatedAt: new Date().toISOString() })
       .where("id", "=", id),
-    db.deleteFrom("journal_article").where("publicationId", "=", id),
-    db.deleteFrom("conference_paper").where("publicationId", "=", id),
-    db.deleteFrom("thesis").where("publicationId", "=", id),
-    subtypeInsert(id, data.subtype),
-    db.deleteFrom("publication_translation").where("publicationId", "=", id),
-    translationsInsert(id, data.translations),
     db.deleteFrom("publication_author").where("publicationId", "=", id),
     authorsInsert(id, data.authors),
     db.deleteFrom("publication_research_line").where("publicationId", "=", id),
@@ -108,9 +83,6 @@ export async function deletePublication(id: number) {
   await atomic([
     db.deleteFrom("publication_author").where("publicationId", "=", id),
     db.deleteFrom("publication_research_line").where("publicationId", "=", id),
-    db.deleteFrom("journal_article").where("publicationId", "=", id),
-    db.deleteFrom("conference_paper").where("publicationId", "=", id),
-    db.deleteFrom("thesis").where("publicationId", "=", id),
     db.deleteFrom("publication").where("id", "=", id),
   ]);
 }
