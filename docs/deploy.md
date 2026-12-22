@@ -101,12 +101,11 @@ Run from `apps/api` unless noted. The Workers free plan is enough.
    bun run reset:remote
    ```
 
-   It gives the 32 sample accounts the `SEED_PASSWORD` from `.env`. Change that
-   password before you run it against a site you publish, and delete or change
-   the sample accounts from the dashboard.
+   It gives the 32 sample accounts the `SEED_PASSWORD` from `.env`. Delete or
+   change those accounts from the dashboard once members have their own.
 
-8. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the `production`
-   environment of the GitHub repository.
+8. Add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `SEED_PASSWORD` to
+   the `production` environment of the GitHub repository.
 
 Email stays off until you configure it ([email](email.md)).
 
@@ -164,11 +163,18 @@ gh workflow run reset.yml
 ```
 
 [`.github/workflows/reset.yml`](../.github/workflows/reset.yml) runs
-`bun run reset:remote` with the `production` secrets and the password in
-[`.env.example`](../.env.example), then fails unless `admin@unmsm.edu.pe` signs
-in. It replaces every row and file of the deployment except the settings saved
-in the dashboard ([database](database.md#sample-data)). With a token in `.env`,
+`bun run reset:remote` with the `production` secrets, then fails unless
+`admin@unmsm.edu.pe` signs in with `SEED_PASSWORD`. It replaces every row and
+file of the deployment except the settings saved in the dashboard
+([database](database.md#sample-data)). With a token in `.env`,
 `bun run reset:remote` does the same from a checkout.
+
+To change the password, put a new one in `.env`, copy it to GitHub and reset:
+
+```sh
+sed -n 's/^SEED_PASSWORD=//p' .env | tr -d '\n' | gh secret set SEED_PASSWORD --env production
+gh workflow run reset.yml
+```
 
 The deploy of a push that rewrites a migration runs the same reset in place of
 `migrate:remote` ([migrations](database.md#migrations)).

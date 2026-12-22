@@ -88,13 +88,15 @@ jobs:
       # Master takes squash merges only, so HEAD^ is the state before this pull request. A push that rewrites
       # an applied migration can only reach production by rebuilding the database from the sample data.
       - name: Apply the schema
+        env:
+          SEED_PASSWORD: ${{ secrets.SEED_PASSWORD }}
         run: |
           rewritten=$(git diff --name-only --diff-filter=MDR HEAD^ HEAD -- apps/api/migrations)
           if [ -z "$rewritten" ]; then
             (cd apps/api && bun run migrate:remote)
           else
             echo "Rewritten migrations, so the sample data is reset: $rewritten"
-            cp .env.example .env && cp apps/api/.dev.vars.example apps/api/.dev.vars
+            cp apps/api/.dev.vars.example apps/api/.dev.vars
             bun run reset:remote
           fi
       - run: bun run deploy

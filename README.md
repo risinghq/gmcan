@@ -5,8 +5,9 @@
 The website of GMCAN, a research group at the Universidad Nacional Mayor de San
 Marcos (UNMSM), live at <https://gmcan-web.empirical.workers.dev>. A public site
 shows the group's publications, news, members, projects and research lines in
-Spanish and English, and a dashboard lets members edit them. It runs as two
-Cloudflare Workers: an Angular app and a Hono API on D1 and R2.
+Spanish and English, and a dashboard lets members edit them. It runs as three
+Cloudflare Workers: the Astro public pages, the Angular dashboard and a Hono API
+on D1 and R2.
 
 ## Get started
 
@@ -20,7 +21,7 @@ bun run dev
 ```
 
 Open <http://localhost:4200>. Sign in at <http://localhost:4200/login> as
-`admin@unmsm.edu.pe` with the password `password123`, set in `.env`.
+`admin@unmsm.edu.pe` with the `SEED_PASSWORD` that setup wrote to `.env`.
 
 ```console
 $ curl -s -H 'Accept-Language: en' 'http://localhost:3000/api/news?pageSize=1'
