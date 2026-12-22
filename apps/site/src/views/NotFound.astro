@@ -1,0 +1,77 @@
+---
+import { PublicGroupApi } from "@gmcan/contracts/routes";
+
+import Layout from "../layouts/Layout.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+
+const { t, href } = siteFor(Astro.currentLocale);
+const group = await read(Astro, PublicGroupApi.endpoints.get);
+const title = t("Página no encontrada", "Page not found");
+---
+
+<Layout group={group} title={title} description="">
+  <div class="missing">
+    <img src="/img/404.svg" alt="" />
+    <h1>{title}</h1>
+    <p>{t("La página que estás buscando no está disponible", "The page you are looking for is not available")}</p>
+    <a class="button" href={href("/")}>
+      {t("Volver a inicio", "Go home")}
+    </a>
+  </div>
+</Layout>
+
+<style lang="scss">
+  .missing {
+    display: flex;
+    flex-direction: column;
+    padding: 46px var(--page-gutter) 40px;
+    text-align: center;
+
+    @media (min-width: 961px) {
+      padding-block: 54px 48px;
+    }
+  }
+
+  img {
+    height: 187px;
+  }
+
+  h1 {
+    margin: 22px 0 0;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.3px;
+    color: #000000;
+
+    @media (min-width: 961px) {
+      margin-top: 30px;
+      font-size: 30px;
+    }
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: 0.3px;
+    color: var(--text-3);
+    text-wrap: pretty;
+
+    @media (min-width: 961px) {
+      font-size: 18px;
+    }
+  }
+
+  .button {
+    display: flex;
+    width: 100%;
+    margin: 24px auto 0;
+
+    @media (min-width: 961px) {
+      width: max-content;
+      margin-top: 32px;
+    }
+  }
+</style>

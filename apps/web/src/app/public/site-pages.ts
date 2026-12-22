@@ -1,18 +1,23 @@
-/** Public pages the Astro worker renders, by path without the language prefix. Angular renders the rest. */
+/**
+ * Public pages the Astro worker renders, as router paths without the language prefix. Angular renders the rest.
+ * `:slug` is the only parameter `isSitePage` knows.
+ */
 export const SITE_PATHS = [
   "about",
   "about/facilities",
   "about/future-work",
   "about/methods",
   "about/research-lines",
+  "members",
+  "members/:slug",
   "projects",
   "publications",
 ];
 
-const SITE_PAGES = new Set(SITE_PATHS.flatMap((path) => [`/${path}`, `/en/${path}`]));
+const SITE_PAGE = new RegExp(`^(/en)?/(${SITE_PATHS.join("|").replaceAll(":slug", "[^/]+")})$`);
 
 export function isSitePage({ pathname }: URL): boolean {
-  return SITE_PAGES.has(pathname);
+  return SITE_PAGE.test(pathname);
 }
 
 export function isSiteAsset({ pathname }: URL): boolean {

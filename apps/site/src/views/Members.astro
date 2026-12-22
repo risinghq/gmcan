@@ -1,0 +1,184 @@
+---
+import { groupMembers } from "@app/public/members/groups";
+import { PublicGroupApi, PublicLookupApi, PublicMembersApi } from "@gmcan/contracts/routes";
+
+import Avatar from "../components/Avatar.astro";
+import Breadcrumb from "../components/Breadcrumb.astro";
+import LatestNews from "../components/LatestNews.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Layout from "../layouts/Layout.astro";
+import { read } from "../lib/api";
+import { siteFor } from "../lib/language";
+import { memberName } from "../lib/members";
+
+const { t, href } = siteFor(Astro.currentLocale);
+const [members, group, lookup] = await Promise.all([
+  read(Astro, PublicMembersApi.endpoints.list),
+  read(Astro, PublicGroupApi.endpoints.get),
+  read(Astro, PublicLookupApi.endpoints.get),
+]);
+
+const groups = groupMembers(members, lookup.memberTypes, t("Miembros antiguos", "Former members"));
+const total = members.filter((member) => !member.former).length;
+const count =
+  total === 1
+    ? t("1 integrante", "1 member")
+    : t(`${total} investigadores, estudiantes y colaboradores`, `${total} researchers, students and collaborators`);
+const invitation = t(
+  "Para proponer un tema de tesis, contacta a un investigador de la línea que te interese.",
+  "To propose a thesis topic, contact a researcher in the line that interests you.",
+);
+const title = t("Miembros", "Members");
+---
+
+<Layout group={group} title={title} description="">
+  <div class="page">
+    <Breadcrumb trail={[{ label: title }]} />
+    <div class="header">
+      <PageHeader heading={title} lead={`${count}. ${invitation}`} ruled={false} />
+    </div>
+    <nav aria-label={t("Categorías de miembros", "Member categories")}>
+      <ul>
+        {groups.map(({ code, name, members: { length } }) => (
+          <li>
+            <a href={`#${code}`}>
+              {name} <span class="count">{length}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {groups.map(({ code, name, members: people }) => (
+      <section>
+        <h2 id={code}>
+          {name} <span class="count">{people.length}</span>
+        </h2>
+        <ul>
+          {people.map((member) => (
+            <li>
+              <a href={href(`/members/${member.slug}`)}>
+                <Avatar src={member.photoUrl} name={memberName(member, lookup)} size={48} />
+                <span class="name">{memberName(member, lookup)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <div class="news">
+      <LatestNews />
+    </div>
+  </div>
+</Layout>
+
+<style lang="scss">
+  .page {
+    padding: 24px var(--page-gutter) 64px;
+    background: #ffffff;
+
+    @media (min-width: 961px) {
+      padding-bottom: 96px;
+    }
+  }
+
+  .header {
+    margin-top: 32px;
+  }
+
+  .news {
+    margin-top: 72px;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .count {
+    font-size: 13px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-3);
+  }
+
+  nav {
+    margin-top: 28px;
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--field-border);
+      border-radius: var(--radius);
+      font-size: 15px;
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color 150ms ease-out;
+
+      &:hover {
+        border-color: var(--green);
+      }
+    }
+  }
+
+  section {
+    margin-top: 56px;
+
+    h2 {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--ink);
+      font-size: clamp(20px, 2vw, 22px);
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ink);
+      scroll-margin-top: 140px;
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+      column-gap: 24px;
+    }
+
+    li {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 48px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    a:hover .name {
+      color: var(--green-dark);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .name {
+    min-width: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+</style>

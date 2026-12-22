@@ -1,0 +1,10 @@
+---
+import { findMember } from "../../lib/members";
+import Member from "../../views/Member.astro";
+import NotFound from "../../views/NotFound.astro";
+
+const profile = await findMember(Astro);
+if (!profile) Astro.response.status = 404;
+---
+
+{profile ? <Member profile={profile} /> : <NotFound />}
