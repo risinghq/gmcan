@@ -12,7 +12,7 @@ interface Props {
 const { language, t } = siteFor(Astro.currentLocale);
 ---
 
-<div role="group" aria-label={t("Idioma", "Language")}>
+<div data-live="language" role="group" aria-label={t("Idioma", "Language")}>
   {LOCALES.map((option) => (
     <a
       href={languagePath(Astro.props.path, option)}

@@ -39,7 +39,9 @@ const options = [
         ))}
       </select>
     </label>
-    {Object.entries(kept).map(([name, value]) => value && <input type="hidden" name={name} value={value} />)}
+    <div hidden data-live="kept">
+      {Object.entries(kept).map(([name, value]) => value && <input type="hidden" name={name} value={value} />)}
+    </div>
     <noscript>
       <button type="submit" class="button">
         {t("Buscar", "Search")}
@@ -55,6 +57,13 @@ const options = [
     ))}
   </div>
 </div>
+
+<script>
+  import { startLiveFilters } from "../scripts/live-filters";
+
+  const form = document.querySelector<HTMLFormElement>("[data-filters]");
+  if (form) startLiveFilters(form);
+</script>
 
 <style lang="scss">
   .filters {

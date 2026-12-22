@@ -55,15 +55,15 @@ const title = t("Publicaciones", "Publications");
           <div class="filters">
             <PublicationFilters query={query} lines={lookup.researchLines} years={found.years} />
           </div>
+          <p class="count" aria-live="polite" data-live="count">
+            {found.total
+              ? t(
+                  `Mostrando ${found.first}–${found.last} de ${found.total}`,
+                  `Showing ${found.first}–${found.last} of ${found.total}`,
+                )
+              : t("Ninguna publicación coincide con la búsqueda.", "No publication matches the search.")}
+          </p>
           <div data-live="results">
-            <p class="count" aria-live="polite">
-              {found.total
-                ? t(
-                    `Mostrando ${found.first}–${found.last} de ${found.total}`,
-                    `Showing ${found.first}–${found.last} of ${found.total}`,
-                  )
-                : t("Ninguna publicación coincide con la búsqueda.", "No publication matches the search.")}
-            </p>
             {found.total > 0 && (
               <ol>
                 {found.items.map((pub) => (

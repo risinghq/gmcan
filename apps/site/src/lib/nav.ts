@@ -21,6 +21,12 @@ export interface SiteNav {
   login: NavLink;
 }
 
+const section = (label: string, links: NavLink[]): NavSection => ({
+  label,
+  links,
+  current: links.some((each) => each.current),
+});
+
 /** The site's own navigation, with the entry of the current Spanish path marked. */
 export function siteNav({ t, href }: Site, here: string): SiteNav {
   const link = (path: string, label: string, { exact = false, fragment = "" } = {}): NavLink => ({
@@ -29,11 +35,6 @@ export function siteNav({ t, href }: Site, here: string): SiteNav {
     href: href(path) + fragment,
     // A fragment link points into a page, so it is never the current page.
     current: !fragment && (here === path || (!exact && here.startsWith(`${path}/`))),
-  });
-  const section = (label: string, links: NavLink[]): NavSection => ({
-    label,
-    links,
-    current: links.some((each) => each.current),
   });
 
   return {

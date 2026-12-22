@@ -12,13 +12,22 @@ const { src, name, size } = Astro.props;
 ---
 
 <span class="avatar" style={`width:${size}px;height:${size}px`}>
-  {src ? (
-    <img src={src} alt="" width={size} height={size} loading="lazy" />
-  ) : (
-    <span class="initials" aria-hidden="true">
-      {initials(name)}
-    </span>
+  {src && (
+    <img
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      loading="lazy"
+      onerror="
+        this.nextElementSibling.hidden = false;
+        this.remove();
+      "
+    />
   )}
+  <span class="initials" aria-hidden="true" hidden={Boolean(src)}>
+    {initials(name)}
+  </span>
 </span>
 
 <style lang="scss">
@@ -51,5 +60,9 @@ const { src, name, size } = Astro.props;
     line-height: 1;
     letter-spacing: 0.02em;
     user-select: none;
+
+    &[hidden] {
+      display: none;
+    }
   }
 </style>
