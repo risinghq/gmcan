@@ -107,8 +107,17 @@ const { t } = siteFor(Astro.currentLocale);
     }
   }
 
-  // MapLibre's own stylesheet is 70 KB; these are the rules this map uses.
-  .canvas :global {
+  @media (prefers-reduced-motion: reduce) {
+    .canvas {
+      transition: none;
+    }
+  }
+</style>
+
+<style lang="scss" is:global>
+  // MapLibre creates these elements, so scoped styles miss them. Its own stylesheet is 70 KB; these are
+  // the rules this map uses.
+  [data-campus-map] {
     .maplibregl-canvas {
       position: absolute;
       top: 0;
@@ -200,12 +209,6 @@ const { t } = siteFor(Astro.currentLocale);
         font-weight: 500;
         color: #d5dbd6;
       }
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .canvas {
-      transition: none;
     }
   }
 </style>
