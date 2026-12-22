@@ -6,6 +6,12 @@ export interface WorkerContext {
   waitUntil(work: Promise<unknown>): void;
 }
 
+export interface PageCache {
+  match(key: Request): Promise<Response | undefined>;
+  put(key: Request, response: Response): Promise<void>;
+  delete(key: Request): Promise<boolean>;
+}
+
 /** Freshness window before a colo asks the origin for a new copy. */
 export const FRESH_SECONDS = 60;
 /** Retention window for stale entries while the colo refreshes them in the background. */
@@ -40,10 +46,13 @@ function fromEntry(entry: Response, state: "HIT" | "STALE"): Response {
   return response;
 }
 
-async function refreshEntry(load: () => Promise<Response>, cache: Cache, policy: CachePolicy): Promise<void> {
+async function refreshEntry(load: () => Promise<Response>, cache: PageCache, policy: CachePolicy): Promise<void> {
   try {
     const response = await load();
-    if (response.status >= 500) return;
+    if (response.status >= 500) {
+      console.error(`Refreshing ${policy.key.url} answered ${response.status}; the stale copy stays`);
+      return;
+    }
     if (policy.isShareable(response)) await cache.put(policy.key, toEntry(response, policy.retainSeconds));
     else await cache.delete(policy.key);
   } finally {
@@ -54,7 +63,7 @@ async function refreshEntry(load: () => Promise<Response>, cache: Cache, policy:
 /** Serves from the colo's cache, keeping stale entries available while they refresh in the background. */
 async function serveCached(
   load: () => Promise<Response>,
-  cache: Cache,
+  cache: PageCache,
   policy: CachePolicy,
   ctx?: WorkerContext,
 ): Promise<Response> {
@@ -105,7 +114,7 @@ export async function cachedFileFetch(
   request: Request,
   contentVersion: () => Promise<string>,
   api: ServiceBinding,
-  cache: Cache,
+  cache: PageCache,
   ctx?: WorkerContext,
 ): Promise<Response> {
   if (request.method !== "GET") return api.fetch(request);
@@ -130,7 +139,7 @@ export function cachedPageFetch(
   request: Request,
   version: { deploy: string; content: string },
   render: () => Promise<Response>,
-  cache: Cache,
+  cache: PageCache,
   ctx?: WorkerContext,
 ): Promise<Response> {
   if (request.method !== "GET") return render();

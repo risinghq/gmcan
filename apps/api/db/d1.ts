@@ -10,6 +10,8 @@ import {
   SqliteQueryCompiler,
 } from "kysely";
 
+import { trackDatabase } from "./timing.js";
+
 const NO_TRANSACTIONS =
   "D1 has no interactive transactions. Write the statements as one atomic() batch instead of db.transaction().";
 
@@ -27,10 +29,12 @@ class D1Connection implements DatabaseConnection {
 
   async executeQuery<R>({ sql, parameters }: CompiledQuery): Promise<QueryResult<R>> {
     return toQueryResult(
-      await this.database
-        .prepare(sql)
-        .bind(...parameters)
-        .all<R>(),
+      await trackDatabase(() =>
+        this.database
+          .prepare(sql)
+          .bind(...parameters)
+          .all<R>(),
+      ),
     );
   }
 
@@ -86,5 +90,5 @@ export async function runAtomic(database: D1Database, queries: Compilable[]): Pr
     const { sql, parameters } = query.compile();
     return database.prepare(sql).bind(...parameters);
   });
-  return (await database.batch(statements)).map(toQueryResult);
+  return (await trackDatabase(() => database.batch(statements))).map(toQueryResult);
 }

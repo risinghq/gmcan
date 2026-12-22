@@ -14,7 +14,8 @@
     "./text": "./src/common/text.ts",
     "./endpoint": "./src/endpoint.ts",
     "./api": "./src/api/index.ts",
-    "./routes": "./src/routes.ts"
+    "./routes": "./src/routes.ts",
+    "./timing": "./src/timing.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

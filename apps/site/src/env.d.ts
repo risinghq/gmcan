@@ -3,3 +3,9 @@ declare namespace Cloudflare {
     API: Fetcher;
   }
 }
+
+declare namespace App {
+  interface Locals {
+    timing: import("@gmcan/contracts/timing").Timing;
+  }
+}

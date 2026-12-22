@@ -115,5 +115,7 @@ with the zod issues in `details`.
 `code` is one of `invalid_request`, `unauthorized`, `forbidden`, `not_found`,
 `conflict`, `invariant_violation`, `internal_error`, `upstream_failure` (502)
 and `unavailable` (503, email is not configured). `traceId` is a fresh UUID per
-error response. The web app turns the envelope into its error page
+error response, and the log entry of an unexpected error carries it
+([Observability](observability.md#find-the-cause-of-a-failure)). The web app
+turns the envelope into its error page
 ([`shared/errors/app-error.ts`](../apps/web/src/app/shared/errors/app-error.ts)).
