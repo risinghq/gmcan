@@ -13,8 +13,10 @@
   "vars": {
     "NODE_ENV": "production",
     "FRONTEND_URL": "https://gmcan-web.empirical.workers.dev",
-    // Resend's shared test sender. It delivers only to the Resend account owner and Resend's test inbox.
-    "EMAIL_FROM": "onboarding@resend.dev",
+    "EMAIL_FROM": "gmcan@rising.sh",
+    // Resend's shared test sender. It delivers only to the Resend account owner and Resend's test inbox,
+    // so a reset link never reaches a stranger whose address matches a sample member's.
+    "PASSWORD_RESET_FROM": "onboarding@resend.dev",
   },
   "triggers": { "crons": ["17 * * * *"] },
   "d1_databases": [

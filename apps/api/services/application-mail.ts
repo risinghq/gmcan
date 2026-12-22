@@ -15,7 +15,7 @@ function row(label: string, value: string): string {
   return `<p><strong>${label}:</strong> ${value}</p>`;
 }
 
-/** The message the institutional address receives for one application from the join page. */
+/** The message for one application from the join page. */
 export function applicationMail(application: ContactRequest, to: string): Mail {
   const profile = PROFILE_NAMES[application.profile];
   const email = escapeHtml(application.email);

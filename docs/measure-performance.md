@@ -71,15 +71,15 @@ middleware layers. `ttfb.ts` then gives each route a request:
   with no value or no entry stops the run with the name of the route.
 
 The four public `POST /api/email/*` routes are measured on the throwaway copy
-without sending any mail. The copy has no `RESEND_API_KEY` and no
-`INSTITUTIONAL_EMAIL`, so `contact` and `password-reset/request` answer 503 at
-their configuration check, before the send. They time routing, validation and
-the check, not a Resend call. `password-reset/verify` and
-`password-reset/confirm` look up a token no member holds and answer 400 without
-a write. That needs a database with the `password_reset` table
-([`migrate:remote`](database.md#migrations)); without it both answer 500, and
-`report` lists them as `failed: 500` with no timing row. A run that includes
-these routes refuses to start when the copy holds a `RESEND_API_KEY` secret.
+without sending any mail. The copy has no `RESEND_API_KEY`, so `contact` and
+`password-reset/request` answer 503 before the send. They time routing,
+validation and the configuration check, not a Resend call.
+`password-reset/verify` and `password-reset/confirm` look up a token no member
+holds and answer 400 without a write. That needs a database with the
+`password_reset` table ([`migrate:remote`](database.md#migrations)); without it
+both answer 500, and `report` lists them as `failed: 500` with no timing row. A
+run that includes these routes refuses to start when the copy holds a
+`RESEND_API_KEY` secret.
 
 A cold sample costs one deploy, so a full run deploys once per sample of each
 route (30 samples by default, `--samples` changes it). Split it with

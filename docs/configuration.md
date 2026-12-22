@@ -21,13 +21,16 @@ Values in `.dev.vars` override `vars` locally.
 
 ## Variables
 
-| Variable              | Default                 | Meaning                                                                           |
-| --------------------- | ----------------------- | --------------------------------------------------------------------------------- |
-| `NODE_ENV`            | `development`           | `development`, `test` or `production`. Production requires `FRONTEND_URL`.        |
-| `FRONTEND_URL`        | `http://localhost:4200` | The site's URL. The origin allowed by CORS, and the base of password reset links. |
-| `EMAIL_FROM`          | none                    | Sender address. With `RESEND_API_KEY` it turns email on ([email](email.md)).      |
-| `RESEND_API_KEY`      | none                    | Resend API key. A secret.                                                         |
-| `INSTITUTIONAL_EMAIL` | none                    | Address that receives membership requests. Must be a valid email when set.        |
+| Variable              | Default                 | Meaning                                                                               |
+| --------------------- | ----------------------- | ------------------------------------------------------------------------------------- |
+| `NODE_ENV`            | `development`           | `development`, `test` or `production`. Production requires `FRONTEND_URL`.            |
+| `FRONTEND_URL`        | `http://localhost:4200` | The site's URL. The origin allowed by CORS, and the base of password reset links.     |
+| `EMAIL_FROM`          | none                    | Sender address. With `RESEND_API_KEY` it turns email on ([email](email.md)).          |
+| `RESEND_API_KEY`      | none                    | Resend API key. A secret.                                                             |
+| `PASSWORD_RESET_FROM` | `EMAIL_FROM`            | Sender of password reset links ([email](email.md#password-resets-to-sample-members)). |
+
+An administrator sets the address that receives membership requests in the
+dashboard ([email](email.md)).
 
 File URLs in API responses take the origin of the request
 ([assets](assets.md#serving-files)), so the API has no setting for its own URL.

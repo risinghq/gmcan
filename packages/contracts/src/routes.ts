@@ -49,6 +49,14 @@ export const AdminDashboardApi: Routes<typeof Tables.AdminDashboardApi> = {
   endpoints: { summary: { method: "GET", path: "/summary", base: "/admin/dashboard" } },
 };
 
+export const AdminEmailApi: Routes<typeof Tables.AdminEmailApi> = {
+  base: "/admin/email",
+  endpoints: {
+    get: { method: "GET", path: "/", base: "/admin/email" },
+    update: { method: "PUT", path: "/", base: "/admin/email" },
+  },
+};
+
 export const AdminEquipmentApi: Routes<typeof Tables.AdminEquipmentApi> = {
   base: "/admin/group/equipment",
   endpoints: {

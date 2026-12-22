@@ -1,7 +1,7 @@
 // Replaces a database and its bucket with the sample data. Without flags it rebuilds the local D1 and
 // R2 emulation under .wrangler/state. With --remote it seeds a scratch copy, then replaces the deployed
 // D1 database with that copy and uploads its files to the deployed R2 bucket.
-// The deployed analytics settings stay.
+// The deployed rows of SETTINGS_TABLES stay.
 import { Database } from "bun:sqlite";
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,6 +16,8 @@ import { childrenFirst, dropAll } from "./table-order.js";
 const DERIVED_TABLES = /^(d1_migrations|_cf_.*|sqlite_.*|news_fts(_.*)?|site_state)$/;
 // D1 owns these. Every other table is the app's and a remote reset drops it.
 const SYSTEM_TABLES = /^(_cf_|sqlite_)/;
+// An administrator fills these in the dashboard, so a remote reset puts their rows back.
+const SETTINGS_TABLES = ["analytics", "email_settings"];
 
 const apiDir = resolve(import.meta.dir, "..");
 const remote = process.argv.includes("--remote");
@@ -90,13 +92,14 @@ async function replaceRemote() {
   const oldKeys = tables.some((table) => table.name === "asset")
     ? remoteQuery<{ storageKey: string }>("select storageKey from asset").map((row) => row.storageKey)
     : [];
-  const analytics = tables.some((table) => table.name === "analytics")
-    ? remoteQuery<SettingsRow>("select * from analytics")
-    : [];
+  const settings = SETTINGS_TABLES.filter((name) => tables.some((table) => table.name === name)).map((table) => ({
+    table,
+    rows: remoteQuery<SettingsRow>(`select * from ${table}`),
+  }));
 
   if (tables.length > 0) runRemoteSql("drop.sql", dropAll(tables));
   wrangler("d1", "migrations", "apply", "DB", "--remote");
-  runRemoteSql("seed.sql", dumpData(analytics));
+  runRemoteSql("seed.sql", dumpData(settings));
 
   const newKeys = await uploadObjects();
   for (const key of oldKeys.filter((old) => !newKeys.has(old))) {
@@ -112,8 +115,8 @@ function runRemoteSql(name: string, sql: string) {
 
 type SettingsRow = Record<string, string | number | null>;
 
-/** The scratch copy as SQL, followed by the analytics settings of the deployed database. */
-function dumpData(analytics: SettingsRow[]): string {
+/** The scratch copy as SQL, followed by the settings of the deployed database. */
+function dumpData(settings: Array<{ table: string; rows: SettingsRow[] }>): string {
   const dbDir = join(stateDir, "v3/d1/miniflare-D1DatabaseObject");
   const files = readdirSync(dbDir).filter((name) => name.endsWith(".sqlite") && name !== "metadata.sqlite");
   const [file] = files;
@@ -139,12 +142,14 @@ function dumpData(analytics: SettingsRow[]): string {
     const rows = sqlite.query<{ values: string }, []>(`select ${quoted} as "values" from "${table}"`).all();
     for (const row of rows) statements.push(`INSERT INTO "${table}" (${names.join(",")}) VALUES (${row.values});`);
   }
-  // The new schema can lack a column the deployed one had.
-  const settingsColumns = columnsOf("analytics");
-  for (const row of analytics) {
-    const names = settingsColumns.filter((name) => name in row);
-    const values = names.map((name) => sqlLiteral(row[name] ?? null));
-    statements.push(`INSERT INTO "analytics" (${names.map((name) => `"${name}"`)}) VALUES (${values});`);
+  for (const { table, rows } of settings) {
+    // The new schema can lack a column the deployed one had.
+    const columns = columnsOf(table);
+    for (const row of rows) {
+      const names = columns.filter((name) => name in row);
+      const values = names.map((name) => sqlLiteral(row[name] ?? null));
+      statements.push(`INSERT INTO "${table}" (${names.map((name) => `"${name}"`)}) VALUES (${values});`);
+    }
   }
   sqlite.close();
   return statements.join("\n");

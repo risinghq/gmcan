@@ -8,7 +8,8 @@ const EnvSchema = z
     // Email is off until EMAIL_FROM and RESEND_API_KEY are both set.
     EMAIL_FROM: z.email("EMAIL_FROM must be an email address").optional(),
     RESEND_API_KEY: z.string().min(1, "RESEND_API_KEY must not be empty").optional(),
-    INSTITUTIONAL_EMAIL: z.email("INSTITUTIONAL_EMAIL must be an email address").optional(),
+    // Password resets use this sender when it is set, and EMAIL_FROM otherwise.
+    PASSWORD_RESET_FROM: z.email("PASSWORD_RESET_FROM must be an email address").optional(),
   })
   .refine((env) => env.NODE_ENV !== "production" || env.FRONTEND_URL !== undefined, {
     path: ["FRONTEND_URL"],

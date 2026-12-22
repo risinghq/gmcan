@@ -22,6 +22,8 @@ const permissionsByRole: Record<Role, ReadonlySet<Permission>> = {
     "refs.write",
     "analytics.read",
     "analytics.write",
+    "email.read",
+    "email.write",
     "account.self.read",
     "account.self.write",
   ]),

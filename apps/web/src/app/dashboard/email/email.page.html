@@ -1,0 +1,31 @@
+<app-content-form
+  [backTo]="home"
+  [note]="null"
+  saveLabel="Guardar cambios"
+  [canSave]="form().valid() && !saving()"
+  [busy]="saving()"
+  (save)="save()"
+>
+  <form [formRoot]="form">
+    @let error = problem(form.applicationRecipient);
+    <div class="field recipient">
+      <label class="field-label" for="application-recipient">Correo que recibe las solicitudes</label>
+      <input
+        id="application-recipient"
+        class="field-control"
+        type="email"
+        autocomplete="off"
+        [formField]="form.applicationRecipient"
+        [attr.aria-invalid]="error ? true : null"
+        [attr.aria-describedby]="error ? 'application-recipient-error application-recipient-hint' : 'application-recipient-hint'"
+      />
+      @if (error) {
+      <p class="field-error" id="application-recipient-error">{{ error }}</p>
+      }
+      <p class="field-hint" id="application-recipient-hint">
+        Aquí llega lo que envían los visitantes con el formulario para unirse al grupo. La dirección no se muestra en el
+        sitio.
+      </p>
+    </div>
+  </form>
+</app-content-form>

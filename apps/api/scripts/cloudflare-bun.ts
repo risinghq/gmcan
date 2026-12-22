@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { plugin } from "bun";
 import { getPlatformProxy } from "wrangler";
 
-const OVERRIDABLE = ["NODE_ENV", "FRONTEND_URL", "EMAIL_FROM", "INSTITUTIONAL_EMAIL"] as const;
+const OVERRIDABLE = ["NODE_ENV", "FRONTEND_URL", "EMAIL_FROM"] as const;
 
 const proxy = await getPlatformProxy({
   configPath: new URL("../wrangler.jsonc", import.meta.url).pathname,

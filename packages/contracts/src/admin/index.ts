@@ -2,6 +2,7 @@ export * from "./account.js";
 export * from "./assets.js";
 export * from "./content.js";
 export * from "./dashboard.js";
+export * from "./email.js";
 export * from "./group.js";
 export * from "./member.js";
 export * from "./news.js";

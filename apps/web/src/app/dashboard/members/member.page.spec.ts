@@ -14,7 +14,7 @@ import MemberPage from "./member.page";
 const MEMBER = {
   id: 2,
   dni: "seed-2",
-  email: "ada@gmcan.dev",
+  email: "ada@unmsm.edu.pe",
   firstName: "Ada",
   lastName: "Rojas",
   maternalName: null,

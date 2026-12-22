@@ -199,6 +199,7 @@ describe("requesting a reset", () => {
     expect(JSON.parse(body)).toEqual({ status: 1 });
     expect(sent).toHaveLength(1);
     expect(sent[0]?.to).toEqual([EMAIL]);
+    expect(sent[0]?.from).toBe("resets@example.test");
     const token = /reset-password\?token=([0-9a-f]{64})/.exec(sent[0]?.html ?? "")?.[1];
     expect(token).toBeDefined();
     expect(body).not.toContain(token!);
