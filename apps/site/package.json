@@ -12,7 +12,7 @@
     "typecheck": "bun run typegen && astro check"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/cloudflare": "15.0.0",
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",
     "@gmcan/contracts": "workspace:*",
     "@tabler/icons": "^3.59.0",
