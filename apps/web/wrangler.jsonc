@@ -6,7 +6,12 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
-  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "issues": { "enabled": true },
+    "traces": { "enabled": true },
+  },
   "alias": { "xhr2": "./cloudflare/xhr2.js" },
   "assets": { "binding": "ASSETS", "directory": "dist/tesisFront/browser" },
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
